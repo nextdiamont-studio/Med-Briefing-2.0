@@ -1,0 +1,375 @@
+// Analysis Upload Modal - UI Only (No backend logic)
+
+import { useState } from 'react';
+import { X, Upload, FileText, Users, TrendingDown, TrendingUp, Brain } from 'lucide-react';
+
+interface AnalysisUploadModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+type AnalysisType = 'performance' | 'briefing';
+type SourceType = 'upload' | 'manual';
+type Outcome = 'Venda Realizada' | 'Venda Perdida';
+type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
+
+export function AnalysisUploadModal({ isOpen, onClose }: AnalysisUploadModalProps) {
+  const [step, setStep] = useState<UploadStep>('type');
+  const [analysisType, setAnalysisType] = useState<AnalysisType | null>(null);
+  const [sourceType, setSourceType] = useState<SourceType | null>(null);
+
+  // Performance analysis fields
+  const [patientName, setPatientName] = useState('');
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [ticketValue, setTicketValue] = useState('');
+  const [transcript, setTranscript] = useState('');
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+
+  // Briefing fields
+  const [patientAge, setPatientAge] = useState('');
+
+  if (!isOpen) return null;
+
+  const resetModal = () => {
+    setStep('type');
+    setAnalysisType(null);
+    setSourceType(null);
+    setPatientName('');
+    setOutcome(null);
+    setTicketValue('');
+    setTranscript('');
+    setUploadedFile(null);
+    setPatientAge('');
+  };
+
+  const handleClose = () => {
+    resetModal();
+    onClose();
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadedFile(file);
+    // Simulação de leitura de arquivo
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setTranscript(event.target?.result as string || '');
+    };
+    reader.readAsText(file);
+  };
+
+  const handleNext = () => {
+    if (step === 'type' && analysisType) {
+      setStep('source');
+    } else if (step === 'source' && sourceType) {
+      if (analysisType === 'performance') {
+        setStep('performance-details');
+      } else {
+        setStep('briefing-details');
+      }
+    }
+  };
+
+  const handleSubmit = () => {
+    // Placeholder - implementar lógica real depois
+    alert('Funcionalidade em desenvolvimento. Dados serão processados aqui.');
+    handleClose();
+  };
+
+  const canProceed = () => {
+    if (step === 'type') return analysisType !== null;
+    if (step === 'source') return sourceType !== null && (sourceType === 'manual' ? transcript.length > 0 : uploadedFile !== null);
+    if (step === 'performance-details') return patientName.trim() !== '' && outcome !== null;
+    if (step === 'briefing-details') return patientName.trim() !== '';
+    return false;
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {step === 'type' && 'Escolha o Tipo de Análise'}
+            {step === 'source' && 'Como deseja fornecer os dados?'}
+            {step === 'performance-details' && 'Detalhes da Consulta'}
+            {step === 'briefing-details' && 'Informações do Paciente'}
+          </h2>
+          <button
+            onClick={handleClose}
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          >
+            <X className="w-6 h-6 text-gray-500 dark:text-gray-400" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+          {/* Step 1: Type Selection */}
+          {step === 'type' && (
+            <div className="space-y-4">
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                Selecione o tipo de análise que deseja realizar
+              </p>
+
+              <button
+                onClick={() => setAnalysisType('performance')}
+                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                  analysisType === 'performance'
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                    <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      Análise de Performance
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Analise uma consulta já realizada para identificar pontos fortes, erros críticos e oportunidades de melhoria
+                    </p>
+                  </div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setAnalysisType('briefing')}
+                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                  analysisType === 'briefing'
+                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-950'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                    <Brain className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      Briefing Pré-Consulta (SPIN)
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Gere um guia estratégico antes da consulta com perfil comportamental, gatilhos emocionais e scripts personalizados
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </div>
+          )}
+
+          {/* Step 2: Source Selection */}
+          {step === 'source' && (
+            <div className="space-y-4">
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                Escolha como deseja fornecer os dados da {analysisType === 'performance' ? 'consulta' : 'pré-consulta'}
+              </p>
+
+              <button
+                onClick={() => setSourceType('upload')}
+                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                  sourceType === 'upload'
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                    <Upload className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      Upload de Arquivo
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Faça upload de um arquivo TXT ou PDF com a transcrição da consulta
+                    </p>
+                  </div>
+                </div>
+              </button>
+
+              {sourceType === 'upload' && (
+                <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                  <label className="flex flex-col items-center gap-3 cursor-pointer">
+                    <input
+                      type="file"
+                      accept=".txt,.pdf"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                    <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                      <Upload className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                        {uploadedFile ? uploadedFile.name : 'Clique para selecionar arquivo'}
+                      </p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        TXT ou PDF (máx. 10MB)
+                      </p>
+                    </div>
+                  </label>
+                </div>
+              )}
+
+              <button
+                onClick={() => setSourceType('manual')}
+                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                  sourceType === 'manual'
+                    ? 'border-green-500 bg-green-50 dark:bg-green-950'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-green-300'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                    <FileText className="w-6 h-6 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      Entrada Manual
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Cole ou digite diretamente a transcrição da consulta
+                    </p>
+                  </div>
+                </div>
+              </button>
+
+              {sourceType === 'manual' && (
+                <div className="mt-4">
+                  <textarea
+                    value={transcript}
+                    onChange={(e) => setTranscript(e.target.value)}
+                    placeholder="Cole aqui a transcrição da consulta..."
+                    className="w-full h-48 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white resize-none"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Step 3: Performance Details */}
+          {step === 'performance-details' && (
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Nome do Paciente *
+                </label>
+                <input
+                  type="text"
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  placeholder="Ex: Maria Silva"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                  Resultado da Consulta *
+                </label>
+                <div className="grid grid-cols-2 gap-4">
+                  <button
+                    onClick={() => setOutcome('Venda Realizada')}
+                    className={`p-4 rounded-xl border-2 transition-all ${
+                      outcome === 'Venda Realizada'
+                        ? 'border-green-500 bg-green-50 dark:bg-green-950'
+                        : 'border-gray-200 dark:border-gray-700 hover:border-green-300'
+                    }`}
+                  >
+                    <TrendingUp className="w-8 h-8 text-green-600 dark:text-green-400 mx-auto mb-2" />
+                    <p className="font-semibold text-gray-900 dark:text-white">Venda Realizada</p>
+                  </button>
+
+                  <button
+                    onClick={() => setOutcome('Venda Perdida')}
+                    className={`p-4 rounded-xl border-2 transition-all ${
+                      outcome === 'Venda Perdida'
+                        ? 'border-red-500 bg-red-50 dark:bg-red-950'
+                        : 'border-gray-200 dark:border-gray-700 hover:border-red-300'
+                    }`}
+                  >
+                    <TrendingDown className="w-8 h-8 text-red-600 dark:text-red-400 mx-auto mb-2" />
+                    <p className="font-semibold text-gray-900 dark:text-white">Venda Perdida</p>
+                  </button>
+                </div>
+              </div>
+
+              {outcome === 'Venda Realizada' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Valor do Ticket (Opcional)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
+                      R$
+                    </span>
+                    <input
+                      type="text"
+                      value={ticketValue}
+                      onChange={(e) => setTicketValue(e.target.value)}
+                      placeholder="0,00"
+                      className="w-full pl-12 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Step 4: Briefing Details */}
+          {step === 'briefing-details' && (
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Nome do Paciente *
+                </label>
+                <input
+                  type="text"
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  placeholder="Ex: Maria Silva"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Idade (Opcional)
+                </label>
+                <input
+                  type="text"
+                  value={patientAge}
+                  onChange={(e) => setPatientAge(e.target.value)}
+                  placeholder="Ex: 35"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+          <button
+            onClick={step === 'type' ? handleClose : () => setStep(step === 'source' ? 'type' : step === 'performance-details' || step === 'briefing-details' ? 'source' : 'type')}
+            className="px-6 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors font-medium"
+          >
+            {step === 'type' ? 'Cancelar' : 'Voltar'}
+          </button>
+
+          <button
+            onClick={step === 'performance-details' || step === 'briefing-details' ? handleSubmit : handleNext}
+            disabled={!canProceed()}
+            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {step === 'performance-details' || step === 'briefing-details' ? 'Gerar Análise' : 'Próximo'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
