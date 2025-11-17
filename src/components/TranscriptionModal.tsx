@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
-import { X, Download, FileText, Loader2, Copy, CheckCircle2 } from 'lucide-react';
+import { X, Download, FileText, Loader2, Copy, CheckCircle2, Brain } from 'lucide-react';
 import type { Recording } from '../lib/types';
 import { downloadTranscription } from '../lib/transcription-service';
 
 interface TranscriptionModalProps {
   recording: Recording;
   onClose: () => void;
+  onAnalyze?: () => void;
 }
 
-export function TranscriptionModal({ recording, onClose }: TranscriptionModalProps) {
+export function TranscriptionModal({ recording, onClose, onAnalyze }: TranscriptionModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [transcriptionText, setTranscriptionText] = useState(recording.transcription_text || '');
   const [copied, setCopied] = useState(false);
@@ -180,6 +181,17 @@ export function TranscriptionModal({ recording, onClose }: TranscriptionModalPro
               >
                 <Download className="w-5 h-5" />
                 Baixar TXT
+              </button>
+            )}
+
+            {/* Analisar */}
+            {transcriptionText && onAnalyze && (
+              <button
+                onClick={onAnalyze}
+                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-colors font-medium shadow-lg shadow-purple-600/30"
+              >
+                <Brain className="w-5 h-5" />
+                Analisar
               </button>
             )}
           </div>

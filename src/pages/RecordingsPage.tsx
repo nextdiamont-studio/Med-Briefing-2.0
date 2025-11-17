@@ -20,6 +20,8 @@ import { getTranscriptionDownloadUrl, deleteRecording } from '../lib/storage-ser
 import { RecordingModal } from '../components/RecordingModal';
 import { TranscriptionModal } from '../components/TranscriptionModal';
 import { transcribeAudio, type TranscriptionProgress } from '../lib/transcription-service';
+import { AnalysisTypeModal, type AnalysisTypeOption } from '../components/analysis/AnalysisTypeModal';
+import { OutcomeModal, type OutcomeType } from '../components/analysis/OutcomeModal';
 
 export default function RecordingsPage() {
   const { user } = useAuth();
@@ -34,6 +36,9 @@ export default function RecordingsPage() {
   const [viewingTranscription, setViewingTranscription] = useState<Recording | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Recording | null>(null);
+  const [showAnalysisTypeModal, setShowAnalysisTypeModal] = useState(false);
+  const [showOutcomeModal, setShowOutcomeModal] = useState(false);
+  const [currentRecordingForAnalysis, setCurrentRecordingForAnalysis] = useState<Recording | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -124,6 +129,45 @@ export default function RecordingsPage() {
       setTranscribingId(null);
       setTranscriptionProgress(null);
     }
+  };
+
+  const handleAnalyzeClick = (recording: Recording) => {
+    setCurrentRecordingForAnalysis(recording);
+    setViewingTranscription(null); // Close transcription modal
+    setShowAnalysisTypeModal(true);
+  };
+
+  const handleAnalysisTypeSelect = (type: AnalysisTypeOption) => {
+    setShowAnalysisTypeModal(false);
+
+    if (type === 'briefing') {
+      // Briefing: Process directly
+      handleProcessAnalysis('briefing', null);
+    } else if (type === 'performance') {
+      // Performance: Show outcome modal first
+      setShowOutcomeModal(true);
+    }
+  };
+
+  const handleOutcomeSelect = (outcome: OutcomeType) => {
+    setShowOutcomeModal(false);
+    handleProcessAnalysis('performance', outcome);
+  };
+
+  const handleProcessAnalysis = (type: AnalysisTypeOption, outcome: OutcomeType | null) => {
+    // UI Only - No business logic
+    console.log('Process analysis:', {
+      recording: currentRecordingForAnalysis?.name,
+      type,
+      outcome,
+      transcription: currentRecordingForAnalysis?.transcription_text
+    });
+
+    // Show success message (UI only)
+    alert(`✨ Análise ${type === 'briefing' ? 'Briefing SPIN' : 'Performance de Vendas'} iniciada!\n\n${outcome ? `Resultado: ${outcome === 'won' ? 'Venda Realizada' : 'Venda Perdida'}` : ''}`);
+
+    // Reset state
+    setCurrentRecordingForAnalysis(null);
   };
 
   const handleDelete = async (recording: Recording) => {
@@ -431,6 +475,31 @@ export default function RecordingsPage() {
         <TranscriptionModal
           recording={viewingTranscription}
           onClose={() => setViewingTranscription(null)}
+          onAnalyze={() => handleAnalyzeClick(viewingTranscription)}
+        />
+      )}
+
+      {/* Analysis Type Modal */}
+      {showAnalysisTypeModal && (
+        <AnalysisTypeModal
+          isOpen={showAnalysisTypeModal}
+          onClose={() => {
+            setShowAnalysisTypeModal(false);
+            setCurrentRecordingForAnalysis(null);
+          }}
+          onSelect={handleAnalysisTypeSelect}
+        />
+      )}
+
+      {/* Outcome Modal */}
+      {showOutcomeModal && (
+        <OutcomeModal
+          isOpen={showOutcomeModal}
+          onClose={() => {
+            setShowOutcomeModal(false);
+            setCurrentRecordingForAnalysis(null);
+          }}
+          onSelect={handleOutcomeSelect}
         />
       )}
 
