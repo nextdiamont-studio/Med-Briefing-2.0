@@ -1,9 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard,
   Mic,
   Settings,
-  Brain,
   Sparkles,
   X,
 } from 'lucide-react'
@@ -12,13 +10,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 // Navegação focada em Estética Médica
-const mainNavigation = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-]
-
 const clinicNavigation = [
   { name: 'Gravações', href: '/gravacoes', icon: Mic },
-  { name: 'Análises', href: '/analises', icon: Brain },
 ]
 
 interface SidebarProps {
@@ -83,33 +76,6 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
       {/* Navegação principal */}
       <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
-        {/* PRINCIPAL */}
-        <div>
-          <h3 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-2 px-3">
-            Principal
-          </h3>
-          <div className="space-y-1">
-            {mainNavigation.map((item) => (
-              <NavLink
-                key={item.name}
-                to={item.href}
-                end
-                onClick={onCloseMobile}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
-                    isActive
-                      ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-600/50'
-                      : 'text-neutral-300 hover:bg-neutral-700 hover:text-white'
-                  }`
-                }
-              >
-                <item.icon className="w-5 h-5" />
-                {item.name}
-              </NavLink>
-            ))}
-          </div>
-        </div>
-
         {/* CLÍNICA */}
         <div>
           <h3 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-2 px-3">

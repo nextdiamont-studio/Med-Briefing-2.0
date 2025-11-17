@@ -1,15 +1,14 @@
 import { useState, useEffect } from 'react';
-import { X, Download, FileText, Loader2, BarChart3, Copy, CheckCircle2 } from 'lucide-react';
+import { X, Download, FileText, Loader2, Copy, CheckCircle2 } from 'lucide-react';
 import type { Recording } from '../lib/types';
 import { downloadTranscription } from '../lib/transcription-service';
 
 interface TranscriptionModalProps {
   recording: Recording;
   onClose: () => void;
-  onAnalyze?: (transcriptionText: string) => void;
 }
 
-export function TranscriptionModal({ recording, onClose, onAnalyze }: TranscriptionModalProps) {
+export function TranscriptionModal({ recording, onClose }: TranscriptionModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [transcriptionText, setTranscriptionText] = useState(recording.transcription_text || '');
   const [copied, setCopied] = useState(false);
@@ -56,13 +55,6 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
     } catch (error) {
       console.error('Erro ao copiar:', error);
       alert('Erro ao copiar transcrição');
-    }
-  };
-
-  // Iniciar análise direta
-  const handleAnalyze = () => {
-    if (transcriptionText && onAnalyze) {
-      onAnalyze(transcriptionText);
     }
   };
 
@@ -190,27 +182,7 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
                 Baixar TXT
               </button>
             )}
-
-            {/* Análise Direta */}
-            {transcriptionText && onAnalyze && (
-              <button
-                onClick={handleAnalyze}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white rounded-lg transition-all font-medium shadow-lg shadow-primary-600/30"
-              >
-                <BarChart3 className="w-5 h-5" />
-                Fazer Análise Agora
-              </button>
-            )}
           </div>
-
-          {/* Informação sobre análise */}
-          {transcriptionText && onAnalyze && (
-            <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-sm text-blue-800">
-                <strong>💡 Dica:</strong> Use "Fazer Análise Agora" para criar um briefing ou diagnóstico diretamente desta transcrição!
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>

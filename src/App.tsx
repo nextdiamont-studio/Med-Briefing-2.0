@@ -4,11 +4,9 @@ import { useAuth } from './hooks/useAuth'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ThemeProvider } from './contexts/ThemeContext'
 import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
 import BriefingsPage from './pages/BriefingsPage'
 import RecordingsPage from './pages/RecordingsPage'
 import SettingsPage from './pages/SettingsPage'
-import { AnalysesPage } from './pages/AnalysesPage'
 import Layout from './components/Layout'
 import './index.css'
 
@@ -47,8 +45,7 @@ function App() {
                   </PrivateRoute>
                 }
               >
-                <Route index element={<DashboardPage />} />
-                <Route path="analises" element={<AnalysesPage />} />
+                <Route index element={<BriefingsPage />} />
                 <Route path="briefings" element={<BriefingsPage />} />
                 <Route path="gravacoes" element={<RecordingsPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import {
@@ -21,11 +20,9 @@ import { getTranscriptionDownloadUrl, deleteRecording } from '../lib/storage-ser
 import { RecordingModal } from '../components/RecordingModal';
 import { TranscriptionModal } from '../components/TranscriptionModal';
 import { transcribeAudio, type TranscriptionProgress } from '../lib/transcription-service';
-import { AnalysisUploadModal } from '../components/analysis/AnalysisUploadModal';
 
 export default function RecordingsPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [filteredRecordings, setFilteredRecordings] = useState<Recording[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,8 +34,6 @@ export default function RecordingsPage() {
   const [viewingTranscription, setViewingTranscription] = useState<Recording | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Recording | null>(null);
-  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
-  const [analysisTranscription, setAnalysisTranscription] = useState<string>('');
 
   useEffect(() => {
     if (user) {
@@ -436,30 +431,8 @@ export default function RecordingsPage() {
         <TranscriptionModal
           recording={viewingTranscription}
           onClose={() => setViewingTranscription(null)}
-          onAnalyze={(transcriptionText) => {
-            // Abrir modal de análise com a transcrição
-            setAnalysisTranscription(transcriptionText);
-            setViewingTranscription(null);
-            setShowAnalysisModal(true);
-          }}
         />
       )}
-
-      {/* Analysis Modal */}
-      <AnalysisUploadModal
-        isOpen={showAnalysisModal}
-        onClose={() => {
-          setShowAnalysisModal(false);
-          setAnalysisTranscription('');
-        }}
-        onSuccess={() => {
-          setShowAnalysisModal(false);
-          setAnalysisTranscription('');
-          // Navegar para página de análises
-          navigate('/analises');
-        }}
-        initialTranscription={analysisTranscription}
-      />
 
       {/* Delete Confirmation Modal */}
       {confirmDelete && (
