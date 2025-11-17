@@ -10,7 +10,47 @@ import {
   CheckCircle,
   TrendingUp,
 } from 'lucide-react';
-import { BriefingSPINResult } from '../lib/briefing-spin-service';
+
+// Mock type - substituir quando implementar backend
+interface BriefingSPINResult {
+  patientName: string;
+  patientAge?: string;
+  mainComplaint?: string;
+  createdAt?: string;
+  behavioralProfile: {
+    primaryType: 'Influente' | 'Dominante' | 'Estável' | 'Analítico';
+    secondaryType?: 'Influente' | 'Dominante' | 'Estável' | 'Analítico';
+    description: string;
+    characteristics: string[];
+  };
+  spinDiagnosis: {
+    situacao: string;
+    problema: string;
+    implicacao: string;
+    necessidade: string;
+  };
+  emotionalTriggers: {
+    motivacoes: Array<{ text: string; color: string }>;
+    medos: Array<{ text: string; color: string }>;
+    palavrasGatilho: Array<{ text: string; color: string }>;
+  };
+  closingStrategy: {
+    ancoramentoValor: string;
+    ofertaPrincipal: string;
+    garantia: string;
+    urgencia: string;
+  };
+  salesScripts: Array<{
+    titulo: string;
+    conteudo: string;
+  }>;
+  conversationGuide: {
+    passo1_conexao: string;
+    passo2_diagnostico: string;
+    passo3_solucao: string;
+    passo4_fechamento: string;
+  };
+}
 
 interface BriefingSPINResultProps {
   result: BriefingSPINResult;

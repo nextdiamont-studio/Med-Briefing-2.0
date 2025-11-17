@@ -4,6 +4,7 @@ import {
   Settings,
   Sparkles,
   X,
+  Brain,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useEffect, useState } from 'react'
@@ -12,6 +13,7 @@ import { supabase } from '../lib/supabase'
 // Navegação focada em Estética Médica
 const clinicNavigation = [
   { name: 'Gravações', href: '/gravacoes', icon: Mic },
+  { name: 'Análises', href: '/analises', icon: Brain },
 ]
 
 interface SidebarProps {
