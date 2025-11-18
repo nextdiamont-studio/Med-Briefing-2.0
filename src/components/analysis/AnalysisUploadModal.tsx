@@ -1,11 +1,14 @@
 // Analysis Upload Modal - UI Only (No backend logic)
 
 import { useState } from 'react';
-import { X, Upload, FileText, Users, TrendingDown, TrendingUp, Brain } from 'lucide-react';
+import { X, Upload, FileText, Users, TrendingDown, TrendingUp, Brain, Loader2, AlertCircle } from 'lucide-react';
+import { BriefingSpin } from '../../lib/types';
+import { generateBriefingSpin } from '../../lib/briefing-spin-service';
 
 interface AnalysisUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onBriefingGenerated?: (briefing: BriefingSpin) => void;
 }
 
 type AnalysisType = 'performance' | 'briefing';
@@ -13,7 +16,7 @@ type SourceType = 'upload' | 'manual';
 type Outcome = 'Venda Realizada' | 'Venda Perdida';
 type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
 
-export function AnalysisUploadModal({ isOpen, onClose }: AnalysisUploadModalProps) {
+export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated }: AnalysisUploadModalProps) {
   const [step, setStep] = useState<UploadStep>('type');
   const [analysisType, setAnalysisType] = useState<AnalysisType | null>(null);
   const [sourceType, setSourceType] = useState<SourceType | null>(null);
@@ -28,6 +31,10 @@ export function AnalysisUploadModal({ isOpen, onClose }: AnalysisUploadModalProp
   // Briefing fields
   const [patientAge, setPatientAge] = useState('');
 
+  // Loading and error states
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   if (!isOpen) return null;
 
   const resetModal = () => {
@@ -40,11 +47,15 @@ export function AnalysisUploadModal({ isOpen, onClose }: AnalysisUploadModalProp
     setTranscript('');
     setUploadedFile(null);
     setPatientAge('');
+    setIsGenerating(false);
+    setError(null);
   };
 
   const handleClose = () => {
-    resetModal();
-    onClose();
+    if (!isGenerating) {
+      resetModal();
+      onClose();
+    }
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,10 +82,39 @@ export function AnalysisUploadModal({ isOpen, onClose }: AnalysisUploadModalProp
     }
   };
 
-  const handleSubmit = () => {
-    // Placeholder - implementar lógica real depois
-    alert('Funcionalidade em desenvolvimento. Dados serão processados aqui.');
-    handleClose();
+  const handleSubmit = async () => {
+    setError(null);
+
+    // Se for Briefing SPIN, gerar usando Gemini
+    if (analysisType === 'briefing') {
+      setIsGenerating(true);
+
+      try {
+        const briefing = await generateBriefingSpin({
+          patientName,
+          patientAge: patientAge ? parseInt(patientAge) : undefined,
+          patientConcern: transcript || 'Informações do paciente',
+          additionalInfo: undefined,
+        });
+
+        // Chamar callback com o briefing gerado
+        if (onBriefingGenerated) {
+          onBriefingGenerated(briefing);
+        }
+
+        resetModal();
+        onClose();
+      } catch (err) {
+        console.error('Erro ao gerar briefing:', err);
+        setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar briefing');
+      } finally {
+        setIsGenerating(false);
+      }
+    } else {
+      // Performance analysis - ainda não implementado
+      alert('Análise de Performance em desenvolvimento. Dados serão processados aqui.');
+      handleClose();
+    }
   };
 
   const canProceed = () => {
@@ -106,6 +146,27 @@ export function AnalysisUploadModal({ isOpen, onClose }: AnalysisUploadModalProp
 
         {/* Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+          {/* Error Display */}
+          {error && (
+            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-sm font-medium text-red-800 dark:text-red-200">
+                  Erro ao gerar análise
+                </p>
+                <p className="text-sm text-red-600 dark:text-red-300 mt-1">
+                  {error}
+                </p>
+              </div>
+              <button
+                onClick={() => setError(null)}
+                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           {/* Step 1: Type Selection */}
           {step === 'type' && (
             <div className="space-y-4">
@@ -363,10 +424,14 @@ export function AnalysisUploadModal({ isOpen, onClose }: AnalysisUploadModalProp
 
           <button
             onClick={step === 'performance-details' || step === 'briefing-details' ? handleSubmit : handleNext}
-            disabled={!canProceed()}
-            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={!canProceed() || isGenerating}
+            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
-            {step === 'performance-details' || step === 'briefing-details' ? 'Gerar Análise' : 'Próximo'}
+            {isGenerating && <Loader2 className="w-4 h-4 animate-spin" />}
+            {isGenerating
+              ? 'Gerando...'
+              : (step === 'performance-details' || step === 'briefing-details' ? 'Gerar Análise' : 'Próximo')
+            }
           </button>
         </div>
       </div>

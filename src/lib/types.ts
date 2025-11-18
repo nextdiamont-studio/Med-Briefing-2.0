@@ -252,3 +252,163 @@ export interface Recording {
   created_at: string
   updated_at: string
 }
+
+// Briefing SPIN (Pré-Consulta) Types
+export interface BriefingSpin {
+  perfilComportamental: {
+    perfilPrimario: 'Dominante' | 'Influente' | 'Estável' | 'Analítico'
+    perfilHibrido?: string
+    descricaoCompleta: string
+    sinaisIdentificados: {
+      linguagem: string[]
+      comportamentos: string[]
+    }
+  }
+  diagnosticoSpin: {
+    situacaoAtual: {
+      paciente: string
+      idade: number | null
+      queixaPrincipal: string
+      sentimentoPrincipal: string
+      percepcaoImpacto: string
+      areaImpacto: string
+    }
+    problemasIdentificados: {
+      queixaSuperficial: string
+      impactoEmocionalProfundo: string
+      areaAfetada: string
+      crencaLimitante: string
+      preconceitoInterno: string
+      diminuicaoConfianca: string
+      localImpacto: string
+    }
+    implicacaoEmocional: {
+      consequenciaEmocional: string
+      insegurancaGerada: string
+      hesitacaoExposicao: string
+      limitacaoAmbicoes: string
+      ondeImpacta: string
+      impactoIdentidade: string
+      comprometimentoAparencia: string
+      afetaPercepcaoValor: string
+    }
+    necessidadeSolucao: {
+      solucaoBuscada: string
+      correcaoEsteticaDesejada: string
+      restauracaoAutoconfianca: string
+      reforcoImagemProfissional: string
+      sentirPoderosoSeguro: string
+      ondeQuerImpactar: string
+      aparenciaPeleDesejada: string
+      reflexoForcaInterior: string
+    }
+  }
+  gatilhosEmocionais: {
+    motivacoesProfundas: string
+    medosDoresEmocionais: string
+    palavrasGatilho: string[]
+  }
+  estrategiaFechamento: {
+    scriptAncoragemValor: {
+      precoCompleto: string
+      condicaoEspecial: string
+      abatimentoConsulta: string
+      precoFinal: string
+      perguntaFechamento: string
+    }
+    variacoesResposta: {
+      sePerguntarParcelamento: string
+      sePedirMaisParcelas: string
+      seDisserCaro: string
+      seQuiserProtocoloCompleto: string
+    }
+  }
+  argumentosVenda: {
+    individualizacao: string
+    posicionamentoResultado: string
+    educacaoTratamento: string
+    antesDepois: string
+    comparacao: string
+    apresentacaoProtocolo: string
+  }
+  guiaConversa: {
+    passo1BoasVindas: {
+      duracao: string
+      preparacaoPreConsulta: string[]
+      scriptRecepcao: string
+      opcoesConexao: {
+        opcaoA_familia: string
+        opcaoB_instagram: string
+        opcaoC_pacienteFechado: string
+      }
+      transicaoMapeamento: string
+    }
+    passo2Aprofundamento: {
+      duracao: string
+      pergunta1_dores: {
+        postura: string[]
+        script: string
+        anotar: string[]
+      }
+      pergunta2_desejos: {
+        postura: string[]
+        script: string
+        anotar: string[]
+      }
+      pergunta3_consciencia: {
+        postura: string[]
+        script: string
+        opcoesResposta: {
+          opcaoA_jaPesquisou: string
+          opcaoB_naoSabeNada: string
+          opcaoC_viuInstagram: string
+        }
+        anotar: string[]
+      }
+      pergunta4_historico: {
+        script: string
+        opcoesResposta: {
+          opcaoA_sim: string
+          opcaoB_nao: string
+        }
+        anotar: string[]
+      }
+      pergunta5_receios: {
+        script: string
+        anotar: string[]
+      }
+    }
+    passo3SolucaoPersonalizada: {
+      duracao: string
+      subPassos: string[]
+      importante: string[]
+    }
+    passo4Fechamento: {
+      duracao: string
+      checklist: string[]
+    }
+  }
+  estrategiaReativacao: {
+    quandoUsar: string[]
+    scriptWhatsapp: {
+      passo1: string
+      passo2: string
+      passo3: string
+      passo4: string
+      passo5: string
+    }
+    variacoesResposta: {
+      seAceita: string
+      seHesitaDinheiro: string
+      seHesitaTempo: string
+    }
+  }
+  checklistFinal: {
+    antesConsulta: string[]
+    duranteConexao: string[]
+    duranteMapeamento: string[]
+    duranteDirecionamento: string[]
+    duranteFechamento: string[]
+    posConsulta: string[]
+  }
+}
