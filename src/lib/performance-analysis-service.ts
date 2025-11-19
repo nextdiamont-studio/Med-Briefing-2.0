@@ -644,9 +644,11 @@ FIM DA BIBLIOTECA DE SCRIPTS
    ✅ Com múltiplas trocas Profissional:/Paciente:
    ✅ Adaptados ao contexto real da consulta
 
-5. **Tamanho mínimo:**
-   - Etapas CRÍTICAS (1, 3, 4, 12, 14): 200+ palavras
-   - Outras etapas: 100+ palavras
+5. **Tamanho dos scripts (IMPORTANTE PARA EVITAR TRUNCAMENTO):**
+   - Etapas CRÍTICAS (1, 3, 4, 12, 14): 150-250 palavras (máximo 250)
+   - Outras etapas: 80-120 palavras (máximo 120)
+   - Seja CONCISO mas COMPLETO
+   - Priorize QUALIDADE sobre QUANTIDADE
 
 **DIRETRIZES GERAIS:**
 
@@ -713,15 +715,16 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
   ]
 }
 
-**IMPORTANTE:**
-- DEVE retornar JSON puro, sem texto adicional
-- DEVE incluir TODAS as 15 etapas no array "stages"
+**IMPORTANTE - REGRAS DE FORMATAÇÃO JSON:**
+- DEVE retornar JSON puro válido, sem texto adicional, sem markdown
+- DEVE incluir TODAS as etapas no array "stages" (15 para Venda Perdida, 16 para Venda Realizada)
 - TODAS as propriedades são obrigatórias
-- Strings vazias são permitidas se não houver conteúdo relevante
 - NUNCA use aspas duplas dentro de strings JSON - use aspas simples ou remova
-- Evite caracteres especiais que possam quebrar o JSON
+- Evite caracteres especiais que possam quebrar o JSON (\n, \t, \r)
 - Se precisar incluir diálogo, use aspas simples ou travessões
 - NÃO use quebras de linha dentro das strings - use espaços
+- PRIORIZE CONCISÃO: Mantenha respostas focadas e diretas para evitar truncamento
+- O JSON DEVE estar completo e bem formatado - NUNCA envie JSON truncado ou incompleto
 
 ---
 
@@ -735,6 +738,97 @@ interface AnalyzePerformanceRequest {
   outcome: 'Venda Realizada' | 'Venda Perdida';
   transcript: string;
   ticketValue?: string;
+}
+
+// Função auxiliar para verificar se o JSON está completo
+function isJSONComplete(text: string): boolean {
+  let braceCount = 0;
+  let bracketCount = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+
+    if (char === '\\') {
+      escaped = true;
+      continue;
+    }
+
+    if (char === '"' && !escaped) {
+      inString = !inString;
+      continue;
+    }
+
+    if (!inString) {
+      if (char === '{') braceCount++;
+      if (char === '}') braceCount--;
+      if (char === '[') bracketCount++;
+      if (char === ']') bracketCount--;
+    }
+  }
+
+  return braceCount === 0 && bracketCount === 0;
+}
+
+// Função auxiliar para tentar completar um JSON truncado
+function tryCompleteJSON(text: string): string {
+  // Contar abertura e fechamento de estruturas
+  let braceCount = 0;
+  let bracketCount = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+
+    if (char === '\\') {
+      escaped = true;
+      continue;
+    }
+
+    if (char === '"' && !escaped) {
+      inString = !inString;
+      continue;
+    }
+
+    if (!inString) {
+      if (char === '{') braceCount++;
+      if (char === '}') braceCount--;
+      if (char === '[') bracketCount++;
+      if (char === ']') bracketCount--;
+    }
+  }
+
+  // Se há uma string aberta, fechar
+  let completed = text;
+  if (inString) {
+    completed += '"';
+  }
+
+  // Fechar arrays abertos
+  while (bracketCount > 0) {
+    completed += ']';
+    bracketCount--;
+  }
+
+  // Fechar objetos abertos
+  while (braceCount > 0) {
+    completed += '}';
+    braceCount--;
+  }
+
+  return completed;
 }
 
 export async function analyzePerformance({
@@ -760,7 +854,7 @@ export async function analyzePerformance({
     temperature: 0.7,
     topP: 0.95,
     topK: 40,
-    maxOutputTokens: 32768, // Aumentado para comportar análises maiores
+    maxOutputTokens: 65536, // Aumentado significativamente para evitar truncamento
     responseMimeType: 'application/json',
   };
 
@@ -801,6 +895,21 @@ export async function analyzePerformance({
         cleanedText = jsonMatch[0];
       }
 
+      console.log('🔍 Verificando se JSON está completo...');
+
+      // Verificar se JSON está completo
+      const isComplete = isJSONComplete(cleanedText);
+      if (!isComplete) {
+        console.warn('⚠️ JSON parece estar truncado! Tentando completar automaticamente...');
+        console.warn('📄 Últimos 200 caracteres:', cleanedText.substring(Math.max(0, cleanedText.length - 200)));
+
+        // Tentar completar o JSON
+        cleanedText = tryCompleteJSON(cleanedText);
+        console.log('🔧 JSON completado automaticamente. Novos últimos 100 caracteres:', cleanedText.substring(Math.max(0, cleanedText.length - 100)));
+      } else {
+        console.log('✅ JSON está completo!');
+      }
+
       console.log('🔍 Tentando parse do JSON...');
 
       // Tentativa 1: Parse direto
@@ -823,17 +932,27 @@ export async function analyzePerformance({
           analysis = JSON.parse(fixedText);
           console.log('✅ Parse bem-sucedido após correções automáticas!');
         } catch (secondError) {
-          // Se ainda falhar, mostrar contexto do erro
-          const errorMatch = String(secondError).match(/position (\d+)/);
-          if (errorMatch) {
-            const position = parseInt(errorMatch[1]);
-            const start = Math.max(0, position - 200);
-            const end = Math.min(cleanedText.length, position + 200);
-            console.error('❌ Contexto do erro (200 caracteres antes e depois):');
-            console.error(cleanedText.substring(start, end));
-            console.error(' '.repeat(Math.min(200, position - start)) + '^--- ERRO AQUI');
+          // Tentativa 3: Se ainda falhar por truncamento, tentar completar novamente
+          console.log('⚠️ Segunda tentativa falhou, tentando completar JSON truncado...');
+
+          const completedText = tryCompleteJSON(fixedText);
+          try {
+            analysis = JSON.parse(completedText);
+            console.log('✅ Parse bem-sucedido após completar JSON truncado!');
+            console.warn('⚠️ ATENÇÃO: JSON estava truncado e foi completado automaticamente. Algumas informações podem estar faltando.');
+          } catch (thirdError) {
+            // Se ainda falhar, mostrar contexto do erro
+            const errorMatch = String(thirdError).match(/position (\d+)/);
+            if (errorMatch) {
+              const position = parseInt(errorMatch[1]);
+              const start = Math.max(0, position - 200);
+              const end = Math.min(completedText.length, position + 200);
+              console.error('❌ Contexto do erro (200 caracteres antes e depois):');
+              console.error(completedText.substring(start, end));
+              console.error(' '.repeat(Math.min(200, position - start)) + '^--- ERRO AQUI');
+            }
+            throw thirdError;
           }
-          throw secondError;
         }
       }
     } catch (parseError) {
@@ -885,6 +1004,46 @@ export async function analyzePerformance({
     const expectedStages = outcome === 'Venda Realizada' ? 16 : 15;
     if (analysis.stages.length !== expectedStages) {
       console.warn(`⚠️ Número de etapas incorreto: ${analysis.stages.length} (esperado: ${expectedStages} para ${outcome})`);
+
+      // Se temos menos etapas que o esperado, preencher as faltantes com dados vazios
+      if (analysis.stages.length < expectedStages) {
+        console.warn(`🔧 Completando ${expectedStages - analysis.stages.length} etapas faltantes...`);
+
+        const stageNames = [
+          'CONEXÃO GENUÍNA (10 MINUTOS)',
+          'TRANSIÇÃO ESTRATÉGICA PARA CONSULTA',
+          'INVESTIGAÇÃO DE DORES EMOCIONAIS',
+          'EXPLORAÇÃO DE DESEJOS E SONHOS',
+          'AVALIAÇÃO DO NÍVEL DE CONSCIÊNCIA',
+          'MAPEAMENTO DE EXPERIÊNCIAS ANTERIORES E OBJEÇÕES',
+          'INDIVIDUALIZAÇÃO VS PADRONIZAÇÃO',
+          'POSICIONAMENTO DE AUTORIDADE E RESULTADO',
+          'EDUCAÇÃO TRATAMENTO VS PROCEDIMENTO',
+          'APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO',
+          'COMPROVAÇÃO COM CASOS E RESULTADOS',
+          'ANCORAGEM DE VALOR E QUEBRA DE OBJEÇÕES PRÉ-PREÇO',
+          'TÉCNICA DE CONDIÇÃO ESPECIAL + ABATIMENTO',
+          'PERGUNTAS DE FECHAMENTO E SILÊNCIO ESTRATÉGICO',
+          'FECHAMENTO E PRÓXIMOS PASSOS',
+          'VALIDAÇÃO PÓS-VENDA',
+        ];
+
+        for (let i = analysis.stages.length; i < expectedStages; i++) {
+          analysis.stages.push({
+            stageNumber: i + 1,
+            stageName: stageNames[i] || `Etapa ${i + 1}`,
+            score: 0,
+            maxScore: 10,
+            whatWentRight: [],
+            improvementOpportunities: ['Análise incompleta devido a truncamento de resposta. Por favor, tente novamente.'],
+            scriptCorrection: {
+              whatWasSaid: 'Dados não disponíveis',
+              whatShouldHaveBeenSaid: 'Análise incompleta. Por favor, tente gerar a análise novamente.',
+            },
+            crucialDifference: 'Análise incompleta',
+          });
+        }
+      }
     }
 
     // Validar estrutura de cada stage
