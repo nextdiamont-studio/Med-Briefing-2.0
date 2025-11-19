@@ -1046,6 +1046,112 @@ export async function analyzePerformance({
       }
     }
 
+    // VALIDAÇÃO ESPECÍFICA DA ETAPA 16 para Venda Realizada
+    if (outcome === 'Venda Realizada') {
+      const stage16 = analysis.stages.find(s => s.stageNumber === 16);
+
+      if (!stage16) {
+        console.warn('⚠️ Etapa 16 (VALIDAÇÃO PÓS-VENDA) ausente para Venda Realizada! Adicionando...');
+        analysis.stages.push({
+          stageNumber: 16,
+          stageName: 'VALIDAÇÃO PÓS-VENDA',
+          score: 5,
+          maxScore: 10,
+          whatWentRight: [
+            'A venda foi concretizada com sucesso',
+            'Houve fechamento do negócio'
+          ],
+          improvementOpportunities: [
+            'Reforçar a excelente decisão da paciente com entusiasmo genuíno e energia positiva',
+            'Fornecer orientações claras de pré e pós-procedimento (guia impresso ou digital)',
+            'Criar entusiasmo para a jornada de transformação que está começando',
+            'Agendar imediatamente a primeira etapa do protocolo (data, hora e procedimento específico)',
+            'Mencionar relacionamento de longo prazo e disponibilidade para dúvidas',
+            'Após confirmar satisfação, solicitar indicações de forma natural'
+          ],
+          scriptCorrection: {
+            whatWasSaid: 'A transcrição não capturou adequadamente a validação pós-venda ou ela foi muito breve.',
+            whatShouldHaveBeenSaid: `Profissional: [MUDA ENERGIA COMPLETAMENTE - fica MUITO empolgado(a), sorri amplamente]
+
+Que MARAVILHA, ${patientName}! Eu estou MUITO feliz! Você fez uma EXCELENTE decisão! Pode ter CERTEZA ABSOLUTA de que você vai AMAR os resultados.
+
+[mantém energia ALTA, entusiasmo genuíno]
+
+Em alguns meses, você vai olhar no espelho e não vai acreditar na transformação. Você vai se sentir LINDA, JOVEM, CONFIANTE, RADIANTE! Mal posso esperar pra começarmos essa jornada juntas!
+
+[pega agenda imediatamente]
+
+Deixa eu ver aqui... Perfeito! Então está confirmado para a semana que vem. Vou te enviar um guia completo com todas as orientações de preparo no WhatsApp ainda hoje, tá bom?
+
+Qualquer dúvida que surgir até lá, me chama. Estou à disposição. Combinado?
+
+[acompanha até a porta com energia positiva e reforça a decisão]
+
+ELEMENTOS ESSENCIAIS: Entusiasmo GENUÍNO, reforço da excelente decisão, visualização do resultado futuro, agendamento IMEDIATO, orientações claras, disponibilidade para dúvidas, energia POSITIVA até o final.`,
+          },
+          crucialDifference: 'Reforçar a decisão da paciente com entusiasmo genuíno e detalhes da transformação (usando as palavras dela) ajuda a solidificar a compra e minimizar o risco de arrependimento, fundamental para uma venda de baixa qualidade. A entrega de um guia completo e a oferta de suporte via WhatsApp demonstram profissionalismo e cuidado, aumentando a segurança da paciente e o potencial de satisfação a longo prazo.'
+        });
+      } else if (stage16.stageName !== 'VALIDAÇÃO PÓS-VENDA') {
+        // Corrigir o nome se estiver errado
+        console.warn('⚠️ Etapa 16 encontrada mas com nome incorreto. Corrigindo...');
+        stage16.stageName = 'VALIDAÇÃO PÓS-VENDA';
+      }
+
+      // Validar se a Etapa 16 tem conteúdo mínimo
+      const stage16Final = analysis.stages.find(s => s.stageNumber === 16);
+      if (stage16Final) {
+        if (!stage16Final.whatWentRight || stage16Final.whatWentRight.length === 0) {
+          console.warn('⚠️ Etapa 16 sem "whatWentRight". Adicionando conteúdo padrão...');
+          stage16Final.whatWentRight = [
+            'A venda foi concretizada com sucesso',
+            'Houve fechamento do negócio'
+          ];
+        }
+
+        if (!stage16Final.improvementOpportunities || stage16Final.improvementOpportunities.length < 3) {
+          console.warn('⚠️ Etapa 16 com poucas oportunidades de melhoria. Complementando...');
+          stage16Final.improvementOpportunities = [
+            'Reforçar a excelente decisão da paciente com entusiasmo genuíno e energia positiva',
+            'Fornecer orientações claras de pré e pós-procedimento (guia impresso ou digital)',
+            'Criar entusiasmo para a jornada de transformação que está começando',
+            'Agendar imediatamente a primeira etapa do protocolo (data, hora e procedimento específico)',
+            'Mencionar relacionamento de longo prazo e disponibilidade para dúvidas'
+          ];
+        }
+
+        if (!stage16Final.scriptCorrection || !stage16Final.scriptCorrection.whatShouldHaveBeenSaid || stage16Final.scriptCorrection.whatShouldHaveBeenSaid.length < 100) {
+          console.warn('⚠️ Etapa 16 com script incompleto. Complementando...');
+          stage16Final.scriptCorrection = {
+            whatWasSaid: stage16Final.scriptCorrection?.whatWasSaid || 'A transcrição não capturou adequadamente a validação pós-venda.',
+            whatShouldHaveBeenSaid: `Profissional: [MUDA ENERGIA COMPLETAMENTE - fica MUITO empolgado(a), sorri amplamente]
+
+Que MARAVILHA, ${patientName}! Eu estou MUITO feliz! Você fez uma EXCELENTE decisão! Pode ter CERTEZA ABSOLUTA de que você vai AMAR os resultados.
+
+[mantém energia ALTA, entusiasmo genuíno]
+
+Em alguns meses, você vai olhar no espelho e não vai acreditar na transformação. Você vai se sentir LINDA, JOVEM, CONFIANTE, RADIANTE! Mal posso esperar pra começarmos essa jornada juntas!
+
+[pega agenda imediatamente]
+
+Deixa eu ver aqui... Perfeito! Então está confirmado para a semana que vem. Vou te enviar um guia completo com todas as orientações de preparo no WhatsApp ainda hoje, tá bom?
+
+Qualquer dúvida que surgir até lá, me chama. Estou à disposição. Combinado?
+
+[acompanha até a porta com energia positiva e reforça a decisão]
+
+ELEMENTOS ESSENCIAIS: Entusiasmo GENUÍNO, reforço da excelente decisão, visualização do resultado futuro, agendamento IMEDIATO, orientações claras, disponibilidade para dúvidas, energia POSITIVA até o final.`
+          };
+        }
+
+        if (!stage16Final.crucialDifference || stage16Final.crucialDifference.length < 10) {
+          console.warn('⚠️ Etapa 16 sem diferença crucial adequada. Adicionando...');
+          stage16Final.crucialDifference = 'Reforçar a decisão da paciente com entusiasmo genuíno e detalhes da transformação ajuda a solidificar a compra e minimizar o risco de arrependimento, fundamental para uma venda de alta qualidade.';
+        }
+
+        console.log('✅ Validação específica da Etapa 16 concluída!');
+      }
+    }
+
     // Validar estrutura de cada stage
     analysis.stages.forEach((stage, index) => {
       if (!stage.stageName || typeof stage.score !== 'number') {
