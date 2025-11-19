@@ -22,6 +22,12 @@ import { TranscriptionModal } from '../components/TranscriptionModal';
 import { transcribeAudio, type TranscriptionProgress } from '../lib/transcription-service';
 import { AnalysisTypeModal, type AnalysisTypeOption } from '../components/analysis/AnalysisTypeModal';
 import { OutcomeModal, type OutcomeType } from '../components/analysis/OutcomeModal';
+import { analyzePerformance } from '../lib/performance-analysis-service';
+import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
+import { generateBriefingSpin } from '../lib/briefing-spin-service';
+import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
+import type { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
+import type { BriefingSpin } from '../lib/types';
 
 export default function RecordingsPage() {
   const { user } = useAuth();
@@ -39,6 +45,11 @@ export default function RecordingsPage() {
   const [showAnalysisTypeModal, setShowAnalysisTypeModal] = useState(false);
   const [showOutcomeModal, setShowOutcomeModal] = useState(false);
   const [currentRecordingForAnalysis, setCurrentRecordingForAnalysis] = useState<Recording | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [performanceAnalysisResult, setPerformanceAnalysisResult] = useState<PerformanceLostSaleAnalysis | null>(null);
+  const [performanceAnalysisOutcome, setPerformanceAnalysisOutcome] = useState<'Venda Realizada' | 'Venda Perdida' | null>(null);
+  const [performanceAnalysisPatientName, setPerformanceAnalysisPatientName] = useState<string>('');
+  const [briefingAnalysisResult, setBriefingAnalysisResult] = useState<BriefingSpin | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -154,20 +165,55 @@ export default function RecordingsPage() {
     handleProcessAnalysis('performance', outcome);
   };
 
-  const handleProcessAnalysis = (type: AnalysisTypeOption, outcome: OutcomeType | null) => {
-    // UI Only - No business logic
-    console.log('Process analysis:', {
-      recording: currentRecordingForAnalysis?.name,
-      type,
-      outcome,
-      transcription: currentRecordingForAnalysis?.transcription_text
-    });
+  const handleProcessAnalysis = async (type: AnalysisTypeOption, outcome: OutcomeType | null) => {
+    if (!currentRecordingForAnalysis || !currentRecordingForAnalysis.transcription_text) {
+      alert('❌ Erro: Transcrição não disponível para análise');
+      setCurrentRecordingForAnalysis(null);
+      return;
+    }
 
-    // Show success message (UI only)
-    alert(`✨ Análise ${type === 'briefing' ? 'Briefing SPIN' : 'Performance de Vendas'} iniciada!\n\n${outcome ? `Resultado: ${outcome === 'won' ? 'Venda Realizada' : 'Venda Perdida'}` : ''}`);
+    setIsAnalyzing(true);
 
-    // Reset state
-    setCurrentRecordingForAnalysis(null);
+    try {
+      if (type === 'briefing') {
+        // Briefing SPIN Analysis
+        console.log('🔄 Iniciando análise Briefing SPIN...');
+
+        const result = await generateBriefingSpin({
+          patientName: currentRecordingForAnalysis.name || 'Paciente',
+          patientConcern: currentRecordingForAnalysis.transcription_text,
+          additionalInfo: `Gravação de ${new Date(currentRecordingForAnalysis.created_at).toLocaleDateString('pt-BR')}`
+        });
+
+        setBriefingAnalysisResult(result);
+        console.log('✅ Análise Briefing SPIN concluída');
+
+      } else if (type === 'performance' && outcome) {
+        // Performance Analysis
+        const outcomeText = outcome === 'won' ? 'Venda Realizada' : 'Venda Perdida';
+        console.log(`🔄 Iniciando análise Performance: ${outcomeText}...`);
+
+        const patientName = currentRecordingForAnalysis.name || 'Paciente';
+        const result = await analyzePerformance({
+          patientName,
+          outcome: outcomeText,
+          transcript: currentRecordingForAnalysis.transcription_text,
+          ticketValue: undefined // Could be added to UI in the future
+        });
+
+        setPerformanceAnalysisResult(result);
+        setPerformanceAnalysisOutcome(outcomeText);
+        setPerformanceAnalysisPatientName(patientName);
+        console.log(`✅ Análise Performance (${outcomeText}) concluída`);
+      }
+
+    } catch (error: any) {
+      console.error('❌ Erro na análise:', error);
+      alert(`❌ Erro ao processar análise: ${error.message || 'Erro desconhecido'}`);
+    } finally {
+      setIsAnalyzing(false);
+      setCurrentRecordingForAnalysis(null);
+    }
   };
 
   const handleDelete = async (recording: Recording) => {
@@ -500,6 +546,43 @@ export default function RecordingsPage() {
             setCurrentRecordingForAnalysis(null);
           }}
           onSelect={handleOutcomeSelect}
+        />
+      )}
+
+      {/* Loading Modal - During Analysis */}
+      {isAnalyzing && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+            <Loader2 className="w-16 h-16 text-primary-600 animate-spin mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-neutral-900 mb-2">
+              Processando Análise...
+            </h2>
+            <p className="text-neutral-600">
+              A IA está analisando a consulta. Isso pode levar alguns momentos.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Performance Analysis Result Modal */}
+      {performanceAnalysisResult && performanceAnalysisOutcome && (
+        <PerformanceLostSaleViewer
+          analysis={performanceAnalysisResult}
+          patientName={performanceAnalysisPatientName}
+          outcome={performanceAnalysisOutcome}
+          onClose={() => {
+            setPerformanceAnalysisResult(null);
+            setPerformanceAnalysisOutcome(null);
+            setPerformanceAnalysisPatientName('');
+          }}
+        />
+      )}
+
+      {/* Briefing SPIN Result Modal */}
+      {briefingAnalysisResult && (
+        <BriefingSpinViewer
+          briefing={briefingAnalysisResult}
+          onClose={() => setBriefingAnalysisResult(null)}
         />
       )}
 
