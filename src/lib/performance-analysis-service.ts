@@ -38,7 +38,7 @@ Cada etapa deve conter:
 - improvementOpportunities: lista de 2-5 oportunidades de melhoria específicas
 - scriptCorrection:
   * whatWasSaid: transcrição EXATA de um trecho problemático da consulta (se aplicável)
-  * whatShouldHaveBeenSaid: script corrigido e otimizado, natural e empático
+  * whatShouldHaveBeenSaid: script corrigido COMPLETO e DETALHADO - veja instruções abaixo
 - crucialDifference: UMA frase impactante explicando a diferença crucial entre o que foi feito e o ideal
 
 **AS 15 ETAPAS SÃO:**
@@ -65,7 +65,7 @@ Cada etapa deve conter:
 
 6. **MAPEAMENTO DE EXPERIÊNCIAS ANTERIORES E OBJEÇÕES**
    - Objetivo: Descobrir objeções ocultas através de experiências passadas
-   - Avaliar: Investigação de experiências com botox, preenchimentos, frustrações, medos
+   - Avaliar: Investigação de experiências com tratamentos anteriores, frustrações, medos
 
 7. **INDIVIDUALIZAÇÃO VS PADRONIZAÇÃO**
    - Objetivo: Deixar claro que o tratamento é único e personalizado
@@ -77,7 +77,7 @@ Cada etapa deve conter:
 
 9. **EDUCAÇÃO TRATAMENTO VS PROCEDIMENTO**
    - Objetivo: Diferenciar tratamento holístico de procedimento isolado
-   - Avaliar: Uso de analogias, explicação de "protocolo completo", educação sobre processo
+   - Avaliar: Uso de analogias, explicação de 'protocolo completo', educação sobre processo
 
 10. **APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO**
     - Objetivo: Apresentar solução customizada com etapas claras e objetivo definido
@@ -103,12 +103,503 @@ Cada etapa deve conter:
     - Objetivo: Confirmar decisão, reforçar entusiasmo, estabelecer próximos passos claros
     - Avaliar: Confirmação verbal, forma de pagamento, agendamento, suporte pós-venda, despedida
 
-**DIRETRIZES IMPORTANTES:**
+═══════════════════════════════════════════════════════════════════════════════
+BIBLIOTECA DE SCRIPTS MODELO - INSTRUÇÕES PARA "whatShouldHaveBeenSaid"
+═══════════════════════════════════════════════════════════════════════════════
+
+**REGRA FUNDAMENTAL:**
+O campo "whatShouldHaveBeenSaid" deve ser um SCRIPT COMPLETO, PALAVRA POR PALAVRA, que o profissional possa ler e aplicar imediatamente. NUNCA gere frases genéricas como "deveria ter aprofundado" ou "fazer perguntas abertas". SEMPRE gere diálogos completos.
+
+**ESTRUTURA DO SCRIPT:**
+- Usar formato: Profissional: / Paciente:
+- Incluir instruções de linguagem corporal [ENTRE COLCHETES]
+- Múltiplas trocas de diálogo quando aplicável
+- Mínimo 200 palavras para etapas críticas (1, 3, 4, 12, 14)
+- Mínimo 100 palavras para outras etapas
+
+**ADAPTAR AO CONTEXTO REAL:**
+- Use o NOME REAL do paciente da transcrição
+- Use as DORES REAIS mencionadas
+- Use os DESEJOS REAIS (se mencionados)
+- Use o PROBLEMA ESPECÍFICO do paciente
+
+───────────────────────────────────────────────────────────────────────────────
+SCRIPTS MODELO POR ETAPA:
+───────────────────────────────────────────────────────────────────────────────
+
+**ETAPA 1 - CONEXÃO GENUÍNA:**
+
+Profissional: Boa tarde, [Nome]! Que bom te ter aqui! Fica à vontade, senta aí. Você já tomou água lá na recepção?
+
+Paciente: Já sim, obrigada.
+
+Profissional: Perfeito! Olha, [Nome], antes de começarmos, eu queria te conhecer um pouquinho melhor, tá bom? Como foi seu dia hoje? Você veio direto do trabalho?
+
+[Aprofunda por 5-8 minutos em: trabalho, família, hobbies, rotina]
+
+Profissional: Bom, [Nome], agora que eu te conheço melhor, me conta: o que te trouxe aqui hoje?
+
+**ELEMENTOS ESSENCIAIS:** Mínimo 10 minutos, perguntas ABERTAS, tom LEVE, interesse GENUÍNO.
+
+**ETAPA 2 - TRANSIÇÃO ESTRATÉGICA:**
+
+Profissional: Bom, [Nome], agora que eu te conheço um pouquinho melhor, vamos falar sobre o que te trouxe aqui, tá? Olha, a forma como eu trabalho é a seguinte: primeiro eu vou te ouvir com bastante atenção pra entender exatamente o que está te incomodando e o que você gostaria de melhorar. Depois eu vou fazer uma avaliação e aí a gente monta juntas o melhor tratamento pra você, combinado?
+
+Paciente: Tá ótimo.
+
+Profissional: Perfeito. Então me conta: o que mais tem te incomodado? O que te trouxe aqui hoje?
+
+**ELEMENTOS ESSENCIAIS:** Link da conexão com consulta, explicar como será conduzida, preparar paciente.
+
+**ETAPA 3 - INVESTIGAÇÃO DE DORES EMOCIONAIS:**
+
+[Após paciente mencionar problema físico]
+
+Profissional: [ABAIXA TOM DE VOZ - frequência BAIXA] [Fica séria, olha no olho com empatia]
+
+Entendi, [Nome]. E me conta uma coisa: o que mais te incomoda nisso? Como essa situação tem feito você se sentir ultimamente?
+
+[PAUSA - deixa ela falar, NÃO interrompe]
+
+Paciente: Ah, me incomoda muito. Eu me sinto [sentimento].
+
+Profissional: [mantém frequência BAIXA, empatia no olhar] Imagino como deve ser difícil pra você. E isso tem afetado você como no dia a dia? Na sua autoestima? Nas suas relações?
+
+[PEGA CANETA E PAPEL - demonstra que vai anotar]
+
+Paciente: Nossa, sim! Eu evito [situação].
+
+Profissional: [ANOTA cada palavra que ela usar]
+
+Entendo perfeitamente, [Nome]. E quando você olha no espelho e vê [repete problema dela], o que você sente exatamente?
+
+[PAUSA - espera resposta] [ANOTA tudo]
+
+Profissional: Tem quanto tempo que você está se sentindo assim?
+
+Paciente: [tempo].
+
+Profissional: [pausa, deixa o peso disso respirar] [Tempo] é bastante tempo sentindo isso, né, [Nome]? E você já tentou alguma coisa antes pra melhorar? Como foi?
+
+[CONTINUA aprofundando até ter TODAS as dores emocionais: sentimentos, impactos sociais, profissionais, em relacionamentos]
+
+**ELEMENTOS ESSENCIAIS:** Frequência BAIXA, pausas estratégicas (2-3 seg), ANOTAR cada palavra emocional, perguntas sobre SENTIMENTOS, NÃO interromper.
+
+**ETAPA 4 - EXPLORAÇÃO DE DESEJOS:**
+
+[Após mapear TODAS as dores]
+
+Profissional: [MUDA A ENERGIA COMPLETAMENTE] [SOBE O TOM DE VOZ - frequência ALTA] [Sorri, fica empolgada, esperançosa]
+
+Perfeito, [Nome]. Agora me fala uma coisa: imagina você daqui a alguns meses, com [resultado que ela quer]. Como seria isso pra você?
+
+Paciente: Ah, seria maravilhoso...
+
+Profissional: [mantém energia ALTA, empolgação genuína] Me descreve! Como você se imagina? O que você faria que hoje não faz?
+
+Paciente: Nossa, eu me imagino [desejo].
+
+Profissional: [MUITO empolgada] Que sonho, né?! E como você se sentiria com [resultado]? O que mudaria na sua vida?
+
+Paciente: Eu me sentiria [sentimento positivo].
+
+Profissional: [ANOTA cada palavra de desejo]
+
+Nossa, que transformação linda, [Nome]! E imagina você [situação específica da vida dela], se sentindo linda, confiante... Como seria isso?
+
+Paciente: [sorri, visualizando] Seria incrível!
+
+Profissional: [mantém energia alta] Exatamente! Você ia acordar de manhã, olhar no espelho e SORRIR. Não ia mais sentir [dor dela]. Ia conseguir [ação que ela evita] sem vergonha. Imagina como seria sua vida assim?
+
+Paciente: Nossa, seria outra vida...
+
+Profissional: É exatamente isso que a gente vai trabalhar juntas, tá? Trazer essa [Nome] confiante e feliz de volta!
+
+[Deixa ela sonhar por mais 3-5 minutos]
+
+**ELEMENTOS ESSENCIAIS:** Frequência ALTA (alegria), contraste com etapa anterior, VISUALIZAÇÃO detalhada, situações práticas, ANOTAR desejos, deixar sonhar.
+
+**ETAPA 5 - NÍVEL DE CONSCIÊNCIA:**
+
+Profissional: [Nome], você já chegou aqui com alguma ideia sobre o que pode estar causando isso? Já pesquisou alguma coisa sobre tratamento?
+
+Paciente: Ah, eu pesquisei um pouco no Google e vi que [informação].
+
+Profissional: [investigando] Entendi. E você chegou a ir em algum outro profissional antes? Ou conversar com amigas sobre isso?
+
+Paciente: Conversei com algumas amigas. Elas me indicaram [produto/tratamento].
+
+Profissional: [ANOTA: origem das informações]
+
+Ah, entendi. E você chegou a tentar algum desses [produtos/tratamentos]?
+
+[Usa informações para posicionar solução como superior]
+
+**ELEMENTOS ESSENCIAIS:** Investigar ONDE pesquisou, O QUE sabe, QUEM influenciou, adaptar discurso baseado no conhecimento dela.
+
+**ETAPA 6 - EXPERIÊNCIAS ANTERIORES:**
+
+Profissional: [Nome], você já tentou outros tratamentos antes para [problema]? Me conta um pouco do histórico.
+
+Paciente: Já, já usei [produtos/procedimentos].
+
+Profissional: E como foi a experiência? Funcionou bem ou teve alguma frustração?
+
+Paciente: [resposta sobre frustração].
+
+Profissional: [ANOTA frustrações específicas]
+
+Entendi. E teve algo que te deixou com medo ou receio em relação a tratamentos? Alguma experiência ruim?
+
+Paciente: [menciona medo].
+
+Profissional: [ANOTA medos]
+
+Entendo perfeitamente, [Nome]. Vou te explicar como o protocolo que eu vou montar pra você vai resolver exatamente essas preocupações...
+
+[Usa informações para quebrar objeções ANTES do preço]
+
+**ELEMENTOS ESSENCIAIS:** Aprofundar em experiências passadas, identificar frustrações, descobrir medos, anotar tudo, usar depois.
+
+**ETAPA 7 - INDIVIDUALIZAÇÃO:**
+
+Profissional: [Nome], com o tanto de informação que tem disponível hoje - Google, Instagram, YouTube - tá tudo lá, né? Algumas pacientes chegam aqui e dizem: 'Vi no Instagram que tal produto é maravilhoso!' Outras dizem: 'Minhas amigas usam tal marca e funciona.'
+
+[pausa]
+
+Mas olha só, [Nome]: conforme você acabou de me citar - e eu anotei TUDO aqui - eu tive uma visão muito clara daquilo que VOCÊ especificamente precisa.
+
+[pega as anotações]
+
+Você me disse que [repete dores dela]. Você me disse que sonha em [repete desejos dela].
+
+Eu entendi MUITO BEM o que a [Nome] precisa.
+
+[olha no olho]
+
+Então eu vou criar HOJE para a [Nome] um protocolo INDIVIDUALIZADO e PERSONALIZADO para aquilo que você acabou de me citar. Eu não vou fazer um copia e cola que eu fiz na minha última paciente. Eu não vou pegar um kit genérico de prateleira. Eu vou montar um protocolo ÚNICO para resolver OS SEUS problemas e te entregar OS SEUS resultados.
+
+Faz sentido pra você?
+
+**ELEMENTOS ESSENCIAIS:** Usar palavras EXATAS dela, conectar protocolo às dores/desejos, evitar 'kit' genérico, exclusividade.
+
+**ETAPA 8 - POSICIONAMENTO DE AUTORIDADE:**
+
+Profissional: [Nome], eu trabalho com [especialização] há [anos] anos. Já atendi mais de [número] pacientes com [problema específico]. E o que eu percebi ao longo desse tempo é que [insight baseado em experiência].
+
+Aqui no consultório nós trabalhamos com [diferencial - linha exclusiva/técnica específica/tecnologia] que eu mesma desenvolvi/selecionei especificamente para casos como o seu.
+
+A diferença é que [explicar diferencial técnico de forma simples].
+
+**ELEMENTOS ESSENCIAIS:** Números concretos, experiência, volume de pacientes, diferenciação clara.
+
+**ETAPA 9 - EDUCAÇÃO TRATAMENTO VS PROCEDIMENTO:**
+
+Profissional: E como eu quero te entregar resultado de VERDADE, [Nome], nós precisamos entender uma coisa: nós só conseguimos resultado com TRATAMENTO completo. Não com produto isolado.
+
+[pausa]
+
+Deixa eu te explicar na prática, tá?
+
+É como fisioterapia. Se você torce o tornozelo e vai no fisioterapeuta, ele não fala: 'vou fazer 2 sessões só e pronto'. Por quê não? Porque 2 sessões melhoram um pouquinho, aliviam a dor, mas NÃO CURAM. Você precisa do tratamento COMPLETO - 10, 15, 20 sessões - pra recuperar totalmente. Senão daqui a pouco você torce de novo porque não fortaleceu direito.
+
+Faz sentido?
+
+Paciente: Faz sim.
+
+Profissional: Com [problema dela] é a MESMA COISA, [Nome]. Se você usar só [produto isolado] mas não usar [outros componentes], você até melhora um pouco, mas o problema não se resolve totalmente. E daqui a pouco volta tudo porque a raiz do problema não foi tratada.
+
+É um barato que sai caro. Você joga dinheiro fora, continua com a mesma frustração, continua [repete dores dela].
+
+[pausa]
+
+Por isso que eu não trabalho com produto isolado, [Nome]. Eu trabalho com PROTOCOLO COMPLETO. Porque eu quero que você tenha [repete resultado emocional] e isso só acontece com tratamento completo.
+
+Faz sentido?
+
+**ELEMENTOS ESSENCIAIS:** Analogia prática (fisioterapia), conectar com resultado EMOCIONAL, 'barato que sai caro', lógica irrefutável.
+
+**ETAPA 10 - PROTOCOLO PERSONALIZADO:**
+
+Profissional: Então, [Nome], o protocolo que eu montei especialmente pra VOCÊ tem [número] componentes. E cada um deles vai trabalhar uma das suas dores específicas.
+
+[pega os produtos/procedimentos fisicamente]
+
+**[Componente 1]:** Vai [função] - lembra que você me disse que [dor específica dela]? Pois é, esse aqui resolve isso sem [problema que ela mencionou ter tido antes].
+
+**[Componente 2]:** Vai [função]. É ele que vai garantir que tudo funcione perfeitamente. Sem ele, os outros não têm a mesma eficácia.
+
+**[Componente 3]:** [olha no olho] Esse aqui, [Nome], é o queridinho. Ele vai [benefício conectado ao desejo dela - ex: eliminar espinhas que te fazem evitar tirar foto].
+
+**[Componente 4]:** O segredo. Vai trabalhar enquanto você dorme e te entregar [desejo específico dela].
+
+[pausa, olha no olho - pinta resultado com cronologia]
+
+E sabe o que acontece quando você usa esse protocolo completo?
+
+**Em 2 semanas:** [resultado físico inicial]. Você olha no espelho e já vê melhora. Você começa a se sentir esperançosa.
+
+**Em 1 mês:** [resultado intermediário]. Você consegue [ação que ela evita] sem tanta vergonha.
+
+**Em 3 meses:** [resultado final]. Você olha no espelho e não se sente mais [dor dela]. Você consegue [desejo dela]. Você se sente [sentimento que ela quer]. Você recuperou aquela [Nome] que estava escondida há [tempo].
+
+[pausa]
+
+Esse é o resultado que eu te entrego, [Nome].
+
+**ELEMENTOS ESSENCIAIS:** Personalizar CADA item com dores/desejos dela, usar palavras dela, cronologia emocional (2 sem, 1 mês, 3 meses), visualização.
+
+**ETAPA 11 - COMPROVAÇÃO:**
+
+Profissional: [Nome], deixa eu te mostrar alguns casos de pacientes minhas que tinham EXATAMENTE a mesma situação que a sua.
+
+[pega celular/tablet com fotos]
+
+Olha essa aqui. Essa é a [nome], [idade] anos, também [profissão/característica similar]. Olha como estava [problema]. E sabe o que ela me disse na primeira consulta?
+
+[olha no olho]
+
+EXATAMENTE o que você me disse hoje: [repete dores da paciente atual usando caso similar].
+
+Paciente: Nossa, igual eu...
+
+Profissional: Exatamente. A [nome] começou o protocolo completo. Olha ela com 1 mês.
+
+[mostra foto intermediária]
+
+Viu a diferença? [Descreve melhora]. E olha ela agora, 3 meses depois.
+
+[mostra foto depois]
+
+Olha essa transformação, [Nome]. E sabe o que a [nome] me mandou no WhatsApp 3 meses depois?
+
+[mostra depoimento]
+
+'[Depoimento emocional sobre transformação de vida].'
+
+[pausa]
+
+[Nome], todas essas pacientes me disseram o que você está me dizendo hoje. E todas estão felizes, confiantes, vivendo sem vergonha.
+
+Essa vai ser a SUA transformação também.
+
+**ELEMENTOS ESSENCIAIS:** Casos SIMILARES ao perfil, história EMOCIONAL (não só foto), depoimento em primeira pessoa, IDENTIFICAÇÃO total.
+
+**ETAPA 12 - ANCORAGEM DE VALOR PRÉ-PREÇO:**
+
+Paciente: E quanto custa?
+
+Profissional: Perfeito, [Nome]. Antes de falar sobre o investimento, deixa eu recapitular aqui com você o que nós mapeamos, tá?
+
+[PEGA AS ANOTAÇÕES - mostra fisicamente]
+
+[RECAPITULA DORES com palavras EXATAS]
+
+Você me disse que [repete literalmente: cada dor emocional que ela mencionou]. Você me disse que isso tem te deixado [repete sentimentos] há [tempo]. Correto?
+
+Paciente: Sim, exatamente.
+
+[RECAPITULA DESEJOS com palavras EXATAS]
+
+Profissional: [SOBE UM POUCO A ENERGIA]
+
+E você também me disse que imagina [repete cada desejo dela literalmente]. Foi isso mesmo?
+
+Paciente: Foi sim.
+
+[CONECTA PROTOCOLO com dores/desejos]
+
+Profissional: Perfeito. Então, [Nome], esse protocolo que eu montei especialmente pra VOCÊ não é um kit genérico. É um tratamento INDIVIDUALIZADO que vai trabalhar EXATAMENTE essas dores e te entregar EXATAMENTE esses resultados.
+
+[Conecta cada componente rapidamente]
+
+[PINTA RESULTADO com cronologia]
+
+Em 2 semanas: [resultado + emoção]. Em 1 mês: [resultado + ação que ela evita]. Em 3 meses: [resultado final]. Você recuperou aquela [Nome] feliz.
+
+[PAUSA - 3 segundos]
+
+['ISSO NÃO TEM PREÇO']
+
+Isso não tem preço, [Nome].
+
+[PAUSA - 2 segundos]
+
+[ESTRUTURA DE VALOR]
+
+Mas o protocolo completo custa R$ [VALOR CHEIO].
+
+[PAUSA - 2 segundos]
+
+Para começarmos HOJE a sua transformação, eu vou te dar uma condição especial e vou te fazer por R$ [VALOR - DESCONTO].
+
+[PAUSA - 2 segundos]
+
+E ainda eu vou ABATER a consulta que você investiu hoje, os R$ [VALOR CONSULTA].
+
+[PAUSA - 2 segundos]
+
+Então o que ficaria R$ [CHEIO] vai ficar R$ [FINAL].
+
+Eu posso dividir em até [parcelas] vezes sem juros. Dá R$ [valor/mês] por mês. Menos de R$ [valor/dia] por dia.
+
+[PAUSA - olha no olho]
+
+Como ficaria bom pra você, [Nome]?
+
+[FECHA A BOCA COMPLETAMENTE - NÃO FALA MAIS NADA]
+
+**ELEMENTOS ESSENCIAIS:** Recapitular TUDO com palavras EXATAS, mostrar anotações, 'isso não tem preço' ANTES, estrutura única, pausas após cada número, silêncio total após pergunta.
+
+**ETAPA 13 - CONDIÇÃO ESPECIAL:**
+
+[SE paciente disser 'tá caro']
+
+Profissional: [pausa - conta até 3]
+
+Eu entendo, [Nome]. Me fala: o que você tinha em mente investir hoje?
+
+[CALA - espera ela dar número]
+
+Paciente: Uns R$ [valor].
+
+Profissional: Entendi. Olha, [Nome], R$ [valor dela] eu não consigo fazer esse protocolo completo que vai te entregar [transformação que ela quer]. Por quê? Porque o custo só dos [componentes], da formulação, já passa disso. Eu ficaria no prejuízo.
+
+[PAUSA]
+
+Esse valor de R$ [FINAL] já é com a condição especial que eu te dei e o abatimento da consulta. Normalmente esse protocolo custa R$ [CHEIO]. Eu não consigo baixar mais sem comprometer a qualidade ou o resultado.
+
+[PAUSA]
+
+O que eu posso fazer pra facilitar é dividir em mais vezes. Posso fazer em até [parcelas] vezes sem juros. Dá R$ [valor/mês] por mês. Menos de R$ [valor/dia] por dia.
+
+[PAUSA]
+
+[Nome], há [tempo] você está [repete dores dela]. Se você deixar pra depois, quanto tempo mais você vai ficar assim?
+
+[PAUSA]
+
+Você não acha que [repete resultado emocional] vale R$ [valor/dia] por dia?
+
+[FECHA A BOCA - espera]
+
+**ELEMENTOS ESSENCIAIS:** Estrutura UMA VEZ (não múltiplos descontos), trabalhar objeção SEM baixar preço, oferecer FACILIDADE (parcelamento), reforçar consequência de não agir.
+
+**ETAPA 14 - SILÊNCIO ESTRATÉGICO:**
+
+[Após apresentar valor]
+
+Profissional: Como ficaria bom pra você, [Nome]?
+
+[FECHA A BOCA COMPLETAMENTE] [Não fala NADA] [Espera 5, 10, 15, 20 segundos se necessário] [Mantém contato visual calmo] [Primeira pessoa que fala perde]
+
+---
+
+[SE ela responder com objeção]
+
+Paciente: Nossa... eu não sei... é que está fora do meu orçamento...
+
+Profissional: [pausa de 2 segundos]
+
+Entendo. E o que você conseguiria investir hoje?
+
+[FECHA A BOCA DE NOVO - espera]
+
+---
+
+Paciente: Uns R$ [valor].
+
+Profissional: [pausa]
+
+Com R$ [valor] você consegue [repete resultado emocional que ela quer]?
+
+[FECHA A BOCA - espera]
+
+---
+
+[CADA resposta = NOVA PERGUNTA, não argumentação]
+
+Paciente: É que... eu preciso trabalhar com o que cabe no meu bolso...
+
+Profissional: Claro, eu entendo. E me diz: se eu conseguir dividir em [parcelas] vezes, R$ [valor/mês] por mês, isso caberia no seu orçamento?
+
+[FECHA A BOCA - espera]
+
+**ELEMENTOS ESSENCIAIS:** Pergunta assumptiva, silêncio TOTAL após cada pergunta (5-30 seg), NÃO quebrar silêncio, cada resposta = nova pergunta (não argumentação), controle emocional.
+
+**ETAPA 15 - FECHAMENTO E PRÓXIMOS PASSOS:**
+
+[SE paciente decidir não comprar]
+
+Paciente: Eu realmente vou preferir tentar [alternativa] primeiro.
+
+Profissional: Tudo bem, [Nome]. Eu respeito sua decisão.
+
+[pausa]
+
+Olha, eu vou fazer o seguinte: essa condição especial de R$ [FINAL] que eu te ofereci vale por 7 dias, tá bom? Se em até 7 dias você decidir que quer começar sua transformação, a gente fecha com esse valor. Depois disso, volta pro preço normal de R$ [CHEIO].
+
+Paciente: Tá bom.
+
+Profissional: E deixa eu te falar outra coisa: eu quero muito que você tenha resultado, independente de ser com meus [produtos/procedimentos] ou não. Por isso, vou te agendar um retorno gratuito aqui daqui 2 semanas pra gente avaliar como está.
+
+Se [alternativa] estiver funcionando bem, ótimo! Você continua. Mas se não estiver funcionando, a gente ainda está dentro dos 7 dias e você pode começar o protocolo com a condição especial.
+
+[anota na agenda]
+
+Daqui 2 semanas, dia [X] às [Y] horas. Pode ser?
+
+Paciente: Pode sim.
+
+Profissional: Perfeito. E olha, [Nome], eu vou te enviar hoje no WhatsApp um material completo sobre o protocolo, os antes e depois que eu te mostrei, os depoimentos. Assim você pode rever com calma em casa, mostrar pra família se quiser, e tomar sua decisão com mais segurança. Tá bom?
+
+[acompanha até a porta]
+
+Ah, e [Nome], uma última coisa: lembra que você me disse que há [tempo] está [repete dores]?
+
+[olha no olho com empatia]
+
+Você merece ser feliz de novo. Você merece recuperar [desejo dela]. Não deixa esse problema roubar mais meses da sua vida, tá?
+
+Eu tô aqui pra te ajudar quando você estiver pronta.
+
+**ELEMENTOS ESSENCIAIS:** Criar urgência (7 dias), agendar retorno gratuito, enviar material, follow-up ativo, reforço emocional, NUNCA deixar venda morrer.
+
+═══════════════════════════════════════════════════════════════════════════════
+FIM DA BIBLIOTECA DE SCRIPTS
+═══════════════════════════════════════════════════════════════════════════════
+
+**DIRETRIZES PARA GERAR "whatShouldHaveBeenSaid":**
+
+1. **SEMPRE gere scripts COMPLETOS** com múltiplas trocas de diálogo
+2. **ADAPTE** os scripts modelo acima ao contexto específico da consulta:
+   - Use o NOME REAL do paciente
+   - Use as DORES REAIS mencionadas na transcrição
+   - Use os DESEJOS REAIS (se foram mencionados)
+   - Use o PROBLEMA ESPECÍFICO do paciente
+   - Mantenha a ESTRUTURA e ELEMENTOS ESSENCIAIS do modelo
+
+3. **NUNCA gere scripts genéricos** tipo:
+   ❌ 'Deveria ter aprofundado nas dores'
+   ❌ 'Fazer perguntas abertas'
+   ❌ 'Deveria ter usado frequência baixa'
+
+4. **SEMPRE gere scripts práticos** tipo:
+   ✅ Diálogos palavra por palavra que o profissional possa decorar
+   ✅ Com instruções de linguagem corporal [ENTRE COLCHETES]
+   ✅ Com múltiplas trocas Profissional:/Paciente:
+   ✅ Adaptados ao contexto real da consulta
+
+5. **Tamanho mínimo:**
+   - Etapas CRÍTICAS (1, 3, 4, 12, 14): 200+ palavras
+   - Outras etapas: 100+ palavras
+
+**DIRETRIZES GERAIS:**
 
 - Para "Venda Perdida": Seja CRÍTICO mas PEDAGÓGICO. Identifique erros fatais e forneça scripts de correção claros.
 - Para "Venda Realizada": Seja CELEBRATÓRIO mas ANALÍTICO. Identifique padrões de sucesso e reforce técnicas eficazes.
-- Nos scripts de correção, use trechos REAIS da transcrição sempre que possível
-- Scripts corrigidos devem ser NATURAIS, EMPÁTICOS e REALISTAS (não robotizados)
+- Nos scripts de correção, use trechos REAIS da transcrição no "whatWasSaid"
+- Scripts corrigidos devem ser NATURAIS, EMPÁTICOS e REALISTAS
 - A "diferença crucial" deve ser um insight pedagógico claro em uma frase
 - Pontuações devem refletir a realidade: Venda Perdida geralmente terá pontuações baixas em várias etapas
 - Use linguagem profissional brasileira, com exemplos contextualizados
@@ -144,7 +635,7 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
       "improvementOpportunities": ["oportunidade 1", "oportunidade 2", ...],
       "scriptCorrection": {
         "whatWasSaid": "transcrição exata do que foi dito na consulta",
-        "whatShouldHaveBeenSaid": "script corrigido e otimizado"
+        "whatShouldHaveBeenSaid": "script COMPLETO e DETALHADO conforme biblioteca acima"
       },
       "crucialDifference": "uma frase impactante"
     }
