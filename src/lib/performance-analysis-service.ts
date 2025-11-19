@@ -8,6 +8,22 @@ const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de con
 - Resultado: {{outcome}}
 - Transcrição completa da consulta anexada abaixo
 
+**IMPORTANTE - ADAPTAR ANÁLISE BASEADO NO OUTCOME:**
+
+## SE outcome = "Venda Perdida":
+- Tom: CRÍTICO mas PEDAGÓGICO
+- Foco: Identificar os 20% de erros que causaram 80% da perda
+- Scripts: "O que FOI dito" (erro) vs "O que DEVERIA ter sido dito" (correção)
+- Etapas: 15 (sem validação pós-venda)
+- fatalErrors: Lista de erros críticos que comprometeram a venda
+
+## SE outcome = "Venda Realizada":
+- Tom: CELEBRATÓRIO mas ANALÍTICO
+- Foco: Identificar padrões de sucesso + oportunidades de melhoria para otimização futura
+- Scripts: "O que FOI BEM" (acerto com transcrição) + "Como pode ser AINDA MELHOR" (otimização)
+- Etapas: 16 (ADICIONA Etapa 16: Validação Pós-Venda)
+- fatalErrors: Renomear mentalmente para "Pontos de Atenção" (áreas que ainda precisam trabalho)
+
 **TAREFA:**
 Analise esta consulta em detalhes e retorne um JSON estruturado com:
 
@@ -25,12 +41,14 @@ Analise esta consulta em detalhes e retorne um JSON estruturado com:
 
 3. **Observações Críticas:**
    - essentialControlPoints: Lista de pontos essenciais que DEVEM ser seguidos (checklist)
-   - fatalErrors: Lista de erros críticos que comprometeram a venda
+   - fatalErrors: Lista de erros críticos (Venda Perdida) OU pontos de atenção (Venda Realizada)
 
-4. **15 Etapas de Análise Detalhada:**
+4. **Análise Detalhada por Etapas:**
+   - VENDA PERDIDA: 15 etapas
+   - VENDA REALIZADA: 16 etapas (adiciona Etapa 16: Validação Pós-Venda)
 
 Cada etapa deve conter:
-- stageNumber: número da etapa (1-15)
+- stageNumber: número da etapa (1-15 para Venda Perdida, 1-16 para Venda Realizada)
 - stageName: nome da etapa
 - score: pontuação de 0 a 10 baseada na performance
 - maxScore: sempre 10
@@ -103,9 +121,23 @@ Cada etapa deve conter:
     - Objetivo: Confirmar decisão, reforçar entusiasmo, estabelecer próximos passos claros
     - Avaliar: Confirmação verbal, forma de pagamento, agendamento, suporte pós-venda, despedida
 
+16. **VALIDAÇÃO PÓS-VENDA** (APENAS PARA VENDA REALIZADA)
+    - Objetivo: Reforçar a excelente decisão da paciente, criar entusiasmo e confiança
+    - Avaliar: Reforço emocional da decisão com entusiasmo genuíno, orientações claras de pré/pós-procedimento (guia impresso/digital), criação de entusiasmo para a jornada, agendamento imediato da primeira etapa, menção a relacionamento de longo prazo, solicitação de indicação (apenas se feita após satisfação confirmada)
+
 ═══════════════════════════════════════════════════════════════════════════════
 BIBLIOTECA DE SCRIPTS MODELO - INSTRUÇÕES PARA "whatShouldHaveBeenSaid"
 ═══════════════════════════════════════════════════════════════════════════════
+
+**IMPORTANTE - ADAPTAR SCRIPTS BASEADO NO OUTCOME:**
+
+## PARA VENDA PERDIDA:
+- whatWasSaid: Transcrição do ERRO cometido
+- whatShouldHaveBeenSaid: Script CORRETO detalhado
+
+## PARA VENDA REALIZADA:
+- whatWasSaid: Transcrição do que foi dito BEM (acerto)
+- whatShouldHaveBeenSaid: Como pode ser AINDA MELHOR (otimização, não correção de erro)
 
 **REGRA FUNDAMENTAL:**
 O campo "whatShouldHaveBeenSaid" deve ser um SCRIPT COMPLETO, PALAVRA POR PALAVRA, que o profissional possa ler e aplicar imediatamente. NUNCA gere frases genéricas como "deveria ter aprofundado" ou "fazer perguntas abertas". SEMPRE gere diálogos completos.
@@ -565,6 +597,28 @@ Eu tô aqui pra te ajudar quando você estiver pronta.
 
 **ELEMENTOS ESSENCIAIS:** Criar urgência (7 dias), agendar retorno gratuito, enviar material, follow-up ativo, reforço emocional, NUNCA deixar venda morrer.
 
+**ETAPA 16 - VALIDAÇÃO PÓS-VENDA (APENAS PARA VENDA REALIZADA):**
+
+[APÓS paciente fechar/decidir comprar]
+
+Profissional: [MUDA ENERGIA COMPLETAMENTE - fica MUITO empolgado(a), sorri amplamente]
+
+Que MARAVILHA, [Nome do Paciente]! Eu estou MUITO feliz! Você fez uma EXCELENTE decisão! Pode ter CERTEZA ABSOLUTA de que você vai AMAR os resultados.
+
+[mantém energia ALTA, entusiasmo genuíno]
+
+Em alguns meses, você vai olhar no espelho e não vai acreditar na transformação. Você vai se sentir LINDA, JOVEM, CONFIANTE, RADIANTE, com a energia que você tanto busca! Mal posso esperar pra começarmos essa jornada juntas!
+
+[pega agenda imediatamente]
+
+Deva eu ver aqui... [agenda data e hora] Perfeito! Então está confirmado: dia [X] da semana que vem, [DIA DA SEMANA], às [HORA]. Protocolo Completo de [NOME DO PROTOCOLO]. [Passa orientações de pré-procedimento - guia impresso ou por WhatsApp]
+
+Qualquer dúvida que surgir até lá, me chama no WhatsApp. Estou à disposição. Combinado?
+
+[acompanha até a porta com energia positiva e reforça a decisão]
+
+**ELEMENTOS ESSENCIAIS:** Entusiasmo GENUÍNO (não forçado), reforço da excelente decisão, visualização do resultado futuro, agendamento IMEDIATO da primeira etapa, orientações claras de pré/pós-procedimento, disponibilidade para dúvidas, energia POSITIVA até o final.
+
 ═══════════════════════════════════════════════════════════════════════════════
 FIM DA BIBLIOTECA DE SCRIPTS
 ═══════════════════════════════════════════════════════════════════════════════
@@ -596,12 +650,26 @@ FIM DA BIBLIOTECA DE SCRIPTS
 
 **DIRETRIZES GERAIS:**
 
-- Para "Venda Perdida": Seja CRÍTICO mas PEDAGÓGICO. Identifique erros fatais e forneça scripts de correção claros.
-- Para "Venda Realizada": Seja CELEBRATÓRIO mas ANALÍTICO. Identifique padrões de sucesso e reforce técnicas eficazes.
-- Nos scripts de correção, use trechos REAIS da transcrição no "whatWasSaid"
-- Scripts corrigidos devem ser NATURAIS, EMPÁTICOS e REALISTAS
+**PARA VENDA PERDIDA:**
+- Tom: CRÍTICO mas PEDAGÓGICO
+- Identifique erros fatais e forneça scripts de correção claros
+- whatWasSaid: Transcrição do ERRO
+- whatShouldHaveBeenSaid: Script CORRETO detalhado
+- Gere exatamente 15 etapas (sem Etapa 16)
+- Pontuações geralmente baixas refletindo os erros
+
+**PARA VENDA REALIZADA:**
+- Tom: CELEBRATÓRIO mas ANALÍTICO
+- Identifique padrões de sucesso e oportunidades de melhoria
+- whatWasSaid: Transcrição do que foi dito BEM (acerto)
+- whatShouldHaveBeenSaid: Como pode ser AINDA MELHOR (otimização, não correção)
+- Gere exatamente 16 etapas (INCLUINDO Etapa 16: Validação Pós-Venda)
+- Pontuações geralmente médias/altas (45-70%), refletindo que houve sucesso mas sempre há espaço para otimização
+
+**GERAL:**
+- Nos scripts, use trechos REAIS da transcrição no "whatWasSaid"
+- Scripts devem ser NATURAIS, EMPÁTICOS e REALISTAS
 - A "diferença crucial" deve ser um insight pedagógico claro em uma frase
-- Pontuações devem refletir a realidade: Venda Perdida geralmente terá pontuações baixas em várias etapas
 - Use linguagem profissional brasileira, com exemplos contextualizados
 
 **FORMATO DE SAÍDA:**
@@ -639,7 +707,9 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
       },
       "crucialDifference": "uma frase impactante"
     }
-    ...mais 14 stages (total de 15)
+    ...mais etapas:
+    - VENDA PERDIDA: mais 14 stages (total de 15)
+    - VENDA REALIZADA: mais 15 stages (total de 16, incluindo Etapa 16: Validação Pós-Venda)
   ]
 }
 
@@ -811,8 +881,10 @@ export async function analyzePerformance({
       throw new Error('Estrutura de resposta inválida: stages está vazio');
     }
 
-    if (analysis.stages.length !== 15) {
-      console.warn(`⚠️ Número de etapas incorreto: ${analysis.stages.length} (esperado: 15)`);
+    // Validar número de etapas baseado no outcome
+    const expectedStages = outcome === 'Venda Realizada' ? 16 : 15;
+    if (analysis.stages.length !== expectedStages) {
+      console.warn(`⚠️ Número de etapas incorreto: ${analysis.stages.length} (esperado: ${expectedStages} para ${outcome})`);
     }
 
     // Validar estrutura de cada stage
