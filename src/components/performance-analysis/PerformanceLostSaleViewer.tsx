@@ -1,0 +1,113 @@
+import { CheckCircle, ArrowLeft } from 'lucide-react';
+import { PerformanceLostSaleAnalysis } from './types';
+import { ExecutiveSummary } from './ExecutiveSummary';
+import { BehavioralAnalysis } from './BehavioralAnalysis';
+import { CriticalObservations } from './CriticalObservations';
+import { StageAnalysis } from './StageAnalysis';
+
+interface PerformanceLostSaleViewerProps {
+  analysis: PerformanceLostSaleAnalysis;
+  patientName: string;
+  outcome: 'Venda Realizada' | 'Venda Perdida';
+  onClose: () => void;
+}
+
+export function PerformanceLostSaleViewer({
+  analysis,
+  patientName,
+  outcome,
+  onClose,
+}: PerformanceLostSaleViewerProps) {
+  const totalScore = analysis.stages.reduce((sum, stage) => sum + stage.score, 0);
+  const maxTotalScore = analysis.stages.length * 10;
+  const averageScore = (totalScore / maxTotalScore) * 10;
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      {/* Header */}
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={onClose}
+              className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5" />
+              <span>Voltar</span>
+            </button>
+
+            <div className="text-center">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Análise de Performance - {outcome}
+              </h1>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                Paciente: {patientName}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <p className="text-xs text-gray-600 dark:text-gray-400 uppercase">
+                  Pontuação Geral
+                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {averageScore.toFixed(1)}/10
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Executive Summary */}
+        <ExecutiveSummary data={analysis.executiveSummary} />
+
+        {/* Grid: Behavioral Analysis + Critical Observations */}
+        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <BehavioralAnalysis data={analysis.behavioralAnalysis} />
+          <CriticalObservations data={analysis.criticalObservations} />
+        </div>
+
+        {/* Análise Completa das Etapas */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+              <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Análise Completa das Etapas
+              </h2>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                {analysis.stages.length} etapas avaliadas • Clique para expandir
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {analysis.stages.map((stage) => (
+              <StageAnalysis key={stage.stageNumber} data={stage} />
+            ))}
+          </div>
+        </div>
+
+        {/* Summary Footer */}
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
+          <div className="text-center">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+              Análise concluída com sucesso
+            </p>
+            <p className="text-lg font-semibold text-gray-900 dark:text-white">
+              Pontuação Total: {totalScore}/{maxTotalScore} pontos ({averageScore.toFixed(1)}/10)
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+              Use os insights acima para melhorar suas próximas consultas
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

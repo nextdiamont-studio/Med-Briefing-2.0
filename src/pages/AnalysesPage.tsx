@@ -4,18 +4,40 @@ import { useState } from 'react';
 import { Plus, FileText } from 'lucide-react';
 import { AnalysisUploadModal } from '../components/analysis/AnalysisUploadModal';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
+import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
 import { BriefingSpin } from '../lib/types';
+import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
+
+type ViewMode = 'list' | 'briefing' | 'performance';
 
 export function AnalysesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [currentBriefing, setCurrentBriefing] = useState<BriefingSpin | null>(null);
+  const [currentPerformanceAnalysis, setCurrentPerformanceAnalysis] = useState<{
+    analysis: PerformanceLostSaleAnalysis;
+    patientName: string;
+    outcome: 'Venda Realizada' | 'Venda Perdida';
+  } | null>(null);
 
   const handleBriefingGenerated = (briefing: BriefingSpin) => {
     setCurrentBriefing(briefing);
+    setViewMode('briefing');
+  };
+
+  const handlePerformanceAnalysisGenerated = (
+    analysis: PerformanceLostSaleAnalysis,
+    patientName: string,
+    outcome: 'Venda Realizada' | 'Venda Perdida'
+  ) => {
+    setCurrentPerformanceAnalysis({ analysis, patientName, outcome });
+    setViewMode('performance');
   };
 
   const handleBack = () => {
     setCurrentBriefing(null);
+    setCurrentPerformanceAnalysis(null);
+    setViewMode('list');
   };
 
   return (
@@ -24,11 +46,12 @@ export function AnalysesPage() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onBriefingGenerated={handleBriefingGenerated}
+        onPerformanceAnalysisGenerated={handlePerformanceAnalysisGenerated}
       />
 
       <div className="p-4 sm:p-6">
         {/* Show Briefing Viewer if briefing was generated */}
-        {currentBriefing ? (
+        {viewMode === 'briefing' && currentBriefing ? (
           <div>
             <button
               onClick={handleBack}
@@ -38,6 +61,13 @@ export function AnalysesPage() {
             </button>
             <BriefingSpinViewer briefing={currentBriefing} />
           </div>
+        ) : viewMode === 'performance' && currentPerformanceAnalysis ? (
+          <PerformanceLostSaleViewer
+            analysis={currentPerformanceAnalysis.analysis}
+            patientName={currentPerformanceAnalysis.patientName}
+            outcome={currentPerformanceAnalysis.outcome}
+            onClose={handleBack}
+          />
         ) : (
           <>
             {/* Header */}

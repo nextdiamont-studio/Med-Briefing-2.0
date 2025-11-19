@@ -4,11 +4,14 @@ import { useState } from 'react';
 import { X, Upload, FileText, Users, TrendingDown, TrendingUp, Brain, Loader2, AlertCircle } from 'lucide-react';
 import { BriefingSpin } from '../../lib/types';
 import { generateBriefingSpin } from '../../lib/briefing-spin-service';
+import { analyzePerformance } from '../../lib/performance-analysis-service';
+import { PerformanceLostSaleAnalysis } from '../performance-analysis/types';
 
 interface AnalysisUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onBriefingGenerated?: (briefing: BriefingSpin) => void;
+  onPerformanceAnalysisGenerated?: (analysis: PerformanceLostSaleAnalysis, patientName: string, outcome: 'Venda Realizada' | 'Venda Perdida') => void;
 }
 
 type AnalysisType = 'performance' | 'briefing';
@@ -16,7 +19,7 @@ type SourceType = 'upload' | 'manual';
 type Outcome = 'Venda Realizada' | 'Venda Perdida';
 type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
 
-export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated }: AnalysisUploadModalProps) {
+export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated }: AnalysisUploadModalProps) {
   const [step, setStep] = useState<UploadStep>('type');
   const [analysisType, setAnalysisType] = useState<AnalysisType | null>(null);
   const [sourceType, setSourceType] = useState<SourceType | null>(null);
@@ -110,10 +113,36 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated }: An
       } finally {
         setIsGenerating(false);
       }
-    } else {
-      // Performance analysis - ainda não implementado
-      alert('Análise de Performance em desenvolvimento. Dados serão processados aqui.');
-      handleClose();
+    } else if (analysisType === 'performance') {
+      // Performance analysis - Chamada local ao Gemini
+      setIsGenerating(true);
+
+      try {
+        if (!outcome) {
+          throw new Error('Outcome não selecionado');
+        }
+
+        // Chamar serviço local
+        const analysis = await analyzePerformance({
+          patientName,
+          outcome,
+          transcript,
+          ticketValue: ticketValue || undefined,
+        });
+
+        // Chamar callback com a análise gerada
+        if (onPerformanceAnalysisGenerated) {
+          onPerformanceAnalysisGenerated(analysis, patientName, outcome);
+        }
+
+        resetModal();
+        onClose();
+      } catch (err) {
+        console.error('Erro ao gerar análise de performance:', err);
+        setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar análise');
+      } finally {
+        setIsGenerating(false);
+      }
     }
   };
 
