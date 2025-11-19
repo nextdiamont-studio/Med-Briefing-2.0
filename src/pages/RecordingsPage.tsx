@@ -28,6 +28,8 @@ import { generateBriefingSpin } from '../lib/briefing-spin-service';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
 import type { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
 import type { BriefingSpin } from '../lib/types';
+import { savePerformanceAnalysis } from '../lib/dashboard-service';
+import { saveAnalysis, type AnalysisType } from '../lib/saved-analyses-service';
 
 export default function RecordingsPage() {
   const { user, profile } = useAuth();
@@ -46,6 +48,7 @@ export default function RecordingsPage() {
   const [showOutcomeModal, setShowOutcomeModal] = useState(false);
   const [currentRecordingForAnalysis, setCurrentRecordingForAnalysis] = useState<Recording | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisStep, setAnalysisStep] = useState<string>('');
   const [performanceAnalysisResult, setPerformanceAnalysisResult] = useState<PerformanceLostSaleAnalysis | null>(null);
   const [performanceAnalysisOutcome, setPerformanceAnalysisOutcome] = useState<'Venda Realizada' | 'Venda Perdida' | null>(null);
   const [performanceAnalysisPatientName, setPerformanceAnalysisPatientName] = useState<string>('');
@@ -168,13 +171,14 @@ export default function RecordingsPage() {
   };
 
   const handleProcessAnalysis = async (type: AnalysisTypeOption, outcome: OutcomeType | null) => {
-    if (!currentRecordingForAnalysis || !currentRecordingForAnalysis.transcription_text) {
+    if (!currentRecordingForAnalysis || !currentRecordingForAnalysis.transcription_text || !user) {
       alert('❌ Erro: Transcrição não disponível para análise');
       setCurrentRecordingForAnalysis(null);
       return;
     }
 
     setIsAnalyzing(true);
+    setAnalysisStep('Analisando consulta com IA...');
 
     try {
       if (type === 'briefing') {
@@ -187,9 +191,21 @@ export default function RecordingsPage() {
           additionalInfo: `Gravação de ${new Date(currentRecordingForAnalysis.created_at).toLocaleDateString('pt-BR')}`
         });
 
+        // Auto-save Briefing SPIN analysis
+        setAnalysisStep('Salvando análise...');
+        console.log('💾 Salvando análise Briefing SPIN automaticamente...');
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: currentRecordingForAnalysis.id,
+          patientName: currentRecordingForAnalysis.name || 'Paciente',
+          analysisType: 'briefing_spin',
+          analysisData: result,
+        });
+
         setBriefingAnalysisResult(result);
         setBriefingAnalysisRecordingId(currentRecordingForAnalysis.id);
-        console.log('✅ Análise Briefing SPIN concluída');
+        setAnalysisStep('Análise concluída e salva!');
+        console.log('✅ Análise Briefing SPIN concluída e salva');
 
       } else if (type === 'performance' && outcome) {
         // Performance Analysis
@@ -206,11 +222,39 @@ export default function RecordingsPage() {
           doctorName
         });
 
+        // Auto-save Performance analysis
+        setAnalysisStep('Salvando análise...');
+        console.log(`💾 Salvando análise Performance (${outcomeText}) automaticamente...`);
+
+        // Save to dashboard (for metrics)
+        await savePerformanceAnalysis(
+          user.id,
+          currentRecordingForAnalysis.id,
+          patientName,
+          outcomeText,
+          result
+        );
+
+        // Save to saved analyses (for viewing)
+        const analysisType: AnalysisType =
+          outcomeText === 'Venda Realizada'
+            ? 'performance_venda_realizada'
+            : 'performance_venda_perdida';
+
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: currentRecordingForAnalysis.id,
+          patientName,
+          analysisType,
+          analysisData: result,
+        });
+
         setPerformanceAnalysisResult(result);
         setPerformanceAnalysisOutcome(outcomeText);
         setPerformanceAnalysisPatientName(patientName);
         setPerformanceAnalysisRecordingId(currentRecordingForAnalysis.id);
-        console.log(`✅ Análise Performance (${outcomeText}) concluída`);
+        setAnalysisStep('Análise concluída e salva!');
+        console.log(`✅ Análise Performance (${outcomeText}) concluída e salva`);
       }
 
     } catch (error: any) {
@@ -218,6 +262,7 @@ export default function RecordingsPage() {
       alert(`❌ Erro ao processar análise: ${error.message || 'Erro desconhecido'}`);
     } finally {
       setIsAnalyzing(false);
+      setAnalysisStep('');
       setCurrentRecordingForAnalysis(null);
     }
   };
@@ -563,9 +608,21 @@ export default function RecordingsPage() {
             <h2 className="text-2xl font-bold text-neutral-900 mb-2">
               Processando Análise...
             </h2>
-            <p className="text-neutral-600">
+            <p className="text-neutral-600 mb-4">
               A IA está analisando a consulta. Isso pode levar alguns momentos.
             </p>
+            {analysisStep && (
+              <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm text-blue-700 font-medium flex items-center justify-center gap-2">
+                  {analysisStep.includes('salva') ? (
+                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                  ) : (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  )}
+                  {analysisStep}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -577,10 +634,12 @@ export default function RecordingsPage() {
           patientName={performanceAnalysisPatientName}
           outcome={performanceAnalysisOutcome}
           recordingId={performanceAnalysisRecordingId}
+          autoSaved={true}
           onClose={() => {
             setPerformanceAnalysisResult(null);
             setPerformanceAnalysisOutcome(null);
             setPerformanceAnalysisPatientName('');
+            setPerformanceAnalysisRecordingId(null);
           }}
         />
       )}
@@ -590,6 +649,7 @@ export default function RecordingsPage() {
         <BriefingSpinViewer
           briefing={briefingAnalysisResult}
           recordingId={briefingAnalysisRecordingId}
+          autoSaved={true}
           onClose={() => {
             setBriefingAnalysisResult(null);
             setBriefingAnalysisRecordingId(null);

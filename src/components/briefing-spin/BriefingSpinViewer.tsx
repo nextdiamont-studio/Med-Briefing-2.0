@@ -10,13 +10,14 @@ import { useAuth } from '../../hooks/useAuth';
 interface BriefingSpinViewerProps {
   briefing: BriefingSpin;
   recordingId?: string | null;
+  autoSaved?: boolean; // Flag to indicate if analysis was auto-saved from audio
   onClose?: () => void;
 }
 
-export function BriefingSpinViewer({ briefing, recordingId }: BriefingSpinViewerProps) {
+export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false }: BriefingSpinViewerProps) {
   const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaved, setIsSaved] = useState(autoSaved);
 
   const handlePrint = () => {
     window.print();
@@ -71,32 +72,39 @@ export function BriefingSpinViewer({ briefing, recordingId }: BriefingSpinViewer
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleSaveAnalysis}
-            disabled={isSaving || isSaved}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-              isSaved
-                ? 'bg-green-100 text-green-700 cursor-default'
-                : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
-            }`}
-          >
-            {isSaving ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Salvando...
-              </>
-            ) : isSaved ? (
-              <>
-                <Check className="w-4 h-4" />
-                Salvo
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                Salvar Análise
-              </>
-            )}
-          </button>
+          {autoSaved ? (
+            <div className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-lg">
+              <Check className="w-4 h-4" />
+              <span className="font-medium">Análise Salva Automaticamente</span>
+            </div>
+          ) : (
+            <button
+              onClick={handleSaveAnalysis}
+              disabled={isSaving || isSaved}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                isSaved
+                  ? 'bg-green-100 text-green-700 cursor-default'
+                  : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
+              }`}
+            >
+              {isSaving ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Salvando...
+                </>
+              ) : isSaved ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Salvo
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4" />
+                  Salvar Análise
+                </>
+              )}
+            </button>
+          )}
           <button
             onClick={handlePrint}
             className="flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
