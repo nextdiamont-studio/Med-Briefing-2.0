@@ -49,7 +49,9 @@ export default function RecordingsPage() {
   const [performanceAnalysisResult, setPerformanceAnalysisResult] = useState<PerformanceLostSaleAnalysis | null>(null);
   const [performanceAnalysisOutcome, setPerformanceAnalysisOutcome] = useState<'Venda Realizada' | 'Venda Perdida' | null>(null);
   const [performanceAnalysisPatientName, setPerformanceAnalysisPatientName] = useState<string>('');
+  const [performanceAnalysisRecordingId, setPerformanceAnalysisRecordingId] = useState<string | null>(null);
   const [briefingAnalysisResult, setBriefingAnalysisResult] = useState<BriefingSpin | null>(null);
+  const [briefingAnalysisRecordingId, setBriefingAnalysisRecordingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -186,6 +188,7 @@ export default function RecordingsPage() {
         });
 
         setBriefingAnalysisResult(result);
+        setBriefingAnalysisRecordingId(currentRecordingForAnalysis.id);
         console.log('✅ Análise Briefing SPIN concluída');
 
       } else if (type === 'performance' && outcome) {
@@ -206,6 +209,7 @@ export default function RecordingsPage() {
         setPerformanceAnalysisResult(result);
         setPerformanceAnalysisOutcome(outcomeText);
         setPerformanceAnalysisPatientName(patientName);
+        setPerformanceAnalysisRecordingId(currentRecordingForAnalysis.id);
         console.log(`✅ Análise Performance (${outcomeText}) concluída`);
       }
 
@@ -572,6 +576,7 @@ export default function RecordingsPage() {
           analysis={performanceAnalysisResult}
           patientName={performanceAnalysisPatientName}
           outcome={performanceAnalysisOutcome}
+          recordingId={performanceAnalysisRecordingId}
           onClose={() => {
             setPerformanceAnalysisResult(null);
             setPerformanceAnalysisOutcome(null);
@@ -584,7 +589,11 @@ export default function RecordingsPage() {
       {briefingAnalysisResult && (
         <BriefingSpinViewer
           briefing={briefingAnalysisResult}
-          onClose={() => setBriefingAnalysisResult(null)}
+          recordingId={briefingAnalysisRecordingId}
+          onClose={() => {
+            setBriefingAnalysisResult(null);
+            setBriefingAnalysisRecordingId(null);
+          }}
         />
       )}
 

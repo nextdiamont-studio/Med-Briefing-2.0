@@ -1,0 +1,181 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import {
+  TrendingUp,
+  FileText,
+  Target,
+  BarChart3,
+  Loader2,
+  Filter,
+} from 'lucide-react';
+import { getDashboardData } from '../lib/dashboard-service';
+import type { DashboardData, DashboardFilters } from '../lib/dashboard-types';
+import { KPICard } from '../components/dashboard/KPICard';
+import { ConversionPieChart } from '../components/dashboard/ConversionPieChart';
+import { TrendLineChart } from '../components/dashboard/TrendLineChart';
+import { StageRadarChart } from '../components/dashboard/StageRadarChart';
+import { DISCBarChart } from '../components/dashboard/DISCBarChart';
+import { TopErrorsList } from '../components/dashboard/TopErrorsList';
+import { CriticalStagesAlert } from '../components/dashboard/CriticalStagesAlert';
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [filters, setFilters] = useState<DashboardFilters>({
+    period: 'last30days',
+    outcome: 'all',
+    discProfile: 'all',
+  });
+
+  useEffect(() => {
+    if (user) {
+      loadDashboardData();
+    }
+  }, [user, filters]);
+
+  const loadDashboardData = async () => {
+    if (!user) return;
+
+    setIsLoading(true);
+    try {
+      const data = await getDashboardData(user.id, filters);
+      setDashboardData(data);
+    } catch (error) {
+      console.error('Erro ao carregar dados do dashboard:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 text-primary-600 animate-spin mx-auto mb-4" />
+          <p className="text-neutral-600">Carregando métricas...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <BarChart3 className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-neutral-900 mb-2">
+            Nenhum dado disponível
+          </h2>
+          <p className="text-neutral-600 mb-4">
+            Faça sua primeira análise de performance para ver métricas aqui.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const { kpis } = dashboardData;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-900">Dashboard de Performance</h1>
+          <p className="text-neutral-600 mt-1">
+            Métricas e insights das suas análises de consultas
+          </p>
+        </div>
+
+        {/* Filters */}
+        <div className="flex items-center gap-2">
+          <Filter className="w-5 h-5 text-neutral-500" />
+          <select
+            value={filters.period}
+            onChange={(e) =>
+              setFilters({ ...filters, period: e.target.value as DashboardFilters['period'] })
+            }
+            className="px-3 py-2 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+          >
+            <option value="last7days">Últimos 7 dias</option>
+            <option value="last30days">Últimos 30 dias</option>
+            <option value="last3months">Últimos 3 meses</option>
+            <option value="last6months">Últimos 6 meses</option>
+            <option value="thisYear">Este ano</option>
+          </select>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <KPICard
+          title="Taxa de Conversão"
+          value={`${kpis.conversionRate.toFixed(1)}%`}
+          subtitle={`${kpis.totalWins} vendas de ${kpis.totalAnalyses} consultas`}
+          trend={kpis.trendVsPreviousPeriod.conversionRate}
+          icon={<Target className="w-6 h-6" />}
+          iconColor="text-green-600"
+          iconBg="bg-green-100"
+        />
+        <KPICard
+          title="Total de Consultas"
+          value={kpis.totalAnalyses}
+          subtitle="Análises realizadas"
+          trend={kpis.trendVsPreviousPeriod.totalAnalyses}
+          icon={<FileText className="w-6 h-6" />}
+          iconColor="text-blue-600"
+          iconBg="bg-blue-100"
+        />
+        <KPICard
+          title="Score Médio Geral"
+          value={`${kpis.averageScore.toFixed(1)}/10`}
+          subtitle="Performance média"
+          trend={kpis.trendVsPreviousPeriod.averageScore}
+          icon={<BarChart3 className="w-6 h-6" />}
+          iconColor="text-purple-600"
+          iconBg="bg-purple-100"
+        />
+        <KPICard
+          title="Tendência"
+          value={kpis.trendVsPreviousPeriod.conversionRate >= 0 ? '↗️' : '↘️'}
+          subtitle={
+            kpis.trendVsPreviousPeriod.conversionRate >= 0
+              ? 'Melhorando'
+              : 'Precisa atenção'
+          }
+          trend={kpis.trendVsPreviousPeriod.conversionRate}
+          icon={<TrendingUp className="w-6 h-6" />}
+          iconColor="text-amber-600"
+          iconBg="bg-amber-100"
+        />
+      </div>
+
+      {/* Conversion and Trend */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ConversionPieChart data={dashboardData.conversion} />
+        <TrendLineChart data={dashboardData.trend} />
+      </div>
+
+      {/* Stage Performance */}
+      <StageRadarChart data={dashboardData.stagePerformance} />
+
+      {/* DISC Distribution */}
+      <DISCBarChart data={dashboardData.discDistribution} />
+
+      {/* Insights and Alerts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <TopErrorsList data={dashboardData.topErrors} />
+        <CriticalStagesAlert data={dashboardData.criticalStages} />
+      </div>
+
+      {/* Footer note */}
+      <div className="bg-blue-50 rounded-xl border border-blue-200 p-4 text-center">
+        <p className="text-sm text-blue-800">
+          💡 <strong>Dica:</strong> Use os filtros acima para analisar períodos específicos ou
+          tipos de consulta. Os dados são atualizados automaticamente a cada nova análise.
+        </p>
+      </div>
+    </div>
+  );
+}

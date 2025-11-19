@@ -1,14 +1,19 @@
-import { CheckCircle, ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle, ArrowLeft, Save, Check } from 'lucide-react';
 import { PerformanceLostSaleAnalysis } from './types';
 import { ExecutiveSummary } from './ExecutiveSummary';
 import { BehavioralAnalysis } from './BehavioralAnalysis';
 import { CriticalObservations } from './CriticalObservations';
 import { StageAnalysis } from './StageAnalysis';
+import { savePerformanceAnalysis } from '../../lib/dashboard-service';
+import { saveAnalysis, type AnalysisType } from '../../lib/saved-analyses-service';
+import { useAuth } from '../../hooks/useAuth';
 
 interface PerformanceLostSaleViewerProps {
   analysis: PerformanceLostSaleAnalysis;
   patientName: string;
   outcome: 'Venda Realizada' | 'Venda Perdida';
+  recordingId?: string | null;
   onClose: () => void;
 }
 
@@ -16,11 +21,57 @@ export function PerformanceLostSaleViewer({
   analysis,
   patientName,
   outcome,
+  recordingId,
   onClose,
 }: PerformanceLostSaleViewerProps) {
+  const { user } = useAuth();
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+
   const totalScore = analysis.stages.reduce((sum, stage) => sum + stage.score, 0);
   const maxTotalScore = analysis.stages.length * 10;
   const averageScore = (totalScore / maxTotalScore) * 10;
+
+  const handleSaveAnalysis = async () => {
+    if (!user) {
+      alert('Você precisa estar autenticado para salvar a análise');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // Salvar no dashboard (para métricas)
+      await savePerformanceAnalysis(
+        user.id,
+        recordingId || null,
+        patientName,
+        outcome,
+        analysis
+      );
+
+      // Salvar no histórico de análises (para visualização)
+      const analysisType: AnalysisType =
+        outcome === 'Venda Realizada'
+          ? 'performance_venda_realizada'
+          : 'performance_venda_perdida';
+
+      await saveAnalysis({
+        userId: user.id,
+        recordingId: recordingId || null,
+        patientName,
+        analysisType,
+        analysisData: analysis,
+      });
+
+      setIsSaved(true);
+      alert('✅ Análise salva com sucesso!');
+    } catch (error: any) {
+      console.error('Erro ao salvar análise:', error);
+      alert(`❌ Erro ao salvar análise: ${error.message}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -46,6 +97,33 @@ export function PerformanceLostSaleViewer({
             </div>
 
             <div className="flex items-center gap-3">
+              <button
+                onClick={handleSaveAnalysis}
+                disabled={isSaving || isSaved}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                  isSaved
+                    ? 'bg-green-100 text-green-700 cursor-default'
+                    : 'bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50'
+                }`}
+              >
+                {isSaving ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Salvando...
+                  </>
+                ) : isSaved ? (
+                  <>
+                    <Check className="w-5 h-5" />
+                    Salvo
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-5 h-5" />
+                    Salvar Análise
+                  </>
+                )}
+              </button>
+
               <div className="text-right">
                 <p className="text-xs text-gray-600 dark:text-gray-400 uppercase">
                   Pontuação Geral

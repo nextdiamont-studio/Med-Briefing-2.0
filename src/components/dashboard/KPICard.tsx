@@ -1,0 +1,58 @@
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+
+interface KPICardProps {
+  title: string;
+  value: string | number;
+  subtitle?: string;
+  trend?: number; // percentage change
+  icon: React.ReactNode;
+  iconColor: string;
+  iconBg: string;
+}
+
+export function KPICard({ title, value, subtitle, trend, icon, iconColor, iconBg }: KPICardProps) {
+  const getTrendIcon = () => {
+    if (trend === undefined || trend === 0) {
+      return <Minus className="w-4 h-4 text-neutral-500" />;
+    }
+    if (trend > 0) {
+      return <TrendingUp className="w-4 h-4 text-green-600" />;
+    }
+    return <TrendingDown className="w-4 h-4 text-red-600" />;
+  };
+
+  const getTrendColor = () => {
+    if (trend === undefined || trend === 0) return 'text-neutral-600';
+    return trend > 0 ? 'text-green-600' : 'text-red-600';
+  };
+
+  const formatTrend = () => {
+    if (trend === undefined) return '';
+    const sign = trend > 0 ? '+' : '';
+    return `${sign}${trend.toFixed(1)}%`;
+  };
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 hover:shadow-md transition-shadow">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className={`w-12 h-12 rounded-lg ${iconBg} flex items-center justify-center`}>
+          <div className={iconColor}>{icon}</div>
+        </div>
+        {trend !== undefined && (
+          <div className={`flex items-center gap-1 ${getTrendColor()} text-sm font-medium`}>
+            {getTrendIcon()}
+            <span>{formatTrend()}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div>
+        <p className="text-sm font-medium text-neutral-600 mb-1">{title}</p>
+        <p className="text-3xl font-bold text-neutral-900 mb-1">{value}</p>
+        {subtitle && <p className="text-xs text-neutral-500">{subtitle}</p>}
+      </div>
+    </div>
+  );
+}

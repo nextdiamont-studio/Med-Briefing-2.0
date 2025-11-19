@@ -6,6 +6,7 @@ import { ThemeProvider } from './contexts/ThemeContext'
 import LoginPage from './pages/LoginPage'
 import BriefingsPage from './pages/BriefingsPage'
 import RecordingsPage from './pages/RecordingsPage'
+import DashboardPage from './pages/DashboardPage'
 import SettingsPage from './pages/SettingsPage'
 import { AnalysesPage } from './pages/AnalysesPage'
 import Layout from './components/Layout'
@@ -54,6 +55,7 @@ function App() {
                 <Route index element={<BriefingsPage />} />
                 <Route path="briefings" element={<BriefingsPage />} />
                 <Route path="gravacoes" element={<RecordingsPage />} />
+                <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="analises" element={<AnalysesPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />
               </Route>

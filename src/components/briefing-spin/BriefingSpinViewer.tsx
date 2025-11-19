@@ -1,16 +1,50 @@
 // Briefing SPIN Viewer - Visualização completa do briefing pré-consulta
 // Design baseado EXATAMENTE nas imagens de referência
 
-import { Printer, AlertTriangle, CheckSquare } from 'lucide-react';
+import { useState } from 'react';
+import { Printer, AlertTriangle, CheckSquare, Save, Check } from 'lucide-react';
 import { BriefingSpin } from '../../lib/types';
+import { saveAnalysis } from '../../lib/saved-analyses-service';
+import { useAuth } from '../../hooks/useAuth';
 
 interface BriefingSpinViewerProps {
   briefing: BriefingSpin;
+  recordingId?: string | null;
+  onClose?: () => void;
 }
 
-export function BriefingSpinViewer({ briefing }: BriefingSpinViewerProps) {
+export function BriefingSpinViewer({ briefing, recordingId }: BriefingSpinViewerProps) {
+  const { user } = useAuth();
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleSaveAnalysis = async () => {
+    if (!user) {
+      alert('Você precisa estar autenticado para salvar a análise');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await saveAnalysis({
+        userId: user.id,
+        recordingId: recordingId || null,
+        patientName: briefing.pacienteNome,
+        analysisType: 'briefing_spin',
+        analysisData: briefing,
+      });
+      setIsSaved(true);
+      alert('✅ Briefing SPIN salvo com sucesso!');
+    } catch (error: any) {
+      console.error('Erro ao salvar briefing:', error);
+      alert(`❌ Erro ao salvar briefing: ${error.message}`);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Cores para cada fase
@@ -36,13 +70,41 @@ export function BriefingSpinViewer({ briefing }: BriefingSpinViewerProps) {
             Perfil: {briefing.perfilComportamental}
           </p>
         </div>
-        <button
-          onClick={handlePrint}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
-        >
-          <Printer className="w-4 h-4" />
-          Imprimir
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleSaveAnalysis}
+            disabled={isSaving || isSaved}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+              isSaved
+                ? 'bg-green-100 text-green-700 cursor-default'
+                : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
+            }`}
+          >
+            {isSaving ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Salvando...
+              </>
+            ) : isSaved ? (
+              <>
+                <Check className="w-4 h-4" />
+                Salvo
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4" />
+                Salvar Análise
+              </>
+            )}
+          </button>
+          <button
+            onClick={handlePrint}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
+          >
+            <Printer className="w-4 h-4" />
+            Imprimir
+          </button>
+        </div>
       </div>
 
       {/* Fases e Etapas */}
