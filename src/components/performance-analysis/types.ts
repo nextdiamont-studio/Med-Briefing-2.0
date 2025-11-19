@@ -48,4 +48,5 @@ export interface AnalyzePerformanceRequest {
   outcome: 'Venda Realizada' | 'Venda Perdida';
   transcript: string;
   ticketValue?: string;
+  doctorName?: string; // Nome do médico para personalizar scripts (ex: "Dr. João Silva")
 }

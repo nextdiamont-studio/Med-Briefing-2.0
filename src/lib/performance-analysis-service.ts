@@ -4,9 +4,15 @@ import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/
 const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de consultas estéticas para medicina, com profundo conhecimento em vendas consultivas e perfis comportamentais DISC.
 
 **CONTEXTO:**
+- Médico(a): {{doctorName}}
 - Paciente: {{patientName}}
 - Resultado: {{outcome}}
 - Transcrição completa da consulta anexada abaixo
+
+**PERSONALIZAÇÃO DOS SCRIPTS:**
+- Em TODOS os scripts de correção ("O que deveria ter sido dito"), substitua "Profissional:" por "{{doctorName}}:"
+- Exemplo: Se doctorName = "Dr. João Silva", use "Dr. João Silva:" ao invés de "Profissional:"
+- Mantenha o restante do script EXATAMENTE como está nos modelos abaixo
 
 **IMPORTANTE - ADAPTAR ANÁLISE BASEADO NO OUTCOME:**
 
@@ -836,6 +842,7 @@ export async function analyzePerformance({
   outcome,
   transcript,
   ticketValue,
+  doctorName,
 }: AnalyzePerformanceRequest): Promise<PerformanceLostSaleAnalysis> {
   // Obter API Key do environment
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
@@ -860,6 +867,7 @@ export async function analyzePerformance({
 
   // Preparar prompt
   const prompt = PERFORMANCE_ANALYSIS_PROMPT
+    .replace(/\{\{doctorName\}\}/g, doctorName || 'Profissional')
     .replace('{{patientName}}', patientName)
     .replace('{{outcome}}', outcome)
     .replace('{{transcript}}', transcript);

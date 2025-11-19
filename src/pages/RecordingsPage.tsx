@@ -30,7 +30,7 @@ import type { PerformanceLostSaleAnalysis } from '../components/performance-anal
 import type { BriefingSpin } from '../lib/types';
 
 export default function RecordingsPage() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [filteredRecordings, setFilteredRecordings] = useState<Recording[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -194,11 +194,13 @@ export default function RecordingsPage() {
         console.log(`🔄 Iniciando análise Performance: ${outcomeText}...`);
 
         const patientName = currentRecordingForAnalysis.name || 'Paciente';
+        const doctorName = profile?.full_name || 'Dr(a).';
         const result = await analyzePerformance({
           patientName,
           outcome: outcomeText,
           transcript: currentRecordingForAnalysis.transcription_text,
-          ticketValue: undefined // Could be added to UI in the future
+          ticketValue: undefined, // Could be added to UI in the future
+          doctorName
         });
 
         setPerformanceAnalysisResult(result);
