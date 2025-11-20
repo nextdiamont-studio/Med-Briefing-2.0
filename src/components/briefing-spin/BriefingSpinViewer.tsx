@@ -2,10 +2,11 @@
 // Design baseado EXATAMENTE nas imagens de referência
 
 import { useState } from 'react';
-import { Printer, AlertTriangle, CheckSquare, Save, Check } from 'lucide-react';
+import { Printer, AlertTriangle, CheckSquare, Save, Check, FileDown, Loader2 } from 'lucide-react';
 import { BriefingSpin } from '../../lib/types';
 import { saveAnalysis } from '../../lib/saved-analyses-service';
 import { useAuth } from '../../hooks/useAuth';
+import { exportBriefingSpinToPDF } from '../../lib/pdf-export-service';
 
 interface BriefingSpinViewerProps {
   briefing: BriefingSpin;
@@ -19,9 +20,23 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
   const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(autoSaved);
+  const [isExporting, setIsExporting] = useState(false);
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleExportPDF = async () => {
+    setIsExporting(true);
+    try {
+      await exportBriefingSpinToPDF(briefing);
+      alert('✅ PDF exportado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao exportar PDF:', error);
+      alert('❌ Erro ao exportar PDF. Tente novamente.');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const handleSaveAnalysis = async () => {
@@ -110,6 +125,23 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
               )}
             </>
           )}
+          <button
+            onClick={handleExportPDF}
+            disabled={isExporting}
+            className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+          >
+            {isExporting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Gerando PDF...
+              </>
+            ) : (
+              <>
+                <FileDown className="w-4 h-4" />
+                Exportar PDF
+              </>
+            )}
+          </button>
           <button
             onClick={handlePrint}
             className="flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"

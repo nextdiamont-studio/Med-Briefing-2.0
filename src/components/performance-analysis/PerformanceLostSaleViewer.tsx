@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle, ArrowLeft, Save, Check } from 'lucide-react';
+import { CheckCircle, ArrowLeft, Save, Check, FileDown, Loader2 } from 'lucide-react';
 import { PerformanceLostSaleAnalysis } from './types';
 import { ExecutiveSummary } from './ExecutiveSummary';
 import { BehavioralAnalysis } from './BehavioralAnalysis';
@@ -8,6 +8,7 @@ import { StageAnalysis } from './StageAnalysis';
 import { savePerformanceAnalysis } from '../../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../../lib/saved-analyses-service';
 import { useAuth } from '../../hooks/useAuth';
+import { exportPerformanceAnalysisToPDF } from '../../lib/pdf-export-service';
 
 interface PerformanceLostSaleViewerProps {
   analysis: PerformanceLostSaleAnalysis;
@@ -31,10 +32,24 @@ export function PerformanceLostSaleViewer({
   const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(autoSaved);
+  const [isExporting, setIsExporting] = useState(false);
 
   const totalScore = analysis.stages.reduce((sum, stage) => sum + stage.score, 0);
   const maxTotalScore = analysis.stages.length * 10;
   const averageScore = (totalScore / maxTotalScore) * 10;
+
+  const handleExportPDF = async () => {
+    setIsExporting(true);
+    try {
+      await exportPerformanceAnalysisToPDF(analysis, patientName, outcome);
+      alert('✅ PDF exportado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao exportar PDF:', error);
+      alert('❌ Erro ao exportar PDF. Tente novamente.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const handleSaveAnalysis = async () => {
     if (!user) {
@@ -138,6 +153,24 @@ export function PerformanceLostSaleViewer({
                   )}
                 </>
               )}
+
+              <button
+                onClick={handleExportPDF}
+                disabled={isExporting}
+                className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+              >
+                {isExporting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Gerando PDF...
+                  </>
+                ) : (
+                  <>
+                    <FileDown className="w-5 h-5" />
+                    Exportar PDF
+                  </>
+                )}
+              </button>
 
               <div className="text-right">
                 <p className="text-xs text-gray-600 dark:text-gray-400 uppercase">
