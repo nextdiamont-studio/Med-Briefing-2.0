@@ -31,8 +31,8 @@ export function TrendLineChart({ data }: TrendLineChartProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-      <h3 className="text-lg font-semibold text-neutral-900 mb-4">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
+      <h3 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
         Tendência de Conversão ao Longo do Tempo
       </h3>
       <ResponsiveContainer width="100%" height={300}>

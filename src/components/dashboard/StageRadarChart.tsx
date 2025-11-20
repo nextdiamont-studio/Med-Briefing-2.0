@@ -35,8 +35,8 @@ export function StageRadarChart({ data }: StageRadarChartProps) {
   }));
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-      <h3 className="text-lg font-semibold text-neutral-900 mb-4">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
+      <h3 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
         Performance por Etapa (Score Médio)
       </h3>
       <ResponsiveContainer width="100%" height={400}>
@@ -74,7 +74,7 @@ export function StageRadarChart({ data }: StageRadarChartProps) {
         </RadarChart>
       </ResponsiveContainer>
       <div className="mt-4">
-        <div className="flex items-center gap-2 text-xs text-neutral-600">
+        <div className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
           <span className="inline-block w-3 h-3 rounded-full bg-green-500"></span>
           <span>8-10: Excelente</span>
           <span className="inline-block w-3 h-3 rounded-full bg-yellow-500 ml-3"></span>

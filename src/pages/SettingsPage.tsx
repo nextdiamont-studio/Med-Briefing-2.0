@@ -132,73 +132,73 @@ export default function SettingsPage() {
         </div>
 
         {/* Informações Pessoais */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+        <div className="lg:col-span-2 bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-primary-50 text-primary-600 rounded-lg">
+            <div className="p-2 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-lg">
               <User className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-neutral-900">Informações Pessoais</h2>
-              <p className="text-sm text-neutral-600">Atualize seus dados profissionais</p>
+              <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">Informações Pessoais</h2>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">Atualize seus dados profissionais</p>
             </div>
           </div>
 
           {profileData && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">Nome Completo</label>
+                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Nome Completo</label>
                 <input
                   type="text"
                   value={profileData.full_name || ''}
                   onChange={(e) => setProfileData({ ...profileData, full_name: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-4 py-2.5 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   placeholder="Seu nome completo"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">Email</label>
+                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Email</label>
                 <input
                   type="email"
                   value={profileData.email || ''}
-                  className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg bg-neutral-50 text-neutral-500"
+                  className="w-full px-4 py-2.5 border border-neutral-300 dark:border-neutral-600 rounded-lg bg-neutral-50 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400"
                   disabled
                   title="Email não pode ser alterado"
                 />
-                <p className="text-xs text-neutral-500 mt-1">O email não pode ser alterado</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">O email não pode ser alterado</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-2">Especialidade</label>
+                  <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Especialidade</label>
                   <input
                     type="text"
                     value={profileData.specialty || ''}
                     onChange={(e) => setProfileData({ ...profileData, specialty: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    className="w-full px-4 py-2.5 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     placeholder="Ex: Medicina Estética"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-2">Telefone</label>
+                  <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Telefone</label>
                   <input
                     type="tel"
                     value={profileData.phone || ''}
                     onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    className="w-full px-4 py-2.5 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     placeholder="(00) 00000-0000"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">Nome da Clínica</label>
+                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Nome da Clínica</label>
                 <input
                   type="text"
                   value={profileData.clinic_name || ''}
                   onChange={(e) => setProfileData({ ...profileData, clinic_name: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-4 py-2.5 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   placeholder="Nome da sua clínica"
                 />
               </div>
@@ -218,14 +218,14 @@ export default function SettingsPage() {
         {/* Preferências */}
         <div className="lg:col-span-1 space-y-6">
           {/* Notificações */}
-          <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+          <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-aesthetic-100 text-aesthetic-600 rounded-lg">
+              <div className="p-2 bg-aesthetic-100 dark:bg-aesthetic-900/30 text-aesthetic-600 dark:text-aesthetic-400 rounded-lg">
                 <Bell className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-neutral-900">Notificações</h2>
-                <p className="text-sm text-neutral-600">Gerencie alertas</p>
+                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">Notificações</h2>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">Gerencie alertas</p>
               </div>
             </div>
 
@@ -233,8 +233,8 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-neutral-900">Email</p>
-                    <p className="text-xs text-neutral-500">Alertas importantes</p>
+                    <p className="text-sm font-medium text-neutral-900 dark:text-white">Email</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">Alertas importantes</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -249,10 +249,10 @@ export default function SettingsPage() {
                   </label>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-neutral-100">
+                <div className="flex items-center justify-between pt-4 border-t border-neutral-100 dark:border-neutral-700">
                   <div>
-                    <p className="text-sm font-medium text-neutral-900">Relatórios</p>
-                    <p className="text-xs text-neutral-500">Resumo semanal</p>
+                    <p className="text-sm font-medium text-neutral-900 dark:text-white">Relatórios</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">Resumo semanal</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -269,14 +269,14 @@ export default function SettingsPage() {
           </div>
 
           {/* Aparência */}
-          <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+          <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-success-50 text-success-600 rounded-lg">
+              <div className="p-2 bg-success-50 dark:bg-success-900/30 text-success-600 dark:text-success-400 rounded-lg">
                 <Palette className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-neutral-900">Aparência</h2>
-                <p className="text-sm text-neutral-600">Tema do sistema</p>
+                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">Aparência</h2>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">Tema do sistema</p>
               </div>
             </div>
 
@@ -287,7 +287,7 @@ export default function SettingsPage() {
                   onChange={(e) =>
                     setSettings({ ...settings, theme: e.target.value as 'light' | 'dark' | 'auto' })
                   }
-                  className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-4 py-2.5 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 >
                   <option value="light">Claro</option>
                   <option value="dark">Escuro</option>

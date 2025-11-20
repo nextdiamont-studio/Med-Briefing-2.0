@@ -15,6 +15,7 @@ interface PerformanceLostSaleViewerProps {
   outcome: 'Venda Realizada' | 'Venda Perdida';
   recordingId?: string | null;
   autoSaved?: boolean; // Flag to indicate if analysis was auto-saved from audio
+  viewOnly?: boolean; // Flag to hide save actions (for viewing saved analyses)
   onClose: () => void;
 }
 
@@ -24,6 +25,7 @@ export function PerformanceLostSaleViewer({
   outcome,
   recordingId,
   autoSaved = false,
+  viewOnly = false,
   onClose,
 }: PerformanceLostSaleViewerProps) {
   const { user } = useAuth();
@@ -99,38 +101,42 @@ export function PerformanceLostSaleViewer({
             </div>
 
             <div className="flex items-center gap-3">
-              {autoSaved ? (
-                <div className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-lg">
-                  <Check className="w-5 h-5" />
-                  <span className="font-medium">Análise Salva Automaticamente</span>
-                </div>
-              ) : (
-                <button
-                  onClick={handleSaveAnalysis}
-                  disabled={isSaving || isSaved}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                    isSaved
-                      ? 'bg-green-100 text-green-700 cursor-default'
-                      : 'bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50'
-                  }`}
-                >
-                  {isSaving ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Salvando...
-                    </>
-                  ) : isSaved ? (
-                    <>
+              {!viewOnly && (
+                <>
+                  {autoSaved ? (
+                    <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg">
                       <Check className="w-5 h-5" />
-                      Salvo
-                    </>
+                      <span className="font-medium">Análise Salva Automaticamente</span>
+                    </div>
                   ) : (
-                    <>
-                      <Save className="w-5 h-5" />
-                      Salvar Análise
-                    </>
+                    <button
+                      onClick={handleSaveAnalysis}
+                      disabled={isSaving || isSaved}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                        isSaved
+                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
+                          : 'bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50'
+                      }`}
+                    >
+                      {isSaving ? (
+                        <>
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          Salvando...
+                        </>
+                      ) : isSaved ? (
+                        <>
+                          <Check className="w-5 h-5" />
+                          Salvo
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-5 h-5" />
+                          Salvar Análise
+                        </>
+                      )}
+                    </button>
                   )}
-                </button>
+                </>
               )}
 
               <div className="text-right">

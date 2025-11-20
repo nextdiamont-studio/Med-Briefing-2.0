@@ -221,14 +221,14 @@ export default function ProfileImageUpload({
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-primary-50 text-primary-600 rounded-lg">
+        <div className="p-2 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-lg">
           <User className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-neutral-900">Foto de Perfil</h2>
-          <p className="text-sm text-neutral-600">Atualize sua foto de perfil</p>
+          <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">Foto de Perfil</h2>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">Atualize sua foto de perfil</p>
         </div>
       </div>
 
@@ -236,7 +236,7 @@ export default function ProfileImageUpload({
         {/* Preview da Imagem */}
         <div className="flex justify-center">
           <div className="relative">
-            <div className="w-40 h-40 rounded-full overflow-hidden bg-neutral-100 border-4 border-neutral-200">
+            <div className="w-40 h-40 rounded-full overflow-hidden bg-neutral-100 dark:bg-neutral-700 border-4 border-neutral-200 dark:border-neutral-600">
               {previewUrl ? (
                 <img src={previewUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
@@ -260,7 +260,7 @@ export default function ProfileImageUpload({
         <div
           onDrop={handleDrop}
           onDragOver={handleDragOver}
-          className="border-2 border-dashed border-neutral-300 rounded-lg p-8 text-center hover:border-primary-400 transition-colors cursor-pointer"
+          className="border-2 border-dashed border-neutral-300 dark:border-neutral-600 rounded-lg p-8 text-center hover:border-primary-400 dark:hover:border-primary-500 transition-colors cursor-pointer"
           onClick={() => fileInputRef.current?.click()}
         >
           <input
@@ -270,23 +270,23 @@ export default function ProfileImageUpload({
             onChange={handleFileSelect}
             className="hidden"
           />
-          <Upload className="w-12 h-12 text-neutral-400 mx-auto mb-4" />
-          <p className="text-sm font-medium text-neutral-700 mb-1">
+          <Upload className="w-12 h-12 text-neutral-400 dark:text-neutral-500 mx-auto mb-4" />
+          <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
             Clique para selecionar ou arraste uma imagem
           </p>
-          <p className="text-xs text-neutral-500">JPG, PNG ou WEBP (máx. 5MB)</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">JPG, PNG ou WEBP (máx. 5MB)</p>
         </div>
 
         {/* Barra de Progresso */}
         {isUploading && (
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-neutral-700">Fazendo upload...</p>
-              <p className="text-sm font-medium text-neutral-700">{uploadProgress}%</p>
+              <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Fazendo upload...</p>
+              <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{uploadProgress}%</p>
             </div>
-            <div className="w-full bg-neutral-200 rounded-full h-2">
+            <div className="w-full bg-neutral-200 dark:bg-neutral-700 rounded-full h-2">
               <div
-                className="bg-primary-600 h-2 rounded-full transition-all duration-300"
+                className="bg-primary-600 dark:bg-primary-500 h-2 rounded-full transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               ></div>
             </div>
@@ -313,7 +313,7 @@ export default function ProfileImageUpload({
         )}
 
         {/* Informações */}
-        <div className="text-xs text-neutral-600 space-y-1">
+        <div className="text-xs text-neutral-600 dark:text-neutral-400 space-y-1">
           <p>✓ Formatos aceitos: JPG, PNG, WEBP</p>
           <p>✓ Tamanho máximo: 5MB</p>
           <p>✓ Redimensionamento automático para 200x200px</p>

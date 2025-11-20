@@ -23,11 +23,11 @@ export function StageAnalysis({ data }: StageAnalysisProps) {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden mb-4 border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-lg overflow-hidden mb-4 border border-gray-200 dark:border-neutral-700">
       {/* Header - Always visible */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full p-5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors"
+        className="w-full p-5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors"
       >
         <div className="flex items-center gap-4">
           <span className="text-2xl font-bold text-gray-400 dark:text-gray-600">
@@ -54,7 +54,7 @@ export function StageAnalysis({ data }: StageAnalysisProps) {
 
       {/* Expanded Content */}
       {isExpanded && (
-        <div className="p-6 border-t border-gray-200 dark:border-gray-700 space-y-6">
+        <div className="p-6 border-t border-gray-200 dark:border-neutral-700 space-y-6">
           {/* O que deu certo */}
           {data.whatWentRight.length > 0 && (
             <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">

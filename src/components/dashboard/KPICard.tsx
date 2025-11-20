@@ -33,7 +33,7 @@ export function KPICard({ title, value, subtitle, trend, icon, iconColor, iconBg
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 hover:shadow-md transition-shadow">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6 hover:shadow-md transition-shadow">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className={`w-12 h-12 rounded-lg ${iconBg} flex items-center justify-center`}>
@@ -49,9 +49,9 @@ export function KPICard({ title, value, subtitle, trend, icon, iconColor, iconBg
 
       {/* Content */}
       <div>
-        <p className="text-sm font-medium text-neutral-600 mb-1">{title}</p>
-        <p className="text-3xl font-bold text-neutral-900 mb-1">{value}</p>
-        {subtitle && <p className="text-xs text-neutral-500">{subtitle}</p>}
+        <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">{title}</p>
+        <p className="text-3xl font-bold text-neutral-900 dark:text-white mb-1">{value}</p>
+        {subtitle && <p className="text-xs text-neutral-500 dark:text-neutral-400">{subtitle}</p>}
       </div>
     </div>
   );

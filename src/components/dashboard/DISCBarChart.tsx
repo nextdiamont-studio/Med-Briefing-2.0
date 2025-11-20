@@ -37,8 +37,8 @@ export function DISCBarChart({ data }: DISCBarChartProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-      <h3 className="text-lg font-semibold text-neutral-900 mb-4">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
+      <h3 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
         Distribuição de Perfis DISC
       </h3>
       <ResponsiveContainer width="100%" height={300}>
@@ -81,7 +81,7 @@ export function DISCBarChart({ data }: DISCBarChartProps) {
               className="inline-block w-3 h-3 rounded-full"
               style={{ backgroundColor: DISC_COLORS[item.profile] }}
             ></span>
-            <span className="text-neutral-700">
+            <span className="text-neutral-700 dark:text-neutral-300">
               {item.profile}: {item.count} ({item.percentage.toFixed(1)}%)
             </span>
           </div>

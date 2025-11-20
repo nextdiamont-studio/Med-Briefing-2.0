@@ -367,15 +367,15 @@ export default function RecordingsPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-4">
+      <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 dark:text-neutral-500" />
           <input
             type="text"
             placeholder="Buscar por nome ou texto da transcrição..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            className="w-full pl-10 pr-4 py-2 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:placeholder-neutral-400"
           />
         </div>
       </div>
@@ -408,10 +408,10 @@ export default function RecordingsPage() {
           {filteredRecordings.map((recording) => (
             <div
               key={recording.id}
-              className="bg-white rounded-xl shadow-sm border-2 border-neutral-200 hover:border-primary-400 hover:shadow-lg transition-all overflow-hidden group"
+              className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border-2 border-neutral-200 dark:border-neutral-700 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg transition-all overflow-hidden group"
             >
               {/* Card Header */}
-              <div className="relative p-6 pb-4 bg-gradient-to-br from-neutral-50 to-white">
+              <div className="relative p-6 pb-4 bg-gradient-to-br from-neutral-50 to-white dark:from-neutral-800 dark:to-neutral-800">
                 {/* Status Badge */}
                 <div className="absolute top-4 right-4">
                   {getStatusBadge(recording.status)}
@@ -435,12 +435,12 @@ export default function RecordingsPage() {
               {/* Card Body */}
               <div className="p-6 pt-4">
                 {/* Name */}
-                <h3 className="text-lg font-bold text-neutral-900 mb-3 truncate">
+                <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-3 truncate">
                   {recording.name}
                 </h3>
 
                 {/* Info */}
-                <div className="space-y-2 text-sm text-neutral-600 mb-4">
+                <div className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400 mb-4">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-neutral-400" />
                     <span>
@@ -475,15 +475,15 @@ export default function RecordingsPage() {
 
                 {/* Transcription Preview */}
                 {recording.transcription_text && (
-                  <div className="mb-4 p-3 bg-neutral-50 rounded-lg">
-                    <p className="text-xs text-neutral-700 line-clamp-3">
+                  <div className="mb-4 p-3 bg-neutral-50 dark:bg-neutral-900/50 rounded-lg">
+                    <p className="text-xs text-neutral-700 dark:text-neutral-300 line-clamp-3">
                       {recording.transcription_text}
                     </p>
                   </div>
                 )}
 
                 {/* Actions */}
-                <div className="pt-4 border-t border-neutral-100 flex flex-col gap-2">
+                <div className="pt-4 border-t border-neutral-100 dark:border-neutral-700 flex flex-col gap-2">
                   <div className="flex gap-2">
                     {/* Play Audio */}
                     <button
@@ -751,19 +751,19 @@ function AudioPlayerModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8">
+      <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-2xl max-w-2xl w-full p-8">
         {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div className="flex-1">
-            <h2 className="text-2xl font-bold text-neutral-900 mb-2">
+            <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2">
               {recording.name}
             </h2>
-            <div className="flex items-center gap-4 text-sm text-neutral-600">
+            <div className="flex items-center gap-4 text-sm text-neutral-600 dark:text-neutral-400">
               <div className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />
                 Duração: {formatDuration(recording.duration_seconds)}
               </div>
-              <div className="text-xs text-neutral-500">
+              <div className="text-xs text-neutral-500 dark:text-neutral-400">
                 {new Date(recording.created_at).toLocaleDateString('pt-BR', {
                   day: '2-digit',
                   month: 'short',
@@ -776,16 +776,16 @@ function AudioPlayerModal({
           </div>
           <button
             onClick={onClose}
-            className="text-neutral-400 hover:text-neutral-600 transition-colors"
+            className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
           >
             <XCircle className="w-6 h-6" />
           </button>
         </div>
 
         {/* Audio Player */}
-        <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl p-6 mb-6">
+        <div className="bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/30 dark:to-primary-800/30 rounded-xl p-6 mb-6">
           <div className="flex items-center justify-center mb-4">
-            <div className="w-16 h-16 bg-primary-600 rounded-full flex items-center justify-center shadow-lg">
+            <div className="w-16 h-16 bg-primary-600 dark:bg-primary-500 rounded-full flex items-center justify-center shadow-lg">
               <Play className="w-8 h-8 text-white" />
             </div>
           </div>
@@ -805,11 +805,11 @@ function AudioPlayerModal({
         {/* Transcription Preview */}
         {recording.transcription_text && (
           <div className="mb-6">
-            <h3 className="text-sm font-semibold text-neutral-700 mb-2">
+            <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
               Transcrição:
             </h3>
-            <div className="bg-neutral-50 rounded-lg p-4 max-h-60 overflow-y-auto">
-              <p className="text-sm text-neutral-700 whitespace-pre-wrap">
+            <div className="bg-neutral-50 dark:bg-neutral-900/50 rounded-lg p-4 max-h-60 overflow-y-auto">
+              <p className="text-sm text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap">
                 {recording.transcription_text}
               </p>
             </div>
@@ -820,7 +820,7 @@ function AudioPlayerModal({
         <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2.5 bg-neutral-800 hover:bg-neutral-900 text-white rounded-lg transition-colors font-medium"
+            className="flex-1 px-4 py-2.5 bg-neutral-800 hover:bg-neutral-900 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-white rounded-lg transition-colors font-medium"
           >
             Fechar
           </button>

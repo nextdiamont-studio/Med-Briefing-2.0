@@ -317,6 +317,7 @@ export default function SavedAnalysesPage() {
                 {viewingAnalysis.analysis_type === 'briefing_spin' ? (
                   <BriefingSpinViewer
                     briefing={viewingAnalysis.analysis_data as BriefingSpin}
+                    viewOnly={true}
                   />
                 ) : (
                   <PerformanceLostSaleViewer
@@ -327,6 +328,7 @@ export default function SavedAnalysesPage() {
                         ? 'Venda Realizada'
                         : 'Venda Perdida'
                     }
+                    viewOnly={true}
                     onClose={() => setViewingAnalysis(null)}
                   />
                 )}

@@ -27,8 +27,8 @@ export function ConversionPieChart({ data }: ConversionPieChartProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-      <h3 className="text-lg font-semibold text-neutral-900 mb-4">
+    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
+      <h3 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
         Conversão de Vendas
       </h3>
       <ResponsiveContainer width="100%" height={300}>
@@ -60,9 +60,9 @@ export function ConversionPieChart({ data }: ConversionPieChartProps) {
         </PieChart>
       </ResponsiveContainer>
       <div className="mt-4 text-center">
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
           Taxa de Conversão:{' '}
-          <span className="font-bold text-green-600">
+          <span className="font-bold text-green-600 dark:text-green-400">
             {data.conversionRate.toFixed(1)}%
           </span>
         </p>

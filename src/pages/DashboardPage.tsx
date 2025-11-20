@@ -90,13 +90,13 @@ export default function DashboardPage() {
 
         {/* Filters */}
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-neutral-500" />
+          <Filter className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
           <select
             value={filters.period}
             onChange={(e) =>
               setFilters({ ...filters, period: e.target.value as DashboardFilters['period'] })
             }
-            className="px-3 py-2 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            className="px-3 py-2 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
           >
             <option value="last7days">Últimos 7 dias</option>
             <option value="last30days">Últimos 30 dias</option>

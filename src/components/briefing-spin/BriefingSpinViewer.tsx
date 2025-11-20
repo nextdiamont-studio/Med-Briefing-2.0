@@ -11,10 +11,11 @@ interface BriefingSpinViewerProps {
   briefing: BriefingSpin;
   recordingId?: string | null;
   autoSaved?: boolean; // Flag to indicate if analysis was auto-saved from audio
+  viewOnly?: boolean; // Flag to hide save actions (for viewing saved analyses)
   onClose?: () => void;
 }
 
-export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false }: BriefingSpinViewerProps) {
+export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, viewOnly = false }: BriefingSpinViewerProps) {
   const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(autoSaved);
@@ -72,38 +73,42 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false }:
           </p>
         </div>
         <div className="flex items-center gap-3">
-          {autoSaved ? (
-            <div className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-lg">
-              <Check className="w-4 h-4" />
-              <span className="font-medium">Análise Salva Automaticamente</span>
-            </div>
-          ) : (
-            <button
-              onClick={handleSaveAnalysis}
-              disabled={isSaving || isSaved}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                isSaved
-                  ? 'bg-green-100 text-green-700 cursor-default'
-                  : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
-              }`}
-            >
-              {isSaving ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Salvando...
-                </>
-              ) : isSaved ? (
-                <>
+          {!viewOnly && (
+            <>
+              {autoSaved ? (
+                <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg">
                   <Check className="w-4 h-4" />
-                  Salvo
-                </>
+                  <span className="font-medium">Análise Salva Automaticamente</span>
+                </div>
               ) : (
+                <button
+                  onClick={handleSaveAnalysis}
+                  disabled={isSaving || isSaved}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                    isSaved
+                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
+                      : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
+                  }`}
+                >
+                  {isSaving ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Salvando...
+                    </>
+                  ) : isSaved ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Salvo
+                    </>
+                  ) : (
                 <>
                   <Save className="w-4 h-4" />
                   Salvar Análise
                 </>
               )}
             </button>
+              )}
+            </>
           )}
           <button
             onClick={handlePrint}
