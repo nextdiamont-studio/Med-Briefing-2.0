@@ -6,6 +6,7 @@ import { BriefingSpin } from '../../lib/types';
 import { generateBriefingSpin } from '../../lib/briefing-spin-service';
 import { analyzePerformance } from '../../lib/performance-analysis-service';
 import { PerformanceLostSaleAnalysis } from '../performance-analysis/types';
+import { extractTextFromFile } from '../../lib/pdf-utils';
 
 interface AnalysisUploadModalProps {
   isOpen: boolean;
@@ -61,16 +62,24 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     setUploadedFile(file);
-    // Simulação de leitura de arquivo
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setTranscript(event.target?.result as string || '');
-    };
-    reader.readAsText(file);
+    setError(null);
+
+    try {
+      // Usar extractTextFromFile que suporta PDF e TXT
+      const extractedText = await extractTextFromFile(file);
+      setTranscript(extractedText);
+      console.log(`[Upload] Texto extraído de ${file.name}: ${extractedText.length} caracteres`);
+    } catch (err) {
+      console.error('[Upload] Erro ao extrair texto do arquivo:', err);
+      setError(err instanceof Error ? err.message : 'Erro ao processar arquivo');
+      setUploadedFile(null);
+      setTranscript('');
+    }
   };
 
   const handleNext = () => {
@@ -275,7 +284,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                       Upload de Arquivo
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Faça upload de um arquivo TXT ou PDF com a transcrição da consulta
+                      Faça upload de um arquivo TXT, PDF ou CSV com {analysisType === 'briefing' ? 'as informações do paciente' : 'a transcrição da consulta'}
                     </p>
                   </div>
                 </div>
@@ -286,7 +295,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                   <label className="flex flex-col items-center gap-3 cursor-pointer">
                     <input
                       type="file"
-                      accept=".txt,.pdf"
+                      accept=".txt,.pdf,.csv"
                       onChange={handleFileUpload}
                       className="hidden"
                     />
@@ -298,7 +307,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                         {uploadedFile ? uploadedFile.name : 'Clique para selecionar arquivo'}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        TXT ou PDF (máx. 10MB)
+                        TXT, PDF ou CSV (máx. 10MB)
                       </p>
                     </div>
                   </label>

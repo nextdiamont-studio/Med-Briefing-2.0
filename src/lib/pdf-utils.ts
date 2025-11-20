@@ -3,6 +3,7 @@
 // pdfjs-dist é desenvolvida pela Mozilla e é a mesma engine usada no Firefox
 
 import * as pdfjsLib from 'pdfjs-dist';
+import Papa from 'papaparse';
 
 // Configure PDF.js worker - usando versão local do node_modules
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -121,7 +122,81 @@ export async function extractTextFromTXT(file: File): Promise<string> {
 }
 
 /**
- * Extract text from file (auto-detects PDF or TXT)
+ * Extract text from a CSV file and convert to readable format
+ * @param file - CSV file to read
+ * @returns Promise with formatted text content
+ */
+export async function extractTextFromCSV(file: File): Promise<string> {
+  console.log(`[CSV Extraction] Iniciando extração de: ${file.name}`);
+  console.log(`[CSV Extraction] Tamanho do arquivo: ${(file.size / 1024).toFixed(2)} KB`);
+
+  return new Promise((resolve, reject) => {
+    Papa.parse(file, {
+      complete: (results) => {
+        try {
+          console.log(`[CSV Extraction] CSV parseado: ${results.data.length} linhas`);
+
+          // Converter dados CSV para texto formatado
+          const data = results.data as string[][];
+
+          if (data.length === 0) {
+            reject(new Error('Arquivo CSV está vazio'));
+            return;
+          }
+
+          // Extrair cabeçalhos (primeira linha)
+          const headers = data[0];
+
+          // Formatar dados em texto legível
+          const textParts: string[] = [];
+
+          // Adicionar cada linha como texto formatado
+          for (let i = 1; i < data.length; i++) {
+            const row = data[i];
+
+            // Ignorar linhas vazias
+            if (row.length === 0 || row.every(cell => !cell || cell.trim() === '')) {
+              continue;
+            }
+
+            // Criar texto formatado para esta linha
+            const lineParts: string[] = [];
+            for (let j = 0; j < headers.length && j < row.length; j++) {
+              const header = headers[j];
+              const value = row[j];
+
+              if (header && value) {
+                lineParts.push(`${header}: ${value}`);
+              }
+            }
+
+            if (lineParts.length > 0) {
+              textParts.push(lineParts.join('\n'));
+            }
+          }
+
+          const finalText = textParts.join('\n\n');
+          console.log(`[CSV Extraction] ✅ Extração concluída: ${finalText.length} caracteres totais`);
+          console.log(`[CSV Extraction] Primeiros 200 caracteres: ${finalText.substring(0, 200)}...`);
+
+          resolve(finalText);
+        } catch (error) {
+          console.error('[CSV Extraction] ❌ Erro ao processar CSV:', error);
+          reject(new Error('Falha ao processar dados do CSV'));
+        }
+      },
+      error: (error) => {
+        console.error('[CSV Extraction] ❌ Erro ao fazer parse do CSV:', error);
+        reject(new Error('Falha ao fazer parse do arquivo CSV'));
+      },
+      encoding: 'UTF-8',
+      skipEmptyLines: true,
+    });
+  });
+}
+
+/**
+ * Extract text from file (auto-detects PDF, TXT, or CSV)
  * @param file - File to extract text from
  * @returns Promise with extracted text
  */
@@ -132,19 +207,21 @@ export async function extractTextFromFile(file: File): Promise<string> {
     return extractTextFromPDF(file);
   } else if (fileExtension === 'txt') {
     return extractTextFromTXT(file);
+  } else if (fileExtension === 'csv') {
+    return extractTextFromCSV(file);
   } else {
-    throw new Error('Formato de arquivo não suportado. Use PDF ou TXT.');
+    throw new Error('Formato de arquivo não suportado. Use PDF, TXT ou CSV.');
   }
 }
 
 /**
- * Validate if file is PDF or TXT
+ * Validate if file is PDF, TXT, or CSV
  * @param file - File to validate
- * @returns true if file is PDF or TXT
+ * @returns true if file is PDF, TXT, or CSV
  */
 export function isValidFileType(file: File): boolean {
   const fileExtension = file.name.split('.').pop()?.toLowerCase();
-  return fileExtension === 'pdf' || fileExtension === 'txt';
+  return fileExtension === 'pdf' || fileExtension === 'txt' || fileExtension === 'csv';
 }
 
 /**
@@ -160,6 +237,8 @@ export function getFileTypeDisplay(file: File): string {
       return 'PDF';
     case 'txt':
       return 'TXT';
+    case 'csv':
+      return 'CSV';
     default:
       return 'Desconhecido';
   }
