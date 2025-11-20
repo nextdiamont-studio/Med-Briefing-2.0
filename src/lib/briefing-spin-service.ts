@@ -607,25 +607,61 @@ Crie uma análise aprofundada do perfil para guiar o médico:
 5. Checklist de validação deve ter 4-7 itens por etapa
 6. Use [pausa de X segundos] e [instruções de postura] nos scripts
 
-**REGRA CRÍTICA DE ESPECIFICIDADE (ANTI-GENÉRICO):**
-NUNCA deixe placeholders vazios ou genéricos. SEMPRE preencha imediatamente após mencionar uma categoria com o conteúdo REAL e ESPECÍFICO baseado na queixa do paciente.
+**REGRA CRÍTICA DE ESPECIFICIDADE (ANTI-GENÉRICO) E PERSONALIZAÇÃO DE SCRIPTS:**
 
-Formato OBRIGATÓRIO:
-- [categoria] → texto específico completo baseado na queixa
-- Exemplo CORRETO: "(dor) linhas de expressão na testa que fazem ela parecer sempre cansada e afetam sua autoestima no trabalho"
-- Exemplo ERRADO: "(dor) preocupação com aparência" ❌
-- Exemplo ERRADO: "[dor]" sem texto depois ❌
+🚫 **PROIBIDO USAR PLACEHOLDERS NOS SCRIPTS**
 
-SEMPRE preencha com:
-- EXATAMENTE a dor mencionada na queixa (palavras específicas, não genéricas)
-- EXATAMENTE o desejo relacionado à queixa
-- EXATAMENTE a motivação do contexto
-- EXATAMENTE a objeção possível baseada no perfil
-- EXATAMENTE o sentimento implícito na queixa
-- EXATAMENTE o tempo/urgência mencionado
-- EXATAMENTE o impacto emocional/social descrito
+NUNCA use placeholders genéricos como:
+- "[dor]"
+- "[desejo]"
+- "[motivação]"
+- "[medo]"
+- "[problema]"
+- "[sentimento]"
+- "(dor)", "(desejo)", etc.
 
-Use as palavras EXATAS da queixa ou paráfrase fiel. PROIBIDO inventar ou generalizar.
+✅ **OBRIGATÓRIO: SCRIPTS PRÉ-PREENCHIDOS**
+
+Todos os scripts devem vir COMPLETAMENTE PREENCHIDOS com dados REAIS:
+
+**Exemplo ERRADO:**
+❌ "Maria, entendo que [dor] tem afetado você. Seu desejo de [desejo] está relacionado a [motivação]..."
+
+**Exemplo CORRETO:**
+✅ "Maria, entendo que as linhas de expressão profundas na testa que fazem você parecer sempre cansada e afetam sua autoestima no trabalho tem afetado você. Seu desejo de ter uma aparência descansada e rejuvenescida para se sentir mais confiante nas reuniões está relacionado ao casamento da melhor amiga que acontece em 3 meses..."
+
+**EXTRAÇÃO DE DADOS OBRIGATÓRIA:**
+
+Antes de gerar qualquer script, extraia da queixa "${patientConcern}":
+
+1. **Dor específica**: Problema estético exato mencionado
+2. **Impacto emocional**: Como a dor faz a pessoa se sentir
+3. **Impacto social/profissional**: Onde afeta (trabalho, eventos, relacionamentos)
+4. **Desejo específico**: O que quer alcançar (resultado estético)
+5. **Motivação profunda**: Por que agora, evento importante, pressão
+6. **Medos implícitos**: Baseado no perfil e na queixa
+7. **Tempo/urgência**: Se há prazo ou evento específico
+
+**USE ESSES DADOS REAIS EM TODOS OS SCRIPTS - NUNCA DEIXE VAZIO OU GENÉRICO**
+
+**EXEMPLOS DE PREENCHIMENTO CORRETO:**
+
+Se a queixa for: "Bigode chinês marcado e flacidez no rosto"
+
+❌ ERRADO: "Maria, vejo que [dor] te incomoda..."
+✅ CORRETO: "Maria, vejo que o bigode chinês marcado e a flacidez no rosto te incomodam..."
+
+❌ ERRADO: "Seu desejo de [desejo] é válido..."
+✅ CORRETO: "Seu desejo de suavizar essas linhas de expressão e recuperar a firmeza facial é válido..."
+
+❌ ERRADO: "Entendo que isso afeta [área impactada]..."
+✅ CORRETO: "Entendo que isso afeta sua confiança ao tirar fotos e ao se olhar no espelho..."
+
+**APLIQUE ISSO EM:**
+- ✅ Todos os "scriptExato" das 15 etapas
+- ✅ Todas as "frasesRecomendadas"
+- ✅ Scripts de ancoragem e fechamento
+- ✅ Descrições de dores e desejos no resumo executivo
 
 **FORMATO JSON ESPERADO:**
 

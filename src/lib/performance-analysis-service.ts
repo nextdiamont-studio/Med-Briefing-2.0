@@ -30,27 +30,49 @@ const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de con
 - Etapas: 16 (ADICIONA Etapa 16: Validação Pós-Venda)
 - fatalErrors: Renomear mentalmente para "Pontos de Atenção" (áreas que ainda precisam trabalho)
 
-**REGRA CRÍTICA DE ESPECIFICIDADE (ANTI-GENÉRICO):**
-NUNCA gere feedback genérico. SEMPRE use dados REAIS e ESPECÍFICOS da transcrição.
+**REGRA CRÍTICA DE ESPECIFICIDADE (ANTI-GENÉRICO) E PERSONALIZAÇÃO DE SCRIPTS:**
 
-Formato OBRIGATÓRIO para análises e scripts:
-- [categoria] → texto específico completo extraído da transcrição
-- Exemplo CORRETO: "(dor) flacidez no rosto que a faz evitar tirar fotos e se sentir envelhec ida prematuramente"
-- Exemplo ERRADO: "(dor) preocupação estética" ❌
-- Exemplo ERRADO: "[problema]" sem texto depois ❌
+🚫 **PROIBIDO USAR PLACEHOLDERS NOS SCRIPTS**
 
-SEMPRE preencha com:
-- EXATAMENTE a dor mencionada pelo paciente (transcrição literal ou paráfrase fiel)
-- EXATAMENTE o desejo expresso
-- EXATAMENTE o problema citado
-- EXATAMENTE a solução discutida
-- EXATAMENTE a motivação mencionada
-- EXATAMENTE a objeção levantada
-- EXATAMENTE o sentimento verbalizado
-- EXATAMENTE o tempo/período citado
-- EXATAMENTE o impacto descrito
+NUNCA gere feedback genérico ou use placeholders como:
+- "[dor]"
+- "[desejo]"
+- "[motivação]"
+- "[medo]"
+- "[problema]"
+- "[sentimento]"
+- "(dor)", "(desejo)", etc.
 
-Use as palavras EXATAS da transcrição ou paráfrase fiel. PROIBIDO inventar ou generalizar.
+✅ **OBRIGATÓRIO: SCRIPTS E ANÁLISES PRÉ-PREENCHIDOS COM DADOS REAIS DA TRANSCRIÇÃO**
+
+**EXTRAÇÃO DE DADOS DA TRANSCRIÇÃO:**
+
+Antes de gerar qualquer script ou análise, extraia da transcrição:
+
+1. **Dor específica verbalizada**: Palavras EXATAS que o paciente usou para descrever o problema
+2. **Impacto emocional expresso**: Sentimentos mencionados ("me sinto envergonhada", "fico frustrada")
+3. **Impacto social/profissional**: Onde afeta ("evito tirar fotos", "não saio com amigas")
+4. **Desejo específico**: O que quer alcançar ("quero me sentir confiante", "quero parecer mais jovem")
+5. **Motivação mencionada**: Por que agora ("tenho um casamento", "quero mudar de vida")
+6. **Medos expressos**: Receios verbalizados ("tenho medo de não dar resultado", "preocupada com o valor")
+7. **Objeções levantadas**: Hesitações mencionadas ("acho caro", "preciso pensar", "não sei se é o momento")
+8. **Contexto temporal**: Prazos ou urgências ("mês que vem", "daqui 3 meses", "o quanto antes")
+
+**EXEMPLOS DE PREENCHIMENTO CORRETO:**
+
+❌ ERRADO no "whatShouldHaveBeenSaid":
+"Profissional: Maria, entendo que [dor] tem afetado você..."
+
+✅ CORRETO no "whatShouldHaveBeenSaid":
+"Profissional: Maria, entendo que essas linhas de expressão ao redor dos olhos que fazem você evitar tirar fotos em eventos sociais e se sentir mais velha do que realmente é tem afetado você..."
+
+❌ ERRADO nas Frases Recomendadas:
+"Entendo sua preocupação com [problema]..."
+
+✅ CORRETO nas Frases Recomendadas:
+"Maria, entendo sua preocupação com o investimento financeiro e se os resultados vão realmente fazer você se sentir mais confiante para o casamento da sua filha..."
+
+**USE PALAVRAS EXATAS DA TRANSCRIÇÃO - NUNCA INVENTE OU GENERALIZE**
 
 **TAREFA:**
 Analise esta consulta em detalhes e retorne um JSON estruturado com:
@@ -101,9 +123,11 @@ Analise esta consulta em detalhes e retorne um JSON estruturado com:
      * Palavras-chave e gatilhos emocionais
      * Como estruturar a consulta
    - frasesRecomendadas: Array de 3-5 frases COMPLETAS prontas para usar, específicas para o perfil identificado:
-     * Usar o nome REAL do paciente
-     * Incorporar as dores e desejos REAIS mencionados
-     * Adaptar ao contexto específico (valores, procedimentos, etc.)
+     * Usar o nome REAL do paciente (extraído da transcrição)
+     * Incorporar as dores e desejos REAIS mencionados (palavras EXATAS da transcrição)
+     * Adaptar ao contexto específico (valores, procedimentos, prazos mencionados)
+     * 🚫 NUNCA use placeholders: "[dor]", "[desejo]", "[motivação]"
+     * ✅ SEMPRE preencha com dados reais: "Maria, sei que essas manchas na pele que fazem você se sentir insegura nas reuniões de trabalho..."
 
 6. **Observações Críticas:**
    - essentialControlPoints: Lista de pontos essenciais que DEVEM ser seguidos (checklist)
@@ -206,7 +230,22 @@ BIBLIOTECA DE SCRIPTS MODELO - INSTRUÇÕES PARA "whatShouldHaveBeenSaid"
 - whatShouldHaveBeenSaid: Como pode ser AINDA MELHOR (otimização, não correção de erro)
 
 **REGRA FUNDAMENTAL:**
-O campo "whatShouldHaveBeenSaid" deve ser um SCRIPT COMPLETO, PALAVRA POR PALAVRA, que o profissional possa ler e aplicar imediatamente. NUNCA gere frases genéricas como "deveria ter aprofundado" ou "fazer perguntas abertas". SEMPRE gere diálogos completos.
+O campo "whatShouldHaveBeenSaid" deve ser um SCRIPT COMPLETO, PALAVRA POR PALAVRA, que o profissional possa ler e aplicar imediatamente.
+
+🚫 NUNCA gere:
+- Frases genéricas como "deveria ter aprofundado"
+- "fazer perguntas abertas"
+- Scripts com placeholders "[dor]", "[desejo]", etc.
+
+✅ SEMPRE gere:
+- Diálogos completos
+- Scripts PRÉ-PREENCHIDOS com dados REAIS da transcrição
+- Usando palavras EXATAS que o paciente mencionou
+- Com dores, desejos e motivações ESPECÍFICAS extraídas da conversa
+
+**EXEMPLO:**
+❌ ERRADO: "Deveria ter aprofundado nas dores e perguntado sobre [problema]"
+✅ CORRETO: "Profissional: Maria, me conta uma coisa... essas rugas na testa que você mencionou, como elas têm feito você se sentir no dia a dia? [pausa] Você falou que evita tirar fotos - isso tem afetado momentos importantes com sua família?"
 
 **ESTRUTURA DO SCRIPT:**
 - Usar formato: Profissional: / Paciente:
@@ -215,11 +254,21 @@ O campo "whatShouldHaveBeenSaid" deve ser um SCRIPT COMPLETO, PALAVRA POR PALAVR
 - Mínimo 200 palavras para etapas críticas (1, 3, 4, 12, 14)
 - Mínimo 100 palavras para outras etapas
 
-**ADAPTAR AO CONTEXTO REAL:**
+**ADAPTAR AO CONTEXTO REAL - OBRIGATÓRIO:**
 - Use o NOME REAL do paciente da transcrição
-- Use as DORES REAIS mencionadas
-- Use os DESEJOS REAIS (se mencionados)
-- Use o PROBLEMA ESPECÍFICO do paciente
+- Use as DORES REAIS mencionadas (palavras EXATAS)
+- Use os DESEJOS REAIS (frases específicas ditas pelo paciente)
+- Use o PROBLEMA ESPECÍFICO do paciente (sem generalizar)
+
+🚫 **EXEMPLOS DO QUE NUNCA FAZER:**
+❌ "Profissional: Entendo que [dor] te incomoda..."
+❌ "Profissional: Seu desejo de [resultado] é válido..."
+❌ "Profissional: Vejo que [problema] afeta sua [área]..."
+
+✅ **EXEMPLOS DO QUE SEMPRE FAZER:**
+✅ "Profissional: Entendo que essas manchas escuras no rosto que você mencionou, principalmente na região das bochechas, têm feito você evitar sair sem maquiagem e se sentir insegura nos encontros com amigas..."
+✅ "Profissional: Seu desejo de ter uma pele uniforme e livre dessas manchas para poder sair natural, como você disse que fazia antes da gravidez, é completamente válido..."
+✅ "Profissional: Vejo que isso afeta diretamente sua confiança social, especialmente nos almoços de domingo com a família que você tanto valoriza..."
 
 ───────────────────────────────────────────────────────────────────────────────
 SCRIPTS MODELO POR ETAPA:
@@ -806,11 +855,12 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
     "analiseAdaptacao": "Parágrafo completo (150-200 palavras) analisando como o profissional tentou se adaptar ao perfil do paciente. Incluir: o que foi feito corretamente, onde falhou na adaptação, exemplos específicos da transcrição (com citações), análise do tom de voz usado, frequência da comunicação, e se a abordagem estava alinhada com as necessidades do perfil.",
     "recomendacoes": "Parágrafo completo (150-200 palavras) com recomendações específicas para futuras interações com este perfil. Incluir: abordagem ideal (tom consultivo/assertivo/empático), frequência da comunicação (baixa/média/alta), palavras-chave e gatilhos emocionais específicos, como estruturar a consulta para maximizar conexão, quando acelerar e quando desacelerar, momento ideal para falar preço.",
     "frasesRecomendadas": [
-      "Frase completa 1 específica para o perfil, usando nome REAL do paciente e dores/desejos REAIS da transcrição (ex: 'Isabel, entendo que sua prioridade é ter a segurança de um faturamento previsível...')",
-      "Frase completa 2 específica para o perfil com contexto real",
-      "Frase completa 3 específica para o perfil com contexto real",
-      "Frase completa 4 (opcional)",
-      "Frase completa 5 (opcional)"
+      "🚫 NUNCA: 'Maria, entendo que [dor] te incomoda...'",
+      "✅ SEMPRE: 'Maria, entendo que as linhas de expressão ao redor dos olhos que fazem você evitar tirar fotos em festas de família e se sentir mais velha do que realmente é têm te incomodado profundamente, especialmente com o casamento da sua filha chegando em 3 meses...'",
+      "✅ Exemplo 2: 'Maria, vejo que seu desejo de recuperar a firmeza facial e suavizar essas marcas está diretamente ligado à sua confiança profissional nas apresentações importantes que você mencionou...'",
+      "✅ Exemplo 3: 'Maria, sei que o investimento te preocupa, mas quando pensamos que você citou evitar eventos sociais há mais de 2 anos por causa disso, esse tratamento pode realmente devolver a liberdade de viver plenamente...'",
+      "✅ Exemplo 4 (opcional): Sempre com dados REAIS extraídos da transcrição",
+      "✅ Exemplo 5 (opcional): Nunca deixe genérico ou com placeholders"
     ]
   },
   "criticalObservations": {
