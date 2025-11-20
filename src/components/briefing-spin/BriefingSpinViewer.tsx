@@ -7,6 +7,7 @@ import { BriefingSpin } from '../../lib/types';
 import { saveAnalysis } from '../../lib/saved-analyses-service';
 import { useAuth } from '../../hooks/useAuth';
 import { exportBriefingSpinToPDF } from '../../lib/pdf-export-service';
+import { BriefingSpinResumoExecutivo } from './BriefingSpinResumoExecutivo';
 
 interface BriefingSpinViewerProps {
   briefing: BriefingSpin;
@@ -151,6 +152,15 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
           </button>
         </div>
       </div>
+
+      {/* Resumo Executivo (NOVO - Fase 2) */}
+      {briefing.resumoExecutivo && (
+        <BriefingSpinResumoExecutivo
+          resumo={briefing.resumoExecutivo}
+          pacienteNome={briefing.pacienteNome}
+          perfilComportamental={briefing.perfilComportamental}
+        />
+      )}
 
       {/* Fases e Etapas */}
       <div className="space-y-8">

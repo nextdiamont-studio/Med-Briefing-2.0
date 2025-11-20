@@ -273,8 +273,21 @@ export interface BriefingSpinFase {
   etapas: BriefingSpinEtapa[]
 }
 
+export interface BriefingSpinResumoExecutivo {
+  nomeIdade: string // "Mariana Ferreira dos Santos - 35 ANOS"
+  linhaExpressao: string // Linha de expressão resumida da queixa
+  resumoExecutivo: string // Resumo executivo em parágrafo
+  influente: string // Para perfil Influente
+  buscarDesejos: string // "Buscar linhas de expressão..." com faturamento
+  motivacao: string // Motivação social e estratégica
+  palavrasGatilho: string[] // Palavras-gatilho para usar (5-8 palavras)
+  objetivoConsulta: string[] // Lista de objetivos (3-5 itens)
+  errosObjecoes: string[] // Lista de erros e objeções fatais (5-8 itens)
+}
+
 export interface BriefingSpin {
   pacienteNome: string
   perfilComportamental: 'Dominante' | 'Influente' | 'Estável' | 'Analítico'
+  resumoExecutivo: BriefingSpinResumoExecutivo // NOVO: Resumo executivo no topo
   fases: BriefingSpinFase[]
 }

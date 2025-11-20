@@ -30,6 +30,28 @@ const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de con
 - Etapas: 16 (ADICIONA Etapa 16: Validação Pós-Venda)
 - fatalErrors: Renomear mentalmente para "Pontos de Atenção" (áreas que ainda precisam trabalho)
 
+**REGRA CRÍTICA DE ESPECIFICIDADE (ANTI-GENÉRICO):**
+NUNCA gere feedback genérico. SEMPRE use dados REAIS e ESPECÍFICOS da transcrição.
+
+Formato OBRIGATÓRIO para análises e scripts:
+- [categoria] → texto específico completo extraído da transcrição
+- Exemplo CORRETO: "(dor) flacidez no rosto que a faz evitar tirar fotos e se sentir envelhec ida prematuramente"
+- Exemplo ERRADO: "(dor) preocupação estética" ❌
+- Exemplo ERRADO: "[problema]" sem texto depois ❌
+
+SEMPRE preencha com:
+- EXATAMENTE a dor mencionada pelo paciente (transcrição literal ou paráfrase fiel)
+- EXATAMENTE o desejo expresso
+- EXATAMENTE o problema citado
+- EXATAMENTE a solução discutida
+- EXATAMENTE a motivação mencionada
+- EXATAMENTE a objeção levantada
+- EXATAMENTE o sentimento verbalizado
+- EXATAMENTE o tempo/período citado
+- EXATAMENTE o impacto descrito
+
+Use as palavras EXATAS da transcrição ou paráfrase fiel. PROIBIDO inventar ou generalizar.
+
 **TAREFA:**
 Analise esta consulta em detalhes e retorne um JSON estruturado com:
 
@@ -485,7 +507,7 @@ Eu posso dividir em até [parcelas] vezes sem juros. Dá R$ [valor/mês] por mê
 
 Como ficaria bom pra você, [Nome]?
 
-[FECHA A BOCA COMPLETAMENTE - NÃO FALA MAIS NADA]
+[mantém silêncio total - aguarda resposta sem interromper]
 
 **ELEMENTOS ESSENCIAIS:** Recapitular TUDO com palavras EXATAS, mostrar anotações, 'isso não tem preço' ANTES, estrutura única, pausas após cada número, silêncio total após pergunta.
 
@@ -519,7 +541,7 @@ O que eu posso fazer pra facilitar é dividir em mais vezes. Posso fazer em até
 
 Você não acha que [repete resultado emocional] vale R$ [valor/dia] por dia?
 
-[FECHA A BOCA - espera]
+[mantém silêncio - aguarda resposta]
 
 **ELEMENTOS ESSENCIAIS:** Estrutura UMA VEZ (não múltiplos descontos), trabalhar objeção SEM baixar preço, oferecer FACILIDADE (parcelamento), reforçar consequência de não agir.
 
@@ -529,7 +551,7 @@ Você não acha que [repete resultado emocional] vale R$ [valor/dia] por dia?
 
 Profissional: Como ficaria bom pra você, [Nome]?
 
-[FECHA A BOCA COMPLETAMENTE] [Não fala NADA] [Espera 5, 10, 15, 20 segundos se necessário] [Mantém contato visual calmo] [Primeira pessoa que fala perde]
+[mantém silêncio total] [aguarda resposta sem interromper] [espera 5, 10, 15, 20 segundos se necessário] [mantém contato visual calmo e acolhedor]
 
 ---
 
@@ -541,7 +563,7 @@ Profissional: [pausa de 2 segundos]
 
 Entendo. E o que você conseguiria investir hoje?
 
-[FECHA A BOCA DE NOVO - espera]
+[mantém silêncio - aguarda resposta]
 
 ---
 
@@ -551,7 +573,7 @@ Profissional: [pausa]
 
 Com R$ [valor] você consegue [repete resultado emocional que ela quer]?
 
-[FECHA A BOCA - espera]
+[mantém silêncio - aguarda resposta]
 
 ---
 
@@ -561,7 +583,7 @@ Paciente: É que... eu preciso trabalhar com o que cabe no meu bolso...
 
 Profissional: Claro, eu entendo. E me diz: se eu conseguir dividir em [parcelas] vezes, R$ [valor/mês] por mês, isso caberia no seu orçamento?
 
-[FECHA A BOCA - espera]
+[mantém silêncio - aguarda resposta]
 
 **ELEMENTOS ESSENCIAIS:** Pergunta assumptiva, silêncio TOTAL após cada pergunta (5-30 seg), NÃO quebrar silêncio, cada resposta = nova pergunta (não argumentação), controle emocional.
 
@@ -650,7 +672,13 @@ FIM DA BIBLIOTECA DE SCRIPTS
    ✅ Com múltiplas trocas Profissional:/Paciente:
    ✅ Adaptados ao contexto real da consulta
 
-5. **Tamanho dos scripts (IMPORTANTE PARA EVITAR TRUNCAMENTO):**
+5. **LINGUAGEM PROFISSIONAL E RESPEITOSA:**
+   ❌ NUNCA use linguagem agressiva como "FECHA A BOCA", "CALA A BOCA", comandos imperativos rudes
+   ✅ SEMPRE use linguagem profissional como "mantém silêncio", "aguarda resposta", "permanece em silêncio"
+   ✅ Feedback deve ser PEDAGÓGICO, não ofensivo
+   ✅ Instruções devem ser ORIENTADORAS, não agressivas
+
+6. **Tamanho dos scripts (IMPORTANTE PARA EVITAR TRUNCAMENTO):**
    - Etapas CRÍTICAS (1, 3, 4, 12, 14): 150-250 palavras (máximo 250)
    - Outras etapas: 80-120 palavras (máximo 120)
    - Seja CONCISO mas COMPLETO

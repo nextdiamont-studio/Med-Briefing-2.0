@@ -3,6 +3,7 @@
 
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { BriefingSpin } from './types';
+import { jsonrepair } from 'jsonrepair';
 
 // ====================================================
 // CONFIGURAÇÃO
@@ -32,7 +33,85 @@ export interface BriefingSpinInput {
 // ====================================================
 
 /**
- * Tenta corrigir erros comuns de JSON
+ * Valida e detecta problemas comuns de JSON antes do parse
+ * Retorna array de avisos encontrados
+ */
+function preValidateJson(jsonText: string): string[] {
+  const warnings: string[] = [];
+  const lines = jsonText.split('\n');
+
+  for (let i = 0; i < lines.length - 1; i++) {
+    const currentLine = lines[i].trimEnd();
+    const nextLine = lines[i + 1].trim();
+
+    // Detectar elementos sem vírgula entre eles
+    if (currentLine.endsWith('"') && !currentLine.endsWith(',"') && !currentLine.endsWith('",') && !currentLine.endsWith(':"')) {
+      if (nextLine.startsWith('"') || nextLine.startsWith('{') || nextLine.startsWith('[')) {
+        warnings.push(`Linha ${i + 1}: Possível vírgula faltante após string`);
+      }
+    }
+
+    if (currentLine.endsWith('}') && !currentLine.endsWith(',}') && !currentLine.endsWith('},')) {
+      if (nextLine.startsWith('"') || nextLine.startsWith('{') || nextLine.startsWith('[')) {
+        if (!nextLine.startsWith('}') && !nextLine.startsWith(']')) {
+          warnings.push(`Linha ${i + 1}: Possível vírgula faltante após objeto`);
+        }
+      }
+    }
+
+    if (currentLine.endsWith(']') && !currentLine.endsWith(',]') && !currentLine.endsWith('],')) {
+      if (nextLine.startsWith('"') || nextLine.startsWith('{') || nextLine.startsWith('[')) {
+        if (!nextLine.startsWith('}') && !nextLine.startsWith(']')) {
+          warnings.push(`Linha ${i + 1}: Possível vírgula faltante após array`);
+        }
+      }
+    }
+  }
+
+  return warnings;
+}
+
+/**
+ * Correção super agressiva de vírgulas - última tentativa antes de falhar
+ */
+function aggressiveCommaFix(jsonText: string): string {
+  let fixed = jsonText;
+
+  // Estratégia 1: Adicionar vírgulas entre strings adjacentes
+  // "texto" seguido de espaços/quebras e "texto"
+  fixed = fixed.replace(/"(\s+)"/g, '", "');
+
+  // Estratégia 2: Adicionar vírgulas entre objetos adjacentes
+  // } seguido de espaços/quebras e {
+  fixed = fixed.replace(/}(\s+){/g, '}, {');
+
+  // Estratégia 3: Adicionar vírgulas entre arrays adjacentes
+  // ] seguido de espaços/quebras e [
+  fixed = fixed.replace(/\](\s+)\[/g, '], [');
+
+  // Estratégia 4: Mistos - string seguida de objeto/array
+  fixed = fixed.replace(/"(\s+){/g, '", {');
+  fixed = fixed.replace(/"(\s+)\[/g, '", [');
+
+  // Estratégia 5: Mistos - objeto/array seguidos de string
+  fixed = fixed.replace(/}(\s+)"/g, '}, "');
+  fixed = fixed.replace(/\](\s+)"/g, '], "');
+
+  // Estratégia 6: Objeto seguido de array e vice-versa
+  fixed = fixed.replace(/}(\s+)\[/g, '}, [');
+  fixed = fixed.replace(/\](\s+){/g, '], {');
+
+  // Limpeza: remover vírgulas duplicadas
+  fixed = fixed.replace(/,+/g, ',');
+
+  // Limpeza: remover trailing commas
+  fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
+
+  return fixed;
+}
+
+/**
+ * Tenta corrigir erros comuns de JSON de forma mais agressiva e robusta
  */
 function attemptJsonFix(jsonText: string): string {
   let fixed = jsonText;
@@ -48,7 +127,7 @@ function attemptJsonFix(jsonText: string): string {
   // Remover vírgulas antes de ] ou }
   fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
 
-  // FASE 2: Correção linha por linha (mais confiável que regex global)
+  // FASE 2: Correção linha por linha (MELHORADA)
   const lines = fixed.split('\n');
   const correctedLines: string[] = [];
 
@@ -59,29 +138,43 @@ function attemptJsonFix(jsonText: string): string {
     const currentTrimmed = line.trimEnd();
     const nextTrimmed = nextLine.trim();
 
-    // Verificar se precisa de vírgula entre linhas
+    // Verificar se a linha atual está dentro de um array/objeto e se precisa de vírgula
     const needsComma =
-      // Termina com " e próxima começa com ", {, ou [
-      (currentTrimmed.endsWith('"') && !currentTrimmed.endsWith(',"') && !currentTrimmed.endsWith('",') &&
-        (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('{') || nextTrimmed.startsWith('['))) ||
+      // String seguida de string, objeto ou array
+      (currentTrimmed.endsWith('"') &&
+       !currentTrimmed.endsWith(',"') &&
+       !currentTrimmed.endsWith('",') &&
+       !currentTrimmed.endsWith(':"') && // Não adicionar vírgula após chave
+       (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('{') || nextTrimmed.startsWith('['))) ||
 
-      // Termina com } e próxima começa com ", {, ou [
-      (currentTrimmed.endsWith('}') && !currentTrimmed.endsWith(',}') && !currentTrimmed.endsWith('},') &&
-        (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('{') || nextTrimmed.startsWith('['))) ||
+      // Objeto fechado seguido de string, objeto ou array
+      (currentTrimmed.endsWith('}') &&
+       !currentTrimmed.endsWith(',}') &&
+       !currentTrimmed.endsWith('},') &&
+       !nextTrimmed.startsWith('}') && // Não adicionar vírgula antes de fechar objeto pai
+       !nextTrimmed.startsWith(']') && // Não adicionar vírgula antes de fechar array pai
+       (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('{') || nextTrimmed.startsWith('['))) ||
 
-      // Termina com ] e próxima começa com ", {, ou [
-      (currentTrimmed.endsWith(']') && !currentTrimmed.endsWith(',]') && !currentTrimmed.endsWith('],') &&
-        (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('{') || nextTrimmed.startsWith('['))) ||
+      // Array fechado seguido de string, objeto ou array
+      (currentTrimmed.endsWith(']') &&
+       !currentTrimmed.endsWith(',]') &&
+       !currentTrimmed.endsWith('],') &&
+       !nextTrimmed.startsWith('}') && // Não adicionar vírgula antes de fechar objeto pai
+       !nextTrimmed.startsWith(']') && // Não adicionar vírgula antes de fechar array pai
+       (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('{') || nextTrimmed.startsWith('['))) ||
 
-      // Termina com número/boolean/null e próxima começa com qualquer valor
-      ((currentTrimmed.match(/\d$/) || currentTrimmed.endsWith('true') || currentTrimmed.endsWith('false') || currentTrimmed.endsWith('null')) &&
+      // Número/boolean/null seguido de qualquer valor
+      ((currentTrimmed.match(/\d$/) ||
+        currentTrimmed.endsWith('true') ||
+        currentTrimmed.endsWith('false') ||
+        currentTrimmed.endsWith('null')) &&
         !currentTrimmed.endsWith(',') &&
+        !nextTrimmed.startsWith('}') &&
+        !nextTrimmed.startsWith(']') &&
         (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('{') || nextTrimmed.startsWith('[')));
 
     if (needsComma) {
-      // Adicionar vírgula mantendo a indentação original
-      const trailingSpaces = line.length - currentTrimmed.length;
-      line = currentTrimmed + ',' + line.slice(currentTrimmed.length);
+      line = currentTrimmed + ',';
     }
 
     correctedLines.push(line);
@@ -94,8 +187,9 @@ function attemptJsonFix(jsonText: string): string {
 
   fixed = correctedLines.join('\n');
 
-  // FASE 3: Aplicar regex para casos adicionais (backup)
-  for (let pass = 0; pass < 3; pass++) {
+  // FASE 3: Aplicar regex para casos adicionais - AUMENTADO para 10 passadas com mais padrões
+  for (let pass = 0; pass < 10; pass++) {
+    // Correções entre elementos com quebra de linha
     fixed = fixed.replace(/}(\s*)\n(\s*){/g, '},\n$2{');
     fixed = fixed.replace(/\](\s*)\n(\s*)\[/g, '],\n$2[');
     fixed = fixed.replace(/"(\s*)\n(\s*)"/g, '",\n$2"');
@@ -105,13 +199,34 @@ function attemptJsonFix(jsonText: string): string {
     fixed = fixed.replace(/"(\s*)\n(\s*)\[/g, '",\n$2[');
     fixed = fixed.replace(/}(\s*)\n(\s*)\[/g, '},\n$2[');
     fixed = fixed.replace(/\](\s*)\n(\s*){/g, '],\n$2{');
+
+    // Correções sem quebra de linha (espaços/tabs entre elementos)
+    fixed = fixed.replace(/}(\s+)"/g, '},"');
+    fixed = fixed.replace(/}(\s+){/g, '},{');
+    fixed = fixed.replace(/}(\s+)\[/g, '},[');
+    fixed = fixed.replace(/\](\s+)"/g, '],"');
+    fixed = fixed.replace(/\](\s+){/g, '],[');
+    fixed = fixed.replace(/\](\s+)\[/g, '],[');
+    fixed = fixed.replace(/"(\s{2,})"/g, '","'); // 2 ou mais espaços entre strings
+    fixed = fixed.replace(/"(\s+){/g, '",{');
+    fixed = fixed.replace(/"(\s+)\[/g, '",[');
+
+    // NOVO: Correções específicas para arrays de strings e objetos
+    // Caso: "texto" \n "texto" (sem vírgula)
+    fixed = fixed.replace(/"(\s*\n\s*)"/g, '",\n"');
+    // Caso: {...} \n {...} (sem vírgula)
+    fixed = fixed.replace(/}(\s*\n\s*){/g, '},\n{');
+    // Caso: [...] \n [...] (sem vírgula)
+    fixed = fixed.replace(/\](\s*\n\s*)\[/g, '],\n[');
   }
 
-  // FASE 4: Limpeza final
+  // FASE 4: Limpeza final agressiva
   // Remover vírgulas duplicadas
   fixed = fixed.replace(/,+/g, ',');
-  // Remover vírgulas antes de ] ou } novamente
+  // Remover vírgulas antes de ] ou } (trailing commas)
   fixed = fixed.replace(/,(\s*[}\]])/g, '$1');
+  // Remover espaços extras entre vírgulas e próximo elemento
+  fixed = fixed.replace(/,\s+,/g, ',');
 
   return fixed;
 }
@@ -130,9 +245,11 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
     const model = genAI.getGenerativeModel({
       model: 'gemini-2.0-flash-exp',
       generationConfig: {
-        temperature: 0.8,
+        temperature: 0.7, // Reduzido para maior consistência no JSON
         maxOutputTokens: 100000, // Limite aumentado para 100 mil tokens para análises completas
         responseMimeType: 'application/json', // Força resposta em JSON válido
+        topP: 0.95,
+        topK: 40,
       },
     });
 
@@ -160,9 +277,39 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
 
     console.log('[BriefingSpin] JSON extraído, tamanho:', jsonText.length);
 
+    // Pré-validar JSON para detectar problemas comuns
+    console.log('[BriefingSpin] Pré-validando JSON...');
+    const validationWarnings = preValidateJson(jsonText);
+    if (validationWarnings.length > 0) {
+      console.warn('[BriefingSpin] Avisos de validação encontrados:');
+      validationWarnings.slice(0, 10).forEach(warning => console.warn('  -', warning));
+      if (validationWarnings.length > 10) {
+        console.warn(`  ... e mais ${validationWarnings.length - 10} avisos`);
+      }
+    }
+
     // Tentar corrigir erros comuns
     console.log('[BriefingSpin] Aplicando correções automáticas...');
+
+    // Primeira passada: correção agressiva de vírgulas
+    jsonText = aggressiveCommaFix(jsonText);
+
+    // Segunda passada: correção completa
     jsonText = attemptJsonFix(jsonText);
+
+    // Terceira passada: correção agressiva novamente
+    jsonText = aggressiveCommaFix(jsonText);
+
+    // Quarta passada: usar jsonrepair como fallback robusto
+    try {
+      console.log('[BriefingSpin] Aplicando jsonrepair...');
+      jsonText = jsonrepair(jsonText);
+      console.log('[BriefingSpin] jsonrepair aplicado com sucesso');
+    } catch (repairError: any) {
+      console.warn('[BriefingSpin] jsonrepair falhou:', repairError.message);
+      // Continuar com o JSON que temos
+    }
+
     console.log('[BriefingSpin] JSON após correções, tamanho:', jsonText.length);
 
     // Tentar fazer parse do JSON
@@ -183,45 +330,124 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
         console.error('[BriefingSpin] Contexto do erro (posição ' + position + '):');
         console.error(jsonText.substring(start, end));
 
-        // Tentar correção agressiva na região do erro
-        try {
-          console.log('[BriefingSpin] Tentando correção agressiva...');
+        // Tentar correção agressiva MÚLTIPLAS VEZES
+        let fixAttempts = 0;
+        const maxFixAttempts = 10; // Aumentado para 10 tentativas
+        let lastError = parseError;
+        let currentPosition = position;
 
-          // Pegar contexto ao redor do erro
-          const contextStart = Math.max(0, position - 200);
-          const contextEnd = Math.min(jsonText.length, position + 200);
-          const context = jsonText.substring(contextStart, contextEnd);
+        while (fixAttempts < maxFixAttempts) {
+          try {
+            fixAttempts++;
+            console.log(`[BriefingSpin] Tentativa de correção ${fixAttempts}/${maxFixAttempts}...`);
 
-          console.log('[BriefingSpin] Contexto completo do erro:');
-          console.log(context);
+            // Em tentativas ímpares, aplicar jsonrepair ANTES das outras correções
+            // Em tentativas pares, aplicar DEPOIS (estratégia alternada)
+            const useJsonrepairFirst = fixAttempts % 2 === 1;
 
-          // Estratégia 1: Adicionar vírgula na posição do erro se for vírgula faltante
-          if (parseError.message.includes("Expected ','") || parseError.message.includes('after array element')) {
-            const beforeError = jsonText.substring(0, position);
-            const afterError = jsonText.substring(position);
-
-            // Tentar várias estratégias de correção
-            let fixedRegion = afterError;
-
-            // Procurar pelo próximo elemento após espaços/quebras de linha
-            fixedRegion = fixedRegion.replace(/^(\s*)(\n)(\s*)([\[{"])/, ',$1$2$3$4');
-
-            // Se a região ainda começar com espaço/quebra, adicionar vírgula antes
-            if (!fixedRegion.startsWith(',') && /^\s/.test(fixedRegion)) {
-              fixedRegion = ',' + fixedRegion;
+            if (useJsonrepairFirst) {
+              console.log('[BriefingSpin] Estratégia: jsonrepair PRIMEIRO');
+              try {
+                jsonText = jsonrepair(jsonText);
+                console.log('[BriefingSpin] jsonrepair aplicado com sucesso (primeira passada)');
+              } catch (repairError: any) {
+                console.warn('[BriefingSpin] jsonrepair falhou (primeira passada):', repairError.message);
+              }
             }
 
-            jsonText = beforeError + fixedRegion;
+            // Pegar contexto ampliado ao redor do erro
+            const contextStart = Math.max(0, currentPosition - 300);
+            const contextEnd = Math.min(jsonText.length, currentPosition + 300);
+            const context = jsonText.substring(contextStart, contextEnd);
+
+            console.log('[BriefingSpin] Contexto do erro (posição ' + currentPosition + '):');
+            console.log(context);
+
+            // ESTRATÉGIA 1: Adicionar vírgula na posição exata do erro
+            if (lastError.message.includes("Expected ','") ||
+                lastError.message.includes('after array element') ||
+                lastError.message.includes('after object')) {
+
+              const beforeError = jsonText.substring(0, currentPosition);
+              const afterError = jsonText.substring(currentPosition);
+
+              // Analisar o que vem antes e depois do erro
+              const beforeTrimmed = beforeError.trimEnd();
+              const afterTrimmed = afterError.trimStart();
+
+              // Identificar se realmente falta uma vírgula
+              const lastCharBefore = beforeTrimmed[beforeTrimmed.length - 1];
+              const firstCharAfter = afterTrimmed[0];
+
+              console.log(`[BriefingSpin] Antes do erro termina com: '${lastCharBefore}'`);
+              console.log(`[BriefingSpin] Depois do erro começa com: '${firstCharAfter}'`);
+
+              // Se termina com }, ], ou " e começa com {, [, ou ", adicionar vírgula
+              if ((lastCharBefore === '}' || lastCharBefore === ']' || lastCharBefore === '"') &&
+                  (firstCharAfter === '{' || firstCharAfter === '[' || firstCharAfter === '"')) {
+
+                // Encontrar a posição exata onde inserir a vírgula (após o último caractere não-espaço)
+                const insertPosition = beforeTrimmed.length;
+                jsonText = jsonText.substring(0, insertPosition) + ',' + jsonText.substring(insertPosition);
+
+                console.log('[BriefingSpin] Vírgula adicionada na posição ' + insertPosition);
+              }
+            }
+
+            // ESTRATÉGIA 2: Aplicar correções agressivas de vírgulas
+            jsonText = aggressiveCommaFix(jsonText);
+
+            // ESTRATÉGIA 3: Aplicar attemptJsonFix (múltiplas passadas)
+            for (let i = 0; i < 3; i++) {
+              jsonText = attemptJsonFix(jsonText);
+            }
+
+            // ESTRATÉGIA 4: Aplicar correções agressivas novamente
+            jsonText = aggressiveCommaFix(jsonText);
+
+            // ESTRATÉGIA 5: Se não aplicamos jsonrepair antes, aplicar agora
+            if (!useJsonrepairFirst) {
+              console.log('[BriefingSpin] Estratégia: jsonrepair DEPOIS');
+              try {
+                jsonText = jsonrepair(jsonText);
+                console.log('[BriefingSpin] jsonrepair aplicado com sucesso (última passada)');
+              } catch (repairError: any) {
+                console.warn('[BriefingSpin] jsonrepair falhou (última passada):', repairError.message);
+              }
+            }
+
+            console.log('[BriefingSpin] Tentando parse após correções...');
+            briefingData = JSON.parse(jsonText);
+            console.log(`[BriefingSpin] Parse bem-sucedido após tentativa ${fixAttempts}!`);
+            break; // Sucesso! Sair do loop
+          } catch (retryError: any) {
+            lastError = retryError;
+            console.error(`[BriefingSpin] Erro na tentativa ${fixAttempts}:`, retryError.message);
+
+            // Tentar identificar nova posição do erro
+            const retryMatch = retryError.message.match(/position (\d+)/);
+            if (retryMatch) {
+              const newPosition = parseInt(retryMatch[1]);
+              console.log(`[BriefingSpin] Nova posição do erro: ${newPosition}`);
+
+              // Se a posição mudou, continuamos tentando
+              if (newPosition !== currentPosition || fixAttempts < maxFixAttempts) {
+                currentPosition = newPosition;
+                continue;
+              }
+            }
+
+            // Se não conseguimos identificar nova posição ou esgotamos tentativas
+            if (fixAttempts >= maxFixAttempts) {
+              break;
+            }
           }
+        }
 
-          // Estratégia 2: Aplicar attemptJsonFix novamente (pode pegar novos padrões)
-          jsonText = attemptJsonFix(jsonText);
-
-          console.log('[BriefingSpin] Tentando parse novamente após correção agressiva...');
-          briefingData = JSON.parse(jsonText);
-          console.log('[BriefingSpin] Parse bem-sucedido após correção agressiva!');
-        } catch (secondError: any) {
-          console.error('[BriefingSpin] Erro ao fazer parse do JSON (segunda tentativa):', secondError.message);
+        // Se todas as tentativas falharam
+        if (!briefingData) {
+          console.error('[BriefingSpin] Todas as tentativas de correção falha ram.');
+          console.error('[BriefingSpin] Último erro:', lastError.message);
           console.error('[BriefingSpin] Primeiros 1000 caracteres do JSON:', jsonText.substring(0, 1000));
           console.error('[BriefingSpin] Últimos 1000 caracteres do JSON:', jsonText.substring(Math.max(0, jsonText.length - 1000)));
 
@@ -234,7 +460,7 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
             console.error('[BriefingSpin] Não foi possível salvar JSON no sessionStorage');
           }
 
-          throw new Error('JSON inválido retornado pela IA: ' + parseError.message + '. Verifique o console para mais detalhes.');
+          throw new Error('JSON inválido retornado pela IA após múltiplas tentativas de correção: ' + parseError.message + '. Verifique o console para mais detalhes.');
         }
       } else {
         console.error('[BriefingSpin] Primeiros 500 caracteres do JSON:', jsonText.substring(0, 500));
@@ -268,7 +494,11 @@ ${patientAge ? `- Idade: ${patientAge} anos` : ''}
 ${additionalInfo ? `- Informações Adicionais: ${additionalInfo}` : ''}
 
 **SUA MISSÃO:**
-Gere um briefing pré-consulta COMPLETO com 4 FASES e 15 ETAPAS, seguindo EXATAMENTE a estrutura abaixo.
+Gere um briefing pré-consulta COMPLETO com:
+1. **RESUMO EXECUTIVO** (no topo, para análise rápida do médico)
+2. **4 FASES e 15 ETAPAS** (estrutura completa de consulta)
+
+Seguindo EXATAMENTE a estrutura abaixo.
 
 **ANÁLISE DO PERFIL:**
 Primeiro, identifique o perfil comportamental de ${patientName} baseado na queixa:
@@ -276,6 +506,27 @@ Primeiro, identifique o perfil comportamental de ${patientName} baseado na queix
 - **Influente**: Emocional, quer se sentir especial, gosta de atenção
 - **Estável**: Busca segurança, quer garantias, precisa de tempo
 - **Analítico**: Detalhista, quer dados e fatos, precisa de lógica
+
+**RESUMO EXECUTIVO (BLOCO NO TOPO):**
+Antes das fases, crie um RESUMO EXECUTIVO para análise rápida do médico contendo:
+
+1. **nomeIdade**: Nome completo do paciente + idade em caps (ex: "Mariana Ferreira dos Santos - 35 ANOS")
+
+2. **linhaExpressao**: Lista resumida das queixas estéticas mencionadas, separadas por vírgula (ex: "Linhas de expressão no rosto ao redor dos olhos, perda de volume nas maçãs, flacidez no rosto, aparência cansada, olheiras")
+
+3. **resumoExecutivo**: Parágrafo descrevendo a situação emocional da paciente - como ela se SENTE com o problema, o MEDO principal, e o IMPACTO na vida dela (2-3 frases)
+
+4. **influente**: Descrição do perfil comportamental identificado e suas características principais (1 parágrafo focado)
+
+5. **buscarDesejos**: Lista de desejos e resultados esperados pela paciente, SEMPRE incluindo o impacto emocional e uma estimativa de faturamento baseada na complexidade (ex: "R$ 11.000,00" para protocolo completo facial)
+
+6. **motivacao**: Motivação profunda da paciente - por que AGORA, evento importante, pressão social, conexão emocional (2-3 frases bem detalhadas)
+
+7. **palavrasGatilho**: Array de 5-8 palavras-chave específicas para usar durante a consulta (palavras que ressoam com o perfil - ex: ["jovem", "radiante", "confiante", "transformação", "energia"])
+
+8. **objetivoConsulta**: Array de 3-5 objetivos numerados (ex: "① Criar conexão emocional profunda", "② Mapear dores e desejos específicos")
+
+9. **errosObjecoes**: Array de 5-8 erros fatais a EVITAR + objeções prováveis baseadas no perfil (ex: "❌ Falar preço antes de criar valor emocional", "❌ Oferecer procedimento isolado ao invés de protocolo completo")
 
 **ESTRUTURA COMPLETA (15 ETAPAS EM 4 FASES):**
 
@@ -310,11 +561,59 @@ Primeiro, identifique o perfil comportamental de ${patientName} baseado na queix
 5. Checklist de validação deve ter 4-7 itens por etapa
 6. Use [pausa de X segundos] e [instruções de postura] nos scripts
 
+**REGRA CRÍTICA DE ESPECIFICIDADE (ANTI-GENÉRICO):**
+NUNCA deixe placeholders vazios ou genéricos. SEMPRE preencha imediatamente após mencionar uma categoria com o conteúdo REAL e ESPECÍFICO baseado na queixa do paciente.
+
+Formato OBRIGATÓRIO:
+- [categoria] → texto específico completo baseado na queixa
+- Exemplo CORRETO: "(dor) linhas de expressão na testa que fazem ela parecer sempre cansada e afetam sua autoestima no trabalho"
+- Exemplo ERRADO: "(dor) preocupação com aparência" ❌
+- Exemplo ERRADO: "[dor]" sem texto depois ❌
+
+SEMPRE preencha com:
+- EXATAMENTE a dor mencionada na queixa (palavras específicas, não genéricas)
+- EXATAMENTE o desejo relacionado à queixa
+- EXATAMENTE a motivação do contexto
+- EXATAMENTE a objeção possível baseada no perfil
+- EXATAMENTE o sentimento implícito na queixa
+- EXATAMENTE o tempo/urgência mencionado
+- EXATAMENTE o impacto emocional/social descrito
+
+Use as palavras EXATAS da queixa ou paráfrase fiel. PROIBIDO inventar ou generalizar.
+
 **FORMATO JSON ESPERADO:**
 
 {
   "pacienteNome": "${patientName}",
   "perfilComportamental": "Dominante" | "Influente" | "Estável" | "Analítico",
+  "resumoExecutivo": {
+    "nomeIdade": "${patientName} - ${patientAge ? patientAge + ' ANOS' : 'IDADE NÃO INFORMADA'}",
+    "linhaExpressao": "Linha de expressão resumida da queixa principal (ex: 'Linhas de expressão no rosto ao redor dos olhos, perda de volume nas maçãs, flacidez no rosto, aparência cansada, olheiras')",
+    "resumoExecutivo": "Sentir-se cansada com uma aparência mais envelhecida que faz com que ela energia interna, rosto no reflexo de desanimado e frustrada. Medo de não se sentir horível nas fotos de casamento do aumento de energia",
+    "influente": "Descrição do perfil comportamental identificado em 1 parágrafo (ex: 'Buscar linhas...')",
+    "buscarDesejos": "Descrição dos desejos com impacto emocional e resultado esperado, incluindo faturamento estimado (ex: 'Buscar linhas de expressão, devolver o volume ao rosto, parecer descansada e radiante, sentir-se incrível para o casamento da melhor amiga, e principalmente, bem consigo mesma quando se olhar no espelho' - faturamento R$ 11.000,00)",
+    "motivacao": "Motivação social e estratégica detalhada com conexão emocional profunda (2-3 frases)",
+    "palavrasGatilho": [
+      "palavra-gatilho 1",
+      "palavra-gatilho 2",
+      "palavra-gatilho 3",
+      "palavra-gatilho 4",
+      "palavra-gatilho 5"
+    ],
+    "objetivoConsulta": [
+      "① Objetivo 1 específico",
+      "② Objetivo 2 específico",
+      "③ Objetivo 3 específico",
+      "④ Objetivo 4 específico (se aplicável)"
+    ],
+    "errosObjecoes": [
+      "❌ Erro/objeção fatal 1",
+      "❌ Erro/objeção fatal 2",
+      "❌ Erro/objeção fatal 3",
+      "❌ Erro/objeção fatal 4",
+      "❌ Erro/objeção fatal 5"
+    ]
+  },
   "fases": [
     {
       "numero": 1,
@@ -522,23 +821,49 @@ Primeiro, identifique o perfil comportamental de ${patientName} baseado na queix
 }
 
 **IMPORTANTE - FORMATAÇÃO JSON (CRÍTICO!):**
-- Retorne APENAS o JSON, sem texto adicional antes ou depois
+⚠️ **ATENÇÃO MÁXIMA**: Este JSON será parseado automaticamente. QUALQUER erro de sintaxe causará falha total!
+
+**REGRAS ABSOLUTAS DE VÍRGULAS - LEIA COM ATENÇÃO:**
+
+1. **ARRAYS DE STRINGS - VÍRGULAS OBRIGATÓRIAS:**
+   ✅ CORRETO:
+   ["item 1", "item 2", "item 3"]
+
+   ❌ ERRADO (NUNCA FAÇA ISSO):
+   ["item 1" "item 2" "item 3"]
+
+2. **ARRAYS DE OBJETOS - VÍRGULAS OBRIGATÓRIAS:**
+   ✅ CORRETO:
+   [{ "key": "value1" }, { "key": "value2" }, { "key": "value3" }]
+
+   ❌ ERRADO (NUNCA FAÇA ISSO):
+   [{ "key": "value1" } { "key": "value2" } { "key": "value3" }]
+
+3. **PROPRIEDADES DE OBJETOS - VÍRGULAS OBRIGATÓRIAS:**
+   ✅ CORRETO:
+   { "prop1": "valor1", "prop2": "valor2", "prop3": "valor3" }
+
+   ❌ ERRADO (NUNCA FAÇA ISSO):
+   { "prop1": "valor1" "prop2": "valor2" "prop3": "valor3" }
+
+4. **REGRA DE OURO:**
+   - Se um elemento termina com: } ou ] ou "
+   - E o próximo elemento começa com: { ou [ ou "
+   - Então SEMPRE coloque vírgula entre eles!
+
+5. **CHECKLIST MENTAL ANTES DE RETORNAR:**
+   - [ ] Contei as vírgulas em CADA array?
+   - [ ] Cada elemento (exceto o último) tem vírgula?
+   - [ ] Não deixei dois elementos "juntos" sem vírgula?
+   - [ ] Verifiquei arrays dentro de arrays?
+   - [ ] Verifiquei objetos dentro de arrays?
+
+**OUTRAS REGRAS:**
+- Retorne APENAS o JSON válido, sem texto adicional antes ou depois
 - TODOS os textos devem ter aspas duplas (") escapadas como \\"
-- TODOS os caracteres especiais como \\n (nova linha) devem ser escapados corretamente
-- **CRÍTICO**: Arrays devem ter vírgulas entre TODOS os elementos sem exceção
-  - CORRETO: ["item1", "item2", "item3"]
-  - ERRADO: ["item1" "item2"] ou ["item1"\n"item2"]
-- **CRÍTICO**: Objetos devem ter vírgulas entre todas as propriedades
-  - CORRETO: {"a": 1, "b": 2}
-  - ERRADO: {"a": 1 "b": 2}
-- **CRÍTICO**: Entre elementos de array, SEMPRE use vírgula antes da quebra de linha
-  - CORRETO: },\n{
-  - ERRADO: }\n{
-- Strings longas em "scriptExato" devem ser texto contínuo, sem quebras inválidas
 - Use \\n para quebras de linha dentro de strings, não quebras reais
-- NÃO use aspas simples (') - apenas aspas duplas escapadas (\\"
+- NÃO use aspas simples (') - apenas aspas duplas escapadas (\\")
 - Certifique-se de que TODOS os arrays e objetos estão fechados corretamente
-- VALIDE o JSON antes de retornar - garanta que está sintaticamente correto
 
 **CONTEÚDO:**
 - Scripts devem ser naturais, conversacionais e específicos para ${patientName}
