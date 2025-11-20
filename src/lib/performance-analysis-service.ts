@@ -67,11 +67,49 @@ Analise esta consulta em detalhes e retorne um JSON estruturado com:
      * keyPhrases: 5 frases-chave que funcionam bem com este perfil
      * keyWords: 5 palavras-chave que ressoam com este perfil
 
-3. **Observações Críticas:**
+3. **Análise de Medos Identificados:**
+   - perfilIdentificado: Perfil(is) comportamental(is) em CAPS (ex: "DOMINANTE / ANALÍTICO" ou "INFLUENTE")
+   - medosIdentificados: Lista de 4-6 medos específicos baseados na transcrição e perfil:
+     * Use frases REAIS da transcrição onde o paciente expressa receios, preocupações ou hesitações
+     * Identifique medos implícitos baseados no perfil comportamental
+     * Exemplos: "Medo de não ter resultado satisfatório", "Preocupação com a dor do procedimento", "Receio de gastar muito dinheiro sem garantia"
+   - estrategiaAbordagem: Parágrafo de 100-150 palavras com estratégia específica para abordar os medos:
+     * Como usar dados, métricas e comprovações lógicas
+     * Focar na organização, planejamento e minimização de falhas
+     * Demonstrar ROI e eficácia da metodologia
+     * Mencionar previsibilidade, controle e segurança
+     * Adaptar ao perfil identificado (Dominante quer resultados rápidos, Analítico quer dados, etc.)
+
+4. **Dominó da Perda (APENAS para Venda Perdida):**
+   - titulo: "Dominó da Perda"
+   - descricao: Explicação completa (2-3 parágrafos) do efeito cascata - como um erro levou ao outro sequencialmente
+   - etapasSequencia: Array de 3-5 etapas críticas em ordem cronológica que formaram o dominó:
+     * numero: Número da etapa (ex: 23, 24, 25)
+     * nome: Nome da etapa em CAPS
+     * erro: Descrição detalhada do erro cometido e como ele causou o próximo problema
+   - IMPORTANTE: Mostrar a conexão causal entre os erros (como Etapa 23 → causou problema na Etapa 24 → culminou na Etapa 25)
+
+5. **Análise de Perfil Comportamental Detalhada:**
+   - perfilIdentificado: Perfil DISC completo (ex: "Estável-Influente")
+   - analiseAdaptacao: Parágrafo de 150-200 palavras analisando como o profissional tentou (ou falhou em) se adaptar ao perfil:
+     * O que foi feito corretamente na adaptação
+     * Onde falhou na adaptação
+     * Exemplos específicos da transcrição
+   - recomendacoes: Parágrafo de 150-200 palavras com recomendações específicas para futuras interações:
+     * Abordagem ideal para este perfil
+     * Tom de voz e frequência
+     * Palavras-chave e gatilhos emocionais
+     * Como estruturar a consulta
+   - frasesRecomendadas: Array de 3-5 frases COMPLETAS prontas para usar, específicas para o perfil identificado:
+     * Usar o nome REAL do paciente
+     * Incorporar as dores e desejos REAIS mencionados
+     * Adaptar ao contexto específico (valores, procedimentos, etc.)
+
+6. **Observações Críticas:**
    - essentialControlPoints: Lista de pontos essenciais que DEVEM ser seguidos (checklist)
    - fatalErrors: Lista de erros críticos (Venda Perdida) OU pontos de atenção (Venda Realizada)
 
-4. **Análise Detalhada por Etapas:**
+7. **Análise Detalhada por Etapas:**
    - VENDA PERDIDA: 15 etapas
    - VENDA REALIZADA: 16 etapas (adiciona Etapa 16: Validação Pós-Venda)
 
@@ -711,6 +749,11 @@ FIM DA BIBLIOTECA DE SCRIPTS
 **FORMATO DE SAÍDA:**
 Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown, sem comentários, sem texto adicional):
 
+**IMPORTANTE - SEÇÕES CONDICIONAIS:**
+- "dominoDaPerda": INCLUIR APENAS se outcome = "Venda Perdida"
+- "analisePerfilDetalhada": INCLUIR SEMPRE (tanto para Venda Realizada quanto Venda Perdida)
+- "fearsAnalysis": INCLUIR SEMPRE (tanto para Venda Realizada quanto Venda Perdida)
+
 {
   "executiveSummary": {
     "focusImediato": "string com 2-3 parágrafos",
@@ -724,6 +767,51 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
       "keyPhrases": ["frase 1", "frase 2", "frase 3", "frase 4", "frase 5"],
       "keyWords": ["palavra 1", "palavra 2", "palavra 3", "palavra 4", "palavra 5"]
     }
+  },
+  "fearsAnalysis": {
+    "perfilIdentificado": "DOMINANTE / ANALÍTICO / ESTÁVEL" (ou perfil único em CAPS),
+    "medosIdentificados": [
+      "Medo específico 1 baseado na transcrição e perfil do paciente",
+      "Medo específico 2 baseado na transcrição e perfil do paciente",
+      "Medo específico 3 baseado na transcrição e perfil do paciente",
+      "Medo específico 4 baseado na transcrição e perfil do paciente",
+      "Medo específico 5 (opcional)",
+      "Medo específico 6 (opcional)"
+    ],
+    "estrategiaAbordagem": "Parágrafo completo (100-150 palavras) com estratégia recomendada para abordar o paciente baseada nos medos identificados. Deve incluir como usar dados/métricas, focar na organização e planejamento, demonstrar ROI e eficácia, mencionar previsibilidade e controle. Use linguagem profissional orientada a resultados."
+  },
+  "dominoDaPerda": {
+    "titulo": "Dominó da Perda",
+    "descricao": "Parágrafo completo (2-3 parágrafos, 150-200 palavras) explicando o efeito cascata: como um erro inicial causou problemas subsequentes que culminaram na perda da venda. Descreva a conexão causal entre os erros e como cada um amplificou o próximo.",
+    "etapasSequencia": [
+      {
+        "numero": 23,
+        "nome": "APRESENTAÇÃO DO PREÇO E CONDIÇÃO",
+        "erro": "Descrição detalhada do erro específico cometido nesta etapa e como ele gerou o problema da próxima etapa (100-150 palavras)"
+      },
+      {
+        "numero": 24,
+        "nome": "NOME DA ETAPA 24",
+        "erro": "Descrição do erro que foi causado/amplificado pelo erro anterior e como levou ao próximo problema (100-150 palavras)"
+      },
+      {
+        "numero": 25,
+        "nome": "NOME DA ETAPA 25",
+        "erro": "Descrição do erro final que culminou na incapacidade de fechar a venda (100-150 palavras)"
+      }
+    ]
+  },
+  "analisePerfilDetalhada": {
+    "perfilIdentificado": "Estável-Influente" (ou perfil híbrido identificado),
+    "analiseAdaptacao": "Parágrafo completo (150-200 palavras) analisando como o profissional tentou se adaptar ao perfil do paciente. Incluir: o que foi feito corretamente, onde falhou na adaptação, exemplos específicos da transcrição (com citações), análise do tom de voz usado, frequência da comunicação, e se a abordagem estava alinhada com as necessidades do perfil.",
+    "recomendacoes": "Parágrafo completo (150-200 palavras) com recomendações específicas para futuras interações com este perfil. Incluir: abordagem ideal (tom consultivo/assertivo/empático), frequência da comunicação (baixa/média/alta), palavras-chave e gatilhos emocionais específicos, como estruturar a consulta para maximizar conexão, quando acelerar e quando desacelerar, momento ideal para falar preço.",
+    "frasesRecomendadas": [
+      "Frase completa 1 específica para o perfil, usando nome REAL do paciente e dores/desejos REAIS da transcrição (ex: 'Isabel, entendo que sua prioridade é ter a segurança de um faturamento previsível...')",
+      "Frase completa 2 específica para o perfil com contexto real",
+      "Frase completa 3 específica para o perfil com contexto real",
+      "Frase completa 4 (opcional)",
+      "Frase completa 5 (opcional)"
+    ]
   },
   "criticalObservations": {
     "essentialControlPoints": ["ponto 1", "ponto 2", "ponto 3", ...],

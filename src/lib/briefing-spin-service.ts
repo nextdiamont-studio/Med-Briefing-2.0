@@ -496,7 +496,8 @@ ${additionalInfo ? `- Informações Adicionais: ${additionalInfo}` : ''}
 **SUA MISSÃO:**
 Gere um briefing pré-consulta COMPLETO com:
 1. **RESUMO EXECUTIVO** (no topo, para análise rápida do médico)
-2. **4 FASES e 15 ETAPAS** (estrutura completa de consulta)
+2. **MEDOS IDENTIFICADOS** (relatório comportamental com medos e estratégia)
+3. **4 FASES e 15 ETAPAS** (estrutura completa de consulta)
 
 Seguindo EXATAMENTE a estrutura abaixo.
 
@@ -527,6 +528,51 @@ Antes das fases, crie um RESUMO EXECUTIVO para análise rápida do médico conte
 8. **objetivoConsulta**: Array de 3-5 objetivos numerados (ex: "① Criar conexão emocional profunda", "② Mapear dores e desejos específicos")
 
 9. **errosObjecoes**: Array de 5-8 erros fatais a EVITAR + objeções prováveis baseadas no perfil (ex: "❌ Falar preço antes de criar valor emocional", "❌ Oferecer procedimento isolado ao invés de protocolo completo")
+
+**RELATÓRIO DE MEDOS IDENTIFICADOS (LOGO APÓS RESUMO EXECUTIVO):**
+
+Crie uma seção de análise comportamental profunda contendo:
+
+1. **perfilIdentificado**: Perfil(is) comportamental(is) identificado(s) em CAPS (ex: "DOMINANTE / ANALÍTICO / ESTÁVEL" ou apenas "INFLUENTE")
+
+2. **medosIdentificados**: Array de 4-6 medos específicos do paciente baseados na queixa e no perfil. Exemplos:
+   - "Perder dinheiro e reconhecimento novamente"
+   - "Não consigo sair da estagnação e continuar trabalhando para 'pagar conta'"
+   - "Ter que lidar com equipe descomprometida e processos desorganizados"
+   - "Cenários imprevisíveis e falta de controle financeiro"
+   - "Ser pressionado a tomar decisões financeiras sem condições"
+
+3. **estrategiaAbordagem**: Parágrafo completo (100-150 palavras) com a estratégia recomendada para abordar o paciente baseada nos medos identificados. Deve incluir:
+   - Como usar dados, métricas e comprovações lógicas
+   - Focar na organização, planejamento e minimização de falhas
+   - Demonstrar ROI e eficácia da metodologia
+   - Mencionar previsibilidade e controle
+
+**ANÁLISE DE PERFIL COMPORTAMENTAL DETALHADA (APÓS MEDOS):**
+
+Crie uma análise aprofundada do perfil para guiar o médico:
+
+1. **perfilIdentificado**: Perfil DISC completo ou híbrido (ex: "Estável-Influente", "Dominante", "Analítico-Conforme")
+
+2. **analiseAdaptacao**: Parágrafo de 150-200 palavras explicando como se adaptar a este perfil específico durante a consulta:
+   - Características principais do perfil identificado
+   - Como o perfil se manifesta na queixa apresentada
+   - Sinais comportamentais que o médico deve observar
+   - Adaptações necessárias no tom de voz e abordagem
+
+3. **recomendacoes**: Parágrafo de 150-200 palavras com recomendações práticas para a consulta:
+   - Abordagem ideal (consultiva/assertiva/empática)
+   - Frequência de comunicação (baixa/alta)
+   - Quando acelerar e quando desacelerar
+   - Momento ideal para apresentar protocolo e preço
+   - Como criar urgência sem pressionar
+   - Palavras-chave e gatilhos emocionais específicos
+
+4. **frasesRecomendadas**: Array de 3-5 frases COMPLETAS prontas para usar, adaptadas ao perfil e contexto:
+   - Usar o nome "${patientName}"
+   - Incorporar a queixa específica "${patientConcern}"
+   - Frases naturais e conversacionais
+   - Exemplos: "Maria, entendo que para você é fundamental ter segurança nos resultados antes de tomar uma decisão..."
 
 **ESTRUTURA COMPLETA (15 ETAPAS EM 4 FASES):**
 
@@ -612,6 +658,30 @@ Use as palavras EXATAS da queixa ou paráfrase fiel. PROIBIDO inventar ou genera
       "❌ Erro/objeção fatal 3",
       "❌ Erro/objeção fatal 4",
       "❌ Erro/objeção fatal 5"
+    ]
+  },
+  "medos": {
+    "perfilIdentificado": "DOMINANTE / ANALÍTICO / ESTÁVEL" (ou perfil único),
+    "medosIdentificados": [
+      "Medo específico 1 baseado na queixa e perfil",
+      "Medo específico 2 baseado na queixa e perfil",
+      "Medo específico 3 baseado na queixa e perfil",
+      "Medo específico 4 baseado na queixa e perfil",
+      "Medo específico 5 (opcional)",
+      "Medo específico 6 (opcional)"
+    ],
+    "estrategiaAbordagem": "Parágrafo completo (100-150 palavras) descrevendo a estratégia de abordagem recomendada para lidar com os medos identificados. Deve incluir como usar dados e métricas, focar na organização e planejamento, demonstrar ROI, e mencionar controle e previsibilidade. Use linguagem profissional e orientada a resultados."
+  },
+  "analisePerfilDetalhada": {
+    "perfilIdentificado": "Estável-Influente" (ou perfil DISC completo/híbrido),
+    "analiseAdaptacao": "Parágrafo completo (150-200 palavras) explicando como se adaptar a este perfil específico durante a consulta. Incluir: características principais do perfil, como se manifesta na queixa de ${patientName}, sinais comportamentais a observar, adaptações no tom de voz e abordagem.",
+    "recomendacoes": "Parágrafo completo (150-200 palavras) com recomendações práticas para a consulta. Incluir: abordagem ideal (consultiva/assertiva/empática), frequência de comunicação, quando acelerar/desacelerar, momento ideal para protocolo e preço, como criar urgência sem pressionar, palavras-chave e gatilhos emocionais específicos.",
+    "frasesRecomendadas": [
+      "Frase completa 1 usando '${patientName}' e incorporando a queixa '${patientConcern}' de forma natural (ex: '${patientName}, entendo que para você é fundamental ter segurança nos resultados...')",
+      "Frase completa 2 específica para o perfil com contexto real",
+      "Frase completa 3 específica para o perfil com contexto real",
+      "Frase completa 4 (opcional)",
+      "Frase completa 5 (opcional)"
     ]
   },
   "fases": [

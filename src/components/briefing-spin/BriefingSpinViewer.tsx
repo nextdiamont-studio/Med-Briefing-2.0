@@ -8,6 +8,8 @@ import { saveAnalysis } from '../../lib/saved-analyses-service';
 import { useAuth } from '../../hooks/useAuth';
 import { exportBriefingSpinToPDF } from '../../lib/pdf-export-service';
 import { BriefingSpinResumoExecutivo } from './BriefingSpinResumoExecutivo';
+import { BriefingSpinMedos } from './BriefingSpinMedos';
+import { AnalisePerfilComportamental } from '../performance-analysis/AnalisePerfilComportamental';
 
 interface BriefingSpinViewerProps {
   briefing: BriefingSpin;
@@ -160,6 +162,20 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
           pacienteNome={briefing.pacienteNome}
           perfilComportamental={briefing.perfilComportamental}
         />
+      )}
+
+      {/* Medos Identificados e Estratégia de Abordagem */}
+      {briefing.medos && (
+        <BriefingSpinMedos
+          medos={briefing.medos}
+          pacienteNome={briefing.pacienteNome}
+          perfilComportamental={briefing.perfilComportamental}
+        />
+      )}
+
+      {/* Análise de Perfil Comportamental Detalhada */}
+      {briefing.analisePerfilDetalhada && (
+        <AnalisePerfilComportamental data={briefing.analisePerfilDetalhada} />
       )}
 
       {/* Fases e Etapas */}

@@ -285,9 +285,24 @@ export interface BriefingSpinResumoExecutivo {
   errosObjecoes: string[] // Lista de erros e objeções fatais (5-8 itens)
 }
 
+export interface BriefingSpinMedosData {
+  perfilIdentificado: string // Ex: "DOMINANTE / ANALÍTICO / ESTÁVEL"
+  medosIdentificados: string[] // Lista de 4-6 medos identificados
+  estrategiaAbordagem: string // Parágrafo com a estratégia recomendada
+}
+
+export interface BriefingSpinAnalisePerfilDetalhada {
+  perfilIdentificado: string // Ex: "Estável-Influente"
+  analiseAdaptacao: string // Como se adaptar ao perfil
+  recomendacoes: string // Recomendações para interação
+  frasesRecomendadas: string[] // Frases prontas para usar
+}
+
 export interface BriefingSpin {
   pacienteNome: string
   perfilComportamental: 'Dominante' | 'Influente' | 'Estável' | 'Analítico'
-  resumoExecutivo: BriefingSpinResumoExecutivo // NOVO: Resumo executivo no topo
+  resumoExecutivo: BriefingSpinResumoExecutivo // Resumo executivo no topo
+  medos?: BriefingSpinMedosData // Seção de medos e estratégia
+  analisePerfilDetalhada?: BriefingSpinAnalisePerfilDetalhada // NOVO: Análise detalhada do perfil
   fases: BriefingSpinFase[]
 }
