@@ -22,7 +22,8 @@ export async function savePerformanceAnalysis(
   recordingId: string | null,
   patientName: string,
   outcome: 'Venda Realizada' | 'Venda Perdida',
-  analysis: PerformanceLostSaleAnalysis
+  analysis: PerformanceLostSaleAnalysis,
+  ticketValue?: string | null
 ): Promise<PerformanceAnalysisRecord> {
   // Calculate scores
   const totalScore = analysis.stages.reduce((sum, stage) => sum + stage.score, 0);
@@ -31,6 +32,17 @@ export async function savePerformanceAnalysis(
 
   // Extract DISC profile
   const discProfile = analysis.behavioralAnalysis.profileIdentified;
+
+  // Parse ticket value (only for Venda Realizada)
+  let parsedTicketValue: number | null = null;
+  if (outcome === 'Venda Realizada' && ticketValue) {
+    // Remove R$, pontos e vírgulas, converte para número
+    const cleanValue = ticketValue.replace(/[R$\s.]/g, '').replace(',', '.');
+    const numValue = parseFloat(cleanValue);
+    if (!isNaN(numValue) && numValue > 0) {
+      parsedTicketValue = numValue;
+    }
+  }
 
   // Insert into database
   const { data, error } = await supabase
@@ -44,6 +56,7 @@ export async function savePerformanceAnalysis(
       total_score: totalScore,
       max_possible_score: maxPossibleScore,
       disc_profile: discProfile,
+      ticket_value: parsedTicketValue,
       full_analysis: analysis,
     })
     .select()
@@ -187,6 +200,11 @@ function calculateKPIs(
     ? current.reduce((sum, a) => sum + a.average_score, 0) / totalAnalyses
     : 0;
 
+  // Calculate revenue metrics
+  const winsWithTicket = current.filter((a) => a.outcome === 'Venda Realizada' && a.ticket_value !== null);
+  const totalRevenue = winsWithTicket.reduce((sum, a) => sum + (a.ticket_value || 0), 0);
+  const averageTicket = winsWithTicket.length > 0 ? totalRevenue / winsWithTicket.length : 0;
+
   // Calculate trends
   const prevTotalAnalyses = previous.length;
   const prevWins = previous.filter((a) => a.outcome === 'Venda Realizada').length;
@@ -194,6 +212,10 @@ function calculateKPIs(
   const prevAverageScore = prevTotalAnalyses > 0
     ? previous.reduce((sum, a) => sum + a.average_score, 0) / prevTotalAnalyses
     : 0;
+
+  // Calculate previous revenue
+  const prevWinsWithTicket = previous.filter((a) => a.outcome === 'Venda Realizada' && a.ticket_value !== null);
+  const prevTotalRevenue = prevWinsWithTicket.reduce((sum, a) => sum + (a.ticket_value || 0), 0);
 
   const conversionRateTrend = prevConversionRate > 0
     ? ((conversionRate - prevConversionRate) / prevConversionRate) * 100
@@ -204,6 +226,9 @@ function calculateKPIs(
   const totalAnalysesTrend = prevTotalAnalyses > 0
     ? ((totalAnalyses - prevTotalAnalyses) / prevTotalAnalyses) * 100
     : 0;
+  const totalRevenueTrend = prevTotalRevenue > 0
+    ? ((totalRevenue - prevTotalRevenue) / prevTotalRevenue) * 100
+    : 0;
 
   return {
     totalAnalyses,
@@ -211,10 +236,13 @@ function calculateKPIs(
     averageScore,
     totalWins,
     totalLosses,
+    totalRevenue,
+    averageTicket,
     trendVsPreviousPeriod: {
       conversionRate: conversionRateTrend,
       averageScore: averageScoreTrend,
       totalAnalyses: totalAnalysesTrend,
+      totalRevenue: totalRevenueTrend,
     },
   };
 }

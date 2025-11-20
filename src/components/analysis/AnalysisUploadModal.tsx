@@ -12,7 +12,7 @@ interface AnalysisUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onBriefingGenerated?: (briefing: BriefingSpin) => void;
-  onPerformanceAnalysisGenerated?: (analysis: PerformanceLostSaleAnalysis, patientName: string, outcome: 'Venda Realizada' | 'Venda Perdida') => void;
+  onPerformanceAnalysisGenerated?: (analysis: PerformanceLostSaleAnalysis, patientName: string, outcome: 'Venda Realizada' | 'Venda Perdida', ticketValue?: string) => void;
 }
 
 type AnalysisType = 'performance' | 'briefing';
@@ -141,7 +141,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
 
         // Chamar callback com a análise gerada
         if (onPerformanceAnalysisGenerated) {
-          onPerformanceAnalysisGenerated(analysis, patientName, outcome);
+          onPerformanceAnalysisGenerated(analysis, patientName, outcome, ticketValue || undefined);
         }
 
         resetModal();

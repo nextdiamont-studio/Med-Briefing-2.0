@@ -28,6 +28,7 @@ export function AnalysesPage() {
     analysis: PerformanceLostSaleAnalysis;
     patientName: string;
     outcome: 'Venda Realizada' | 'Venda Perdida';
+    ticketValue?: string;
   } | null>(null);
   const [savedAnalyses, setSavedAnalyses] = useState<SavedAnalysis[]>([]);
   const [filteredAnalyses, setFilteredAnalyses] = useState<SavedAnalysis[]>([]);
@@ -83,9 +84,10 @@ export function AnalysesPage() {
   const handlePerformanceAnalysisGenerated = (
     analysis: PerformanceLostSaleAnalysis,
     patientName: string,
-    outcome: 'Venda Realizada' | 'Venda Perdida'
+    outcome: 'Venda Realizada' | 'Venda Perdida',
+    ticketValue?: string
   ) => {
-    setCurrentPerformanceAnalysis({ analysis, patientName, outcome });
+    setCurrentPerformanceAnalysis({ analysis, patientName, outcome, ticketValue });
     setViewMode('performance');
     setIsModalOpen(false);
   };
@@ -169,6 +171,8 @@ export function AnalysesPage() {
             analysis={currentPerformanceAnalysis.analysis}
             patientName={currentPerformanceAnalysis.patientName}
             outcome={currentPerformanceAnalysis.outcome}
+            ticketValue={currentPerformanceAnalysis.ticketValue}
+            viewOnly={viewingSavedAnalysis !== null}
             onClose={handleBack}
           />
         ) : (

@@ -10,6 +10,7 @@ export interface PerformanceAnalysisRecord {
   total_score: number;
   max_possible_score: number;
   disc_profile: 'Estável' | 'Influente' | 'Dominante' | 'Conforme' | 'Não Identificado' | null;
+  ticket_value: number | null; // Valor do ticket em reais
   full_analysis: any; // JSONB - PerformanceLostSaleAnalysis
   created_at: string;
   updated_at: string;
@@ -21,10 +22,13 @@ export interface DashboardKPIs {
   averageScore: number; // 0-10
   totalWins: number;
   totalLosses: number;
+  totalRevenue: number; // Faturamento total em reais
+  averageTicket: number; // Ticket médio em reais
   trendVsPreviousPeriod: {
     conversionRate: number; // percentage change
     averageScore: number; // percentage change
     totalAnalyses: number; // percentage change
+    totalRevenue: number; // percentage change
   };
 }
 

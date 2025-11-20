@@ -7,6 +7,8 @@ import {
   BarChart3,
   Loader2,
   Filter,
+  DollarSign,
+  Receipt,
 } from 'lucide-react';
 import { getDashboardData } from '../lib/dashboard-service';
 import type { DashboardData, DashboardFilters } from '../lib/dashboard-types';
@@ -107,7 +109,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI Cards - Row 1 */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <KPICard
           title="Taxa de Conversão"
@@ -148,6 +150,28 @@ export default function DashboardPage() {
           icon={<TrendingUp className="w-6 h-6" />}
           iconColor="text-amber-600"
           iconBg="bg-amber-100"
+        />
+      </div>
+
+      {/* KPI Cards - Row 2: Revenue Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <KPICard
+          title="Faturamento Total"
+          value={`R$ ${kpis.totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle="Receita total das vendas realizadas"
+          trend={kpis.trendVsPreviousPeriod.totalRevenue}
+          icon={<DollarSign className="w-6 h-6" />}
+          iconColor="text-emerald-600"
+          iconBg="bg-emerald-100"
+        />
+        <KPICard
+          title="Ticket Médio"
+          value={`R$ ${kpis.averageTicket.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle="Valor médio por venda"
+          trend={0}
+          icon={<Receipt className="w-6 h-6" />}
+          iconColor="text-teal-600"
+          iconBg="bg-teal-100"
         />
       </div>
 
