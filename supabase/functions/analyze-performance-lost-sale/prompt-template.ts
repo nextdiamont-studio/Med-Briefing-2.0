@@ -76,13 +76,13 @@ Cada etapa deve conter:
    - Objetivo: Diferenciar tratamento holístico de procedimento isolado
    - Avaliar: Uso de analogias, explicação de "protocolo completo", educação sobre processo
 
-10. **APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO**
-    - Objetivo: Apresentar solução customizada com etapas claras e objetivo definido
-    - Avaliar: Nomeação do protocolo, divisão em etapas, explicação de cada fase, conexão com desejos
-
-11. **COMPROVAÇÃO COM CASOS E RESULTADOS**
+10. **COMPROVAÇÃO COM CASOS E RESULTADOS**
     - Objetivo: Validar através de provas sociais tangíveis (fotos, casos similares)
     - Avaliar: Uso de casos reais, fotos antes/depois, identificação com perfil similar, impacto emocional
+
+11. **APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO**
+    - Objetivo: Apresentar solução customizada com etapas claras e objetivo definido
+    - Avaliar: Nomeação do protocolo, divisão em etapas, explicação de cada fase, conexão com desejos
 
 12. **ANCORAGEM DE VALOR E QUEBRA DE OBJEÇÕES PRÉ-PREÇO**
     - Objetivo: Construir valor emocional ANTES de falar preço, quebrar objeções preventivamente

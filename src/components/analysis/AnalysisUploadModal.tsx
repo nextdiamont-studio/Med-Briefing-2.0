@@ -7,6 +7,9 @@ import { generateBriefingSpin } from '../../lib/briefing-spin-service';
 import { analyzePerformance } from '../../lib/performance-analysis-service';
 import { PerformanceLostSaleAnalysis } from '../performance-analysis/types';
 import { extractTextFromFile } from '../../lib/pdf-utils';
+import { saveAnalysis, type AnalysisType as SavedAnalysisType } from '../../lib/saved-analyses-service';
+import { savePerformanceAnalysis } from '../../lib/dashboard-service';
+import { useAuth } from '../../hooks/useAuth';
 
 interface AnalysisUploadModalProps {
   isOpen: boolean;
@@ -21,6 +24,7 @@ type Outcome = 'Venda Realizada' | 'Venda Perdida';
 type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
 
 export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated }: AnalysisUploadModalProps) {
+  const { user } = useAuth();
   const [step, setStep] = useState<UploadStep>('type');
   const [analysisType, setAnalysisType] = useState<AnalysisType | null>(null);
   const [sourceType, setSourceType] = useState<SourceType | null>(null);
@@ -97,6 +101,11 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   const handleSubmit = async () => {
     setError(null);
 
+    if (!user) {
+      setError('Você precisa estar autenticado para gerar análises');
+      return;
+    }
+
     // Se for Briefing SPIN, gerar usando Gemini
     if (analysisType === 'briefing') {
       setIsGenerating(true);
@@ -108,6 +117,17 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           patientConcern: transcript || 'Informações do paciente',
           additionalInfo: undefined,
         });
+
+        // Auto-save: Salvar análise automaticamente
+        console.log('💾 Salvando Briefing SPIN automaticamente...');
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: null,
+          patientName: briefing.pacienteNome,
+          analysisType: 'briefing_spin',
+          analysisData: briefing,
+        });
+        console.log('✅ Briefing SPIN salvo automaticamente');
 
         // Chamar callback com o briefing gerado
         if (onBriefingGenerated) {
@@ -138,6 +158,34 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           transcript,
           ticketValue: ticketValue || undefined,
         });
+
+        // Auto-save: Salvar análise automaticamente
+        console.log(`💾 Salvando análise Performance (${outcome}) automaticamente...`);
+
+        // Salvar no dashboard (para métricas)
+        await savePerformanceAnalysis(
+          user.id,
+          null,
+          patientName,
+          outcome,
+          analysis,
+          ticketValue || undefined
+        );
+
+        // Salvar no histórico de análises (para visualização)
+        const savedAnalysisType: SavedAnalysisType =
+          outcome === 'Venda Realizada'
+            ? 'performance_venda_realizada'
+            : 'performance_venda_perdida';
+
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: null,
+          patientName,
+          analysisType: savedAnalysisType,
+          analysisData: analysis,
+        });
+        console.log(`✅ Análise Performance (${outcome}) salva automaticamente`);
 
         // Chamar callback com a análise gerada
         if (onPerformanceAnalysisGenerated) {

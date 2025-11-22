@@ -164,7 +164,11 @@ export function AnalysesPage() {
             >
               ← Voltar
             </button>
-            <BriefingSpinViewer briefing={currentBriefing} />
+            <BriefingSpinViewer
+              briefing={currentBriefing}
+              autoSaved={viewingSavedAnalysis === null}
+              viewOnly={viewingSavedAnalysis !== null}
+            />
           </div>
         ) : viewMode === 'performance' && currentPerformanceAnalysis ? (
           <PerformanceLostSaleViewer
@@ -172,6 +176,7 @@ export function AnalysesPage() {
             patientName={currentPerformanceAnalysis.patientName}
             outcome={currentPerformanceAnalysis.outcome}
             ticketValue={currentPerformanceAnalysis.ticketValue}
+            autoSaved={viewingSavedAnalysis === null}
             viewOnly={viewingSavedAnalysis !== null}
             onClose={handleBack}
           />

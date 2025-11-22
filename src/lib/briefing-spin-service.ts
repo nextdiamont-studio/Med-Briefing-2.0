@@ -850,8 +850,8 @@ Se a queixa for: "Bigode chinês marcado e flacidez no rosto"
         },
         {
           "numero": 10,
-          "titulo": "APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO",
-          "duracao": "8 minutos",
+          "titulo": "COMPROVAÇÃO COM CASOS E RESULTADOS",
+          "duracao": "7 minutos",
           "tomDeVoz": "Tom adequado",
           "objetivo": "Objetivo da etapa",
           "dicaImportante": "Dica para o perfil",
@@ -861,8 +861,8 @@ Se a queixa for: "Bigode chinês marcado e flacidez no rosto"
         },
         {
           "numero": 11,
-          "titulo": "COMPROVAÇÃO COM CASOS E RESULTADOS",
-          "duracao": "7 minutos",
+          "titulo": "APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO",
+          "duracao": "8 minutos",
           "tomDeVoz": "Tom adequado",
           "objetivo": "Objetivo da etapa",
           "dicaImportante": "Dica para o perfil",

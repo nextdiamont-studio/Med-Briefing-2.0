@@ -187,13 +187,13 @@ Cada etapa deve conter:
    - Objetivo: Diferenciar tratamento holístico de procedimento isolado
    - Avaliar: Uso de analogias, explicação de 'protocolo completo', educação sobre processo
 
-10. **APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO**
-    - Objetivo: Apresentar solução customizada com etapas claras e objetivo definido
-    - Avaliar: Nomeação do protocolo, divisão em etapas, explicação de cada fase, conexão com desejos
-
-11. **COMPROVAÇÃO COM CASOS E RESULTADOS**
+10. **COMPROVAÇÃO COM CASOS E RESULTADOS**
     - Objetivo: Validar através de provas sociais tangíveis (fotos, casos similares)
     - Avaliar: Uso de casos reais, fotos antes/depois, identificação com perfil similar, impacto emocional
+
+11. **APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO**
+    - Objetivo: Apresentar solução customizada com etapas claras e objetivo definido
+    - Avaliar: Nomeação do protocolo, divisão em etapas, explicação de cada fase, conexão com desejos
 
 12. **ANCORAGEM DE VALOR E QUEBRA DE OBJEÇÕES PRÉ-PREÇO**
     - Objetivo: Construir valor emocional ANTES de falar preço, quebrar objeções preventivamente
@@ -572,31 +572,29 @@ Isso não tem preço, [Nome].
 
 [PAUSA - 2 segundos]
 
-[ESTRUTURA DE VALOR]
+[LINHA DE NEGOCIAÇÃO - ÂNCORA DE PREÇO (Valor cheio → Condição especial → Abate consulta)]
 
-Mas o protocolo completo custa R$ [VALOR CHEIO].
-
-[PAUSA - 2 segundos]
-
-Para começarmos HOJE a sua transformação, eu vou te dar uma condição especial e vou te fazer por R$ [VALOR - DESCONTO].
+[Nome], o procedimento custa R$ [VALOR ÂNCORA - mais alto].
 
 [PAUSA - 2 segundos]
 
-E ainda eu vou ABATER a consulta que você investiu hoje, os R$ [VALOR CONSULTA].
+Para começarmos HOJE a sua transformação, vou te dar uma CONDIÇÃO ESPECIAL e fazer a R$ [VALOR INTERMEDIÁRIO].
 
 [PAUSA - 2 segundos]
 
-Então o que ficaria R$ [CHEIO] vai ficar R$ [FINAL].
+E ainda vou ABATER a consulta de R$ [VALOR CONSULTA].
 
-Eu posso dividir em até [parcelas] vezes sem juros. Dá R$ [valor/mês] por mês. Menos de R$ [valor/dia] por dia.
+[PAUSA - 2 segundos]
+
+Então o que ficaria R$ [VALOR ÂNCORA] vai ficar R$ [VALOR FINAL].
 
 [PAUSA - olha no olho]
 
-Como ficaria bom pra você, [Nome]?
+Como ficaria bom para você?
 
 [mantém silêncio total - aguarda resposta sem interromper]
 
-**ELEMENTOS ESSENCIAIS:** Recapitular TUDO com palavras EXATAS, mostrar anotações, 'isso não tem preço' ANTES, estrutura única, pausas após cada número, silêncio total após pergunta.
+**ELEMENTOS ESSENCIAIS:** Recapitular TUDO com palavras EXATAS, mostrar anotações, 'isso não tem preço' ANTES, estrutura ÂNCORA DE PREÇO (valor cheio → condição especial → abate consulta), pausas após cada número, silêncio total após pergunta.
 
 **ETAPA 13 - CONDIÇÃO ESPECIAL:**
 
@@ -1193,8 +1191,8 @@ export async function analyzePerformance({
           'INDIVIDUALIZAÇÃO VS PADRONIZAÇÃO',
           'POSICIONAMENTO DE AUTORIDADE E RESULTADO',
           'EDUCAÇÃO TRATAMENTO VS PROCEDIMENTO',
-          'APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO',
           'COMPROVAÇÃO COM CASOS E RESULTADOS',
+          'APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO',
           'ANCORAGEM DE VALOR E QUEBRA DE OBJEÇÕES PRÉ-PREÇO',
           'TÉCNICA DE CONDIÇÃO ESPECIAL + ABATIMENTO',
           'PERGUNTAS DE FECHAMENTO E SILÊNCIO ESTRATÉGICO',
@@ -1324,6 +1322,236 @@ ELEMENTOS ESSENCIAIS: Entusiasmo GENUÍNO, reforço da excelente decisão, visua
 
         console.log('✅ Validação específica da Etapa 16 concluída!');
       }
+    }
+
+    // VALIDAÇÃO ESPECÍFICA DA ETAPA 10 (COMPROVAÇÃO COM CASOS E RESULTADOS) - Para TODAS as análises
+    const stage10 = analysis.stages.find(s => s.stageNumber === 10);
+    if (stage10) {
+      console.log('🔍 Validando Etapa 10 (COMPROVAÇÃO COM CASOS E RESULTADOS)...');
+
+      const isIncomplete10 =
+        stage10.improvementOpportunities?.some(o => o.includes('Análise incompleta')) ||
+        stage10.scriptCorrection?.whatWasSaid === 'Dados não disponíveis' ||
+        stage10.scriptCorrection?.whatShouldHaveBeenSaid?.includes('Análise incompleta') ||
+        !stage10.scriptCorrection?.whatShouldHaveBeenSaid ||
+        stage10.scriptCorrection?.whatShouldHaveBeenSaid.length < 100;
+
+      if (isIncomplete10) {
+        console.warn('⚠️ Etapa 10 com dados incompletos. Complementando com script padrão...');
+
+        if (!stage10.improvementOpportunities || stage10.improvementOpportunities.length === 0 ||
+            stage10.improvementOpportunities.some(o => o.includes('Análise incompleta'))) {
+          stage10.improvementOpportunities = [
+            'Mostrar casos de pacientes com perfil SIMILAR ao da paciente atual',
+            'Contar a HISTÓRIA emocional do caso, não apenas mostrar foto',
+            'Usar depoimentos em primeira pessoa para criar identificação',
+            'Mostrar a transformação completa: antes, durante e depois',
+            'Conectar o resultado do caso com os desejos específicos da paciente',
+            'Criar identificação total: "Ela tinha exatamente o mesmo problema que você"'
+          ];
+        }
+
+        if (!stage10.whatWentRight || stage10.whatWentRight.length === 0) {
+          stage10.whatWentRight = [
+            'Houve tentativa de mostrar resultados anteriores'
+          ];
+        }
+
+        stage10.scriptCorrection = {
+          whatWasSaid: stage10.scriptCorrection?.whatWasSaid !== 'Dados não disponíveis'
+            ? stage10.scriptCorrection?.whatWasSaid
+            : 'A apresentação de casos e resultados foi insuficiente ou inexistente.',
+          whatShouldHaveBeenSaid: `Profissional: ${patientName}, deixa eu te mostrar uma coisa...
+
+[pega celular/tablet com fotos organizadas]
+
+Essa aqui é a Fernanda. Ela tinha EXATAMENTE o mesmo problema que você: [repete as dores da paciente]. Ela me procurou há 6 meses, desesperada, achando que não tinha mais jeito.
+
+[mostra foto do ANTES]
+
+Olha como ela estava aqui. Vê como [aponta problemas específicos similares aos da paciente]? Ela me disse que evitava sair, não queria mais tirar fotos, estava afetando até o casamento dela.
+
+[pausa - deixa paciente absorver]
+
+${patientName}: Nossa, parece muito comigo...
+
+Profissional: Pois é! E olha o que aconteceu depois do protocolo...
+
+[mostra foto do DEPOIS]
+
+Essa foto foi tirada 3 meses depois. Olha a diferença! Ela me mandou uma mensagem dizendo: "Doutora, você devolveu minha vida. Eu voltei a me sentir linda, meu marido não para de elogiar, e eu finalmente consigo olhar no espelho e sorrir."
+
+[pausa emocional]
+
+${patientName}, essa vai ser a SUA transformação também. Você vai ter esse mesmo resultado.
+
+ELEMENTOS ESSENCIAIS: Casos SIMILARES ao perfil da paciente, história EMOCIONAL (não só foto), depoimento em primeira pessoa, IDENTIFICAÇÃO total com a situação.`
+        };
+
+        if (!stage10.crucialDifference || stage10.crucialDifference === 'Análise incompleta' || stage10.crucialDifference.length < 10) {
+          stage10.crucialDifference = 'A comprovação com casos similares cria identificação emocional e elimina dúvidas. Quando a paciente vê alguém "igual a ela" com resultados incríveis, ela consegue se visualizar no lugar dessa pessoa e acreditar que também terá sucesso.';
+        }
+
+        console.log('✅ Etapa 10 complementada com sucesso!');
+      }
+    } else {
+      console.warn('⚠️ Etapa 10 não encontrada na análise!');
+    }
+
+    // VALIDAÇÃO ESPECÍFICA DA ETAPA 11 (APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO) - Para TODAS as análises
+    const stage11 = analysis.stages.find(s => s.stageNumber === 11);
+    if (stage11) {
+      console.log('🔍 Validando Etapa 11 (APRESENTAÇÃO DO PROTOCOLO PERSONALIZADO)...');
+
+      const isIncomplete11 =
+        stage11.improvementOpportunities?.some(o => o.includes('Análise incompleta')) ||
+        stage11.scriptCorrection?.whatWasSaid === 'Dados não disponíveis' ||
+        stage11.scriptCorrection?.whatShouldHaveBeenSaid?.includes('Análise incompleta') ||
+        !stage11.scriptCorrection?.whatShouldHaveBeenSaid ||
+        stage11.scriptCorrection?.whatShouldHaveBeenSaid.length < 100;
+
+      if (isIncomplete11) {
+        console.warn('⚠️ Etapa 11 com dados incompletos. Complementando com script padrão...');
+
+        if (!stage11.improvementOpportunities || stage11.improvementOpportunities.length === 0 ||
+            stage11.improvementOpportunities.some(o => o.includes('Análise incompleta'))) {
+          stage11.improvementOpportunities = [
+            'Dar um NOME exclusivo ao protocolo da paciente',
+            'Dividir o protocolo em ETAPAS claras e explicar cada uma',
+            'Conectar cada etapa com as DORES e DESEJOS específicos da paciente',
+            'Mostrar a cronologia de resultados esperados (2 semanas, 1 mês, 3 meses)',
+            'Usar linguagem de EXCLUSIVIDADE: "montado especialmente para VOCÊ"',
+            'Fazer a paciente se sentir única e não apenas mais uma cliente'
+          ];
+        }
+
+        if (!stage11.whatWentRight || stage11.whatWentRight.length === 0) {
+          stage11.whatWentRight = [
+            'Houve apresentação de opções de tratamento'
+          ];
+        }
+
+        stage11.scriptCorrection = {
+          whatWasSaid: stage11.scriptCorrection?.whatWasSaid !== 'Dados não disponíveis'
+            ? stage11.scriptCorrection?.whatWasSaid
+            : 'A apresentação do protocolo foi genérica ou insuficiente.',
+          whatShouldHaveBeenSaid: `Profissional: ${patientName}, com base em TUDO que você me contou - as suas dores, os seus desejos, o que você quer alcançar - eu montei um protocolo EXCLUSIVO pra você.
+
+[pega as anotações e mostra]
+
+Eu chamei de "Protocolo Transformação ${patientName}". Ele tem 3 etapas:
+
+ETAPA 1 - PREPARAÇÃO (Semanas 1-2):
+Vamos preparar a sua pele para receber o tratamento principal. Nessa fase você já vai notar [benefício inicial conectado às dores dela].
+
+ETAPA 2 - TRANSFORMAÇÃO (Semanas 3-6):
+Aqui é onde a mágica acontece. Vamos trabalhar diretamente em [problema principal dela] com [procedimentos específicos]. É nessa fase que você vai começar a ver aquela mudança que você tanto sonha.
+
+ETAPA 3 - MANUTENÇÃO (Mês 2-3):
+Vamos consolidar os resultados e garantir que eles durem. Você vai manter aquela [resultado desejado] por muito mais tempo.
+
+[pausa - olha no olho]
+
+${patientName}, esse protocolo foi montado ESPECIALMENTE pra você. Não é um kit genérico. É um tratamento INDIVIDUALIZADO que vai trabalhar EXATAMENTE as suas dores e te entregar EXATAMENTE os resultados que você quer.
+
+Em 2 semanas você já vai notar [primeiro resultado]. Em 1 mês, [resultado intermediário]. E em 3 meses, você vai olhar no espelho e ver uma ${patientName} completamente transformada.
+
+ELEMENTOS ESSENCIAIS: Nome EXCLUSIVO do protocolo, divisão em ETAPAS claras, conexão de cada etapa com dores/desejos, cronologia de resultados, linguagem de EXCLUSIVIDADE e personalização.`
+        };
+
+        if (!stage11.crucialDifference || stage11.crucialDifference === 'Análise incompleta' || stage11.crucialDifference.length < 10) {
+          stage11.crucialDifference = 'Um protocolo com nome exclusivo e etapas claras faz a paciente se sentir única e especial, não apenas "mais uma cliente". A personalização aumenta o valor percebido e justifica o investimento, além de criar compromisso emocional com o processo.';
+        }
+
+        console.log('✅ Etapa 11 complementada com sucesso!');
+      }
+    } else {
+      console.warn('⚠️ Etapa 11 não encontrada na análise!');
+    }
+
+    // VALIDAÇÃO ESPECÍFICA DA ETAPA 15 (FECHAMENTO E PRÓXIMOS PASSOS) - Para TODAS as análises
+    const stage15 = analysis.stages.find(s => s.stageNumber === 15);
+    if (stage15) {
+      console.log('🔍 Validando Etapa 15 (FECHAMENTO E PRÓXIMOS PASSOS)...');
+
+      // Verificar se os dados estão incompletos ou são placeholder
+      const isIncomplete =
+        stage15.improvementOpportunities?.some(o => o.includes('Análise incompleta')) ||
+        stage15.scriptCorrection?.whatWasSaid === 'Dados não disponíveis' ||
+        stage15.scriptCorrection?.whatShouldHaveBeenSaid?.includes('Análise incompleta') ||
+        !stage15.scriptCorrection?.whatShouldHaveBeenSaid ||
+        stage15.scriptCorrection?.whatShouldHaveBeenSaid.length < 100;
+
+      if (isIncomplete) {
+        console.warn('⚠️ Etapa 15 com dados incompletos. Complementando com script padrão...');
+
+        // Complementar improvementOpportunities se estiver vazia ou com placeholder
+        if (!stage15.improvementOpportunities || stage15.improvementOpportunities.length === 0 ||
+            stage15.improvementOpportunities.some(o => o.includes('Análise incompleta'))) {
+          stage15.improvementOpportunities = [
+            'Criar senso de urgência com prazo definido para a condição especial (ex: 7 dias)',
+            'Agendar retorno gratuito para acompanhamento mesmo se paciente não fechar',
+            'Enviar material completo (fotos, depoimentos) pelo WhatsApp para decisão em casa',
+            'Fazer follow-up ativo nos dias seguintes',
+            'Reforçar emocionalmente a transformação desejada antes de encerrar',
+            'NUNCA deixar a venda morrer - manter porta aberta com próximos passos claros'
+          ];
+        }
+
+        // Complementar whatWentRight se estiver vazia
+        if (!stage15.whatWentRight || stage15.whatWentRight.length === 0) {
+          stage15.whatWentRight = [
+            'Houve tentativa de fechamento da consulta'
+          ];
+        }
+
+        // Complementar scriptCorrection
+        stage15.scriptCorrection = {
+          whatWasSaid: stage15.scriptCorrection?.whatWasSaid !== 'Dados não disponíveis'
+            ? stage15.scriptCorrection?.whatWasSaid
+            : 'A transcrição não capturou adequadamente o fechamento ou ele foi muito breve/inexistente.',
+          whatShouldHaveBeenSaid: `Profissional: Tudo bem, ${patientName}. Eu respeito sua decisão.
+
+[pausa]
+
+Olha, eu vou fazer o seguinte: essa condição especial que eu te ofereci vale por 7 dias, tá bom? Se em até 7 dias você decidir que quer começar sua transformação, a gente fecha com esse valor. Depois disso, volta pro preço normal.
+
+${patientName}: Tá bom.
+
+Profissional: E deixa eu te falar outra coisa: eu quero muito que você tenha resultado, independente de ser comigo ou não. Por isso, vou te agendar um retorno gratuito aqui daqui 2 semanas pra gente avaliar como está.
+
+Se a alternativa que você escolheu estiver funcionando bem, ótimo! Você continua. Mas se não estiver funcionando, a gente ainda está dentro dos 7 dias e você pode começar o protocolo com a condição especial.
+
+[anota na agenda]
+
+Daqui 2 semanas. Pode ser?
+
+${patientName}: Pode sim.
+
+Profissional: Perfeito. E olha, ${patientName}, eu vou te enviar hoje no WhatsApp um material completo sobre o protocolo, os antes e depois que eu te mostrei, os depoimentos. Assim você pode rever com calma em casa, mostrar pra família se quiser, e tomar sua decisão com mais segurança. Tá bom?
+
+[acompanha até a porta]
+
+Ah, e ${patientName}, uma última coisa: lembra das dores que você me contou?
+
+[olha no olho com empatia]
+
+Você merece ser feliz de novo. Você merece recuperar sua autoestima. Não deixa esse problema roubar mais meses da sua vida, tá?
+
+Eu tô aqui pra te ajudar quando você estiver pronta.
+
+ELEMENTOS ESSENCIAIS: Criar urgência (7 dias), agendar retorno gratuito, enviar material, follow-up ativo, reforço emocional, NUNCA deixar venda morrer.`
+        };
+
+        // Complementar crucialDifference
+        if (!stage15.crucialDifference || stage15.crucialDifference === 'Análise incompleta' || stage15.crucialDifference.length < 10) {
+          stage15.crucialDifference = 'O fechamento estratégico com prazo definido, retorno agendado e envio de material cria múltiplas oportunidades de conversão futura. Nunca deixar a venda "morrer" - sempre manter portas abertas com próximos passos claros e reforço emocional.';
+        }
+
+        console.log('✅ Etapa 15 complementada com sucesso!');
+      }
+    } else {
+      console.warn('⚠️ Etapa 15 não encontrada na análise!');
     }
 
     // Validar estrutura de cada stage
