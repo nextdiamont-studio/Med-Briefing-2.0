@@ -9,9 +9,7 @@ import { savePerformanceAnalysis } from '../../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../../lib/saved-analyses-service';
 import { useAuth } from '../../hooks/useAuth';
 import { exportPerformanceAnalysisToPDF } from '../../lib/pdf-export-service';
-import { BriefingSpinMedos } from '../briefing-spin/BriefingSpinMedos';
 import { DominoDaPerda } from './DominoDaPerda';
-import { AnalisePerfilComportamental } from './AnalisePerfilComportamental';
 
 interface PerformanceLostSaleViewerProps {
   analysis: PerformanceLostSaleAnalysis;
@@ -196,25 +194,9 @@ export function PerformanceLostSaleViewer({
         {/* Executive Summary */}
         <ExecutiveSummary data={analysis.executiveSummary} />
 
-        {/* Medos Identificados e Estratégia de Abordagem */}
-        {analysis.fearsAnalysis && (
-          <BriefingSpinMedos
-            medos={analysis.fearsAnalysis}
-            pacienteNome={patientName}
-            perfilComportamental={
-              analysis.behavioralAnalysis.profileIdentified as 'Dominante' | 'Influente' | 'Estável' | 'Analítico'
-            }
-          />
-        )}
-
-        {/* Dominó da Perda */}
+        {/* Dominó da Perda (apenas Venda Perdida) */}
         {analysis.dominoDaPerda && (
           <DominoDaPerda data={analysis.dominoDaPerda} />
-        )}
-
-        {/* Análise de Perfil Comportamental Detalhada */}
-        {analysis.analisePerfilDetalhada && (
-          <AnalisePerfilComportamental data={analysis.analisePerfilDetalhada} />
         )}
 
         {/* Grid: Behavioral Analysis + Critical Observations */}

@@ -89,20 +89,7 @@ Analise esta consulta em detalhes e retorne um JSON estruturado com:
      * keyPhrases: 5 frases-chave que funcionam bem com este perfil
      * keyWords: 5 palavras-chave que ressoam com este perfil
 
-3. **Análise de Medos Identificados:**
-   - perfilIdentificado: Perfil(is) comportamental(is) em CAPS (ex: "DOMINANTE / ANALÍTICO" ou "INFLUENTE")
-   - medosIdentificados: Lista de 4-6 medos específicos baseados na transcrição e perfil:
-     * Use frases REAIS da transcrição onde o paciente expressa receios, preocupações ou hesitações
-     * Identifique medos implícitos baseados no perfil comportamental
-     * Exemplos: "Medo de não ter resultado satisfatório", "Preocupação com a dor do procedimento", "Receio de gastar muito dinheiro sem garantia"
-   - estrategiaAbordagem: Parágrafo de 100-150 palavras com estratégia específica para abordar os medos:
-     * Como usar dados, métricas e comprovações lógicas
-     * Focar na organização, planejamento e minimização de falhas
-     * Demonstrar ROI e eficácia da metodologia
-     * Mencionar previsibilidade, controle e segurança
-     * Adaptar ao perfil identificado (Dominante quer resultados rápidos, Analítico quer dados, etc.)
-
-4. **Dominó da Perda (APENAS para Venda Perdida):**
+3. **Dominó da Perda (APENAS para Venda Perdida):**
    - titulo: "Dominó da Perda"
    - descricao: Explicação completa (2-3 parágrafos) do efeito cascata - como um erro levou ao outro sequencialmente
    - etapasSequencia: Array de 3-5 etapas críticas em ordem cronológica que formaram o dominó:
@@ -111,29 +98,11 @@ Analise esta consulta em detalhes e retorne um JSON estruturado com:
      * erro: Descrição detalhada do erro cometido e como ele causou o próximo problema
    - IMPORTANTE: Mostrar a conexão causal entre os erros (como Etapa 23 → causou problema na Etapa 24 → culminou na Etapa 25)
 
-5. **Análise de Perfil Comportamental Detalhada:**
-   - perfilIdentificado: Perfil DISC completo (ex: "Estável-Influente")
-   - analiseAdaptacao: Parágrafo de 150-200 palavras analisando como o profissional tentou (ou falhou em) se adaptar ao perfil:
-     * O que foi feito corretamente na adaptação
-     * Onde falhou na adaptação
-     * Exemplos específicos da transcrição
-   - recomendacoes: Parágrafo de 150-200 palavras com recomendações específicas para futuras interações:
-     * Abordagem ideal para este perfil
-     * Tom de voz e frequência
-     * Palavras-chave e gatilhos emocionais
-     * Como estruturar a consulta
-   - frasesRecomendadas: Array de 3-5 frases COMPLETAS prontas para usar, específicas para o perfil identificado:
-     * Usar o nome REAL do paciente (extraído da transcrição)
-     * Incorporar as dores e desejos REAIS mencionados (palavras EXATAS da transcrição)
-     * Adaptar ao contexto específico (valores, procedimentos, prazos mencionados)
-     * 🚫 NUNCA use placeholders: "[dor]", "[desejo]", "[motivação]"
-     * ✅ SEMPRE preencha com dados reais: "Maria, sei que essas manchas na pele que fazem você se sentir insegura nas reuniões de trabalho..."
-
-6. **Observações Críticas:**
+4. **Observações Críticas:**
    - essentialControlPoints: Lista de pontos essenciais que DEVEM ser seguidos (checklist)
    - fatalErrors: Lista de erros críticos (Venda Perdida) OU pontos de atenção (Venda Realizada)
 
-7. **Análise Detalhada por Etapas:**
+5. **Análise Detalhada por Etapas:**
    - VENDA PERDIDA: 15 etapas
    - VENDA REALIZADA: 16 etapas (adiciona Etapa 16: Validação Pós-Venda)
 
@@ -799,8 +768,6 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
 
 **IMPORTANTE - SEÇÕES CONDICIONAIS:**
 - "dominoDaPerda": INCLUIR APENAS se outcome = "Venda Perdida"
-- "analisePerfilDetalhada": INCLUIR SEMPRE (tanto para Venda Realizada quanto Venda Perdida)
-- "fearsAnalysis": INCLUIR SEMPRE (tanto para Venda Realizada quanto Venda Perdida)
 
 {
   "executiveSummary": {
@@ -815,18 +782,6 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
       "keyPhrases": ["frase 1", "frase 2", "frase 3", "frase 4", "frase 5"],
       "keyWords": ["palavra 1", "palavra 2", "palavra 3", "palavra 4", "palavra 5"]
     }
-  },
-  "fearsAnalysis": {
-    "perfilIdentificado": "DOMINANTE / ANALÍTICO / ESTÁVEL" (ou perfil único em CAPS),
-    "medosIdentificados": [
-      "Medo específico 1 baseado na transcrição e perfil do paciente",
-      "Medo específico 2 baseado na transcrição e perfil do paciente",
-      "Medo específico 3 baseado na transcrição e perfil do paciente",
-      "Medo específico 4 baseado na transcrição e perfil do paciente",
-      "Medo específico 5 (opcional)",
-      "Medo específico 6 (opcional)"
-    ],
-    "estrategiaAbordagem": "Parágrafo completo (100-150 palavras) com estratégia recomendada para abordar o paciente baseada nos medos identificados. Deve incluir como usar dados/métricas, focar na organização e planejamento, demonstrar ROI e eficácia, mencionar previsibilidade e controle. Use linguagem profissional orientada a resultados."
   },
   "dominoDaPerda": {
     "titulo": "Dominó da Perda",
@@ -847,19 +802,6 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
         "nome": "NOME DA ETAPA 25",
         "erro": "Descrição do erro final que culminou na incapacidade de fechar a venda (100-150 palavras)"
       }
-    ]
-  },
-  "analisePerfilDetalhada": {
-    "perfilIdentificado": "Estável-Influente" (ou perfil híbrido identificado),
-    "analiseAdaptacao": "Parágrafo completo (150-200 palavras) analisando como o profissional tentou se adaptar ao perfil do paciente. Incluir: o que foi feito corretamente, onde falhou na adaptação, exemplos específicos da transcrição (com citações), análise do tom de voz usado, frequência da comunicação, e se a abordagem estava alinhada com as necessidades do perfil.",
-    "recomendacoes": "Parágrafo completo (150-200 palavras) com recomendações específicas para futuras interações com este perfil. Incluir: abordagem ideal (tom consultivo/assertivo/empático), frequência da comunicação (baixa/média/alta), palavras-chave e gatilhos emocionais específicos, como estruturar a consulta para maximizar conexão, quando acelerar e quando desacelerar, momento ideal para falar preço.",
-    "frasesRecomendadas": [
-      "🚫 NUNCA: 'Maria, entendo que [dor] te incomoda...'",
-      "✅ SEMPRE: 'Maria, entendo que as linhas de expressão ao redor dos olhos que fazem você evitar tirar fotos em festas de família e se sentir mais velha do que realmente é têm te incomodado profundamente, especialmente com o casamento da sua filha chegando em 3 meses...'",
-      "✅ Exemplo 2: 'Maria, vejo que seu desejo de recuperar a firmeza facial e suavizar essas marcas está diretamente ligado à sua confiança profissional nas apresentações importantes que você mencionou...'",
-      "✅ Exemplo 3: 'Maria, sei que o investimento te preocupa, mas quando pensamos que você citou evitar eventos sociais há mais de 2 anos por causa disso, esse tratamento pode realmente devolver a liberdade de viver plenamente...'",
-      "✅ Exemplo 4 (opcional): Sempre com dados REAIS extraídos da transcrição",
-      "✅ Exemplo 5 (opcional): Nunca deixe genérico ou com placeholders"
     ]
   },
   "criticalObservations": {

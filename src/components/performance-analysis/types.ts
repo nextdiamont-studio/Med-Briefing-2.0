@@ -15,11 +15,12 @@ export interface BehavioralAnalysis {
   };
 }
 
-export interface FearsAnalysis {
-  perfilIdentificado: string; // Ex: "DOMINANTE / ANALÍTICO / ESTÁVEL"
-  medosIdentificados: string[]; // Lista de 4-6 medos identificados
-  estrategiaAbordagem: string; // Parágrafo com estratégia recomendada
-}
+// REMOVIDO: FearsAnalysis - não é mais usado nas análises
+// export interface FearsAnalysis {
+//   perfilIdentificado: string;
+//   medosIdentificados: string[];
+//   estrategiaAbordagem: string;
+// }
 
 export interface DominoDaPerda {
   titulo: string; // Ex: "Dominó da Perda"
@@ -31,12 +32,13 @@ export interface DominoDaPerda {
   }[];
 }
 
-export interface AnalisePerfilComportamentalDetalhada {
-  perfilIdentificado: string; // Ex: "Estável-Influente"
-  analiseAdaptacao: string; // Como o closer se adaptou (ou não)
-  recomendacoes: string; // Recomendações para futuras interações
-  frasesRecomendadas: string[]; // Frases específicas para o perfil
-}
+// REMOVIDO: AnalisePerfilComportamentalDetalhada - não é mais usado nas análises
+// export interface AnalisePerfilComportamentalDetalhada {
+//   perfilIdentificado: string;
+//   analiseAdaptacao: string;
+//   recomendacoes: string;
+//   frasesRecomendadas: string[];
+// }
 
 export interface CriticalObservations {
   essentialControlPoints: string[];
@@ -62,9 +64,9 @@ export interface StageAnalysis {
 export interface PerformanceLostSaleAnalysis {
   executiveSummary: ExecutiveSummary;
   behavioralAnalysis: BehavioralAnalysis;
-  fearsAnalysis?: FearsAnalysis; // Análise de medos identificados
-  dominoDaPerda?: DominoDaPerda; // NOVO: Sequência de erros em cascata
-  analisePerfilDetalhada?: AnalisePerfilComportamentalDetalhada; // NOVO: Análise detalhada do perfil
+  // REMOVIDO: fearsAnalysis - não é mais usado
+  dominoDaPerda?: DominoDaPerda; // Sequência de erros em cascata (apenas Venda Perdida)
+  // REMOVIDO: analisePerfilDetalhada - não é mais usado
   criticalObservations: CriticalObservations;
   stages: StageAnalysis[];
 }
