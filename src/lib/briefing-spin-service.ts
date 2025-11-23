@@ -971,11 +971,19 @@ Se a queixa for: "Bigode chinês marcado e flacidez no rosto"
 - NÃO use aspas simples (') - apenas aspas duplas escapadas (\\")
 - Certifique-se de que TODOS os arrays e objetos estão fechados corretamente
 
+**⚠️ REGRA ANTI-TRUNCAMENTO (CRÍTICA):**
+- O limite de tokens de saída é 100.000. Você DEVE garantir que o JSON seja COMPLETO.
+- Se perceber que a resposta está ficando muito longa, REDUZA o tamanho dos scripts.
+- É ABSOLUTAMENTE CRÍTICO que o JSON termine corretamente com todas as chaves e colchetes fechados.
+- PRIORIDADE MÁXIMA: JSON completo > Scripts detalhados
+- Scripts em "scriptExato" devem ter 100-150 palavras (não 200+) para evitar truncamento
+- Antes de finalizar, VERIFIQUE mentalmente: todas as 15 etapas estão presentes? O JSON fecha corretamente?
+
 **CONTEÚDO:**
 - Scripts devem ser naturais, conversacionais e específicos para ${patientName}
 - Use a queixa "${patientConcern}" como base para personalizar tudo
 - Adapte linguagem e abordagem ao perfil comportamental identificado
-- Scripts em "scriptExato" devem ser detalhados (200+ palavras cada)
+- Scripts em "scriptExato" devem ser CONCISOS mas completos (100-150 palavras cada)
 
 Gere o briefing completo agora em JSON VÁLIDO:`;
 }

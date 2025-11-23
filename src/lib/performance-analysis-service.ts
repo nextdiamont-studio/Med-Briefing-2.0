@@ -763,11 +763,12 @@ FIM DA BIBLIOTECA DE SCRIPTS
    ✅ Feedback deve ser PEDAGÓGICO, não ofensivo
    ✅ Instruções devem ser ORIENTADORAS, não agressivas
 
-6. **Tamanho dos scripts (IMPORTANTE PARA EVITAR TRUNCAMENTO):**
-   - Etapas CRÍTICAS (1, 3, 4, 12, 14): 150-250 palavras (máximo 250)
-   - Outras etapas: 80-120 palavras (máximo 120)
-   - Seja CONCISO mas COMPLETO
-   - Priorize QUALIDADE sobre QUANTIDADE
+6. **Tamanho dos scripts (CRÍTICO PARA EVITAR TRUNCAMENTO):**
+   - Etapas CRÍTICAS (1, 3, 4, 12, 14): 100-150 palavras (máximo 150)
+   - Outras etapas: 60-100 palavras (máximo 100)
+   - Seja EXTREMAMENTE CONCISO mas COMPLETO
+   - Priorize COMPLETUDE DO JSON sobre detalhamento
+   - É MELHOR um script curto e completo do que um longo e truncado
 
 **DIRETRIZES GERAIS:**
 
@@ -896,6 +897,14 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
 - PRIORIZE CONCISÃO: Mantenha respostas focadas e diretas para evitar truncamento
 - O JSON DEVE estar completo e bem formatado - NUNCA envie JSON truncado ou incompleto
 
+**⚠️ REGRA ANTI-TRUNCAMENTO (CRÍTICA):**
+- O limite de tokens de saída é 65.536. Você DEVE garantir que o JSON seja COMPLETO.
+- Se perceber que a resposta está ficando muito longa, REDUZA o tamanho dos scripts.
+- É ABSOLUTAMENTE CRÍTICO que o JSON termine corretamente com todas as chaves e colchetes fechados.
+- PRIORIDADE MÁXIMA: JSON completo > Scripts detalhados
+- Antes de finalizar, VERIFIQUE mentalmente: todas as 15/16 etapas estão presentes? O JSON fecha corretamente?
+- Se necessário, use scripts mais curtos (50-80 palavras) para garantir completude.
+
 ---
 
 **TRANSCRIÇÃO DA CONSULTA:**
@@ -908,10 +917,28 @@ interface AnalyzePerformanceRequest {
   outcome: 'Venda Realizada' | 'Venda Perdida';
   transcript: string;
   ticketValue?: string;
+  doctorName?: string;
 }
+
+// Prompt simplificado para re-tentativa em caso de truncamento
+const RETRY_INSTRUCTION = `
+
+⚠️ ATENÇÃO CRÍTICA - RESPOSTA ANTERIOR FOI TRUNCADA ⚠️
+
+A resposta anterior foi TRUNCADA por exceder o limite de tokens.
+Para esta tentativa, você DEVE:
+
+1. REDUZIR DRASTICAMENTE o tamanho dos scripts (máximo 50-80 palavras cada)
+2. Manter TODAS as 15/16 etapas, mas com conteúdo mais CONCISO
+3. Focar na ESSÊNCIA da análise, não nos detalhes
+4. GARANTIR que o JSON seja COMPLETO e termine corretamente
+5. Priorizar COMPLETUDE sobre DETALHAMENTO
+
+REGRA: É MELHOR uma análise curta e completa do que uma longa e truncada.
+`;
 
 // Função auxiliar para verificar se o JSON está completo
-function isJSONComplete(text: string): boolean {
+function isJSONComplete(text: string): { complete: boolean; braceCount: number; bracketCount: number; inString: boolean } {
   let braceCount = 0;
   let bracketCount = 0;
   let inString = false;
@@ -943,50 +970,94 @@ function isJSONComplete(text: string): boolean {
     }
   }
 
-  return braceCount === 0 && bracketCount === 0;
+  return {
+    complete: braceCount === 0 && bracketCount === 0 && !inString,
+    braceCount,
+    bracketCount,
+    inString
+  };
 }
 
-// Função auxiliar para tentar completar um JSON truncado
-function tryCompleteJSON(text: string): string {
-  // Contar abertura e fechamento de estruturas
-  let braceCount = 0;
-  let bracketCount = 0;
-  let inString = false;
-  let escaped = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-
-    if (escaped) {
-      escaped = false;
-      continue;
-    }
-
-    if (char === '\\') {
-      escaped = true;
-      continue;
-    }
-
-    if (char === '"' && !escaped) {
-      inString = !inString;
-      continue;
-    }
-
-    if (!inString) {
-      if (char === '{') braceCount++;
-      if (char === '}') braceCount--;
-      if (char === '[') bracketCount++;
-      if (char === ']') bracketCount--;
-    }
+// Função para detectar se a resposta foi truncada pelo limite de tokens
+function detectTruncation(text: string, status: { complete: boolean; braceCount: number; bracketCount: number; inString: boolean }): { truncated: boolean; severity: 'none' | 'minor' | 'major'; details: string } {
+  if (status.complete) {
+    return { truncated: false, severity: 'none', details: 'JSON completo' };
   }
 
+  const lastChars = text.substring(Math.max(0, text.length - 100));
+  const missingClosures = status.braceCount + status.bracketCount;
+
+  // Truncamento severo: muitas estruturas abertas ou termina no meio de uma string
+  if (status.inString || missingClosures > 5) {
+    return {
+      truncated: true,
+      severity: 'major',
+      details: `Truncamento severo: ${status.braceCount} objetos e ${status.bracketCount} arrays abertos${status.inString ? ', string não fechada' : ''}. Últimos chars: "${lastChars}"`
+    };
+  }
+
+  // Truncamento menor: poucas estruturas abertas
+  return {
+    truncated: true,
+    severity: 'minor',
+    details: `Truncamento menor: ${status.braceCount} objetos e ${status.bracketCount} arrays abertos. Últimos chars: "${lastChars}"`
+  };
+}
+
+// Função auxiliar para tentar completar um JSON truncado de forma inteligente
+function tryCompleteJSON(text: string): string {
+  const status = isJSONComplete(text);
+
+  if (status.complete) {
+    return text;
+  }
+
+  let completed = text.trimEnd();
+
   // Se há uma string aberta, fechar
-  let completed = text;
-  if (inString) {
+  if (status.inString) {
+    // Verificar se a string termina com caractere de escape
+    if (completed.endsWith('\\')) {
+      completed = completed.slice(0, -1);
+    }
     completed += '"';
   }
 
-  // Fechar arrays abertos
+  // Analisar o contexto para fechar corretamente
+  // Verificar se estamos no meio de uma propriedade de objeto
+  const lastColonIndex = completed.lastIndexOf(':');
+  const lastCommaIndex = completed.lastIndexOf(',');
+  const lastBraceIndex = Math.max(completed.lastIndexOf('{'), completed.lastIndexOf('}'));
+  const lastBracketIndex = Math.max(completed.lastIndexOf('['), completed.lastIndexOf(']'));
+
+  // Se o último caractere relevante é ":", precisamos adicionar um valor
+  if (lastColonIndex > lastCommaIndex && lastColonIndex > lastBraceIndex && lastColonIndex > lastBracketIndex) {
+    const afterColon = completed.substring(lastColonIndex + 1).trim();
+    if (afterColon === '' || afterColon === '"') {
+      completed += afterColon === '' ? '""' : '';
+    }
+  }
+
+  // Recontar após correções
+  let braceCount = 0;
+  let bracketCount = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < completed.length; i++) {
+    const char = completed[i];
+    if (escaped) { escaped = false; continue; }
+    if (char === '\\') { escaped = true; continue; }
+    if (char === '"' && !escaped) { inString = !inString; continue; }
+    if (!inString) {
+      if (char === '{') braceCount++;
+      if (char === '}') braceCount--;
+      if (char === '[') bracketCount++;
+      if (char === ']') bracketCount--;
+    }
+  }
+
+  // Fechar arrays abertos primeiro (geralmente estão mais internos)
   while (bracketCount > 0) {
     completed += ']';
     bracketCount--;
@@ -997,6 +1068,8 @@ function tryCompleteJSON(text: string): string {
     completed += '}';
     braceCount--;
   }
+
+  console.log(`🔧 JSON completado: adicionados ${status.bracketCount} ']' e ${status.braceCount} '}'`);
 
   return completed;
 }
@@ -1025,12 +1098,12 @@ export async function analyzePerformance({
     temperature: 0.7,
     topP: 0.95,
     topK: 40,
-    maxOutputTokens: 65536, // Aumentado significativamente para evitar truncamento
+    maxOutputTokens: 65536, // Limite máximo do modelo
     responseMimeType: 'application/json',
   };
 
-  // Preparar prompt
-  const prompt = PERFORMANCE_ANALYSIS_PROMPT
+  // Preparar prompt base
+  const basePrompt = PERFORMANCE_ANALYSIS_PROMPT
     .replace(/\{\{doctorName\}\}/g, doctorName || 'Profissional')
     .replace('{{patientName}}', patientName)
     .replace('{{outcome}}', outcome)
@@ -1040,26 +1113,39 @@ export async function analyzePerformance({
   console.log('📊 Outcome:', outcome);
   console.log('📝 Tamanho da transcrição:', transcript.length, 'caracteres');
 
-  try {
-    // Gerar análise
-    const result = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig,
-    });
-    const response = result.response;
-    const analysisText = response.text();
+  // Configuração de retry
+  const MAX_RETRIES = 2;
+  let lastError: Error | null = null;
+  let wasTruncated = false;
 
-    console.log('✅ Análise gerada, processando resposta...');
-    console.log('📄 Tamanho da resposta:', analysisText.length, 'caracteres');
-
-    // Parse JSON com múltiplas tentativas de correção
-    let analysis: PerformanceLostSaleAnalysis;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      // Remover possíveis markdown code blocks e limpar
-      let cleanedText = analysisText
-        .replace(/```json\n?/g, '')
-        .replace(/```\n?/g, '')
-        .trim();
+      // Na re-tentativa, adicionar instrução de concisão
+      const prompt = attempt === 0 ? basePrompt : RETRY_INSTRUCTION + basePrompt;
+
+      if (attempt > 0) {
+        console.log(`🔄 Tentativa ${attempt + 1}/${MAX_RETRIES + 1} - usando prompt simplificado para evitar truncamento`);
+      }
+
+      // Gerar análise
+      const result = await model.generateContent({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig,
+      });
+      const response = result.response;
+      const analysisText = response.text();
+
+      console.log('✅ Análise gerada, processando resposta...');
+      console.log('📄 Tamanho da resposta:', analysisText.length, 'caracteres');
+
+      // Parse JSON com múltiplas tentativas de correção
+      let analysis: PerformanceLostSaleAnalysis;
+      try {
+        // Remover possíveis markdown code blocks e limpar
+        let cleanedText = analysisText
+          .replace(/```json\n?/g, '')
+          .replace(/```\n?/g, '')
+          .trim();
 
       // Tentar encontrar JSON se estiver embutido em texto
       const jsonMatch = cleanedText.match(/\{[\s\S]*\}/);
@@ -1069,15 +1155,27 @@ export async function analyzePerformance({
 
       console.log('🔍 Verificando se JSON está completo...');
 
-      // Verificar se JSON está completo
-      const isComplete = isJSONComplete(cleanedText);
-      if (!isComplete) {
-        console.warn('⚠️ JSON parece estar truncado! Tentando completar automaticamente...');
+      // Verificar se JSON está completo com diagnóstico detalhado
+      const jsonStatus = isJSONComplete(cleanedText);
+      const truncationInfo = detectTruncation(cleanedText, jsonStatus);
+
+      if (!jsonStatus.complete) {
+        console.warn(`⚠️ JSON TRUNCADO DETECTADO!`);
+        console.warn(`📊 Diagnóstico: ${truncationInfo.details}`);
+        console.warn(`📊 Severidade: ${truncationInfo.severity}`);
         console.warn('📄 Últimos 200 caracteres:', cleanedText.substring(Math.max(0, cleanedText.length - 200)));
 
         // Tentar completar o JSON
         cleanedText = tryCompleteJSON(cleanedText);
         console.log('🔧 JSON completado automaticamente. Novos últimos 100 caracteres:', cleanedText.substring(Math.max(0, cleanedText.length - 100)));
+
+        // Verificar novamente após completar
+        const newStatus = isJSONComplete(cleanedText);
+        if (newStatus.complete) {
+          console.log('✅ JSON corrigido com sucesso!');
+        } else {
+          console.warn('⚠️ JSON ainda pode ter problemas após correção automática');
+        }
       } else {
         console.log('✅ JSON está completo!');
       }
@@ -1562,16 +1660,42 @@ ELEMENTOS ESSENCIAIS: Criar urgência (7 dias), agendar retorno gratuito, enviar
       }
     });
 
-    console.log('✅ Estrutura validada com sucesso!');
-    console.log('📊 Estatísticas:');
-    console.log('   - Etapas:', analysis.stages.length);
-    console.log('   - Pontuação média:', (analysis.stages.reduce((sum, s) => sum + s.score, 0) / analysis.stages.length).toFixed(1));
-    console.log('   - Erros fatais:', analysis.criticalObservations.fatalErrors.length);
-    console.log('   - Perfil identificado:', analysis.behavioralAnalysis.profileIdentified);
+      console.log('✅ Estrutura validada com sucesso!');
+      console.log('📊 Estatísticas:');
+      console.log('   - Etapas:', analysis.stages.length);
+      console.log('   - Pontuação média:', (analysis.stages.reduce((sum, s) => sum + s.score, 0) / analysis.stages.length).toFixed(1));
+      console.log('   - Erros fatais:', analysis.criticalObservations.fatalErrors.length);
+      console.log('   - Perfil identificado:', analysis.behavioralAnalysis.profileIdentified);
 
-    return analysis;
-  } catch (error) {
-    console.error('❌ Erro na análise de performance:', error);
-    throw error;
-  }
+      // Sucesso! Retornar análise
+      return analysis;
+
+    } catch (error) {
+      // Capturar erro para possível retry
+      lastError = error instanceof Error ? error : new Error(String(error));
+      const errorMessage = lastError.message.toLowerCase();
+
+      // Verificar se é erro de truncamento ou JSON malformado (candidato a retry)
+      const isTruncationError = errorMessage.includes('truncat') ||
+                                errorMessage.includes('malformed') ||
+                                errorMessage.includes('json') ||
+                                errorMessage.includes('unexpected end') ||
+                                errorMessage.includes('position');
+
+      if (isTruncationError && attempt < MAX_RETRIES) {
+        console.warn(`⚠️ Erro detectado (possível truncamento), tentando novamente...`);
+        console.warn(`   Erro: ${lastError.message}`);
+        wasTruncated = true;
+        continue; // Tentar novamente com prompt simplificado
+      }
+
+      // Se não é erro de truncamento ou já esgotamos retries, propagar erro
+      console.error('❌ Erro na análise de performance:', error);
+      throw error;
+    }
+  } // Fim do loop de retry
+
+  // Se chegou aqui, todas as tentativas falharam
+  console.error('❌ Todas as tentativas de análise falharam');
+  throw lastError || new Error('Falha ao gerar análise após múltiplas tentativas');
 }

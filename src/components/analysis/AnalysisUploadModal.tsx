@@ -19,7 +19,7 @@ interface AnalysisUploadModalProps {
 }
 
 type AnalysisType = 'performance' | 'briefing';
-type SourceType = 'upload' | 'manual';
+type SourceType = 'upload';
 type Outcome = 'Venda Realizada' | 'Venda Perdida';
 type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
 
@@ -205,7 +205,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
 
   const canProceed = () => {
     if (step === 'type') return analysisType !== null;
-    if (step === 'source') return sourceType !== null && (sourceType === 'manual' ? transcript.length > 0 : uploadedFile !== null);
+    if (step === 'source') return sourceType !== null && uploadedFile !== null;
     if (step === 'performance-details') return patientName.trim() !== '' && outcome !== null;
     if (step === 'briefing-details') return patientName.trim() !== '';
     return false;
@@ -359,40 +359,6 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                       </p>
                     </div>
                   </label>
-                </div>
-              )}
-
-              <button
-                onClick={() => setSourceType('manual')}
-                className={`w-full p-6 rounded-xl border-2 transition-all ${
-                  sourceType === 'manual'
-                    ? 'border-green-500 bg-green-50 dark:bg-green-950'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-green-300'
-                }`}
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                    <FileText className="w-6 h-6 text-green-600 dark:text-green-400" />
-                  </div>
-                  <div className="flex-1 text-left">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Entrada Manual
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Cole ou digite diretamente a transcrição da consulta
-                    </p>
-                  </div>
-                </div>
-              </button>
-
-              {sourceType === 'manual' && (
-                <div className="mt-4">
-                  <textarea
-                    value={transcript}
-                    onChange={(e) => setTranscript(e.target.value)}
-                    placeholder="Cole aqui a transcrição da consulta..."
-                    className="w-full h-48 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white resize-none"
-                  />
                 </div>
               )}
             </div>
