@@ -98,93 +98,96 @@ export function PerformanceLostSaleViewer({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
+      {/* Header - Responsivo para Mobile */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
+          {/* Linha 1: Voltar + Título + Pontuação */}
+          <div className="flex items-center justify-between gap-2 mb-3 sm:mb-0">
             <button
               onClick={onClose}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm sm:text-base"
             >
-              <ArrowLeft className="w-5 h-5" />
-              <span>Voltar</span>
+              <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="hidden sm:inline">Voltar</span>
             </button>
 
-            <div className="text-center">
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="text-center flex-1 min-w-0">
+              <h1 className="text-base sm:text-2xl font-bold text-gray-900 dark:text-white truncate">
                 Análise de Performance - {outcome}
               </h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5 sm:mt-1 truncate">
                 Paciente: {patientName}
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
-              {!viewOnly && (
+            <div className="text-right shrink-0">
+              <p className="text-[10px] sm:text-xs text-gray-600 dark:text-gray-400 uppercase">
+                Pontuação
+              </p>
+              <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">
+                {averageScore.toFixed(1)}/10
+              </p>
+            </div>
+          </div>
+
+          {/* Linha 2: Botões de ação (em mobile ficam abaixo) */}
+          <div className="flex items-center justify-center sm:justify-end gap-2 sm:gap-3 flex-wrap">
+            {!viewOnly && (
+              <>
+                {autoSaved ? (
+                  <div className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-xs sm:text-sm">
+                    <Check className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span className="font-medium hidden sm:inline">Salvo Automaticamente</span>
+                    <span className="font-medium sm:hidden">Salvo</span>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleSaveAnalysis}
+                    disabled={isSaving || isSaved}
+                    className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium transition-colors text-xs sm:text-sm ${
+                      isSaved
+                        ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
+                        : 'bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50'
+                    }`}
+                  >
+                    {isSaving ? (
+                      <>
+                        <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span className="hidden sm:inline">Salvando...</span>
+                      </>
+                    ) : isSaved ? (
+                      <>
+                        <Check className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span>Salvo</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span className="hidden sm:inline">Salvar</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </>
+            )}
+
+            <button
+              onClick={handleExportPDF}
+              disabled={isExporting}
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors text-xs sm:text-sm"
+            >
+              {isExporting ? (
                 <>
-                  {autoSaved ? (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg">
-                      <Check className="w-5 h-5" />
-                      <span className="font-medium">Análise Salva Automaticamente</span>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={handleSaveAnalysis}
-                      disabled={isSaving || isSaved}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                        isSaved
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
-                          : 'bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50'
-                      }`}
-                    >
-                      {isSaving ? (
-                        <>
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          Salvando...
-                        </>
-                      ) : isSaved ? (
-                        <>
-                          <Check className="w-5 h-5" />
-                          Salvo
-                        </>
-                      ) : (
-                        <>
-                          <Save className="w-5 h-5" />
-                          Salvar Análise
-                        </>
-                      )}
-                    </button>
-                  )}
+                  <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                  <span className="hidden sm:inline">Gerando...</span>
+                </>
+              ) : (
+                <>
+                  <FileDown className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span>Exportar PDF</span>
                 </>
               )}
-
-              <button
-                onClick={handleExportPDF}
-                disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
-              >
-                {isExporting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Gerando PDF...
-                  </>
-                ) : (
-                  <>
-                    <FileDown className="w-5 h-5" />
-                    Exportar PDF
-                  </>
-                )}
-              </button>
-
-              <div className="text-right">
-                <p className="text-xs text-gray-600 dark:text-gray-400 uppercase">
-                  Pontuação Geral
-                </p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                  {averageScore.toFixed(1)}/10
-                </p>
-              </div>
-            </div>
+            </button>
           </div>
         </div>
       </div>

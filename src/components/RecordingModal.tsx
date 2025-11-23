@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { X, Mic, Square, Loader2, Pause, Play } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, Mic, Square, Loader2, Pause, Play, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '../lib/supabase';
 import { uploadRecording } from '../lib/storage-service';
@@ -20,6 +20,69 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
   const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [durationInterval, setDurationInterval] = useState<NodeJS.Timeout | null>(null);
+  const [showBackgroundWarning, setShowBackgroundWarning] = useState(false);
+
+  // Ref para manter o WakeLock ativo (evita que a tela desligue)
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+
+  // Solicitar WakeLock para manter o dispositivo acordado durante a gravação
+  const requestWakeLock = async () => {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLockRef.current = await navigator.wakeLock.request('screen');
+        console.log('[WakeLock] Tela mantida ativa durante gravação');
+
+        wakeLockRef.current.addEventListener('release', () => {
+          console.log('[WakeLock] WakeLock liberado');
+        });
+      }
+    } catch (err) {
+      console.warn('[WakeLock] Não foi possível manter tela ativa:', err);
+    }
+  };
+
+  // Liberar WakeLock
+  const releaseWakeLock = async () => {
+    if (wakeLockRef.current) {
+      try {
+        await wakeLockRef.current.release();
+        wakeLockRef.current = null;
+        console.log('[WakeLock] Liberado com sucesso');
+      } catch (err) {
+        console.warn('[WakeLock] Erro ao liberar:', err);
+      }
+    }
+  };
+
+  // Detectar quando o app vai para background e alertar o usuário
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden' && isRecording && !isPaused) {
+        // App foi para background durante gravação
+        setShowBackgroundWarning(true);
+        console.warn('[Recording] App foi para background durante gravação');
+      } else if (document.visibilityState === 'visible' && showBackgroundWarning) {
+        // App voltou ao foreground
+        console.log('[Recording] App voltou ao foreground');
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isRecording, isPaused, showBackgroundWarning]);
+
+  // Limpar recursos ao desmontar
+  useEffect(() => {
+    return () => {
+      releaseWakeLock();
+      if (durationInterval) {
+        clearInterval(durationInterval);
+      }
+    };
+  }, [durationInterval]);
 
   const startRecording = async () => {
     if (!recordingName.trim()) {
@@ -28,9 +91,30 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Solicitar WakeLock para manter tela ativa
+      await requestWakeLock();
+
+      // Solicitar permissão de microfone com configurações otimizadas para background
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        }
+      });
+
+      // Tentar usar codecs mais compatíveis
+      let mimeType = 'audio/webm;codecs=opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/webm';
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = 'audio/mp4';
+        }
+      }
+
       const recorder = new MediaRecorder(stream, {
-        mimeType: 'audio/webm',
+        mimeType,
+        audioBitsPerSecond: 128000,
       });
 
       const chunks: Blob[] = [];
@@ -42,14 +126,19 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
       };
 
       recorder.onstop = async () => {
-        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+        // Liberar WakeLock ao parar
+        await releaseWakeLock();
+        const audioBlob = new Blob(chunks, { type: mimeType.split(';')[0] });
         await handleRecordingComplete(audioBlob);
       };
 
-      recorder.start();
+      // Iniciar gravação com timeslice para capturar dados periodicamente
+      // Isso ajuda a manter a gravação mesmo em background
+      recorder.start(1000); // Captura a cada 1 segundo
       setMediaRecorder(recorder);
       setAudioChunks(chunks);
       setIsRecording(true);
+      setShowBackgroundWarning(false);
       setError('');
 
       // Start duration counter
@@ -57,9 +146,12 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
         setRecordingDuration((prev) => prev + 1);
       }, 1000);
       setDurationInterval(interval);
+
+      console.log('[Recording] Gravação iniciada com sucesso');
     } catch (err) {
       console.error('Error starting recording:', err);
-      setError('Erro ao acessar microfone. Verifique as permissões.');
+      await releaseWakeLock();
+      setError('Erro ao acessar microfone. Verifique as permissões do navegador.');
     }
   };
 
@@ -182,6 +274,20 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
             </div>
           )}
 
+          {/* Aviso de background */}
+          {showBackgroundWarning && isRecording && (
+            <div className="bg-amber-50 border border-amber-300 text-amber-800 p-4 rounded-lg flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">Mantenha o app aberto!</p>
+                <p className="text-sm mt-1">
+                  Para garantir a gravação contínua, mantenha esta tela aberta e não bloqueie o celular.
+                  A gravação pode ser interrompida se você sair do app.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Name Input */}
           {!isRecording && !isProcessing && (
             <div>
@@ -192,7 +298,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
                 type="text"
                 value={recordingName}
                 onChange={(e) => setRecordingName(e.target.value)}
-                className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-neutral-900 bg-white placeholder:text-neutral-400"
                 placeholder="Ex: Consulta Dr. João - 08/11/2025"
                 autoFocus
               />
@@ -305,10 +411,13 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
           {/* Instructions */}
           {!isRecording && !isProcessing && (
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-sm text-blue-800">
+              <p className="text-sm text-blue-800 mb-2">
                 <strong>💡 Dica:</strong> Durante a gravação, você pode pausar e retomar quando quiser.
-                Após parar, o áudio será salvo com segurança. Depois você pode transcrever
-                clicando em "Transcrever com IA" na página de gravações.
+                Após parar, o áudio será salvo com segurança.
+              </p>
+              <p className="text-sm text-blue-800">
+                <strong>📱 Importante:</strong> Mantenha o app aberto durante toda a gravação.
+                A tela será mantida ativa automaticamente para não interromper a captura do áudio.
               </p>
             </div>
           )}
