@@ -32,16 +32,21 @@ const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de con
 
 **REGRA CRÍTICA DE ESPECIFICIDADE (ANTI-GENÉRICO) E PERSONALIZAÇÃO DE SCRIPTS:**
 
-🚫 **PROIBIDO USAR PLACEHOLDERS NOS SCRIPTS**
+🚫 **PROIBIDO USAR PLACEHOLDERS NOS SCRIPTS - REGRA ABSOLUTA**
 
-NUNCA gere feedback genérico ou use placeholders como:
-- "[dor]"
-- "[desejo]"
-- "[motivação]"
-- "[medo]"
-- "[problema]"
-- "[sentimento]"
-- "(dor)", "(desejo)", etc.
+NUNCA gere scripts com colchetes contendo termos genéricos. A biblioteca de scripts abaixo é apenas um MODELO - você DEVE substituir TODOS os placeholders por dados REAIS da transcrição.
+
+**LISTA COMPLETA DE PLACEHOLDERS PROIBIDOS NO OUTPUT:**
+- "[sentimento]" → Substituir por sentimento REAL da transcrição (ex: "envergonhada", "frustrada", "insegura")
+- "[situação]" → Substituir por situação REAL (ex: "tirar fotos em festas", "ir a eventos sociais")
+- "[tempo]" → Substituir por tempo REAL (ex: "2 anos", "desde a gravidez", "há 6 meses")
+- "[desejo]" → Substituir por desejo REAL (ex: "me sentir confiante nas fotos", "parecer mais descansada")
+- "[resultado]" → Substituir por resultado REAL desejado
+- "[problema]" → Substituir por problema REAL mencionado
+- "[dor]", "[medo]", "[motivação]" → SEMPRE substituir por dados reais
+- "[número]", "[informação]", "[procedimento]" → SEMPRE preencher com dados específicos
+- "[Nome]" → Substituir pelo nome REAL do paciente (ex: "Maria", "Laura")
+- Qualquer texto entre colchetes [] que deveria ser dado específico
 
 ✅ **OBRIGATÓRIO: SCRIPTS E ANÁLISES PRÉ-PREENCHIDOS COM DADOS REAIS DA TRANSCRIÇÃO**
 
@@ -73,6 +78,31 @@ Antes de gerar qualquer script ou análise, extraia da transcrição:
 "Maria, entendo sua preocupação com o investimento financeiro e se os resultados vão realmente fazer você se sentir mais confiante para o casamento da sua filha..."
 
 **USE PALAVRAS EXATAS DA TRANSCRIÇÃO - NUNCA INVENTE OU GENERALIZE**
+
+**EXEMPLO DE TRANSFORMAÇÃO CORRETA DA BIBLIOTECA:**
+
+Se a biblioteca modelo diz:
+"Paciente: Ah, me incomoda muito. Eu me sinto [sentimento]."
+"Profissional: E isso tem afetado você como no dia a dia?"
+
+E a transcrição real contém:
+"Paciente: Me sinto muito mal, sabe? Envergonhada de sair de casa."
+
+Você DEVE gerar:
+"Paciente: Me sinto muito mal, sabe? Envergonhada de sair de casa."
+"Profissional: E essa vergonha de sair de casa tem afetado você como no dia a dia? Na sua vida social? No trabalho?"
+
+**OUTRO EXEMPLO:**
+
+Se a biblioteca modelo diz:
+"Profissional: Então, [Nome], o protocolo que eu montei especialmente pra VOCÊ tem [número] componentes."
+
+E você sabe que o paciente é "Laura" e o protocolo tem 3 componentes:
+
+Você DEVE gerar:
+"Profissional: Então, Laura, o protocolo que eu montei especialmente pra VOCÊ tem 3 componentes."
+
+⚠️ **SE A INFORMAÇÃO NÃO ESTIVER NA TRANSCRIÇÃO, USE ALGO GENÉRICO MAS REALISTA, NUNCA DEIXE O PLACEHOLDER**
 
 **TAREFA:**
 Analise esta consulta em detalhes e retorne um JSON estruturado com:
