@@ -1,6 +1,6 @@
 // Service Worker para Med Briefing PWA
-// Versão do cache - incrementar quando houver mudanças
-const CACHE_VERSION = 'v1.0.0';
+// Versao do cache - incrementar quando houver mudancas
+const CACHE_VERSION = 'v2.0.0';
 const CACHE_NAME = `med-briefing-${CACHE_VERSION}`;
 
 // Arquivos essenciais para cache (funcionamento offline)
@@ -9,8 +9,21 @@ const ESSENTIAL_ASSETS = [
   '/index.html',
   '/manifest.json',
   '/favicon.svg',
+  '/favicon.png',
+  '/apple-touch-icon.png',
   '/audio-processor.js',
   '/silence.mp3',
+  // Icones
+  '/icons/icon-72x72.png',
+  '/icons/icon-96x96.png',
+  '/icons/icon-128x128.png',
+  '/icons/icon-144x144.png',
+  '/icons/icon-152x152.png',
+  '/icons/icon-167x167.png',
+  '/icons/icon-180x180.png',
+  '/icons/icon-192x192.png',
+  '/icons/icon-384x384.png',
+  '/icons/icon-512x512.png',
 ];
 
 // Instalação do Service Worker

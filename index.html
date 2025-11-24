@@ -3,28 +3,137 @@
 
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+
+  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+
+  <!-- Theme Color -->
   <meta name="theme-color" content="#0891b2" />
-  <meta name="description" content="Med Briefing - Sistema inteligente de análise de consultas de estética médica" />
+  <meta name="msapplication-TileColor" content="#0891b2" />
+
+  <!-- SEO -->
+  <meta name="description" content="Med Briefing - Sistema inteligente de analise de consultas de estetica medica com gravacao de audio" />
+  <meta name="keywords" content="medicina, estetica, consulta, gravacao, transcricao, IA" />
+  <meta name="author" content="Med Briefing" />
 
   <!-- PWA Configuration -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Apple iOS PWA Configuration -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Med Briefing" />
+  <meta name="apple-touch-fullscreen" content="yes" />
 
-  <!-- iOS Splash Screens and Icons -->
-  <link rel="apple-touch-icon" href="/icons/icon.svg" />
-  <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon.svg" />
-  <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon.svg" />
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-167x167.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180x180.png" />
+
+  <!-- iOS Splash Screens - iPhone -->
+  <!-- iPhone 5, SE 1st gen (640x1136) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphone5.png"
+        media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)" />
+
+  <!-- iPhone 6, 7, 8, SE 2nd/3rd gen (750x1334) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphone6.png"
+        media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" />
+
+  <!-- iPhone 6+, 7+, 8+ (1242x2208) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphone6plus.png"
+        media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3)" />
+
+  <!-- iPhone X, XS, 11 Pro (1125x2436) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphonex.png"
+        media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" />
+
+  <!-- iPhone XS Max, 11 Pro Max (1242x2688) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphonexsmax.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" />
+
+  <!-- iPhone XR, 11 (828x1792) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphonexr.png"
+        media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" />
+
+  <!-- iPhone 12, 12 Pro, 13, 13 Pro, 14 (1170x2532) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphone12.png"
+        media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" />
+
+  <!-- iPhone 12 Pro Max, 13 Pro Max, 14 Plus (1284x2778) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphone12promax.png"
+        media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" />
+
+  <!-- iPhone 14 Pro, 15, 15 Pro (1179x2556) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphone14pro.png"
+        media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" />
+
+  <!-- iPhone 14 Pro Max, 15 Plus, 15 Pro Max (1290x2796) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-iphone14promax.png"
+        media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" />
+
+  <!-- iOS Splash Screens - iPad -->
+  <!-- iPad Mini, iPad Air (1536x2048) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-ipad.png"
+        media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" />
+
+  <!-- iPad Pro 10.5" (1668x2224) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-ipadpro105.png"
+        media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2)" />
+
+  <!-- iPad Pro 11" (1668x2388) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-ipadpro11.png"
+        media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)" />
+
+  <!-- iPad Pro 12.9" (2048x2732) -->
+  <link rel="apple-touch-startup-image"
+        href="/splash/splash-ipadpro129.png"
+        media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" />
 
   <!-- Preconnect for performance -->
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" />
+  <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
 
-  <title>Med Briefing - Estética IA</title>
+  <title>Med Briefing - Estetica IA</title>
+
+  <!-- Inline critical CSS for splash screen -->
+  <style>
+    /* Estilo inicial enquanto carrega */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0f172a;
+    }
+
+    /* Safe area para iPhone com notch */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Modo PWA */
+    .pwa-mode {
+      /* Ajustes especificos para quando rodando como PWA */
+    }
+  </style>
 </head>
 
 <body>
@@ -43,14 +152,15 @@
 
           console.log('[PWA] Service Worker registrado com sucesso:', registration.scope);
 
-          // Verifica atualizações
+          // Verifica atualizacoes
           registration.addEventListener('updatefound', () => {
             const newWorker = registration.installing;
             if (newWorker) {
               newWorker.addEventListener('statechange', () => {
                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  // Nova versão disponível
-                  console.log('[PWA] Nova versão disponível');
+                  // Nova versao disponivel
+                  console.log('[PWA] Nova versao disponivel');
+                  // Opcional: mostrar notificacao para o usuario atualizar
                 }
               });
             }
@@ -60,18 +170,28 @@
         }
       });
 
-      // Detecta quando PWA está instalado
+      // Detecta quando PWA esta instalado
       window.addEventListener('appinstalled', () => {
         console.log('[PWA] App instalado na tela inicial');
       });
     }
 
-    // Detecta se está rodando como PWA
-    if (window.matchMedia('(display-mode: standalone)').matches ||
-        (window.navigator.standalone === true)) {
+    // Detecta se esta rodando como PWA
+    const isPWA = window.matchMedia('(display-mode: standalone)').matches ||
+                  (window.navigator.standalone === true);
+
+    if (isPWA) {
       console.log('[PWA] Rodando como app instalado');
       document.documentElement.classList.add('pwa-mode');
     }
+
+    // Detecta mudanca no modo de exibicao (quando usuario instala)
+    window.matchMedia('(display-mode: standalone)').addEventListener('change', (e) => {
+      if (e.matches) {
+        console.log('[PWA] Mudou para modo standalone');
+        document.documentElement.classList.add('pwa-mode');
+      }
+    });
   </script>
 </body>
 
