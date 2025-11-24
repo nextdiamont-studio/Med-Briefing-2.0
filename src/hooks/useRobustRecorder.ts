@@ -7,10 +7,31 @@
  * - O usuário troca de aba
  * - O navegador é minimizado
  * - A UI está ocupada
+ *
+ * OTIMIZADO PARA SAFARI/iOS:
+ * - Usa webkitAudioContext como fallback
+ * - Sample rate 44100 Hz para Safari (exigência do iOS)
+ * - GainNode com volume 0 para manter thread de áudio viva
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { float32ChunksToWav, calculateDuration, isAudioWorkletSupported } from '../lib/audio-utils';
+
+// Detecta se é Safari ou iOS
+const isSafari = (): boolean => {
+  const ua = navigator.userAgent.toLowerCase();
+  return ua.includes('safari') && !ua.includes('chrome') && !ua.includes('chromium');
+};
+
+const isIOS = (): boolean => {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+};
+
+// Obtém o AudioContext correto (com fallback para webkit)
+const getAudioContextClass = (): typeof AudioContext => {
+  return window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+};
 
 interface UseRobustRecorderReturn {
   /** Inicia a gravação */
@@ -34,14 +55,20 @@ interface UseRobustRecorderReturn {
 }
 
 interface UseRobustRecorderOptions {
-  /** Taxa de amostragem (padrão: 16000 Hz - otimizado para IA) */
+  /** Taxa de amostragem (padrão: automático - 44100 para Safari, 16000 para outros) */
   sampleRate?: number;
   /** Callback chamado quando há erro */
   onError?: (error: Error) => void;
 }
 
 export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRobustRecorderReturn {
-  const { sampleRate = 16000, onError } = options;
+  // Safari/iOS exige sample rate de 44100 ou 48000 Hz
+  const isAppleDevice = isSafari() || isIOS();
+  const defaultSampleRate = isAppleDevice ? 44100 : 16000;
+  const { sampleRate = defaultSampleRate, onError } = options;
+
+  // Guarda o sample rate efetivo usado (pode mudar baseado no contexto)
+  const effectiveSampleRateRef = useRef<number>(sampleRate);
 
   // Estados
   const [isRecording, setIsRecording] = useState(false);
@@ -54,6 +81,7 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
   const workletNodeRef = useRef<AudioWorkletNode | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null); // Para hack do Safari/iOS
   const audioChunksRef = useRef<Float32Array[]>([]);
   const durationIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const isWorkletLoadedRef = useRef(false);
@@ -87,6 +115,16 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
         // Ignora erros de cleanup
       }
       workletNodeRef.current = null;
+    }
+
+    // Desconecta o GainNode (hack Safari/iOS)
+    if (gainNodeRef.current) {
+      try {
+        gainNodeRef.current.disconnect();
+      } catch (e) {
+        // Ignora erros de cleanup
+      }
+      gainNodeRef.current = null;
     }
 
     // Desconecta a fonte
@@ -131,31 +169,40 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
     }
 
     try {
-      // 1. Solicita permissão do microfone
+      // 1. Solicita permissão do microfone com configurações otimizadas
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
-          channelCount: 1, // Mono
+          channelCount: 1, // Mono - voz não precisa de estéreo
         }
       });
       streamRef.current = stream;
 
-      // 2. Cria o AudioContext com sample rate específico
-      const context = new AudioContext({ sampleRate });
+      // 2. Cria o AudioContext com fallback para webkit (Safari)
+      const AudioContextClass = getAudioContextClass();
+      const context = new AudioContextClass({ sampleRate });
       audioContextRef.current = context;
 
-      // Resume o contexto se necessário (políticas de autoplay)
+      // Guarda o sample rate efetivo (pode diferir do solicitado)
+      effectiveSampleRateRef.current = context.sampleRate;
+      console.log(`[useRobustRecorder] Sample rate: solicitado=${sampleRate}, efetivo=${context.sampleRate}`);
+
+      // Resume o contexto se necessário (Safari às vezes inicia suspenso)
       if (context.state === 'suspended') {
         await context.resume();
       }
 
       // 3. Carrega o módulo do AudioWorklet
       if (!isWorkletLoadedRef.current) {
-        await context.audioWorklet.addModule('/audio-processor.js');
-        isWorkletLoadedRef.current = true;
-        console.log('[useRobustRecorder] AudioWorklet carregado com sucesso');
+        try {
+          await context.audioWorklet.addModule('/audio-processor.js');
+          isWorkletLoadedRef.current = true;
+          console.log('[useRobustRecorder] AudioWorklet carregado com sucesso');
+        } catch (e) {
+          throw new Error('Não foi possível carregar o processador de áudio. Verifique se o arquivo está na pasta public.');
+        }
       }
 
       // 4. Cria a fonte de áudio do stream
@@ -181,9 +228,18 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       };
 
       // 8. Conecta o grafo de áudio
-      // Source -> Worklet -> Destination (necessário em alguns navegadores)
       source.connect(workletNode);
-      workletNode.connect(context.destination);
+
+      // HACK CRUCIAL PARA SAFARI/iOS:
+      // O grafo de áudio precisa estar conectado ao destino final para processar,
+      // senão o iOS pausa o processamento para economizar bateria.
+      // Solução: Conectamos a um GainNode com volume 0 (evita feedback de áudio).
+      const zeroGain = context.createGain();
+      zeroGain.gain.value = 0; // Volume zero - não ouvimos nossa própria voz
+      gainNodeRef.current = zeroGain;
+
+      workletNode.connect(zeroGain);
+      zeroGain.connect(context.destination);
 
       // 9. Envia comando para iniciar gravação no worklet
       workletNode.port.postMessage('start');
@@ -198,7 +254,8 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       setIsRecording(true);
       setIsPaused(false);
 
-      console.log('[useRobustRecorder] Gravação iniciada com sucesso');
+      const deviceInfo = isAppleDevice ? '(Safari/iOS detectado)' : '(Chrome/Firefox)';
+      console.log(`[useRobustRecorder] Gravação iniciada com sucesso ${deviceInfo}`);
       return true;
 
     } catch (err) {
@@ -213,7 +270,7 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       cleanup();
       return false;
     }
-  }, [sampleRate, isWorkletSupported, onError, cleanup]);
+  }, [sampleRate, isWorkletSupported, isAppleDevice, onError, cleanup]);
 
   /**
    * Para a gravação e retorna o blob
@@ -234,11 +291,12 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       workletNodeRef.current.port.postMessage('stop');
     }
 
-    // Pequeno delay para garantir que o worklet processe o comando
+    // Pequeno delay para garantir que o último chunk do buffer chegue
     await new Promise(resolve => setTimeout(resolve, 100));
 
-    // Captura os chunks antes do cleanup
+    // Captura os chunks e o sample rate efetivo antes do cleanup
     const chunks = [...audioChunksRef.current];
+    const finalSampleRate = effectiveSampleRateRef.current;
 
     // Limpa recursos
     cleanup();
@@ -253,14 +311,15 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       return null;
     }
 
-    // Converte para WAV
+    // Converte para WAV usando o sample rate efetivo
     try {
-      const wavBlob = float32ChunksToWav(chunks, sampleRate);
-      const actualDuration = calculateDuration(chunks, sampleRate);
+      const wavBlob = float32ChunksToWav(chunks, finalSampleRate);
+      const actualDuration = calculateDuration(chunks, finalSampleRate);
 
       console.log('[useRobustRecorder] Gravação finalizada:', {
         chunks: chunks.length,
         totalSamples: chunks.reduce((acc, c) => acc + c.length, 0),
+        sampleRate: finalSampleRate,
         duration: actualDuration.toFixed(2) + 's',
         blobSize: (wavBlob.size / 1024).toFixed(2) + 'KB'
       });
@@ -271,7 +330,7 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       setError('Erro ao processar gravação');
       return null;
     }
-  }, [isRecording, sampleRate, cleanup]);
+  }, [isRecording, cleanup]);
 
   /**
    * Pausa a gravação

@@ -126,10 +126,14 @@ export function calculateDuration(chunks: Float32Array[], sampleRate: number = 1
 
 /**
  * Verifica se o navegador suporta AudioWorklet
+ * Inclui fallback para webkitAudioContext (Safari)
  * @returns true se AudioWorklet é suportado
  */
 export function isAudioWorkletSupported(): boolean {
-  return typeof AudioContext !== 'undefined'
+  const AudioContextClass = window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+
+  return typeof AudioContextClass !== 'undefined'
     && typeof AudioWorkletNode !== 'undefined'
-    && 'audioWorklet' in AudioContext.prototype;
+    && 'audioWorklet' in AudioContextClass.prototype;
 }
