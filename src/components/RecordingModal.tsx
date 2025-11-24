@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Mic, Square, Loader2, Pause, Play, AlertTriangle, Zap, Share, Plus } from 'lucide-react';
+import { X, Mic, Square, Loader2, Pause, Play, AlertTriangle, Zap } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useRobustRecorder } from '../hooks/useRobustRecorder';
 import { supabase } from '../lib/supabase';
 import { uploadRecording } from '../lib/storage-service';
-import { isIOS, isSafari, isRunningAsPWA } from '../lib/background-audio-service';
+import { isIOS, isSafari } from '../lib/background-audio-service';
 
 interface RecordingModalProps {
   onClose: () => void;
@@ -17,12 +17,9 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
   const [showBackgroundInfo, setShowBackgroundInfo] = useState(false);
-  const [showPWAInstructions, setShowPWAInstructions] = useState(false);
 
-  // Detecta se precisa mostrar instruções de PWA no iOS
+  // Detecta dispositivo Apple (iOS Safari)
   const isAppleDevice = isIOS() || isSafari();
-  const isPWA = isRunningAsPWA();
-  const needsPWAInstall = isAppleDevice && !isPWA;
 
   // Hook de gravação robusta com AudioWorklet
   // IMPORTANTE: Não forçar sampleRate - deixar o hook escolher automaticamente:
@@ -407,62 +404,26 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
             )}
           </div>
 
-          {/* Instruções de instalação PWA para iOS */}
-          {needsPWAInstall && !isRecording && !isProcessing && (
-            <div className="p-4 bg-orange-50 border-2 border-orange-300 rounded-lg">
+          {/* Aviso para iOS Safari - funciona SEM PWA */}
+          {isAppleDevice && !isRecording && !isProcessing && (
+            <div className="p-4 bg-blue-50 border border-blue-300 rounded-lg">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="w-6 h-6 text-orange-600 flex-shrink-0 mt-0.5" />
+                <Zap className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-semibold text-orange-900 mb-2">
-                    Para gravação em background no iPhone
+                  <p className="font-semibold text-blue-900 mb-2">
+                    Gravacao no iPhone/Safari
                   </p>
-                  <p className="text-sm text-orange-800 mb-3">
-                    Instale o app na tela inicial para gravar mesmo com a tela bloqueada.
-                  </p>
-                  <button
-                    onClick={() => setShowPWAInstructions(!showPWAInstructions)}
-                    className="text-sm font-medium text-orange-700 hover:text-orange-900 underline"
-                  >
-                    {showPWAInstructions ? 'Ocultar instruções' : 'Ver como instalar'}
-                  </button>
-
-                  {showPWAInstructions && (
-                    <div className="mt-3 p-3 bg-white rounded-lg border border-orange-200">
-                      <ol className="text-sm text-orange-900 space-y-2">
-                        <li className="flex items-start gap-2">
-                          <span className="bg-orange-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">1</span>
-                          <span>Toque no botão <Share className="w-4 h-4 inline text-blue-600" /> <strong>Compartilhar</strong> na barra do Safari</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="bg-orange-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">2</span>
-                          <span>Role para baixo e toque em <Plus className="w-4 h-4 inline" /> <strong>"Adicionar à Tela de Início"</strong></span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="bg-orange-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">3</span>
-                          <span>Toque em <strong>"Adicionar"</strong> no canto superior direito</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="bg-orange-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">4</span>
-                          <span>Abra o app pela tela inicial do iPhone</span>
-                        </li>
-                      </ol>
-                      <p className="text-xs text-orange-700 mt-3 pt-2 border-t border-orange-200">
-                        Após instalar, você verá o indicador de microfone (laranja) na barra de status quando gravar em background.
-                      </p>
-                    </div>
-                  )}
+                  <div className="text-sm text-blue-800 space-y-2">
+                    <p>
+                      <strong>A gravacao funciona mesmo trocando de aba!</strong> A tela sera mantida ligada automaticamente.
+                    </p>
+                    <p className="text-blue-700">
+                      <strong>Dica:</strong> Para melhor experiencia, mantenha o Safari aberto durante a gravacao.
+                      Voce pode usar outras abas normalmente.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* Badge PWA instalado */}
-          {isAppleDevice && isPWA && !isRecording && !isProcessing && (
-            <div className="p-3 bg-green-50 border border-green-300 rounded-lg flex items-center gap-2">
-              <Zap className="w-5 h-5 text-green-600" />
-              <p className="text-sm text-green-800">
-                <strong>App instalado!</strong> Gravação em background habilitada.
-              </p>
             </div>
           )}
 

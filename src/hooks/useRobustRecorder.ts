@@ -11,17 +11,18 @@
  * OTIMIZADO PARA SAFARI/iOS:
  * - Usa webkitAudioContext como fallback
  * - Sample rate 44100 Hz para Safari (exigência do iOS)
- * - GainNode com volume 0 para manter thread de áudio viva
+ * - GainNode com volume 0.01 para manter thread de áudio viva (iOS detecta como "tocando")
  *
- * GRAVAÇÃO EM BACKGROUND (iOS):
- * - Integra BackgroundAudioService para manter app vivo
- * - Toca áudio silencioso para evitar suspensão do iOS
+ * GRAVAÇÃO SEM PWA (iOS Safari):
+ * - KeepAliveService: Wake Lock + NoSleep video + Audio mínimo
+ * - Funciona enquanto Safari está aberto (mesmo em outra aba)
  * - MediaSession API para controles na lock screen
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { float32ChunksToWav, calculateDuration, isAudioWorkletSupported } from '../lib/audio-utils';
 import { backgroundAudioService, isIOS as checkIsIOS, isSafari as checkIsSafari } from '../lib/background-audio-service';
+import { keepAliveService } from '../lib/keep-alive-service';
 
 // Detecta se é Safari ou iOS
 const isSafari = (): boolean => {
@@ -82,6 +83,9 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
   // Ref para controlar se o background audio foi inicializado
   const backgroundAudioInitializedRef = useRef(false);
 
+  // Ref para controlar se o keep-alive foi inicializado
+  const keepAliveInitializedRef = useRef(false);
+
   // Guarda o sample rate efetivo usado (pode mudar baseado no contexto)
   const effectiveSampleRateRef = useRef<number>(sampleRate);
 
@@ -125,6 +129,13 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
     if (backgroundAudioInitializedRef.current) {
       backgroundAudioService.stop();
       console.log('[useRobustRecorder] Background audio parado');
+    }
+
+    // Para o keep-alive service (iOS sem PWA)
+    if (keepAliveInitializedRef.current) {
+      keepAliveService.stop();
+      keepAliveInitializedRef.current = false;
+      console.log('[useRobustRecorder] Keep-alive service parado');
     }
 
     // Desconecta o worklet
@@ -254,9 +265,10 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       // HACK CRUCIAL PARA SAFARI/iOS:
       // O grafo de áudio precisa estar conectado ao destino final para processar,
       // senão o iOS pausa o processamento para economizar bateria.
-      // Solução: Conectamos a um GainNode com volume 0 (evita feedback de áudio).
+      // Solução: Conectamos a um GainNode com volume MUITO baixo (0.01).
+      // IMPORTANTE: Volume 0 não funciona bem no iOS - precisa ser > 0 para iOS detectar como "tocando áudio"
       const zeroGain = context.createGain();
-      zeroGain.gain.value = 0; // Volume zero - não ouvimos nossa própria voz
+      zeroGain.gain.value = 0.01; // Volume muito baixo mas > 0 - iOS detecta como áudio ativo
       gainNodeRef.current = zeroGain;
 
       workletNode.connect(zeroGain);
@@ -265,9 +277,28 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       // 9. Envia comando para iniciar gravação no worklet
       workletNode.port.postMessage('start');
 
-      // 10. Inicia áudio em background para iOS (mantém app vivo)
+      // 10. Inicia KeepAlive service para iOS (funciona SEM PWA)
+      // Este é o principal mecanismo para manter a gravação ativa no iOS Safari
       if (enableBackgroundRecording && isAppleDevice) {
         try {
+          // Inicia o KeepAliveService (Wake Lock + NoSleep Video + Audio mínimo)
+          if (!keepAliveInitializedRef.current) {
+            await keepAliveService.start({
+              onScreenLockAcquired: () => {
+                console.log('[useRobustRecorder] Tela mantida ligada');
+              },
+              onScreenLockReleased: () => {
+                console.log('[useRobustRecorder] Wake Lock liberado - tentando re-adquirir');
+              },
+              onError: (err) => {
+                console.warn('[useRobustRecorder] Erro no keep-alive:', err);
+              }
+            });
+            keepAliveInitializedRef.current = true;
+            console.log('[useRobustRecorder] KeepAlive service iniciado para iOS');
+          }
+
+          // Também inicia o BackgroundAudioService para redundância
           if (!backgroundAudioInitializedRef.current) {
             await backgroundAudioService.initialize({
               onPause: () => {
@@ -286,8 +317,8 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
           backgroundAudioService.updateMetadata('Gravando Consulta', 'Med Briefing');
           console.log('[useRobustRecorder] Background audio iniciado para iOS');
         } catch (bgError) {
-          console.warn('[useRobustRecorder] Não foi possível iniciar background audio:', bgError);
-          // Não é crítico - gravação continua sem background audio
+          console.warn('[useRobustRecorder] Não foi possível iniciar serviços de background:', bgError);
+          // Não é crítico - gravação continua sem serviços de background
         }
       }
 
