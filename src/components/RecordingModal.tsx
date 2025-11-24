@@ -25,6 +25,9 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
   const needsPWAInstall = isAppleDevice && !isPWA;
 
   // Hook de gravação robusta com AudioWorklet
+  // IMPORTANTE: Não forçar sampleRate - deixar o hook escolher automaticamente:
+  // - Safari/iOS: 44100 Hz (exigência do sistema)
+  // - Chrome/Firefox: 16000 Hz (otimizado para transcrição IA)
   const {
     startRecording: startWorkletRecording,
     stopRecording: stopWorkletRecording,
@@ -36,7 +39,8 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     error: workletError,
     isWorkletSupported,
   } = useRobustRecorder({
-    sampleRate: 16000, // Otimizado para transcrição IA
+    // sampleRate automático baseado no dispositivo
+    enableBackgroundRecording: true, // Mantém gravação ativa em background no iOS
     onError: (err) => {
       console.error('[RecordingModal] Erro do recorder:', err);
       setError(err.message);

@@ -1,7 +1,21 @@
-import { useState, useRef, useEffect } from 'react'
-import { Mic, Square, Pause, Play, Upload, Loader2 } from 'lucide-react'
+/**
+ * AudioRecorder.tsx
+ * Componente de gravacao de audio simples (sem selecao de paciente)
+ *
+ * ARQUITETURA iOS Safari:
+ * - Usa useRobustRecorder com AudioWorklet (thread separada)
+ * - GainNode com volume 0 para manter thread de audio viva
+ * - BackgroundAudioService para gravacao em background
+ * - MediaSession API para controles na lock screen
+ * - Conversao manual para WAV (evita problemas com MediaRecorder)
+ */
+
+import { useState, useEffect } from 'react'
+import { Mic, Square, Pause, Play, Upload, Loader2, Zap, AlertTriangle } from 'lucide-react'
 import { uploadRecording } from '../lib/storage-service'
 import { useAuth } from '../hooks/useAuth'
+import { useRobustRecorder } from '../hooks/useRobustRecorder'
+import { isIOS, isSafari, isRunningAsPWA } from '../lib/background-audio-service'
 
 interface AudioRecorderProps {
   onRecordingComplete: (audioUrl: string, duration: number, fileSize: number) => void
@@ -10,129 +24,102 @@ interface AudioRecorderProps {
 
 export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRecorderProps) {
   const { user } = useAuth()
-  const [isRecording, setIsRecording] = useState(false)
-  const [isPaused, setIsPaused] = useState(false)
+
+  // Detecta dispositivo Apple
+  const isAppleDevice = isIOS() || isSafari()
+  const isPWA = isRunningAsPWA()
+
+  // Estado de upload
   const [isUploading, setIsUploading] = useState(false)
-  const [recordingTime, setRecordingTime] = useState(0)
+  const [uploadProgress, setUploadProgress] = useState(0)
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null)
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
-  const [uploadProgress, setUploadProgress] = useState(0)
-  const [estimatedSize, setEstimatedSize] = useState(0)
-
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-  const chunksRef = useRef<Blob[]>([])
-  const timerRef = useRef<NodeJS.Timeout | null>(null)
-  const startTimeRef = useRef<number>(0)
-  const pausedTimeRef = useRef<number>(0)
+  const [error, setError] = useState<string | null>(null)
 
   const MAX_DURATION = 5 * 60 * 60 // 5 horas em segundos
   const MIN_DURATION = 2.5 * 60 * 60 // 2h30 em segundos
 
-  // Estima tamanho do arquivo em tempo real (MP3 ~64kbps = ~8KB/s)
-  useEffect(() => {
-    if (isRecording && !isPaused) {
-      const interval = setInterval(() => {
-        const estimatedBytes = recordingTime * 8000 // ~8KB por segundo
-        setEstimatedSize(estimatedBytes)
-      }, 1000)
-      return () => clearInterval(interval)
+  // Hook de gravacao robusta com AudioWorklet
+  // IMPORTANTE: Sample rate automatico baseado no dispositivo
+  // - Safari/iOS: 44100 Hz (exigencia do sistema)
+  // - Chrome/Firefox: 16000 Hz (otimizado para transcricao IA)
+  const {
+    startRecording: startWorkletRecording,
+    stopRecording: stopWorkletRecording,
+    pauseRecording,
+    resumeRecording,
+    isRecording,
+    isPaused,
+    duration: recordingTime,
+    error: workletError,
+    isWorkletSupported,
+  } = useRobustRecorder({
+    enableBackgroundRecording: true,
+    onError: (err) => {
+      console.error('[AudioRecorder] Erro do recorder:', err)
+      setError(err.message)
     }
-  }, [isRecording, isPaused, recordingTime])
+  })
+
+  // Sincroniza erro do worklet
+  useEffect(() => {
+    if (workletError) {
+      setError(workletError)
+    }
+  }, [workletError])
+
+  // Auto-stop quando atinge duracao maxima
+  useEffect(() => {
+    if (isRecording && recordingTime >= MAX_DURATION) {
+      stopRecording()
+    }
+  }, [recordingTime, isRecording])
 
   const startRecording = async () => {
+    setError(null)
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1, // Mono para reduzir tamanho
-          sampleRate: 44100,
-          echoCancellation: true,
-          noiseSuppression: true,
-        },
-      })
+      const success = await startWorkletRecording()
 
-      // Usar MP3 se suportado, senão WebM
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? 'audio/webm;codecs=opus'
-        : 'audio/webm'
-
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType,
-        audioBitsPerSecond: 64000, // 64kbps para boa qualidade com tamanho otimizado
-      })
-
-      mediaRecorderRef.current = mediaRecorder
-      chunksRef.current = []
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data)
+      if (!success) {
+        if (!error) {
+          setError('Erro ao iniciar gravacao. Verifique as permissoes do navegador.')
         }
+        return
       }
 
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: mimeType })
+      console.log('[AudioRecorder] Gravacao iniciada com AudioWorklet')
+    } catch (err) {
+      console.error('Erro ao iniciar gravacao:', err)
+      setError('Erro ao acessar microfone. Verifique as permissoes do navegador.')
+    }
+  }
+
+  const stopRecording = async () => {
+    if (!isRecording) return
+
+    try {
+      const blob = await stopWorkletRecording()
+
+      if (blob) {
         setAudioBlob(blob)
         setAudioUrl(URL.createObjectURL(blob))
-        
-        stream.getTracks().forEach((track) => track.stop())
+        console.log('[AudioRecorder] Gravacao finalizada:', {
+          size: (blob.size / 1024).toFixed(2) + 'KB',
+          type: blob.type
+        })
+      } else {
+        setError('Nenhum audio foi capturado')
       }
-
-      mediaRecorder.start(1000) // Coletar dados a cada 1 segundo
-      setIsRecording(true)
-      startTimeRef.current = Date.now()
-      startTimer()
-    } catch (error) {
-      console.error('Erro ao iniciar gravação:', error)
-      alert('Erro ao acessar microfone. Verifique as permissões do navegador.')
-    }
-  }
-
-  const startTimer = () => {
-    timerRef.current = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - startTimeRef.current - pausedTimeRef.current) / 1000)
-      setRecordingTime(elapsed)
-
-      // Parar automaticamente após 5 horas
-      if (elapsed >= MAX_DURATION) {
-        stopRecording()
-      }
-    }, 1000)
-  }
-
-  const pauseRecording = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
-      mediaRecorderRef.current.pause()
-      setIsPaused(true)
-      if (timerRef.current) {
-        clearInterval(timerRef.current)
-      }
-      pausedTimeRef.current = Date.now()
-    }
-  }
-
-  const resumeRecording = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'paused') {
-      mediaRecorderRef.current.resume()
-      setIsPaused(false)
-      pausedTimeRef.current = Date.now() - pausedTimeRef.current
-      startTimer()
-    }
-  }
-
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop()
-      setIsRecording(false)
-      setIsPaused(false)
-      if (timerRef.current) {
-        clearInterval(timerRef.current)
-      }
+    } catch (err) {
+      console.error('Erro ao parar gravacao:', err)
+      setError('Erro ao finalizar gravacao')
     }
   }
 
   const uploadAudio = async () => {
     if (!audioBlob || !user) {
-      alert('Erro: áudio ou usuário não identificado')
+      setError('Erro: audio ou usuario nao identificado')
       return
     }
 
@@ -161,11 +148,20 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
 
       // Retornar URL e metadados
       onRecordingComplete(audioUrl, recordingTime, fileSize)
-    } catch (error: any) {
-      console.error('[AudioRecorder] Upload error:', error)
-      alert(`Erro ao fazer upload: ${error.message}`)
+    } catch (err: any) {
+      console.error('[AudioRecorder] Upload error:', err)
+      setError(`Erro ao fazer upload: ${err.message}`)
       setIsUploading(false)
     }
+  }
+
+  const resetRecording = () => {
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl)
+    }
+    setAudioBlob(null)
+    setAudioUrl(null)
+    setError(null)
   }
 
   const formatTime = (seconds: number): string => {
@@ -180,11 +176,12 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
     return `${mb.toFixed(2)} MB`
   }
 
+  // Estimar tamanho baseado na duracao (WAV ~176KB/s para 44100Hz mono 16-bit)
+  const estimatedSize = recordingTime * 88200 // bytes por segundo
+
+  // Cleanup ao desmontar
   useEffect(() => {
     return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current)
-      }
       if (audioUrl) {
         URL.revokeObjectURL(audioUrl)
       }
@@ -195,6 +192,40 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8">
         <h2 className="text-2xl font-bold text-neutral-900 mb-6">Gravar Consulta</h2>
+
+        {/* Erro */}
+        {error && (
+          <div className="mb-6 bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg">
+            {error}
+          </div>
+        )}
+
+        {/* Indicador de AudioWorklet ativo */}
+        {isWorkletSupported && isRecording && (
+          <div className="mb-6 bg-green-50 border border-green-300 text-green-800 p-3 rounded-lg flex items-center gap-3">
+            <Zap className="w-5 h-5 flex-shrink-0" />
+            <div>
+              <p className="font-semibold text-sm">Gravacao Robusta Ativa</p>
+              <p className="text-xs mt-0.5">
+                Voce pode trocar de aba ou minimizar - a gravacao continuara funcionando.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Aviso quando nao suporta AudioWorklet */}
+        {!isWorkletSupported && isRecording && (
+          <div className="mb-6 bg-amber-50 border border-amber-300 text-amber-800 p-4 rounded-lg flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">Modo de Compatibilidade</p>
+              <p className="text-sm mt-1">
+                Seu navegador nao suporta gravacao em background.
+                Mantenha esta tela aberta para nao interromper a gravacao.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Status Visual */}
         <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl p-8 mb-6">
@@ -231,13 +262,13 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
             <div className="text-sm text-neutral-600">
               {isRecording && !isPaused && 'Gravando...'}
               {isPaused && 'Pausado'}
-              {!isRecording && audioBlob && 'Gravação Concluída'}
+              {!isRecording && audioBlob && 'Gravacao Concluida'}
               {!isRecording && !audioBlob && 'Pronto para gravar'}
             </div>
           </div>
         </div>
 
-        {/* Informações */}
+        {/* Informacoes */}
         <div className="grid grid-cols-2 gap-4 mb-6">
           <div className="bg-neutral-50 rounded-lg p-4">
             <p className="text-xs text-neutral-600 mb-1">Tamanho Estimado</p>
@@ -246,7 +277,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
             </p>
           </div>
           <div className="bg-neutral-50 rounded-lg p-4">
-            <p className="text-xs text-neutral-600 mb-1">Duração Máxima</p>
+            <p className="text-xs text-neutral-600 mb-1">Duracao Maxima</p>
             <p className="text-lg font-semibold text-neutral-900">{formatTime(MAX_DURATION)}</p>
           </div>
         </div>
@@ -276,7 +307,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
                 className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
               >
                 <Mic className="w-5 h-5" />
-                Iniciar Gravação
+                Iniciar Gravacao
               </button>
               <button
                 onClick={onCancel}
@@ -340,17 +371,12 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
                 ) : (
                   <>
                     <Upload className="w-5 h-5" />
-                    Enviar Gravação
+                    Enviar Gravacao
                   </>
                 )}
               </button>
               <button
-                onClick={() => {
-                  setAudioBlob(null)
-                  setAudioUrl(null)
-                  setRecordingTime(0)
-                  setEstimatedSize(0)
-                }}
+                onClick={resetRecording}
                 disabled={isUploading}
                 className="px-6 py-3 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors disabled:opacity-50"
               >
@@ -360,20 +386,44 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
           )}
         </div>
 
-        {/* Preview do áudio */}
+        {/* Preview do audio */}
         {audioUrl && (
           <div className="mt-6 p-4 bg-neutral-50 rounded-lg">
-            <p className="text-sm font-medium text-neutral-700 mb-2">Preview do Áudio</p>
+            <p className="text-sm font-medium text-neutral-700 mb-2">Preview do Audio</p>
             <audio src={audioUrl} controls className="w-full" />
+          </div>
+        )}
+
+        {/* Informacoes sobre gravacao em background */}
+        {isAppleDevice && !isPWA && !isRecording && !audioBlob && (
+          <div className="mt-6 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-orange-900 text-sm">Dica para iPhone</p>
+                <p className="text-sm text-orange-800 mt-1">
+                  Para gravar com a tela bloqueada, adicione este app a Tela de Inicio.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isAppleDevice && isPWA && !isRecording && !audioBlob && (
+          <div className="mt-6 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
+            <Zap className="w-5 h-5 text-green-600" />
+            <p className="text-sm text-green-800">
+              <strong>App instalado!</strong> Gravacao em background habilitada.
+            </p>
           </div>
         )}
 
         {/* Avisos */}
         <div className="mt-6 space-y-2 text-xs text-neutral-600">
-          <p>✓ Duração mínima recomendada: {formatTime(MIN_DURATION)}</p>
-          <p>✓ Duração máxima: {formatTime(MAX_DURATION)}</p>
-          <p>✓ Formato otimizado: WebM (equivalente a MP3 em qualidade)</p>
-          <p>✓ Tamanho máximo: 500MB</p>
+          <p>Duracao minima recomendada: {formatTime(MIN_DURATION)}</p>
+          <p>Duracao maxima: {formatTime(MAX_DURATION)}</p>
+          <p>Formato: WAV (alta qualidade para transcricao)</p>
+          <p>Tamanho maximo: 500MB</p>
         </div>
       </div>
     </div>
