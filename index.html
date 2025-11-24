@@ -7,16 +7,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#0891b2" />
   <meta name="description" content="Med Briefing - Sistema inteligente de análise de consultas de estética médica" />
+
+  <!-- PWA Configuration -->
+  <link rel="manifest" href="/manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Med Briefing" />
+
+  <!-- iOS Splash Screens and Icons -->
+  <link rel="apple-touch-icon" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon.svg" />
+
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" />
+
   <title>Med Briefing - Estética IA</title>
 </head>
 
 <body>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
+
+  <!-- Service Worker Registration -->
+  <script>
+    // Registra Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register('/sw.js', {
+            scope: '/'
+          });
+
+          console.log('[PWA] Service Worker registrado com sucesso:', registration.scope);
+
+          // Verifica atualizações
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  // Nova versão disponível
+                  console.log('[PWA] Nova versão disponível');
+                }
+              });
+            }
+          });
+        } catch (error) {
+          console.error('[PWA] Erro ao registrar Service Worker:', error);
+        }
+      });
+
+      // Detecta quando PWA está instalado
+      window.addEventListener('appinstalled', () => {
+        console.log('[PWA] App instalado na tela inicial');
+      });
+    }
+
+    // Detecta se está rodando como PWA
+    if (window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator.standalone === true)) {
+      console.log('[PWA] Rodando como app instalado');
+      document.documentElement.classList.add('pwa-mode');
+    }
+  </script>
 </body>
 
 </html>

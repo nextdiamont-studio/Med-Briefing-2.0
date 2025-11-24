@@ -12,10 +12,16 @@
  * - Usa webkitAudioContext como fallback
  * - Sample rate 44100 Hz para Safari (exigência do iOS)
  * - GainNode com volume 0 para manter thread de áudio viva
+ *
+ * GRAVAÇÃO EM BACKGROUND (iOS):
+ * - Integra BackgroundAudioService para manter app vivo
+ * - Toca áudio silencioso para evitar suspensão do iOS
+ * - MediaSession API para controles na lock screen
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { float32ChunksToWav, calculateDuration, isAudioWorkletSupported } from '../lib/audio-utils';
+import { backgroundAudioService, isIOS as checkIsIOS, isSafari as checkIsSafari } from '../lib/background-audio-service';
 
 // Detecta se é Safari ou iOS
 const isSafari = (): boolean => {
@@ -59,13 +65,22 @@ interface UseRobustRecorderOptions {
   sampleRate?: number;
   /** Callback chamado quando há erro */
   onError?: (error: Error) => void;
+  /** Habilita gravação em background no iOS (requer PWA) */
+  enableBackgroundRecording?: boolean;
 }
 
 export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRobustRecorderReturn {
   // Safari/iOS exige sample rate de 44100 ou 48000 Hz
   const isAppleDevice = isSafari() || isIOS();
   const defaultSampleRate = isAppleDevice ? 44100 : 16000;
-  const { sampleRate = defaultSampleRate, onError } = options;
+  const {
+    sampleRate = defaultSampleRate,
+    onError,
+    enableBackgroundRecording = true, // Habilitado por padrão
+  } = options;
+
+  // Ref para controlar se o background audio foi inicializado
+  const backgroundAudioInitializedRef = useRef(false);
 
   // Guarda o sample rate efetivo usado (pode mudar baseado no contexto)
   const effectiveSampleRateRef = useRef<number>(sampleRate);
@@ -104,6 +119,12 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
     if (durationIntervalRef.current) {
       clearInterval(durationIntervalRef.current);
       durationIntervalRef.current = null;
+    }
+
+    // Para o áudio em background (iOS)
+    if (backgroundAudioInitializedRef.current) {
+      backgroundAudioService.stop();
+      console.log('[useRobustRecorder] Background audio parado');
     }
 
     // Desconecta o worklet
@@ -244,13 +265,39 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       // 9. Envia comando para iniciar gravação no worklet
       workletNode.port.postMessage('start');
 
-      // 10. Inicia contador de duração
+      // 10. Inicia áudio em background para iOS (mantém app vivo)
+      if (enableBackgroundRecording && isAppleDevice) {
+        try {
+          if (!backgroundAudioInitializedRef.current) {
+            await backgroundAudioService.initialize({
+              onPause: () => {
+                console.log('[useRobustRecorder] MediaSession: pause solicitado');
+              },
+              onStop: () => {
+                console.log('[useRobustRecorder] MediaSession: stop solicitado');
+              },
+              onError: (err) => {
+                console.warn('[useRobustRecorder] Erro no background audio:', err);
+              }
+            });
+            backgroundAudioInitializedRef.current = true;
+          }
+          await backgroundAudioService.start();
+          backgroundAudioService.updateMetadata('Gravando Consulta', 'Med Briefing');
+          console.log('[useRobustRecorder] Background audio iniciado para iOS');
+        } catch (bgError) {
+          console.warn('[useRobustRecorder] Não foi possível iniciar background audio:', bgError);
+          // Não é crítico - gravação continua sem background audio
+        }
+      }
+
+      // 11. Inicia contador de duração
       setDuration(0);
       durationIntervalRef.current = setInterval(() => {
         setDuration(prev => prev + 1);
       }, 1000);
 
-      // 11. Atualiza estados
+      // 12. Atualiza estados
       setIsRecording(true);
       setIsPaused(false);
 
@@ -270,7 +317,7 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       cleanup();
       return false;
     }
-  }, [sampleRate, isWorkletSupported, isAppleDevice, onError, cleanup]);
+  }, [sampleRate, isWorkletSupported, isAppleDevice, onError, cleanup, enableBackgroundRecording]);
 
   /**
    * Para a gravação e retorna o blob

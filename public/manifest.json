@@ -1,0 +1,44 @@
+{
+  "name": "Med Briefing - Estética IA",
+  "short_name": "Med Briefing",
+  "description": "Sistema inteligente de análise de consultas de estética médica com gravação de áudio",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0891b2",
+  "scope": "/",
+  "lang": "pt-BR",
+  "categories": ["medical", "productivity", "business"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Nova Gravação",
+      "short_name": "Gravar",
+      "description": "Iniciar nova gravação de consulta",
+      "url": "/?action=record",
+      "icons": [
+        {
+          "src": "/icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}
