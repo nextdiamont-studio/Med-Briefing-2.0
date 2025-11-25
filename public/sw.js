@@ -12,6 +12,7 @@ const ESSENTIAL_ASSETS = [
   '/favicon.png',
   '/apple-touch-icon.png',
   '/audio-processor.js',
+  '/background-audio-sw.js',
   '/silence.mp3',
   // Icones
   '/icons/icon-72x72.png',

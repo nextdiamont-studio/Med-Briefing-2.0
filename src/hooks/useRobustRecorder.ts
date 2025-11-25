@@ -23,6 +23,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { float32ChunksToWav, calculateDuration, isAudioWorkletSupported } from '../lib/audio-utils';
 import { backgroundAudioService, isIOS as checkIsIOS, isSafari as checkIsSafari } from '../lib/background-audio-service';
 import { keepAliveService } from '../lib/keep-alive-service';
+import { iosAudioBypass } from '../lib/ios-background-recorder';
 
 // Detecta se é Safari ou iOS
 const isSafari = (): boolean => {
@@ -123,6 +124,27 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
     if (durationIntervalRef.current) {
       clearInterval(durationIntervalRef.current);
       durationIntervalRef.current = null;
+    }
+
+    // Remove classes CSS de gravação ativa
+    document.documentElement.classList.remove('recording-active');
+    document.body.classList.remove('recording-active');
+
+    // Para o iOS Audio Bypass
+    if (iosAudioBypass.isEnabled()) {
+      iosAudioBypass.disable();
+      console.log('[useRobustRecorder] iOS Audio Bypass desativado');
+    }
+
+    // Notifica o Service Worker para parar
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration('/background-audio-sw.js')
+        .then(reg => {
+          if (reg?.active) {
+            reg.active.postMessage({ type: 'STOP_AUDIO' });
+          }
+        })
+        .catch(() => {});
     }
 
     // Para o áudio em background (iOS)
@@ -281,6 +303,14 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       // Este é o principal mecanismo para manter a gravação ativa no iOS Safari
       if (enableBackgroundRecording && isAppleDevice) {
         try {
+          // Adiciona classes CSS para manter app ativo
+          document.documentElement.classList.add('recording-active');
+          document.body.classList.add('recording-active');
+
+          // Inicia o iOS Audio Bypass (ultrassom para manter contexto vivo)
+          iosAudioBypass.enable();
+          console.log('[useRobustRecorder] iOS Audio Bypass ativado');
+
           // Inicia o KeepAliveService (Wake Lock + NoSleep Video + Audio mínimo)
           if (!keepAliveInitializedRef.current) {
             await keepAliveService.start({
@@ -316,6 +346,20 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
           await backgroundAudioService.start();
           backgroundAudioService.updateMetadata('Gravando Consulta', 'Med Briefing');
           console.log('[useRobustRecorder] Background audio iniciado para iOS');
+
+          // Registra o Service Worker de background audio
+          if ('serviceWorker' in navigator) {
+            try {
+              const swReg = await navigator.serviceWorker.register('/background-audio-sw.js');
+              const sw = swReg.active || swReg.waiting || swReg.installing;
+              if (sw) {
+                sw.postMessage({ type: 'START_AUDIO' });
+                console.log('[useRobustRecorder] Background audio SW notificado');
+              }
+            } catch (swError) {
+              console.warn('[useRobustRecorder] Background SW registration failed:', swError);
+            }
+          }
         } catch (bgError) {
           console.warn('[useRobustRecorder] Não foi possível iniciar serviços de background:', bgError);
           // Não é crítico - gravação continua sem serviços de background

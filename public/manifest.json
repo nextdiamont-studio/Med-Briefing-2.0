@@ -10,6 +10,16 @@
   "scope": "/",
   "lang": "pt-BR",
   "categories": ["medical", "productivity", "business"],
+  "serviceworker": {
+    "src": "/background-audio-sw.js",
+    "scope": "/",
+    "update_via_cache": "none"
+  },
+  "permissions": [
+    "audio-capture",
+    "background-sync",
+    "notifications"
+  ],
   "icons": [
     {
       "src": "/icons/icon-72x72.png",

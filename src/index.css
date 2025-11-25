@@ -148,3 +148,27 @@ button, a {
     padding-right: max(0px, env(safe-area-inset-right));
   }
 }
+
+/* iOS Background Recording - Keep App Active */
+/* Prevent iOS from suspending the app during recording */
+body.recording-active {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+/* Animation to keep the render loop active */
+@keyframes keepalive {
+  from { opacity: 0.999; }
+  to { opacity: 1; }
+}
+
+/* Apply keepalive animation when recording */
+html.recording-active {
+  animation: keepalive 1s infinite;
+}
+
+/* Prevent any visual impact from the keepalive animation */
+html.recording-active * {
+  will-change: auto;
+}
