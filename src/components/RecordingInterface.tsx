@@ -10,17 +10,15 @@
  * - Status de sincronizacao em tempo real
  * - Retry automatico para falhas
  *
- * OTIMIZACOES iOS:
- * - AudioWorklet em thread separada
- * - Sample rate 44100Hz para Safari
- * - KeepAlive service para manter app ativo
- * - GainNode hack para manter thread de audio viva
+ * NOVA ARQUITETURA (minimal-ui):
+ * - Usa useSimpleRecorder com MediaRecorder nativo
+ * - Depende de display: "minimal-ui" no manifest.json
+ * - iOS trata como aba do Safari, permitindo audio em background
  */
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useAnalysisManager, SyncStatus } from '../hooks/useAnalysisManager';
-import { useRobustRecorder } from '../hooks/useRobustRecorder';
-import { isIOS, isSafari, isRunningAsPWA } from '../lib/background-audio-service';
+import { useSimpleRecorder, isIOS, isSafari, isRunningAsPWA } from '../hooks/useSimpleRecorder';
 import {
   MicrophoneIcon,
   TrashIcon,
@@ -144,16 +142,15 @@ const RecordingInterface: React.FC = () => {
   // Estatisticas de sincronizacao
   const syncStats = getSyncStats();
 
-  // Hook de gravacao robusta
+  // Hook de gravacao simplificado
   const {
-    startRecording: startRobustRecording,
-    stopRecording: stopRobustRecording,
-    discardRecording: discardRobustRecording,
-    isRecording: isRobustRecording,
-    recordingTime: robustTime,
-    error: robustError,
-    isWorkletSupported,
-  } = useRobustRecorder();
+    startRecording: startSimpleRecording,
+    stopRecording: stopSimpleRecording,
+    discardRecording: discardSimpleRecording,
+    isRecording: isSimpleRecording,
+    recordingTime: simpleTime,
+    error: simpleError,
+  } = useSimpleRecorder();
 
   // Estados para transcricao ao vivo
   const [isLiveRecording, setIsLiveRecording] = useState(false);
@@ -167,8 +164,8 @@ const RecordingInterface: React.FC = () => {
 
   // Sincroniza erros do hook de gravacao
   useEffect(() => {
-    if (robustError) setError(robustError);
-  }, [robustError]);
+    if (simpleError) setError(simpleError);
+  }, [simpleError]);
 
   // Sincroniza erros do manager
   useEffect(() => {
@@ -245,11 +242,11 @@ const RecordingInterface: React.FC = () => {
 
   const handleStartAsyncRecording = async () => {
     setError(null);
-    await startRobustRecording();
+    await startSimpleRecording();
   };
 
   const handleStopAsyncRecording = async () => {
-    const res = await stopRobustRecording();
+    const res = await stopSimpleRecording();
     if (res) {
       setRecordedBlob(res.blob);
       setRecordedUrl(URL.createObjectURL(res.blob));
@@ -258,14 +255,14 @@ const RecordingInterface: React.FC = () => {
   };
 
   const handleDiscardAsyncRecording = useCallback(() => {
-    discardRobustRecording();
+    discardSimpleRecording();
     setRecordedBlob(null);
     if (recordedUrl) URL.revokeObjectURL(recordedUrl);
     setRecordedUrl(null);
     setFinalDuration(0);
     setPatientName('');
     setError(null);
-  }, [recordedUrl, discardRobustRecording]);
+  }, [recordedUrl, discardSimpleRecording]);
 
   const handleSaveAsyncRecording = async () => {
     if (!recordedBlob || !patientName.trim()) return;
@@ -403,21 +400,23 @@ const RecordingInterface: React.FC = () => {
             />
           </div>
 
-          {/* Indicador de AudioWorklet ativo */}
-          {isWorkletSupported && isRobustRecording && flow === 'async' && (
+          {/* Indicador de gravacao ativa */}
+          {isSimpleRecording && flow === 'async' && (
             <div className="w-full max-w-sm bg-green-50 border border-green-300 text-green-800 p-3 rounded-lg flex items-center gap-3">
               <Zap className="w-5 h-5 flex-shrink-0" />
               <div className="text-left">
-                <p className="font-semibold text-sm">Gravacao Robusta Ativa</p>
+                <p className="font-semibold text-sm">Gravacao Ativa</p>
                 <p className="text-xs mt-0.5">
-                  Voce pode trocar de aba - a gravacao continuara.
+                  {isPWA
+                    ? 'Voce pode bloquear a tela - a gravacao continuara.'
+                    : 'Mantenha o app aberto para gravar.'}
                 </p>
               </div>
             </div>
           )}
 
           {/* Aviso iOS nao PWA */}
-          {isAppleDevice && !isPWA && flow === 'async' && !isRobustRecording && !recordedUrl && (
+          {isAppleDevice && !isPWA && flow === 'async' && !isSimpleRecording && !recordedUrl && (
             <div className="w-full max-w-sm p-4 bg-orange-50 border border-orange-200 rounded-lg">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
@@ -432,7 +431,7 @@ const RecordingInterface: React.FC = () => {
           )}
 
           {/* PWA ativo */}
-          {isAppleDevice && isPWA && flow === 'async' && !isRobustRecording && !recordedUrl && (
+          {isAppleDevice && isPWA && flow === 'async' && !isSimpleRecording && !recordedUrl && (
             <div className="w-full max-w-sm p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
               <Zap className="w-5 h-5 text-green-600" />
               <p className="text-sm text-green-800">
@@ -447,15 +446,15 @@ const RecordingInterface: React.FC = () => {
               {!recordedUrl ? (
                 <div className="py-8 w-full flex flex-col items-center">
                   <button
-                    onClick={isRobustRecording ? handleStopAsyncRecording : handleStartAsyncRecording}
-                    disabled={!patientName.trim() && !isRobustRecording}
+                    onClick={isSimpleRecording ? handleStopAsyncRecording : handleStartAsyncRecording}
+                    disabled={!patientName.trim() && !isSimpleRecording}
                     className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 shadow-2xl ${
-                      isRobustRecording
+                      isSimpleRecording
                         ? 'bg-red-500 hover:bg-red-600 scale-110 ring-4 ring-red-200 animate-pulse'
                         : 'bg-primary-600 hover:bg-primary-700 hover:scale-105 ring-8 ring-primary-50 disabled:bg-neutral-300 disabled:ring-transparent disabled:cursor-not-allowed'
                     }`}
                   >
-                    {isRobustRecording ? (
+                    {isSimpleRecording ? (
                       <div className="w-10 h-10 bg-white rounded-md" />
                     ) : (
                       <MicrophoneIcon className="w-12 h-12 text-white" />
@@ -463,13 +462,13 @@ const RecordingInterface: React.FC = () => {
                   </button>
                   <p
                     className={`mt-6 font-mono text-2xl font-bold ${
-                      isRobustRecording ? 'text-red-500' : 'text-neutral-300'
+                      isSimpleRecording ? 'text-red-500' : 'text-neutral-300'
                     }`}
                   >
-                    {isRobustRecording ? formatTime(robustTime) : '00:00'}
+                    {isSimpleRecording ? formatTime(simpleTime) : '00:00'}
                   </p>
                   <p className="text-sm text-neutral-400 mt-2">
-                    {isRobustRecording ? 'Gravando audio...' : 'Toque para iniciar'}
+                    {isSimpleRecording ? 'Gravando audio...' : 'Toque para iniciar'}
                   </p>
                 </div>
               ) : (

@@ -1,21 +1,19 @@
 /**
  * AudioRecorder.tsx
- * Componente de gravacao de audio simples (sem selecao de paciente)
+ * Componente de gravacao de audio simplificado
  *
- * ARQUITETURA iOS Safari:
- * - Usa useRobustRecorder com AudioWorklet (thread separada)
- * - GainNode com volume 0 para manter thread de audio viva
- * - BackgroundAudioService para gravacao em background
- * - MediaSession API para controles na lock screen
- * - Conversao manual para WAV (evita problemas com MediaRecorder)
+ * NOVA ARQUITETURA (minimal-ui):
+ * - Usa useSimpleRecorder com MediaRecorder nativo
+ * - Depende de display: "minimal-ui" no manifest.json
+ * - iOS trata como aba do Safari, permitindo audio em background
+ * - Sem workarounds complexos (oscillators, web workers, etc.)
  */
 
 import { useState, useEffect } from 'react'
 import { Mic, Square, Pause, Play, Upload, Loader2, Zap, AlertTriangle } from 'lucide-react'
 import { uploadRecording } from '../lib/storage-service'
 import { useAuth } from '../hooks/useAuth'
-import { useRobustRecorder } from '../hooks/useRobustRecorder'
-import { isIOS, isSafari, isRunningAsPWA } from '../lib/background-audio-service'
+import { useSimpleRecorder, isIOS, isSafari, isRunningAsPWA } from '../hooks/useSimpleRecorder'
 
 interface AudioRecorderProps {
   onRecordingComplete: (audioUrl: string, duration: number, fileSize: number) => void
@@ -39,34 +37,29 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
   const MAX_DURATION = 5 * 60 * 60 // 5 horas em segundos
   const MIN_DURATION = 2.5 * 60 * 60 // 2h30 em segundos
 
-  // Hook de gravacao robusta com AudioWorklet
-  // IMPORTANTE: Sample rate automatico baseado no dispositivo
-  // - Safari/iOS: 44100 Hz (exigencia do sistema)
-  // - Chrome/Firefox: 16000 Hz (otimizado para transcricao IA)
+  // Hook de gravacao simplificado
   const {
-    startRecording: startWorkletRecording,
-    stopRecording: stopWorkletRecording,
+    startRecording: startSimpleRecording,
+    stopRecording: stopSimpleRecording,
     pauseRecording,
     resumeRecording,
     isRecording,
     isPaused,
     duration: recordingTime,
-    error: workletError,
-    isWorkletSupported,
-  } = useRobustRecorder({
-    enableBackgroundRecording: true,
+    error: recorderError,
+  } = useSimpleRecorder({
     onError: (err) => {
       console.error('[AudioRecorder] Erro do recorder:', err)
       setError(err.message)
     }
   })
 
-  // Sincroniza erro do worklet
+  // Sincroniza erro do recorder
   useEffect(() => {
-    if (workletError) {
-      setError(workletError)
+    if (recorderError) {
+      setError(recorderError)
     }
-  }, [workletError])
+  }, [recorderError])
 
   // Auto-stop quando atinge duracao maxima
   useEffect(() => {
@@ -79,7 +72,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
     setError(null)
 
     try {
-      const success = await startWorkletRecording()
+      const success = await startSimpleRecording()
 
       if (!success) {
         if (!error) {
@@ -88,7 +81,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
         return
       }
 
-      console.log('[AudioRecorder] Gravacao iniciada com AudioWorklet')
+      console.log('[AudioRecorder] Gravacao iniciada')
     } catch (err) {
       console.error('Erro ao iniciar gravacao:', err)
       setError('Erro ao acessar microfone. Verifique as permissoes do navegador.')
@@ -99,7 +92,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
     if (!isRecording) return
 
     try {
-      const result = await stopWorkletRecording()
+      const result = await stopSimpleRecording()
 
       if (result) {
         setAudioBlob(result.blob)
@@ -177,8 +170,8 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
     return `${mb.toFixed(2)} MB`
   }
 
-  // Estimar tamanho baseado na duracao (WAV ~176KB/s para 44100Hz mono 16-bit)
-  const estimatedSize = recordingTime * 88200 // bytes por segundo
+  // Estimar tamanho baseado na duracao (WAV ~32KB/s para 16kHz mono 16-bit)
+  const estimatedSize = recordingTime * 32000 // bytes por segundo
 
   // Cleanup ao desmontar
   useEffect(() => {
@@ -201,28 +194,16 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
           </div>
         )}
 
-        {/* Indicador de AudioWorklet ativo */}
-        {isWorkletSupported && isRecording && (
+        {/* Indicador de gravacao ativa */}
+        {isRecording && (
           <div className="mb-6 bg-green-50 border border-green-300 text-green-800 p-3 rounded-lg flex items-center gap-3">
             <Zap className="w-5 h-5 flex-shrink-0" />
             <div>
-              <p className="font-semibold text-sm">Gravacao Robusta Ativa</p>
+              <p className="font-semibold text-sm">Gravacao Ativa</p>
               <p className="text-xs mt-0.5">
-                Voce pode trocar de aba ou minimizar - a gravacao continuara funcionando.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Aviso quando nao suporta AudioWorklet */}
-        {!isWorkletSupported && isRecording && (
-          <div className="mb-6 bg-amber-50 border border-amber-300 text-amber-800 p-4 rounded-lg flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold">Modo de Compatibilidade</p>
-              <p className="text-sm mt-1">
-                Seu navegador nao suporta gravacao em background.
-                Mantenha esta tela aberta para nao interromper a gravacao.
+                {isPWA
+                  ? 'Voce pode bloquear a tela - a gravacao continuara.'
+                  : 'Mantenha o app aberto para gravar.'}
               </p>
             </div>
           </div>
@@ -395,7 +376,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
           </div>
         )}
 
-        {/* Informacoes sobre gravacao em background */}
+        {/* Informacoes sobre gravacao em background - apenas iOS sem PWA */}
         {isAppleDevice && !isPWA && !isRecording && !audioBlob && (
           <div className="mt-6 p-4 bg-orange-50 border border-orange-200 rounded-lg">
             <div className="flex items-start gap-3">
@@ -403,7 +384,8 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
               <div>
                 <p className="font-semibold text-orange-900 text-sm">Dica para iPhone</p>
                 <p className="text-sm text-orange-800 mt-1">
-                  Para gravar com a tela bloqueada, adicione este app a Tela de Inicio.
+                  Adicione este app a Tela de Inicio para gravar com a tela bloqueada.
+                  Toque em Compartilhar → Adicionar a Tela de Inicio.
                 </p>
               </div>
             </div>

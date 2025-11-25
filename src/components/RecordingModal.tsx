@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Mic, Square, Loader2, Pause, Play, AlertTriangle, Zap } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { useRobustRecorder } from '../hooks/useRobustRecorder';
+import { useSimpleRecorder, isIOS, isSafari, isRunningAsPWA } from '../hooks/useSimpleRecorder';
 import { supabase } from '../lib/supabase';
 import { uploadRecording } from '../lib/storage-service';
-import { isIOS, isSafari } from '../lib/background-audio-service';
 
 interface RecordingModalProps {
   onClose: () => void;
@@ -20,24 +19,19 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
 
   // Detecta dispositivo Apple (iOS Safari)
   const isAppleDevice = isIOS() || isSafari();
+  const isPWA = isRunningAsPWA();
 
-  // Hook de gravação robusta com AudioWorklet
-  // IMPORTANTE: Não forçar sampleRate - deixar o hook escolher automaticamente:
-  // - Safari/iOS: 44100 Hz (exigência do sistema)
-  // - Chrome/Firefox: 16000 Hz (otimizado para transcrição IA)
+  // Hook de gravacao simplificado
   const {
-    startRecording: startWorkletRecording,
-    stopRecording: stopWorkletRecording,
+    startRecording: startSimpleRecording,
+    stopRecording: stopSimpleRecording,
     pauseRecording,
     resumeRecording,
     isRecording,
     isPaused,
     duration: recordingDuration,
-    error: workletError,
-    isWorkletSupported,
-  } = useRobustRecorder({
-    // sampleRate automático baseado no dispositivo
-    enableBackgroundRecording: true, // Mantém gravação ativa em background no iOS
+    error: simpleError,
+  } = useSimpleRecorder({
     onError: (err) => {
       console.error('[RecordingModal] Erro do recorder:', err);
       setError(err.message);
@@ -107,16 +101,16 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     };
   }, []);
 
-  // Sincroniza erro do worklet com estado local
+  // Sincroniza erro do recorder com estado local
   useEffect(() => {
-    if (workletError) {
-      setError(workletError);
+    if (simpleError) {
+      setError(simpleError);
     }
-  }, [workletError]);
+  }, [simpleError]);
 
   const startRecording = async () => {
     if (!recordingName.trim()) {
-      setError('Digite um nome para a gravação');
+      setError('Digite um nome para a gravacao');
       return;
     }
 
@@ -124,24 +118,24 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
       // Solicitar WakeLock para manter tela ativa
       await requestWakeLock();
 
-      // Iniciar gravação com AudioWorklet
-      const success = await startWorkletRecording();
+      // Iniciar gravacao simplificada
+      const success = await startSimpleRecording();
 
       if (!success) {
         await releaseWakeLock();
         if (!error) {
-          setError('Erro ao iniciar gravação. Verifique as permissões do navegador.');
+          setError('Erro ao iniciar gravacao. Verifique as permissoes do navegador.');
         }
         return;
       }
 
       setError('');
 
-      console.log('[Recording] Gravação iniciada com AudioWorklet');
+      console.log('[Recording] Gravacao iniciada');
     } catch (err) {
       console.error('Error starting recording:', err);
       await releaseWakeLock();
-      setError('Erro ao acessar microfone. Verifique as permissões do navegador.');
+      setError('Erro ao acessar microfone. Verifique as permissoes do navegador.');
     }
   };
 
@@ -149,8 +143,8 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     if (!isRecording) return;
 
     try {
-      // Para a gravação e obtém o resultado
-      const result = await stopWorkletRecording();
+      // Para a gravacao e obtem o resultado
+      const result = await stopSimpleRecording();
 
       // Liberar WakeLock ao parar
       await releaseWakeLock();
@@ -158,12 +152,12 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
       if (result) {
         await handleRecordingComplete(result.blob);
       } else {
-        setError('Nenhum áudio foi capturado');
+        setError('Nenhum audio foi capturado');
       }
     } catch (err) {
       console.error('Error stopping recording:', err);
       await releaseWakeLock();
-      setError('Erro ao parar gravação');
+      setError('Erro ao parar gravacao');
     }
   };
 
@@ -247,28 +241,16 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
             </div>
           )}
 
-          {/* Indicador de AudioWorklet ativo */}
-          {isWorkletSupported && isRecording && (
+          {/* Indicador de gravacao ativa */}
+          {isRecording && (
             <div className="bg-green-50 border border-green-300 text-green-800 p-3 rounded-lg flex items-center gap-3">
               <Zap className="w-5 h-5 flex-shrink-0" />
               <div>
-                <p className="font-semibold text-sm">Gravação Robusta Ativa</p>
+                <p className="font-semibold text-sm">Gravacao Ativa</p>
                 <p className="text-xs mt-0.5">
-                  Você pode trocar de aba ou minimizar - a gravação continuará funcionando.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Aviso quando não suporta AudioWorklet */}
-          {!isWorkletSupported && isRecording && (
-            <div className="bg-amber-50 border border-amber-300 text-amber-800 p-4 rounded-lg flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold">Modo de Compatibilidade</p>
-                <p className="text-sm mt-1">
-                  Seu navegador não suporta gravação em background.
-                  Mantenha esta tela aberta para não interromper a gravação.
+                  {isPWA
+                    ? 'Voce pode bloquear a tela - a gravacao continuara.'
+                    : 'Mantenha o app aberto para gravar.'}
                 </p>
               </div>
             </div>
@@ -431,18 +413,17 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
           {!isRecording && !isProcessing && (
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-sm text-blue-800 mb-2">
-                <strong>💡 Dica:</strong> Durante a gravação, você pode pausar e retomar quando quiser.
-                Após parar, o áudio será salvo com segurança.
+                <strong>Dica:</strong> Durante a gravacao, voce pode pausar e retomar quando quiser.
+                Apos parar, o audio sera salvo com seguranca.
               </p>
-              {isWorkletSupported ? (
+              {isPWA ? (
                 <p className="text-sm text-green-700">
-                  <strong>⚡ Gravação Robusta:</strong> Você pode trocar de aba ou minimizar o navegador.
-                  A gravação continuará funcionando em background enquanto o navegador estiver aberto.
+                  <strong>App instalado!</strong> Voce pode bloquear a tela durante a gravacao.
                 </p>
               ) : (
                 <p className="text-sm text-amber-700">
-                  <strong>📱 Importante:</strong> Mantenha o app aberto durante toda a gravação.
-                  A tela será mantida ativa automaticamente para não interromper a captura do áudio.
+                  <strong>Importante:</strong> Mantenha o app aberto durante toda a gravacao.
+                  Adicione a Tela de Inicio para gravar com a tela bloqueada.
                 </p>
               )}
             </div>
