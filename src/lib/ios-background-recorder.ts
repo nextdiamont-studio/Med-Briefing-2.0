@@ -5,9 +5,73 @@
  * This module provides:
  * - BackgroundAudioRecorder: Main recording class with iOS background support
  * - iOSAudioBypass: Bypass class to keep audio context alive on iOS
+ *
+ * ============================================================================
+ * DOCUMENTAÇÃO DOS WORKAROUNDS iOS
+ * ============================================================================
+ *
+ * PROBLEMA: iOS Safari suspende JavaScript e Web Audio quando:
+ * 1. O usuário troca de aba
+ * 2. O usuário minimiza o Safari
+ * 3. A tela é bloqueada
+ * 4. Outro app é aberto
+ *
+ * SOLUÇÃO: Múltiplas técnicas combinadas para manter o app ativo:
+ *
+ * 1. WEB WORKER (iosBackgroundMode)
+ *    - Workers rodam em thread separada que iOS não suspende imediatamente
+ *    - Envia "pings" a cada 100ms para manter o event loop ativo
+ *    - POR QUE FUNCIONA: iOS prioriza threads de background para Workers
+ *
+ * 2. AUDIO SILENCIOSO (playSilentSound)
+ *    - iOS detecta apps "tocando áudio" e não os suspende
+ *    - Usa volume 0.001 (quase inaudível) - NÃO pode ser 0
+ *    - POR QUE 0.001: Volume 0 é tratado como "não tocando" pelo iOS
+ *
+ * 3. WAKE LOCK API (requestWakeLock)
+ *    - Impede a tela de desligar automaticamente
+ *    - Disponível em Safari 16.1+
+ *    - POR QUE FUNCIONA: API nativa do sistema para manter tela ativa
+ *
+ * 4. OSCILLATOR ULTRASSOM (keepAlive)
+ *    - Oscilador em 20kHz (inaudível para humanos)
+ *    - Mantém AudioContext em estado "running"
+ *    - POR QUE 20kHz: Acima do limiar de audição (~20kHz)
+ *
+ * 5. FETCH KEEPALIVE (iosBackgroundMode)
+ *    - Requisições HTTP periódicas com flag keepalive
+ *    - Mantém conexão de rede ativa
+ *    - POR QUE FUNCIONA: iOS mantém conexões de rede ativas
+ *
+ * LIMITAÇÕES:
+ * - Funciona apenas enquanto Safari está aberto (pode estar em outra aba)
+ * - Se Safari for fechado completamente, gravação para
+ * - PWA (instalado na home) tem melhor suporte para background
+ *
+ * REFERÊNCIAS:
+ * - https://webkit.org/blog/6784/new-video-policies-for-ios/
+ * - https://developer.apple.com/documentation/webkit/delivering_video_content_for_safari
  */
 
-// iOS Background Audio Bypass
+/**
+ * iOS Audio Bypass
+ *
+ * WORKAROUND: Mantém o AudioContext ativo usando um oscilador ultrassônico.
+ *
+ * POR QUE É NECESSÁRIO:
+ * iOS Safari suspende AudioContexts "inativos" para economizar bateria.
+ * Um contexto é considerado "inativo" se não produz som audível.
+ *
+ * SOLUÇÃO:
+ * - Cria um oscilador em 18kHz (ultrassom - inaudível para maioria dos humanos)
+ * - Usa gain de 0.00001 (praticamente silencioso)
+ * - O iOS detecta que há "áudio sendo produzido" e não suspende o contexto
+ *
+ * POR QUE 18kHz:
+ * - Humanos ouvem entre 20Hz e 20kHz (aproximadamente)
+ * - 18kHz está no limite superior, inaudível para maioria dos adultos
+ * - Frequências mais altas podem causar desconforto em pessoas jovens ou pets
+ */
 export class iOSAudioBypass {
   private audio: AudioContext | null = null;
   private source: OscillatorNode | null = null;
@@ -22,20 +86,23 @@ export class iOSAudioBypass {
 
     try {
       // Cria um contexto de áudio persistente
+      // NOTA: webkitAudioContext é necessário para Safari mais antigos
       const AudioContextClass = window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
 
       this.audio = new AudioContextClass();
 
-      // Mantém o contexto ativo
+      // Mantém o contexto ativo com oscilador ultrassônico
       this.source = this.audio.createOscillator();
       this.gain = this.audio.createGain();
 
       this.source.connect(this.gain);
       this.gain.connect(this.audio.destination);
 
-      this.source.frequency.value = 18000; // Ultrassom - praticamente inaudível
-      this.gain.gain.value = 0.00001; // Volume mínimo
+      // 18kHz = ultrassom, praticamente inaudível para adultos
+      this.source.frequency.value = 18000;
+      // Gain muito baixo mas > 0 (iOS ignora gain = 0)
+      this.gain.gain.value = 0.00001;
 
       this.source.start();
 
@@ -111,6 +178,12 @@ export class BackgroundAudioRecorder {
   private oscillator: OscillatorNode | null = null;
   private gainNode: GainNode | null = null;
   private callbacks: BackgroundAudioRecorderCallbacks = {};
+  // FIX: Armazena URL do Worker Blob para cleanup adequado
+  private keepAliveWorkerUrl: string | null = null;
+  // FIX: Armazena o interval do silent sound para cleanup
+  private silentSoundInterval: ReturnType<typeof setInterval> | null = null;
+  // FIX: Flag para controlar se os event listeners foram adicionados
+  private eventListenersAdded: boolean = false;
 
   constructor(callbacks?: BackgroundAudioRecorderCallbacks) {
     if (callbacks) {
@@ -251,6 +324,11 @@ export class BackgroundAudioRecorder {
     // Previne o iOS de suspender o app
     this.requestWakeLock();
 
+    // FIX: Evita adicionar listeners duplicados
+    if (this.eventListenersAdded) {
+      return;
+    }
+
     // Detecta quando o app vai para background
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
 
@@ -259,6 +337,8 @@ export class BackgroundAudioRecorder {
 
     // Previne unload durante gravação
     window.addEventListener('beforeunload', this.handleBeforeUnload);
+
+    this.eventListenersAdded = true;
   }
 
   private handleVisibilityChange = (): void => {
@@ -305,19 +385,29 @@ export class BackgroundAudioRecorder {
 
   private iosBackgroundMode(): void {
     // Técnica específica para iOS
+    // FIX: Documentação do workaround
+    // iOS Safari suspende JavaScript quando o app vai para background.
+    // Esta técnica usa um Web Worker (que roda em thread separada) para
+    // manter o processamento ativo mesmo quando a aba perde foco.
     let counter = 0;
 
     // Mantém o processador ativo com web worker
     try {
       const workerCode = `setInterval(() => postMessage("ping"), 100)`;
       const blob = new Blob([workerCode], { type: 'text/javascript' });
-      const workerUrl = URL.createObjectURL(blob);
+
+      // FIX: Limpa URL anterior se existir (evita memory leak)
+      if (this.keepAliveWorkerUrl) {
+        URL.revokeObjectURL(this.keepAliveWorkerUrl);
+      }
+
+      this.keepAliveWorkerUrl = URL.createObjectURL(blob);
 
       if (this.keepAliveWorker) {
         this.keepAliveWorker.terminate();
       }
 
-      this.keepAliveWorker = new Worker(workerUrl);
+      this.keepAliveWorker = new Worker(this.keepAliveWorkerUrl);
 
       this.keepAliveWorker.onmessage = () => {
         counter++;
@@ -341,6 +431,11 @@ export class BackgroundAudioRecorder {
   }
 
   private playSilentSound(): void {
+    // FIX: Documentação do workaround
+    // iOS requer que áudio esteja "tocando" para manter o app ativo em background.
+    // Este método reproduz um WAV silencioso em loop para enganar o sistema
+    // e manter a thread de áudio ativa.
+
     // Data URI de um WAV muito curto e silencioso
     const silentWavBase64 = 'UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
@@ -348,7 +443,7 @@ export class BackgroundAudioRecorder {
     this.silentAudio.volume = 0.001;
     this.silentAudio.loop = true;
 
-    // Importante para iOS
+    // Importante para iOS - permite reprodução inline sem tela cheia
     this.silentAudio.setAttribute('playsinline', 'true');
     (this.silentAudio as HTMLAudioElement & { webkitPlaysinline: boolean }).webkitPlaysinline = true;
 
@@ -357,12 +452,20 @@ export class BackgroundAudioRecorder {
       console.warn('[BackgroundAudioRecorder] Silent audio play failed');
     });
 
-    // Também toca periodicamente para garantir
-    const playInterval = setInterval(() => {
+    // FIX: Limpa interval anterior se existir
+    if (this.silentSoundInterval) {
+      clearInterval(this.silentSoundInterval);
+    }
+
+    // Também toca periodicamente para garantir (iOS pode pausar o áudio)
+    this.silentSoundInterval = setInterval(() => {
       if (this.isRecording && this.silentAudio) {
         this.silentAudio.play().catch(() => {});
       } else {
-        clearInterval(playInterval);
+        if (this.silentSoundInterval) {
+          clearInterval(this.silentSoundInterval);
+          this.silentSoundInterval = null;
+        }
       }
     }, 1000);
 
@@ -400,6 +503,8 @@ export class BackgroundAudioRecorder {
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     window.removeEventListener('blur', this.handleBlur);
     window.removeEventListener('beforeunload', this.handleBeforeUnload);
+    // FIX: Reseta flag de event listeners
+    this.eventListenersAdded = false;
 
     // Para o keep-alive interval
     if (this.keepAliveInterval) {
@@ -411,6 +516,18 @@ export class BackgroundAudioRecorder {
     if (this.keepAliveWorker) {
       this.keepAliveWorker.terminate();
       this.keepAliveWorker = null;
+    }
+
+    // FIX: Libera a URL do Worker Blob para evitar memory leak
+    if (this.keepAliveWorkerUrl) {
+      URL.revokeObjectURL(this.keepAliveWorkerUrl);
+      this.keepAliveWorkerUrl = null;
+    }
+
+    // FIX: Para o interval do silent sound
+    if (this.silentSoundInterval) {
+      clearInterval(this.silentSoundInterval);
+      this.silentSoundInterval = null;
     }
 
     // Para o áudio silencioso

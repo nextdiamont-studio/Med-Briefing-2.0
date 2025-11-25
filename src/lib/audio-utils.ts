@@ -1,22 +1,58 @@
 /**
  * audio-utils.ts
  * Utilitários para conversão de áudio PCM Float32 para formato WAV
+ *
+ * FORMATO WAV SUPORTADO:
+ * - Canais: 1 (mono) - vozes não precisam de estéreo
+ * - Bits por sample: 16 - qualidade suficiente para transcrição
+ * - Formato: PCM (sem compressão)
+ * - Taxa de amostragem: variável (recomendado 16000 Hz para transcrição, 44100 Hz para iOS)
  */
+
+// FIX: Constantes para validação
+const MIN_SAMPLE_RATE = 8000;    // Mínimo para voz inteligível
+const MAX_SAMPLE_RATE = 192000;  // Máximo comum em áudio profissional
+const MAX_FILE_SIZE = 500 * 1024 * 1024; // 500MB limite máximo
 
 /**
  * Converte um array de chunks Float32Array para um Blob WAV
  * @param chunks Array de Float32Array capturados do AudioWorklet
  * @param sampleRate Taxa de amostragem (padrão 16000 Hz - otimizado para transcrição IA)
  * @returns Blob no formato WAV
+ * @throws Error se os parâmetros forem inválidos
  */
 export function float32ChunksToWav(chunks: Float32Array[], sampleRate: number = 16000): Blob {
+  // FIX: Validação de entrada
+  if (!chunks || !Array.isArray(chunks)) {
+    throw new Error('Chunks inválidos: esperado array de Float32Array');
+  }
+
+  if (chunks.length === 0) {
+    throw new Error('Chunks vazios: nenhum dado de áudio para converter');
+  }
+
+  if (!Number.isFinite(sampleRate) || sampleRate < MIN_SAMPLE_RATE || sampleRate > MAX_SAMPLE_RATE) {
+    throw new Error(`Taxa de amostragem inválida: ${sampleRate}. Esperado entre ${MIN_SAMPLE_RATE} e ${MAX_SAMPLE_RATE} Hz`);
+  }
+
   // Calcula tamanho total
   const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
+
+  // FIX: Validação de tamanho máximo (evita crash por memória)
+  const estimatedFileSize = 44 + (totalLength * 2); // header + dados PCM 16-bit
+  if (estimatedFileSize > MAX_FILE_SIZE) {
+    throw new Error(`Arquivo muito grande: ${(estimatedFileSize / 1024 / 1024).toFixed(2)}MB. Máximo: ${MAX_FILE_SIZE / 1024 / 1024}MB`);
+  }
 
   // Combina todos os chunks em um único buffer
   const fullBuffer = new Float32Array(totalLength);
   let offset = 0;
   for (const chunk of chunks) {
+    // FIX: Validação de cada chunk
+    if (!(chunk instanceof Float32Array)) {
+      console.warn('[audio-utils] Chunk inválido ignorado:', typeof chunk);
+      continue;
+    }
     fullBuffer.set(chunk, offset);
     offset += chunk.length;
   }
@@ -30,8 +66,22 @@ export function float32ChunksToWav(chunks: Float32Array[], sampleRate: number = 
  * @param samples Dados de áudio em Float32
  * @param sampleRate Taxa de amostragem
  * @returns Blob WAV
+ * @throws Error se os parâmetros forem inválidos
  */
 export function encodeWAV(samples: Float32Array, sampleRate: number): Blob {
+  // FIX: Validação de entrada
+  if (!(samples instanceof Float32Array)) {
+    throw new Error('Samples inválidos: esperado Float32Array');
+  }
+
+  if (samples.length === 0) {
+    throw new Error('Samples vazios: nenhum dado de áudio para codificar');
+  }
+
+  if (!Number.isFinite(sampleRate) || sampleRate <= 0) {
+    throw new Error(`Taxa de amostragem inválida: ${sampleRate}`);
+  }
+
   const numChannels = 1; // Mono
   const bitsPerSample = 16;
   const bytesPerSample = bitsPerSample / 8;
@@ -117,10 +167,27 @@ function writeString(view: DataView, offset: number, string: string): void {
  * Calcula a duração em segundos de um array de chunks
  * @param chunks Array de Float32Array
  * @param sampleRate Taxa de amostragem
- * @returns Duração em segundos
+ * @returns Duração em segundos (0 se chunks vazios ou inválidos)
  */
 export function calculateDuration(chunks: Float32Array[], sampleRate: number = 16000): number {
-  const totalSamples = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
+  // FIX: Validação de entrada com fallback seguro
+  if (!chunks || !Array.isArray(chunks) || chunks.length === 0) {
+    return 0;
+  }
+
+  if (!Number.isFinite(sampleRate) || sampleRate <= 0) {
+    console.warn('[audio-utils] Taxa de amostragem inválida, usando 16000 Hz');
+    sampleRate = 16000;
+  }
+
+  const totalSamples = chunks.reduce((acc, chunk) => {
+    // FIX: Ignora chunks inválidos
+    if (chunk instanceof Float32Array) {
+      return acc + chunk.length;
+    }
+    return acc;
+  }, 0);
+
   return totalSamples / sampleRate;
 }
 

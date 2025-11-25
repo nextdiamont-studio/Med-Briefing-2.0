@@ -114,6 +114,8 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
   const audioChunksRef = useRef<Float32Array[]>([]);
   const durationIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const isWorkletLoadedRef = useRef(false);
+  // FIX: Ref para listener de mudança de permissão do microfone
+  const permissionStatusRef = useRef<PermissionStatus | null>(null);
 
   // Verifica suporte ao AudioWorklet
   const isWorkletSupported = isAudioWorkletSupported();
@@ -133,6 +135,12 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
     if (durationIntervalRef.current) {
       clearInterval(durationIntervalRef.current);
       durationIntervalRef.current = null;
+    }
+
+    // FIX: Remove listener de mudança de permissão do microfone
+    if (permissionStatusRef.current) {
+      permissionStatusRef.current.onchange = null;
+      permissionStatusRef.current = null;
     }
 
     // Remove classes CSS de gravação ativa
@@ -243,6 +251,28 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       });
       streamRef.current = stream;
 
+      // FIX: Monitora mudanças de permissão do microfone (ex: revogação mid-gravação)
+      try {
+        if ('permissions' in navigator) {
+          const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+          permissionStatusRef.current = permissionStatus;
+
+          permissionStatus.onchange = () => {
+            if (permissionStatus.state === 'denied') {
+              console.error('[useRobustRecorder] Permissão do microfone revogada durante gravação');
+              setError('Permissão do microfone foi revogada. A gravação será interrompida.');
+              onError?.(new Error('Microphone permission revoked'));
+              cleanup();
+              setIsRecording(false);
+              setIsPaused(false);
+            }
+          };
+        }
+      } catch (permError) {
+        // Permissions API pode não estar disponível em todos os navegadores
+        console.warn('[useRobustRecorder] Não foi possível monitorar permissões:', permError);
+      }
+
       // 2. Cria o AudioContext com fallback para webkit (Safari)
       const AudioContextClass = getAudioContextClass();
       const context = new AudioContextClass({ sampleRate });
@@ -280,13 +310,46 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
       audioChunksRef.current = [];
 
       // 7. Configura listener para receber chunks do worklet
+      // FIX: Trata todos os tipos de mensagens incluindo erros e warnings
       workletNode.port.onmessage = (event) => {
         const message = event.data;
 
-        if (message.type === 'audio-chunk') {
-          audioChunksRef.current.push(message.data);
-        } else if (message.type === 'stopped') {
-          console.log('[useRobustRecorder] Worklet confirmou parada');
+        switch (message.type) {
+          case 'audio-chunk':
+            audioChunksRef.current.push(message.data);
+            break;
+
+          case 'started':
+            console.log('[useRobustRecorder] Worklet confirmou início');
+            break;
+
+          case 'stopped':
+            console.log('[useRobustRecorder] Worklet confirmou parada', message.stats);
+            break;
+
+          case 'paused':
+            console.log('[useRobustRecorder] Worklet confirmou pausa');
+            break;
+
+          case 'resumed':
+            console.log('[useRobustRecorder] Worklet confirmou retomada');
+            break;
+
+          case 'warning':
+            // FIX: Trata warnings do AudioWorklet (ex: microfone sem dados)
+            console.warn('[useRobustRecorder] Warning do Worklet:', message.message);
+            // Não define error para warnings, apenas loga
+            break;
+
+          case 'error':
+            // FIX: Trata erros do AudioWorklet
+            console.error('[useRobustRecorder] Erro do Worklet:', message.message);
+            setError(message.message);
+            onError?.(new Error(message.message));
+            break;
+
+          default:
+            console.log('[useRobustRecorder] Mensagem do Worklet:', message);
         }
       };
 

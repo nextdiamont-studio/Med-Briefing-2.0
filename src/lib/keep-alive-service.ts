@@ -1,18 +1,56 @@
 /**
  * KeepAliveService
  *
- * Servico para manter gravacao ativa no iOS Safari SEM precisar de PWA.
+ * Serviço para manter gravação ativa no iOS Safari SEM precisar de PWA.
  *
- * TECNICAS UTILIZADAS:
+ * ============================================================================
+ * DOCUMENTAÇÃO DOS WORKAROUNDS iOS
+ * ============================================================================
  *
- * 1. Screen Wake Lock API - Impede a tela de desligar
- * 2. NoSleep Pattern - Video invisivel em loop (tecnica mais confiavel para iOS)
- * 3. Audio com volume minimo audivel (0.01) - iOS detecta como "tocando musica"
- * 4. Periodic DOM activity - Mantem JS ativo
- * 5. Visibility change handler - Retoma recursos quando volta ao app
+ * PROBLEMA:
+ * iOS Safari suspende páginas web para economizar bateria quando:
+ * - Usuário troca de aba
+ * - Tela é bloqueada
+ * - App vai para background
  *
- * IMPORTANTE: Funciona APENAS enquanto o Safari esta aberto (pode estar em outra aba).
- * Se o usuario fechar o Safari ou bloquear a tela, a gravacao PODE parar.
+ * TÉCNICAS UTILIZADAS (em ordem de confiabilidade):
+ *
+ * 1. SCREEN WAKE LOCK API (requestWakeLock)
+ *    - Impede a tela de desligar automaticamente
+ *    - Disponível: Safari 16.1+ / Chrome 84+
+ *    - POR QUE FUNCIONA: API nativa do sistema operacional
+ *    - LIMITAÇÃO: Só funciona com tela visível
+ *
+ * 2. NOSLEEP VIDEO PATTERN (startNoSleepVideo)
+ *    - Reproduz vídeo invisível de 1x1 pixel em loop
+ *    - POR QUE FUNCIONA: iOS não suspende páginas reproduzindo vídeo
+ *    - TÉCNICA: Vídeo WebM minimalista codificado em base64
+ *    - LIMITAÇÃO: Pode não funcionar em todos os dispositivos
+ *
+ * 3. AUDIO COM VOLUME MÍNIMO (startMinimalAudio)
+ *    - Oscilador em 20Hz (limite inferior da audição) + Audio element
+ *    - Volume 0.01 (1%) - quase inaudível mas detectável pelo iOS
+ *    - POR QUE NÃO 0: iOS trata volume=0 como "não tocando áudio"
+ *    - POR QUE 20Hz: No limite da audição humana, menos intrusivo
+ *
+ * 4. ATIVIDADE PERIÓDICA (startPeriodicActivity)
+ *    - setInterval a cada 1 segundo mantém event loop ativo
+ *    - Re-adquire Wake Lock se necessário
+ *    - POR QUE FUNCIONA: iOS não suspende páginas com JS ativo
+ *
+ * 5. VISIBILITY CHANGE HANDLER (handleVisibilityChange)
+ *    - Restaura recursos quando página volta ao foco
+ *    - Resume AudioContext se foi suspenso
+ *    - Re-adquire Wake Lock
+ *
+ * IMPORTANTE:
+ * - Funciona APENAS enquanto Safari está aberto (pode estar em outra aba)
+ * - Se Safari for fechado completamente, gravação para
+ * - PWA instalado na home tem melhor suporte para background
+ *
+ * REFERÊNCIAS:
+ * - NoSleep.js: https://github.com/richtr/NoSleep.js
+ * - Wake Lock API: https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API
  */
 
 // Detecta iOS
@@ -43,6 +81,10 @@ class KeepAliveService {
   private keepAliveInterval: NodeJS.Timeout | null = null;
   private isActive: boolean = false;
   private callbacks: KeepAliveCallbacks = {};
+  // FIX: Armazena URL do Blob para cleanup adequado (evita memory leak)
+  private audioElementBlobUrl: string | null = null;
+  // FIX: Flag para controlar se o visibility handler já foi adicionado
+  private visibilityHandlerAdded: boolean = false;
 
   /**
    * Inicializa o servico de keep-alive
@@ -110,6 +152,8 @@ class KeepAliveService {
 
     // Remove listener de visibilidade
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    // FIX: Reseta flag de visibility handler
+    this.visibilityHandlerAdded = false;
 
     this.isActive = false;
     console.log('[KeepAlive] Servico parado');
@@ -282,10 +326,11 @@ class KeepAliveService {
     }
 
     const blob = new Blob([buffer], { type: 'audio/wav' });
-    const url = URL.createObjectURL(blob);
+    // FIX: Armazena a URL para poder liberar depois (evita memory leak)
+    this.audioElementBlobUrl = URL.createObjectURL(blob);
 
     this.audioElement = new Audio();
-    this.audioElement.src = url;
+    this.audioElement.src = this.audioElementBlobUrl;
     this.audioElement.loop = true;
     this.audioElement.volume = 0.01; // Volume muito baixo
     this.audioElement.setAttribute('playsinline', 'true');
@@ -331,6 +376,12 @@ class KeepAliveService {
       this.audioElement.pause();
       this.audioElement.src = '';
       this.audioElement = null;
+    }
+
+    // FIX: Libera a URL do Blob para evitar memory leak
+    if (this.audioElementBlobUrl) {
+      URL.revokeObjectURL(this.audioElementBlobUrl);
+      this.audioElementBlobUrl = null;
     }
   }
 
@@ -391,7 +442,12 @@ class KeepAliveService {
   };
 
   private setupVisibilityHandler(): void {
+    // FIX: Evita adicionar listener duplicado
+    if (this.visibilityHandlerAdded) {
+      return;
+    }
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    this.visibilityHandlerAdded = true;
   }
 }
 
