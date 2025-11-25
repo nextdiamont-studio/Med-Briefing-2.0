@@ -41,15 +41,22 @@ const getAudioContextClass = (): typeof AudioContext => {
   return window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
 };
 
+interface StopRecordingResult {
+  blob: Blob;
+  duration: number;
+}
+
 interface UseRobustRecorderReturn {
   /** Inicia a gravação */
   startRecording: () => Promise<boolean>;
-  /** Para a gravação e retorna o blob de áudio */
-  stopRecording: () => Promise<Blob | null>;
+  /** Para a gravação e retorna o blob de áudio com duração */
+  stopRecording: () => Promise<StopRecordingResult | null>;
   /** Pausa a gravação */
   pauseRecording: () => void;
   /** Retoma a gravação pausada */
   resumeRecording: () => void;
+  /** Descarta a gravação atual sem salvar */
+  discardRecording: () => void;
   /** Indica se está gravando */
   isRecording: boolean;
   /** Indica se está pausado */
@@ -60,6 +67,8 @@ interface UseRobustRecorderReturn {
   error: string | null;
   /** Indica se AudioWorklet é suportado */
   isWorkletSupported: boolean;
+  /** Duração da gravação em segundos (alias para duration) */
+  recordingTime: number;
 }
 
 interface UseRobustRecorderOptions {
@@ -395,12 +404,15 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
   }, [sampleRate, isWorkletSupported, isAppleDevice, onError, cleanup, enableBackgroundRecording]);
 
   /**
-   * Para a gravação e retorna o blob
+   * Para a gravação e retorna o blob com duração
    */
-  const stopRecording = useCallback(async (): Promise<Blob | null> => {
+  const stopRecording = useCallback(async (): Promise<StopRecordingResult | null> => {
     if (!isRecording) {
       return null;
     }
+
+    // Captura a duração atual antes de parar o timer
+    const finalDuration = duration;
 
     // Para o contador de duração
     if (durationIntervalRef.current) {
@@ -446,13 +458,16 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
         blobSize: (wavBlob.size / 1024).toFixed(2) + 'KB'
       });
 
-      return wavBlob;
+      return {
+        blob: wavBlob,
+        duration: finalDuration > 0 ? finalDuration : Math.round(actualDuration),
+      };
     } catch (err) {
       console.error('[useRobustRecorder] Erro ao converter áudio:', err);
       setError('Erro ao processar gravação');
       return null;
     }
-  }, [isRecording, cleanup]);
+  }, [isRecording, duration, cleanup]);
 
   /**
    * Pausa a gravação
@@ -499,15 +514,39 @@ export function useRobustRecorder(options: UseRobustRecorderOptions = {}): UseRo
     console.log('[useRobustRecorder] Gravação retomada');
   }, [isRecording, isPaused]);
 
+  /**
+   * Descarta a gravação atual sem salvar
+   */
+  const discardRecording = useCallback(() => {
+    console.log('[useRobustRecorder] Descartando gravação');
+
+    // Limpa recursos de áudio
+    cleanup();
+
+    // Limpa chunks de áudio acumulados
+    audioChunksRef.current = [];
+
+    // Reseta estados
+    setIsRecording(false);
+    setIsPaused(false);
+    setDuration(0);
+    setError(null);
+
+    console.log('[useRobustRecorder] Gravação descartada');
+  }, [cleanup]);
+
   return {
     startRecording,
     stopRecording,
     pauseRecording,
     resumeRecording,
+    discardRecording,
     isRecording,
     isPaused,
     duration,
     error,
     isWorkletSupported,
+    // Alias para compatibilidade com RecordingInterface
+    recordingTime: duration,
   };
 }

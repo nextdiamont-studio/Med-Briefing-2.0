@@ -99,14 +99,15 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
     if (!isRecording) return
 
     try {
-      const blob = await stopWorkletRecording()
+      const result = await stopWorkletRecording()
 
-      if (blob) {
-        setAudioBlob(blob)
-        setAudioUrl(URL.createObjectURL(blob))
+      if (result) {
+        setAudioBlob(result.blob)
+        setAudioUrl(URL.createObjectURL(result.blob))
         console.log('[AudioRecorder] Gravacao finalizada:', {
-          size: (blob.size / 1024).toFixed(2) + 'KB',
-          type: blob.type
+          size: (result.blob.size / 1024).toFixed(2) + 'KB',
+          type: result.blob.type,
+          duration: result.duration
         })
       } else {
         setError('Nenhum audio foi capturado')

@@ -149,14 +149,14 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     if (!isRecording) return;
 
     try {
-      // Para a gravação e obtém o blob
-      const audioBlob = await stopWorkletRecording();
+      // Para a gravação e obtém o resultado
+      const result = await stopWorkletRecording();
 
       // Liberar WakeLock ao parar
       await releaseWakeLock();
 
-      if (audioBlob) {
-        await handleRecordingComplete(audioBlob);
+      if (result) {
+        await handleRecordingComplete(result.blob);
       } else {
         setError('Nenhum áudio foi capturado');
       }
