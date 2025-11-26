@@ -1,5 +1,13 @@
 // Storage Service - Upload e gerenciamento de arquivos no Supabase Storage
-// VERSÃO 10.1 - Upload resiliente com retry e fallback local
+// VERSÃO 11.0 - Upload DIRETO para Supabase (sem limite de 50MB)
+//
+// MUDANÇAS:
+// - Limite aumentado para 100GB
+// - Suporte a audio/mp4 (Safari/iOS)
+// - Validação flexível de MIME types
+// - Extensão automática baseada no tipo
+// - Upload direto do cliente para Supabase (não passa pelo backend)
+//
 import { supabase } from './supabase';
 
 // ====================================================
@@ -22,6 +30,11 @@ const ALLOWED_AUDIO_TYPES = [
   'audio/mp3',
   'audio/mpeg',
   'audio/ogg',
+  'audio/mp4',      // Safari/iOS grava neste formato
+  'audio/x-m4a',    // Alternativa M4A
+  'audio/aac',      // AAC puro
+  'video/mp4',      // Alguns navegadores reportam como video/mp4
+  '',               // Alguns blobs não têm tipo definido
 ];
 
 // Configuração de retry
@@ -111,21 +124,15 @@ async function withRetry<T>(
 
 /**
  * Valida se o arquivo de áudio está dentro dos limites permitidos
+ * VERSÃO 11.0 - Validação flexível para aceitar todos os formatos de áudio
  */
 function validateAudioFile(audioBlob: Blob): void {
-  // Validar tamanho
+  // Validar tamanho (100GB)
   if (audioBlob.size > MAX_FILE_SIZE.AUDIO) {
-    const maxSizeMB = (MAX_FILE_SIZE.AUDIO / 1024 / 1024).toFixed(0);
+    const maxSizeGB = (MAX_FILE_SIZE.AUDIO / 1024 / 1024 / 1024).toFixed(0);
     const fileSizeMB = (audioBlob.size / 1024 / 1024).toFixed(2);
     throw new Error(
-      `Arquivo muito grande (${fileSizeMB}MB). Tamanho máximo: ${maxSizeMB}MB`
-    );
-  }
-
-  // Validar tipo MIME
-  if (!ALLOWED_AUDIO_TYPES.includes(audioBlob.type)) {
-    throw new Error(
-      `Tipo de arquivo não suportado: ${audioBlob.type}. Tipos permitidos: ${ALLOWED_AUDIO_TYPES.join(', ')}`
+      `Arquivo muito grande (${fileSizeMB}MB). Tamanho máximo: ${maxSizeGB}GB`
     );
   }
 
@@ -133,6 +140,21 @@ function validateAudioFile(audioBlob: Blob): void {
   if (audioBlob.size === 0) {
     throw new Error('Arquivo de áudio vazio');
   }
+
+  // Validar tipo MIME - FLEXÍVEL
+  // Se o tipo estiver vazio ou undefined, aceita (alguns navegadores não definem)
+  // Se começar com "audio/" ou "video/", aceita
+  const mimeType = audioBlob.type || '';
+  const isAudioOrVideo = mimeType.startsWith('audio/') || mimeType.startsWith('video/');
+  const isInAllowedList = ALLOWED_AUDIO_TYPES.includes(mimeType);
+  const isEmpty = mimeType === '';
+
+  if (!isAudioOrVideo && !isInAllowedList && !isEmpty) {
+    console.warn(`[Storage] Tipo MIME não reconhecido: ${mimeType}, tentando upload mesmo assim...`);
+    // NÃO lança erro - tenta o upload de qualquer forma
+  }
+
+  console.log(`[Storage] Validação OK: ${(audioBlob.size / 1024 / 1024).toFixed(2)}MB, tipo: ${mimeType || 'não definido'}`);
 }
 
 /**
@@ -148,11 +170,32 @@ function sanitizeFileName(name: string): string {
 }
 
 /**
+ * Determina a extensão do arquivo baseado no MIME type
+ */
+function getExtensionFromMimeType(mimeType: string): string {
+  const mimeToExt: Record<string, string> = {
+    'audio/webm': 'webm',
+    'audio/wav': 'wav',
+    'audio/mp3': 'mp3',
+    'audio/mpeg': 'mp3',
+    'audio/ogg': 'ogg',
+    'audio/mp4': 'm4a',
+    'audio/x-m4a': 'm4a',
+    'audio/aac': 'aac',
+    'video/mp4': 'mp4',
+    'application/octet-stream': 'webm', // fallback
+  };
+
+  return mimeToExt[mimeType] || 'webm';
+}
+
+/**
  * Gera um nome de arquivo único com timestamp
  */
-function generateFileName(userId: string, recordingName: string, extension: string = 'webm'): string {
+function generateFileName(userId: string, recordingName: string, mimeType: string = ''): string {
   const sanitizedName = sanitizeFileName(recordingName);
   const timestamp = Date.now();
+  const extension = getExtensionFromMimeType(mimeType);
   return `${userId}/${timestamp}-${sanitizedName}.${extension}`;
 }
 
@@ -185,17 +228,20 @@ export async function uploadRecording(
   // 1. Validar arquivo
   validateAudioFile(audioBlob);
 
-  // 2. Gerar nome único do arquivo
-  const fileName = generateFileName(userId, recordingName);
+  // 2. Determinar contentType (usar o tipo do blob ou fallback)
+  const contentType = audioBlob.type || 'audio/webm';
+
+  // 3. Gerar nome único do arquivo com extensão correta
+  const fileName = generateFileName(userId, recordingName, contentType);
   console.log('[Storage] Generated file name:', fileName);
 
-  // 3. Upload para Supabase Storage COM RETRY
+  // 4. Upload para Supabase Storage COM RETRY
   const result = await withRetry(
     async () => {
       const { data, error } = await supabase.storage
         .from(STORAGE_BUCKETS.RECORDINGS)
         .upload(fileName, audioBlob, {
-          contentType: audioBlob.type || 'audio/webm',
+          contentType: contentType,
           upsert: true, // Permite sobrescrever em caso de retry
           cacheControl: '3600',
         });

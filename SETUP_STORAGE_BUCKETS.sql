@@ -8,18 +8,33 @@
 -- ====================================================
 
 -- Criar bucket para gravações de áudio
+-- VERSÃO 11.0 - Suporta todos os formatos de áudio (incluindo Safari/iOS)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'recordings',
   'recordings',
   true,
   107374182400, -- 100GB em bytes (suporta gravacoes longas de 3+ horas)
-  ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg']
+  ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'video/mp4', 'application/octet-stream']
 )
 ON CONFLICT (id) DO UPDATE SET
   public = true,
   file_size_limit = 107374182400,
-  allowed_mime_types = ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg'];
+  allowed_mime_types = ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'video/mp4', 'application/octet-stream'];
+
+-- Criar bucket alternativo 'audio-recordings' (usado em algumas partes do sistema)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'audio-recordings',
+  'audio-recordings',
+  true,
+  107374182400, -- 100GB em bytes (suporta gravacoes longas de 3+ horas)
+  ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'video/mp4', 'application/octet-stream']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = true,
+  file_size_limit = 107374182400,
+  allowed_mime_types = ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'video/mp4', 'application/octet-stream'];
 
 -- Criar bucket para transcrições
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -43,9 +58,16 @@ DROP POLICY IF EXISTS "Users can upload own recordings" ON storage.objects;
 DROP POLICY IF EXISTS "Users can view own recordings storage" ON storage.objects;
 DROP POLICY IF EXISTS "Users can delete own recordings storage" ON storage.objects;
 DROP POLICY IF EXISTS "Public read access for recordings" ON storage.objects;
+DROP POLICY IF EXISTS "Users can update own recordings" ON storage.objects;
 DROP POLICY IF EXISTS "Users can view own transcriptions storage" ON storage.objects;
 DROP POLICY IF EXISTS "Public read access for transcriptions" ON storage.objects;
 DROP POLICY IF EXISTS "Service role can manage transcriptions" ON storage.objects;
+
+-- Políticas para audio-recordings
+DROP POLICY IF EXISTS "Users can upload own audio-recordings" ON storage.objects;
+DROP POLICY IF EXISTS "Public read access for audio-recordings" ON storage.objects;
+DROP POLICY IF EXISTS "Users can delete own audio-recordings" ON storage.objects;
+DROP POLICY IF EXISTS "Users can update own audio-recordings" ON storage.objects;
 
 -- ====================================================
 -- 3. POLÍTICAS PARA BUCKET 'recordings'
@@ -85,7 +107,44 @@ CREATE POLICY "Users can update own recordings"
   );
 
 -- ====================================================
--- 4. POLÍTICAS PARA BUCKET 'transcriptions'
+-- 4. POLÍTICAS PARA BUCKET 'audio-recordings'
+-- ====================================================
+
+-- Permitir que usuários autenticados façam upload de seus próprios arquivos
+CREATE POLICY "Users can upload own audio-recordings"
+  ON storage.objects FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    bucket_id = 'audio-recordings' AND
+    auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+-- Permitir leitura pública de todos os audio-recordings
+CREATE POLICY "Public read access for audio-recordings"
+  ON storage.objects FOR SELECT
+  TO public
+  USING (bucket_id = 'audio-recordings');
+
+-- Permitir que usuários deletem seus próprios arquivos
+CREATE POLICY "Users can delete own audio-recordings"
+  ON storage.objects FOR DELETE
+  TO authenticated
+  USING (
+    bucket_id = 'audio-recordings' AND
+    auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+-- Permitir que usuários atualizem seus próprios arquivos
+CREATE POLICY "Users can update own audio-recordings"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id = 'audio-recordings' AND
+    auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+-- ====================================================
+-- 5. POLÍTICAS PARA BUCKET 'transcriptions'
 -- ====================================================
 
 -- Permitir leitura pública de todas as transcrições
@@ -114,15 +173,16 @@ CREATE POLICY "Users can delete own transcriptions"
 -- ====================================================
 
 -- Verificar buckets criados
-SELECT 
+SELECT
   id,
   name,
   public,
   file_size_limit,
+  file_size_limit / 1024 / 1024 / 1024 AS "limite_gb",
   allowed_mime_types,
   created_at
 FROM storage.buckets
-WHERE id IN ('recordings', 'transcriptions')
+WHERE id IN ('recordings', 'audio-recordings', 'transcriptions')
 ORDER BY id;
 
 -- Verificar políticas criadas

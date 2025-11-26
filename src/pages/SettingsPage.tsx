@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
-import { Settings, Save, User, Bell, Palette } from 'lucide-react'
+import { Settings, Save, User, Bell, Palette, FlaskConical } from 'lucide-react'
 import type { UserSettings } from '../lib/types'
 import ProfileImageUpload from '../components/ProfileImageUpload'
+import AudioUploadTest from '../components/AudioUploadTest'
 
 export default function SettingsPage() {
   const { user } = useAuth()
@@ -306,6 +307,20 @@ export default function SettingsPage() {
             {isSaving ? 'Salvando...' : 'Salvar Preferências'}
           </button>
         </div>
+      </div>
+
+      {/* Teste de Upload de Audio */}
+      <div className="mt-8">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-lg">
+            <FlaskConical className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-neutral-900 dark:text-white">Teste de Upload</h2>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">Teste os limites de upload de audio (ate 100GB)</p>
+          </div>
+        </div>
+        <AudioUploadTest />
       </div>
 
     </div>
