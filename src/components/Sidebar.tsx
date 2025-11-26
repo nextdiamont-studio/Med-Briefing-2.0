@@ -6,6 +6,7 @@ import {
   X,
   Brain,
   BarChart3,
+  ScrollText,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useEffect, useState } from 'react'
@@ -16,6 +17,7 @@ const clinicNavigation = [
   { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
   { name: 'Análises', href: '/analises', icon: Brain },
   { name: 'Gravações', href: '/gravacoes', icon: Mic },
+  { name: 'Scripts', href: '/scripts', icon: ScrollText },
 ]
 
 interface SidebarProps {

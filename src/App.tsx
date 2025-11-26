@@ -8,6 +8,7 @@ import BriefingsPage from './pages/BriefingsPage'
 import RecordingsPage from './pages/RecordingsPage'
 import DashboardPage from './pages/DashboardPage'
 import SettingsPage from './pages/SettingsPage'
+import ScriptsPage from './pages/ScriptsPage'
 import { AnalysesPage } from './pages/AnalysesPage'
 import Layout from './components/Layout'
 import './index.css'
@@ -57,6 +58,7 @@ function App() {
                 <Route path="gravacoes" element={<RecordingsPage />} />
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="analises" element={<AnalysesPage />} />
+                <Route path="scripts" element={<ScriptsPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />
               </Route>
             </Routes>
