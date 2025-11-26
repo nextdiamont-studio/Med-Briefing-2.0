@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
+import { sanitizeObject, needsPlaceholderCorrection, type SanitizationContext } from './placeholder-sanitizer';
 
 const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de consultas estéticas para medicina, com profundo conhecimento em vendas consultivas e perfis comportamentais DISC.
 
@@ -1639,8 +1640,31 @@ ELEMENTOS ESSENCIAIS: Criar urgência (7 dias), agendar retorno gratuito, enviar
       console.log('   - Erros fatais:', analysis.criticalObservations.fatalErrors.length);
       console.log('   - Perfil identificado:', analysis.behavioralAnalysis.profileIdentified);
 
-      // Sucesso! Retornar análise
-      return analysis;
+      // ============================================
+      // SANITIZAÇÃO DE PLACEHOLDERS
+      // ============================================
+      // Verifica e corrige placeholders genéricos que a IA pode ter deixado
+      const sanitizationContext: SanitizationContext = {
+        patientName,
+        doctorName: doctorName || 'Profissional',
+        outcome,
+      };
+
+      // Verifica se há muitos placeholders
+      const placeholderCheck = needsPlaceholderCorrection(JSON.stringify(analysis), 3);
+      if (placeholderCheck.needsCorrection) {
+        console.warn(`⚠️ Detectados ${placeholderCheck.placeholderCount} placeholders não preenchidos:`, placeholderCheck.examples);
+      }
+
+      // Sanitiza o objeto
+      const { sanitized: sanitizedAnalysis, totalReplacements } = sanitizeObject(analysis, sanitizationContext);
+
+      if (totalReplacements > 0) {
+        console.log(`✅ Sanitização concluída: ${totalReplacements} placeholders corrigidos`);
+      }
+
+      // Sucesso! Retornar análise sanitizada
+      return sanitizedAnalysis;
 
     } catch (error) {
       // Capturar erro para possível retry

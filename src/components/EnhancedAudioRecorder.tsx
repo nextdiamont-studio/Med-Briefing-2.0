@@ -1,20 +1,21 @@
 /**
  * EnhancedAudioRecorder.tsx
- * Componente de gravacao de audio com selecao de paciente
+ * Componente de gravacao de audio ESCALAVEL com selecao de paciente
  *
- * NOVA ARQUITETURA (minimal-ui):
- * - Usa useSimpleRecorder com MediaRecorder nativo
- * - Depende de display: "minimal-ui" no manifest.json
- * - iOS trata como aba do Safari, permitindo audio em background
- * - Sem workarounds complexos (oscillators, web workers, etc.)
+ * ARQUITETURA 10.0 (ESCALA):
+ * - Usa useScalableRecorder com flush periodico para IndexedDB
+ * - Suporta gravacoes de 3+ horas sem estourar memoria
+ * - A cada 10 minutos, chunks sao salvos em IndexedDB e memoria e liberada
+ * - Conversao WAV em streaming (chunk por chunk)
+ * - Mantém compatibilidade com iOS Safari (minimal-ui)
  */
 
 import { useState, useEffect } from 'react'
-import { Mic, Square, Pause, Play, Upload, Loader2, User, Search, Zap, AlertTriangle } from 'lucide-react'
+import { Mic, Square, Pause, Play, Upload, Loader2, User, Search, Zap, AlertTriangle, Database } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { uploadConsultationRecording } from '../lib/storage-service'
 import { useAuth } from '../hooks/useAuth'
-import { useSimpleRecorder, isIOS, isSafari, isRunningAsPWA } from '../hooks/useSimpleRecorder'
+import { useScalableRecorder, isIOS, isSafari, isRunningAsPWA } from '../hooks/useScalableRecorder'
 import type { Patient } from '../lib/types'
 
 interface EnhancedAudioRecorderProps {
@@ -42,7 +43,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // Hook de gravacao simplificado
+  // Hook de gravacao escalavel (suporta 3+ horas)
   const {
     startRecording: startSimpleRecording,
     stopRecording: stopSimpleRecording,
@@ -50,12 +51,17 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
     resumeRecording,
     isRecording,
     isPaused,
+    isProcessing,
     duration: recordingTime,
     error: recorderError,
-  } = useSimpleRecorder({
+    savedChunks,
+  } = useScalableRecorder({
     onError: (err) => {
       console.error('[EnhancedAudioRecorder] Erro do recorder:', err)
       setError(err.message)
+    },
+    onFlush: (chunkIndex, totalDuration) => {
+      console.log(`[EnhancedAudioRecorder] Flush #${chunkIndex} concluido (${totalDuration}s total)`)
     }
   })
 
@@ -313,12 +319,31 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
         {isRecording && (
           <div className="mb-6 bg-green-50 border border-green-300 text-green-800 p-3 rounded-lg flex items-center gap-3">
             <Zap className="w-5 h-5 flex-shrink-0" />
-            <div>
+            <div className="flex-1">
               <p className="font-semibold text-sm">Gravacao Ativa</p>
               <p className="text-xs mt-0.5">
                 {isPWA
                   ? 'Voce pode bloquear a tela - a gravacao continuara.'
                   : 'Mantenha o app aberto para gravar.'}
+              </p>
+            </div>
+            {savedChunks > 0 && (
+              <div className="flex items-center gap-1 bg-green-100 px-2 py-1 rounded text-xs font-medium">
+                <Database className="w-3 h-3" />
+                {savedChunks} salvos
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Indicador de processamento */}
+        {isProcessing && (
+          <div className="mb-6 bg-blue-50 border border-blue-300 text-blue-800 p-3 rounded-lg flex items-center gap-3">
+            <Loader2 className="w-5 h-5 flex-shrink-0 animate-spin" />
+            <div>
+              <p className="font-semibold text-sm">Processando Audio</p>
+              <p className="text-xs mt-0.5">
+                Convertendo e concatenando {savedChunks} segmentos de audio...
               </p>
             </div>
           </div>

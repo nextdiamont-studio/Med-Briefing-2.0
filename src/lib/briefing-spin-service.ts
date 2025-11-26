@@ -4,6 +4,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { BriefingSpin } from './types';
 import { jsonrepair } from 'jsonrepair';
+import { sanitizeObject, needsPlaceholderCorrection, type SanitizationContext } from './placeholder-sanitizer';
 
 // ====================================================
 // CONFIGURAÇÃO
@@ -471,7 +472,31 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
 
     console.log('[BriefingSpin] Briefing gerado com sucesso');
 
-    return briefingData;
+    // ============================================
+    // SANITIZAÇÃO DE PLACEHOLDERS
+    // ============================================
+    // Verifica e corrige placeholders genéricos que a IA pode ter deixado
+    const sanitizationContext: SanitizationContext = {
+      patientName: input.patientName,
+      patientAge: input.patientAge,
+      mainConcern: input.patientConcern,
+      additionalInfo: input.additionalInfo,
+    };
+
+    // Verifica se há muitos placeholders
+    const placeholderCheck = needsPlaceholderCorrection(JSON.stringify(briefingData), 3);
+    if (placeholderCheck.needsCorrection) {
+      console.warn(`[BriefingSpin] Detectados ${placeholderCheck.placeholderCount} placeholders não preenchidos:`, placeholderCheck.examples);
+    }
+
+    // Sanitiza o objeto
+    const { sanitized: sanitizedBriefing, totalReplacements } = sanitizeObject(briefingData, sanitizationContext);
+
+    if (totalReplacements > 0) {
+      console.log(`[BriefingSpin] Sanitização concluída: ${totalReplacements} placeholders corrigidos`);
+    }
+
+    return sanitizedBriefing;
   } catch (error: any) {
     console.error('[BriefingSpin] Erro ao gerar briefing:', error);
     throw new Error(error.message || 'Erro ao gerar briefing SPIN');
