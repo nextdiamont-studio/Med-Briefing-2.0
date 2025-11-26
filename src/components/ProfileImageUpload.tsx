@@ -19,7 +19,7 @@ export default function ProfileImageUpload({
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
+  const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024 // 5GB - limite configurado no Supabase
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
   const resizeImage = (file: File): Promise<Blob> => {
@@ -93,7 +93,7 @@ export default function ProfileImageUpload({
 
     // Validar tamanho
     if (file.size > MAX_FILE_SIZE) {
-      alert('Imagem muito grande. Tamanho máximo: 5MB.')
+      alert('Imagem muito grande. Tamanho máximo: 5GB.')
       return
     }
 
@@ -194,7 +194,7 @@ export default function ProfileImageUpload({
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      alert('Imagem muito grande. Tamanho máximo: 5MB.')
+      alert('Imagem muito grande. Tamanho máximo: 5GB.')
       return
     }
 
@@ -274,7 +274,7 @@ export default function ProfileImageUpload({
           <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
             Clique para selecionar ou arraste uma imagem
           </p>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">JPG, PNG ou WEBP (máx. 5MB)</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">JPG, PNG ou WEBP (máx. 5GB)</p>
         </div>
 
         {/* Barra de Progresso */}
@@ -315,7 +315,7 @@ export default function ProfileImageUpload({
         {/* Informações */}
         <div className="text-xs text-neutral-600 dark:text-neutral-400 space-y-1">
           <p>✓ Formatos aceitos: JPG, PNG, WEBP</p>
-          <p>✓ Tamanho máximo: 5MB</p>
+          <p>✓ Tamanho máximo: 5GB</p>
           <p>✓ Redimensionamento automático para 200x200px</p>
           <p>✓ Conversão automática para JPEG (qualidade 90%)</p>
           <p>✓ A imagem será redimensionada automaticamente</p>
