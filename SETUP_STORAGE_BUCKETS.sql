@@ -13,12 +13,12 @@ VALUES (
   'recordings',
   'recordings',
   true,
-  52428800, -- 50MB em bytes
+  107374182400, -- 100GB em bytes (suporta gravacoes longas de 3+ horas)
   ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg']
 )
 ON CONFLICT (id) DO UPDATE SET
   public = true,
-  file_size_limit = 52428800,
+  file_size_limit = 107374182400,
   allowed_mime_types = ARRAY['audio/webm', 'audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/ogg'];
 
 -- Criar bucket para transcrições
@@ -27,12 +27,12 @@ VALUES (
   'transcriptions',
   'transcriptions',
   true,
-  10485760, -- 10MB em bytes
+  107374182400, -- 100GB em bytes (alinhado com recordings)
   ARRAY['text/plain']
 )
 ON CONFLICT (id) DO UPDATE SET
   public = true,
-  file_size_limit = 10485760,
+  file_size_limit = 107374182400,
   allowed_mime_types = ARRAY['text/plain'];
 
 -- ====================================================

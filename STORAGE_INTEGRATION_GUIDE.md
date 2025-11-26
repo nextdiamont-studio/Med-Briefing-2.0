@@ -304,9 +304,9 @@ Onde:
 
 ```typescript
 function validateAudioFile(audioBlob: Blob): void {
-  // 1. Tamanho máximo: 50MB
-  if (audioBlob.size > 52428800) {
-    throw new Error('Arquivo muito grande (max: 50MB)')
+  // 1. Tamanho máximo: 100GB (suporta gravacoes longas de 3+ horas)
+  if (audioBlob.size > 107374182400) {
+    throw new Error('Arquivo muito grande (max: 100GB)')
   }
   
   // 2. Tipo MIME permitido

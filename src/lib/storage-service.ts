@@ -11,8 +11,8 @@ const STORAGE_BUCKETS = {
 } as const;
 
 const MAX_FILE_SIZE = {
-  AUDIO: 5368709120, // 5GB - limite configurado no Supabase
-  TRANSCRIPTION: 5368709120, // 5GB - limite configurado no Supabase
+  AUDIO: 107374182400, // 100GB - limite configurado no Supabase (suporta gravacoes longas 3+ horas)
+  TRANSCRIPTION: 107374182400, // 100GB - limite configurado no Supabase
 } as const;
 
 const ALLOWED_AUDIO_TYPES = [

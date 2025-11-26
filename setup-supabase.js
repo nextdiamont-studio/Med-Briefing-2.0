@@ -23,7 +23,7 @@ async function main() {
     console.log('  - Criando bucket "recordings"...');
     const { data: recordingsBucket, error: recordingsError } = await supabase.storage.createBucket('recordings', {
       public: true,
-      fileSizeLimit: 52428800, // 50MB
+      fileSizeLimit: 107374182400, // 100GB - suporta gravacoes longas (3+ horas)
       allowedMimeTypes: ['audio/webm', 'audio/mp3', 'audio/wav', 'audio/mpeg']
     });
 
@@ -41,7 +41,7 @@ async function main() {
     console.log('  - Criando bucket "transcriptions"...');
     const { data: transcriptionsBucket, error: transcriptionsError } = await supabase.storage.createBucket('transcriptions', {
       public: true,
-      fileSizeLimit: 10485760, // 10MB
+      fileSizeLimit: 107374182400, // 100GB - alinhado com recordings
       allowedMimeTypes: ['text/plain']
     });
 

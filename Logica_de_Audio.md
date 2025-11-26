@@ -551,8 +551,8 @@ const STORAGE_BUCKETS = {
 
 // Limites
 const MAX_FILE_SIZE = {
-  AUDIO: 52428800,      // 50MB
-  TRANSCRIPTION: 10485760, // 10MB
+  AUDIO: 107374182400,      // 100GB - suporta gravacoes longas (3+ horas)
+  TRANSCRIPTION: 107374182400, // 100GB
 };
 
 // Tipos permitidos
