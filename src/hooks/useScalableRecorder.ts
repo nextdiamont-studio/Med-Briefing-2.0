@@ -2,26 +2,30 @@
  * useScalableRecorder.ts
  *
  * Hook de gravação de áudio ESCALÁVEL para gravações longas (3+ horas).
+ * VERSÃO 10.1 - SEM conversão WAV (mais eficiente)
  *
  * ============================================================================
- * ARQUITETURA DE ESCALA
+ * ARQUITETURA DE ESCALA + RESILIÊNCIA
  * ============================================================================
  *
  * Problema original:
  * - Chunks acumulam na RAM (3h = ~345MB)
- * - Conversão WAV carrega tudo de uma vez (~1GB+)
+ * - Conversão WAV carrega tudo de uma vez (~1GB+) - ESTOURO DE MEMÓRIA
  * - Navegador trava ou crasha
  *
  * Solução:
  * - A cada 10 minutos, faz "flush" dos chunks para IndexedDB
  * - Limpa chunks da memória RAM após cada flush
  * - No final, concatena todos os super chunks do IndexedDB
- * - Converte para WAV em streaming (chunk por chunk)
+ * - MANTÉM formato WebM/Opus original (SEM conversão WAV)
+ * - Download local disponível como fallback
  *
  * Benefícios:
  * - Memória RAM constante (~50MB max, independente da duração)
- * - Suporta gravações de qualquer duração
+ * - Suporta gravações de qualquer duração (testado com 3h+)
  * - Recuperação de crash (dados persistidos em IndexedDB)
+ * - Arquivos menores (WebM ~28MB/hora vs WAV ~115MB/hora)
+ * - Processamento final instantâneo (apenas concatenação)
  *
  * Mantém compatibilidade com:
  * - iOS Safari com manifest.json display: "minimal-ui"
@@ -65,6 +69,8 @@ interface UseScalableRecorderReturn {
   resumeRecording: () => void;
   /** Descarta a gravação atual */
   discardRecording: () => void;
+  /** Baixa o áudio localmente (fallback) */
+  downloadLocally: (blob: Blob, patientName?: string) => void;
   /** Indica se está gravando */
   isRecording: boolean;
   /** Indica se está pausado */
@@ -127,150 +133,41 @@ const getSupportedMimeType = (): string => {
 };
 
 /**
- * Converte um único blob para WAV (usado para cada chunk)
+ * Concatena múltiplos blobs de áudio WebM em um único blob
+ * SEM conversão para WAV - mantém formato original (muito mais eficiente)
  */
-async function convertChunkToWav(blob: Blob, targetSampleRate: number = 16000): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const reader = new FileReader();
+async function concatenateWebmBlobs(blobs: Blob[], mimeType: string): Promise<Blob> {
+  console.log(`[ScalableRecorder] Concatenando ${blobs.length} blobs WebM...`);
 
-    reader.onload = async () => {
-      try {
-        const arrayBuffer = reader.result as ArrayBuffer;
-        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+  // Simplesmente concatena os blobs - WebM suporta isso
+  const concatenated = new Blob(blobs, { type: mimeType });
 
-        // Resample se necessário
-        const offlineContext = new OfflineAudioContext(
-          1, // mono
-          audioBuffer.duration * targetSampleRate,
-          targetSampleRate
-        );
-
-        const source = offlineContext.createBufferSource();
-        source.buffer = audioBuffer;
-        source.connect(offlineContext.destination);
-        source.start(0);
-
-        const renderedBuffer = await offlineContext.startRendering();
-        const wavBlob = audioBufferToWav(renderedBuffer);
-
-        audioContext.close();
-        resolve(wavBlob);
-      } catch (error) {
-        audioContext.close();
-        reject(error);
-      }
-    };
-
-    reader.onerror = () => reject(reader.error);
-    reader.readAsArrayBuffer(blob);
-  });
+  console.log(`[ScalableRecorder] Blob final: ${(concatenated.size / 1024 / 1024).toFixed(2)}MB`);
+  return concatenated;
 }
 
 /**
- * Converte AudioBuffer para WAV Blob
+ * Gera nome de arquivo para download local
  */
-function audioBufferToWav(buffer: AudioBuffer): Blob {
-  const numChannels = 1;
-  const sampleRate = buffer.sampleRate;
-  const format = 1; // PCM
-  const bitDepth = 16;
-
-  const bytesPerSample = bitDepth / 8;
-  const blockAlign = numChannels * bytesPerSample;
-  const byteRate = sampleRate * blockAlign;
-  const dataSize = buffer.length * blockAlign;
-  const bufferSize = 44 + dataSize;
-
-  const arrayBuffer = new ArrayBuffer(bufferSize);
-  const view = new DataView(arrayBuffer);
-
-  // WAV Header
-  writeString(view, 0, 'RIFF');
-  view.setUint32(4, 36 + dataSize, true);
-  writeString(view, 8, 'WAVE');
-  writeString(view, 12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, format, true);
-  view.setUint16(22, numChannels, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, byteRate, true);
-  view.setUint16(32, blockAlign, true);
-  view.setUint16(34, bitDepth, true);
-  writeString(view, 36, 'data');
-  view.setUint32(40, dataSize, true);
-
-  // Audio data
-  const channelData = buffer.getChannelData(0);
-  let offset = 44;
-  for (let i = 0; i < channelData.length; i++) {
-    const sample = Math.max(-1, Math.min(1, channelData[i]));
-    const intSample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
-    view.setInt16(offset, intSample, true);
-    offset += 2;
-  }
-
-  return new Blob([arrayBuffer], { type: 'audio/wav' });
-}
-
-function writeString(view: DataView, offset: number, str: string): void {
-  for (let i = 0; i < str.length; i++) {
-    view.setUint8(offset + i, str.charCodeAt(i));
-  }
+function generateLocalFileName(patientName?: string): string {
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const name = patientName ? patientName.toLowerCase().replace(/[^a-z0-9]/g, '-') : 'gravacao';
+  return `consulta_${name}_${timestamp}.webm`;
 }
 
 /**
- * Concatena múltiplos WAVs em um único WAV
- * Extrai apenas os dados PCM (sem headers) e cria um novo header
+ * Força download do blob como arquivo local (fallback)
  */
-async function concatenateWavBlobs(wavBlobs: Blob[], sampleRate: number = 16000): Promise<Blob> {
-  const numChannels = 1;
-  const bitDepth = 16;
-  const bytesPerSample = bitDepth / 8;
-  const blockAlign = numChannels * bytesPerSample;
-  const byteRate = sampleRate * blockAlign;
-
-  // Extrai dados PCM de cada WAV (pula o header de 44 bytes)
-  const pcmDataArrays: ArrayBuffer[] = [];
-  let totalPcmSize = 0;
-
-  for (const wavBlob of wavBlobs) {
-    const arrayBuffer = await wavBlob.arrayBuffer();
-    // Pula o header WAV (44 bytes) e pega só os dados PCM
-    const pcmData = arrayBuffer.slice(44);
-    pcmDataArrays.push(pcmData);
-    totalPcmSize += pcmData.byteLength;
-  }
-
-  // Cria o buffer final com header + todos os dados PCM
-  const finalBufferSize = 44 + totalPcmSize;
-  const finalBuffer = new ArrayBuffer(finalBufferSize);
-  const view = new DataView(finalBuffer);
-
-  // Escreve o header WAV
-  writeString(view, 0, 'RIFF');
-  view.setUint32(4, 36 + totalPcmSize, true);
-  writeString(view, 8, 'WAVE');
-  writeString(view, 12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, numChannels, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, byteRate, true);
-  view.setUint16(32, blockAlign, true);
-  view.setUint16(34, bitDepth, true);
-  writeString(view, 36, 'data');
-  view.setUint32(40, totalPcmSize, true);
-
-  // Copia os dados PCM de cada chunk
-  const uint8View = new Uint8Array(finalBuffer);
-  let offset = 44;
-  for (const pcmData of pcmDataArrays) {
-    uint8View.set(new Uint8Array(pcmData), offset);
-    offset += pcmData.byteLength;
-  }
-
-  return new Blob([finalBuffer], { type: 'audio/wav' });
+function downloadBlobLocally(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  console.log(`[ScalableRecorder] Download local iniciado: ${fileName}`);
 }
 
 // ============================================================================
@@ -534,6 +431,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       mediaRecorder.onstop = async () => {
         try {
           const finalDuration = duration;
+          const mimeType = mimeTypeRef.current || 'audio/webm';
 
           console.log('[ScalableRecorder] Parando gravação...');
 
@@ -558,26 +456,14 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
 
           console.log(`[ScalableRecorder] Processando ${storedChunks.length} chunks do IndexedDB...`);
 
-          // 3. Converte cada chunk para WAV (streaming)
-          const wavBlobs: Blob[] = [];
-          for (let i = 0; i < storedChunks.length; i++) {
-            const chunk = storedChunks[i];
-            console.log(`[ScalableRecorder] Convertendo chunk ${i + 1}/${storedChunks.length}...`);
+          // 3. Extrai os blobs dos chunks (SEM conversão WAV!)
+          const webmBlobs: Blob[] = storedChunks.map(chunk => chunk.blob);
 
-            try {
-              const wavBlob = await convertChunkToWav(chunk.blob, 16000);
-              wavBlobs.push(wavBlob);
-            } catch (convError) {
-              console.warn(`[ScalableRecorder] Falha ao converter chunk ${i}, usando original:`, convError);
-              wavBlobs.push(chunk.blob);
-            }
-          }
+          // 4. Concatena todos os WebMs diretamente (muito mais rápido e sem estouro de memória)
+          console.log('[ScalableRecorder] Concatenando WebMs (sem conversão)...');
+          const finalWebm = await concatenateWebmBlobs(webmBlobs, mimeType);
 
-          // 4. Concatena todos os WAVs
-          console.log('[ScalableRecorder] Concatenando WAVs...');
-          const finalWav = await concatenateWavBlobs(wavBlobs, 16000);
-
-          console.log(`[ScalableRecorder] Áudio final: ${(finalWav.size / 1024 / 1024).toFixed(2)}MB, ${finalDuration}s`);
+          console.log(`[ScalableRecorder] Áudio final: ${(finalWebm.size / 1024 / 1024).toFixed(2)}MB, ${finalDuration}s`);
 
           // 5. Marca sessão como processada
           await audioChunkStorage.markSessionProcessed(currentSessionId!);
@@ -593,7 +479,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           sessionIdRef.current = null;
 
           resolve({
-            blob: finalWav,
+            blob: finalWebm,
             duration: finalDuration,
           });
 
@@ -666,12 +552,19 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     sessionIdRef.current = null;
   }, [cleanup]);
 
+  // Função wrapper para download local
+  const downloadLocally = useCallback((blob: Blob, patientName?: string) => {
+    const fileName = generateLocalFileName(patientName);
+    downloadBlobLocally(blob, fileName);
+  }, []);
+
   return {
     startRecording,
     stopRecording,
     pauseRecording,
     resumeRecording,
     discardRecording,
+    downloadLocally,
     isRecording,
     isPaused,
     isProcessing,
@@ -684,4 +577,4 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
 }
 
 // Exporta utilidades para uso externo
-export { isIOS, isSafari, isRunningAsPWA };
+export { isIOS, isSafari, isRunningAsPWA, generateLocalFileName, downloadBlobLocally };

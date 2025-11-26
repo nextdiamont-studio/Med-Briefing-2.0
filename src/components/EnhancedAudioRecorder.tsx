@@ -2,16 +2,18 @@
  * EnhancedAudioRecorder.tsx
  * Componente de gravacao de audio ESCALAVEL com selecao de paciente
  *
- * ARQUITETURA 10.0 (ESCALA):
+ * ARQUITETURA 10.1 (ESCALA + RESILIENTE):
  * - Usa useScalableRecorder com flush periodico para IndexedDB
  * - Suporta gravacoes de 3+ horas sem estourar memoria
  * - A cada 10 minutos, chunks sao salvos em IndexedDB e memoria e liberada
- * - Conversao WAV em streaming (chunk por chunk)
+ * - SEM conversao WAV - mantem WebM original (mais eficiente)
+ * - Upload com retry automatico e backoff exponencial
+ * - Fallback de download local para garantir que audio nunca seja perdido
  * - Mantém compatibilidade com iOS Safari (minimal-ui)
  */
 
 import { useState, useEffect } from 'react'
-import { Mic, Square, Pause, Play, Upload, Loader2, User, Search, Zap, AlertTriangle, Database } from 'lucide-react'
+import { Mic, Square, Pause, Play, Upload, Loader2, User, Search, Zap, AlertTriangle, Database, Download, RefreshCw } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { uploadConsultationRecording } from '../lib/storage-service'
 import { useAuth } from '../hooks/useAuth'
@@ -39,9 +41,11 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
   // Estado de upload
   const [isUploading, setIsUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [retryCount, setRetryCount] = useState(0)
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null)
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [uploadFailed, setUploadFailed] = useState(false)
 
   // Hook de gravacao escalavel (suporta 3+ horas)
   const {
@@ -49,6 +53,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
     stopRecording: stopSimpleRecording,
     pauseRecording,
     resumeRecording,
+    downloadLocally,
     isRecording,
     isPaused,
     isProcessing,
@@ -154,20 +159,30 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
 
     setIsUploading(true)
     setUploadProgress(0)
+    setRetryCount(0)
+    setUploadFailed(false)
+    setError(null)
 
     try {
       console.log('[EnhancedAudioRecorder] Starting upload for patient:', selectedPatient.name)
 
       // Simular progresso de upload
       const progressInterval = setInterval(() => {
-        setUploadProgress((prev) => Math.min(prev + 10, 90))
-      }, 200)
+        setUploadProgress((prev) => Math.min(prev + 5, 85))
+      }, 300)
 
-      // Upload usando storage-service centralizado
+      // Upload usando storage-service centralizado COM RETRY
       const { audioUrl, filePath, fileSize } = await uploadConsultationRecording(
         user.id,
         selectedPatient.name,
-        audioBlob
+        audioBlob,
+        {
+          onRetry: (attempt, error) => {
+            console.log(`[EnhancedAudioRecorder] Retry ${attempt}:`, error.message)
+            setRetryCount(attempt)
+            setUploadProgress(10) // Reseta progresso no retry
+          }
+        }
       )
 
       clearInterval(progressInterval)
@@ -189,8 +204,17 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
       )
     } catch (err: any) {
       console.error('[EnhancedAudioRecorder] Upload error:', err)
-      setError(`Erro ao fazer upload: ${err.message}`)
+      setError(`Erro ao fazer upload: ${err.message}. Use "Salvar Localmente" como alternativa.`)
+      setUploadFailed(true)
       setIsUploading(false)
+    }
+  }
+
+  // Função para download local (fallback)
+  const handleDownloadLocal = () => {
+    if (audioBlob && selectedPatient) {
+      downloadLocally(audioBlob, selectedPatient.name)
+      setError(null)
     }
   }
 
@@ -201,6 +225,9 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
     setAudioBlob(null)
     setAudioUrl(null)
     setError(null)
+    setUploadFailed(false)
+    setRetryCount(0)
+    setUploadProgress(0)
   }
 
   const formatTime = (seconds: number) => {
@@ -450,7 +477,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
             <div className="bg-neutral-50 rounded-xl p-4">
               <p className="text-sm font-medium text-neutral-700 mb-2">Nome do Arquivo:</p>
               <p className="text-sm text-neutral-900 font-mono bg-white px-3 py-2 rounded border border-neutral-200">
-                {selectedPatient ? `consulta_${selectedPatient.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.wav` : 'Selecione um paciente'}
+                {selectedPatient ? `consulta_${selectedPatient.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.webm` : 'Selecione um paciente'}
               </p>
             </div>
 
@@ -465,7 +492,16 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
             {isUploading && (
               <div>
                 <div className="flex justify-between text-sm text-neutral-600 mb-2">
-                  <span>Fazendo upload...</span>
+                  <span className="flex items-center gap-2">
+                    {retryCount > 0 ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        Tentativa {retryCount + 1}...
+                      </>
+                    ) : (
+                      'Fazendo upload...'
+                    )}
+                  </span>
                   <span>{uploadProgress}%</span>
                 </div>
                 <div className="h-2 bg-neutral-200 rounded-full overflow-hidden">
@@ -476,6 +512,26 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
                 </div>
               </div>
             )}
+
+            {/* Botao de Download Local (sempre visivel como fallback) */}
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Download className="w-5 h-5 text-blue-600" />
+                  <div>
+                    <p className="text-sm font-medium text-blue-900">Backup Local</p>
+                    <p className="text-xs text-blue-700">Salve no seu dispositivo como seguranca</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleDownloadLocal}
+                  disabled={isUploading}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors disabled:opacity-50"
+                >
+                  Baixar
+                </button>
+              </div>
+            </div>
 
             {/* Acoes */}
             <div className="flex gap-3">
@@ -494,7 +550,12 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
                 {isUploading ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Enviando...
+                    {retryCount > 0 ? `Retry ${retryCount + 1}...` : 'Enviando...'}
+                  </>
+                ) : uploadFailed ? (
+                  <>
+                    <RefreshCw className="w-5 h-5" />
+                    Tentar Novamente
                   </>
                 ) : (
                   <>

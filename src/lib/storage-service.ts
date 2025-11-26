@@ -1,4 +1,5 @@
 // Storage Service - Upload e gerenciamento de arquivos no Supabase Storage
+// VERSÃO 10.1 - Upload resiliente com retry e fallback local
 import { supabase } from './supabase';
 
 // ====================================================
@@ -23,6 +24,14 @@ const ALLOWED_AUDIO_TYPES = [
   'audio/ogg',
 ];
 
+// Configuração de retry
+const RETRY_CONFIG = {
+  maxRetries: 3,
+  initialDelayMs: 1000,
+  maxDelayMs: 10000,
+  backoffMultiplier: 2,
+} as const;
+
 // ====================================================
 // TIPOS
 // ====================================================
@@ -37,6 +46,63 @@ export interface UploadProgress {
   loaded: number;
   total: number;
   percentage: number;
+}
+
+export interface UploadOptions {
+  onProgress?: (progress: UploadProgress) => void;
+  onRetry?: (attempt: number, error: Error) => void;
+  maxRetries?: number;
+}
+
+// ====================================================
+// UTILIDADES DE RETRY
+// ====================================================
+
+/**
+ * Sleep com Promise
+ */
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Calcula delay com backoff exponencial
+ */
+function calculateBackoffDelay(attempt: number): number {
+  const delay = RETRY_CONFIG.initialDelayMs * Math.pow(RETRY_CONFIG.backoffMultiplier, attempt);
+  return Math.min(delay, RETRY_CONFIG.maxDelayMs);
+}
+
+/**
+ * Executa uma função com retry e backoff exponencial
+ */
+async function withRetry<T>(
+  fn: () => Promise<T>,
+  options: {
+    maxRetries?: number;
+    onRetry?: (attempt: number, error: Error) => void;
+  } = {}
+): Promise<T> {
+  const maxRetries = options.maxRetries ?? RETRY_CONFIG.maxRetries;
+
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+
+      if (attempt < maxRetries) {
+        const delay = calculateBackoffDelay(attempt);
+        console.log(`[Storage] Tentativa ${attempt + 1}/${maxRetries + 1} falhou. Retry em ${delay}ms...`);
+        options.onRetry?.(attempt + 1, lastError);
+        await sleep(delay);
+      }
+    }
+  }
+
+  throw lastError;
 }
 
 // ====================================================
@@ -96,75 +162,86 @@ function generateFileName(userId: string, recordingName: string, extension: stri
 
 /**
  * Upload de gravação de áudio para o Supabase Storage
+ * COM retry automático e backoff exponencial
+ *
  * @param userId - ID do usuário
  * @param recordingName - Nome da gravação
  * @param audioBlob - Blob do áudio
+ * @param options - Opções de upload (onProgress, onRetry, maxRetries)
  * @returns URL pública, caminho do arquivo e tamanho
  */
 export async function uploadRecording(
   userId: string,
   recordingName: string,
-  audioBlob: Blob
+  audioBlob: Blob,
+  options: UploadOptions = {}
 ): Promise<UploadResult> {
-  try {
-    console.log('[Storage] Starting upload process...');
-    console.log('[Storage] User ID:', userId);
-    console.log('[Storage] Recording name:', recordingName);
-    console.log('[Storage] File size:', (audioBlob.size / 1024 / 1024).toFixed(2), 'MB');
-    console.log('[Storage] File type:', audioBlob.type);
+  console.log('[Storage] Starting upload process...');
+  console.log('[Storage] User ID:', userId);
+  console.log('[Storage] Recording name:', recordingName);
+  console.log('[Storage] File size:', (audioBlob.size / 1024 / 1024).toFixed(2), 'MB');
+  console.log('[Storage] File type:', audioBlob.type);
 
-    // 1. Validar arquivo
-    validateAudioFile(audioBlob);
+  // 1. Validar arquivo
+  validateAudioFile(audioBlob);
 
-    // 2. Gerar nome único do arquivo
-    const fileName = generateFileName(userId, recordingName);
-    console.log('[Storage] Generated file name:', fileName);
+  // 2. Gerar nome único do arquivo
+  const fileName = generateFileName(userId, recordingName);
+  console.log('[Storage] Generated file name:', fileName);
 
-    // 3. Upload para Supabase Storage
-    const { data, error } = await supabase.storage
-      .from(STORAGE_BUCKETS.RECORDINGS)
-      .upload(fileName, audioBlob, {
-        contentType: audioBlob.type,
-        upsert: false,
-        cacheControl: '3600',
-      });
+  // 3. Upload para Supabase Storage COM RETRY
+  const result = await withRetry(
+    async () => {
+      const { data, error } = await supabase.storage
+        .from(STORAGE_BUCKETS.RECORDINGS)
+        .upload(fileName, audioBlob, {
+          contentType: audioBlob.type || 'audio/webm',
+          upsert: true, // Permite sobrescrever em caso de retry
+          cacheControl: '3600',
+        });
 
-    if (error) {
-      console.error('[Storage] Upload error:', error);
-      throw new Error(`Falha no upload: ${error.message}`);
+      if (error) {
+        console.error('[Storage] Upload error:', error);
+        throw new Error(`Falha no upload: ${error.message}`);
+      }
+
+      return data;
+    },
+    {
+      maxRetries: options.maxRetries ?? RETRY_CONFIG.maxRetries,
+      onRetry: options.onRetry,
     }
+  );
 
-    console.log('[Storage] Upload successful:', data.path);
+  console.log('[Storage] Upload successful:', result.path);
 
-    // 4. Gerar URL pública
-    const { data: { publicUrl } } = supabase.storage
-      .from(STORAGE_BUCKETS.RECORDINGS)
-      .getPublicUrl(fileName);
+  // 4. Gerar URL pública
+  const { data: { publicUrl } } = supabase.storage
+    .from(STORAGE_BUCKETS.RECORDINGS)
+    .getPublicUrl(fileName);
 
-    console.log('[Storage] Public URL:', publicUrl);
+  console.log('[Storage] Public URL:', publicUrl);
 
-    return {
-      audioUrl: publicUrl,
-      filePath: fileName,
-      fileSize: audioBlob.size,
-    };
-  } catch (error) {
-    console.error('[Storage] Error in uploadRecording:', error);
-    throw error;
-  }
+  return {
+    audioUrl: publicUrl,
+    filePath: fileName,
+    fileSize: audioBlob.size,
+  };
 }
 
 /**
  * Upload de gravação de consulta (wrapper para uploadRecording)
+ * COM retry automático e backoff exponencial
  * Mantém compatibilidade com código existente
  */
 export async function uploadConsultationRecording(
   userId: string,
   patientName: string,
-  audioBlob: Blob
+  audioBlob: Blob,
+  options: UploadOptions = {}
 ): Promise<UploadResult> {
   const recordingName = `consulta_${patientName}`;
-  return uploadRecording(userId, recordingName, audioBlob);
+  return uploadRecording(userId, recordingName, audioBlob, options);
 }
 
 /**
