@@ -431,7 +431,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
           <p>Duracao minima recomendada: {formatTime(MIN_DURATION)}</p>
           <p>Duracao maxima: {formatTime(MAX_DURATION)}</p>
           <p>Formato: WAV (alta qualidade para transcricao)</p>
-          <p>Tamanho maximo: 500MB</p>
+          <p>Tamanho maximo: 100GB (gravacoes longas)</p>
         </div>
       </div>
     </div>
