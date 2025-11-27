@@ -13,7 +13,8 @@ import {
   XCircle,
   Search,
   Eye,
-  Trash2
+  Trash2,
+  RefreshCw
 } from 'lucide-react';
 import type { Recording } from '../lib/types';
 import { getTranscriptionDownloadUrl, deleteRecording } from '../lib/storage-service';
@@ -127,10 +128,13 @@ export default function RecordingsPage() {
     setTranscriptionProgress(null);
 
     try {
-      // Atualizar status para processing
+      // Atualizar status para processing e limpar erro anterior (caso seja retry)
       await supabase
         .from('recordings')
-        .update({ status: 'processing' })
+        .update({
+          status: 'processing',
+          error_message: null
+        })
         .eq('id', recordingId);
 
       // Iniciar transcrição com callback de progresso
@@ -506,6 +510,28 @@ export default function RecordingsPage() {
                   <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
                     <p className="text-xs text-red-600">{recording.error_message}</p>
                   </div>
+                )}
+
+                {/* Retry Button for Failed Transcriptions */}
+                {recording.status === 'failed' && (
+                  <button
+                    onClick={() => handleTranscribe(recording.id)}
+                    disabled={transcribingId === recording.id}
+                    className="w-full mb-4 flex items-center justify-center gap-2 px-3 py-2.5 bg-amber-500 text-white hover:bg-amber-600 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 shadow-lg shadow-amber-500/30"
+                    title="Tentar transcrever novamente com IA"
+                  >
+                    {transcribingId === recording.id ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        {transcriptionProgress ? transcriptionProgress.message : 'Iniciando...'}
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="w-4 h-4" />
+                        Tentar Novamente
+                      </>
+                    )}
+                  </button>
                 )}
 
                 {/* Transcription Preview */}
