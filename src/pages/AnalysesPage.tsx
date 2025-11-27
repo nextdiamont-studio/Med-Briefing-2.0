@@ -6,8 +6,10 @@ import { useAuth } from '../hooks/useAuth';
 import { AnalysisUploadModal } from '../components/analysis/AnalysisUploadModal';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
 import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
+import { SecretaryReportViewer } from '../components/secretary-report/SecretaryReportViewer';
 import { BriefingSpin } from '../lib/types';
 import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
+import { SecretaryReport } from '../lib/secretary-report-types';
 import {
   getSavedAnalyses,
   deleteSavedAnalysis,
@@ -17,7 +19,7 @@ import {
   type AnalysisType,
 } from '../lib/saved-analyses-service';
 
-type ViewMode = 'list' | 'briefing' | 'performance';
+type ViewMode = 'list' | 'briefing' | 'performance' | 'secretary';
 
 export function AnalysesPage() {
   const { user } = useAuth();
@@ -30,6 +32,7 @@ export function AnalysesPage() {
     outcome: 'Venda Realizada' | 'Venda Perdida';
     ticketValue?: string;
   } | null>(null);
+  const [currentSecretaryReport, setCurrentSecretaryReport] = useState<SecretaryReport | null>(null);
   const [savedAnalyses, setSavedAnalyses] = useState<SavedAnalysis[]>([]);
   const [filteredAnalyses, setFilteredAnalyses] = useState<SavedAnalysis[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -92,9 +95,16 @@ export function AnalysesPage() {
     setIsModalOpen(false);
   };
 
+  const handleSecretaryReportGenerated = (report: SecretaryReport) => {
+    setCurrentSecretaryReport(report);
+    setViewMode('secretary');
+    setIsModalOpen(false);
+  };
+
   const handleBack = () => {
     setCurrentBriefing(null);
     setCurrentPerformanceAnalysis(null);
+    setCurrentSecretaryReport(null);
     setViewingSavedAnalysis(null);
     setViewMode('list');
     loadSavedAnalyses(); // Reload in case new analysis was saved
@@ -121,6 +131,9 @@ export function AnalysesPage() {
     if (analysis.analysis_type === 'briefing_spin') {
       setCurrentBriefing(analysis.analysis_data as BriefingSpin);
       setViewMode('briefing');
+    } else if (analysis.analysis_type === 'secretary_report') {
+      setCurrentSecretaryReport(analysis.analysis_data as SecretaryReport);
+      setViewMode('secretary');
     } else {
       setCurrentPerformanceAnalysis({
         analysis: analysis.analysis_data as PerformanceLostSaleAnalysis,
@@ -152,6 +165,7 @@ export function AnalysesPage() {
         onClose={() => setIsModalOpen(false)}
         onBriefingGenerated={handleBriefingGenerated}
         onPerformanceAnalysisGenerated={handlePerformanceAnalysisGenerated}
+        onSecretaryReportGenerated={handleSecretaryReportGenerated}
       />
 
       <div className="p-4 sm:p-6">
@@ -180,6 +194,21 @@ export function AnalysesPage() {
             viewOnly={viewingSavedAnalysis !== null}
             onClose={handleBack}
           />
+        ) : viewMode === 'secretary' && currentSecretaryReport ? (
+          <div>
+            <button
+              onClick={handleBack}
+              className="mb-4 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-2"
+            >
+              ← Voltar
+            </button>
+            <SecretaryReportViewer
+              report={currentSecretaryReport}
+              autoSaved={viewingSavedAnalysis === null}
+              viewOnly={viewingSavedAnalysis !== null}
+              onClose={handleBack}
+            />
+          </div>
         ) : (
           <>
             {/* Header */}
@@ -205,7 +234,7 @@ export function AnalysesPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
                   <div>
@@ -251,6 +280,18 @@ export function AnalysesPage() {
                   <FileText className="w-8 h-8 text-red-400" />
                 </div>
               </div>
+
+              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg shadow p-4 border border-purple-200 dark:border-purple-800">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-purple-700 dark:text-purple-400">Rel. Secretária</p>
+                    <p className="text-2xl font-bold text-purple-900 dark:text-purple-300">
+                      {savedAnalyses.filter((a) => a.analysis_type === 'secretary_report').length}
+                    </p>
+                  </div>
+                  <FileText className="w-8 h-8 text-purple-400" />
+                </div>
+              </div>
             </div>
 
             {/* Filters */}
@@ -278,6 +319,7 @@ export function AnalysesPage() {
                     <option value="briefing_spin">Briefing SPIN</option>
                     <option value="performance_venda_realizada">Venda Realizada</option>
                     <option value="performance_venda_perdida">Venda Perdida</option>
+                    <option value="secretary_report">Relatório Secretária</option>
                   </select>
                 </div>
               </div>

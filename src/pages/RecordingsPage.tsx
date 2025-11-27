@@ -26,8 +26,11 @@ import { analyzePerformance } from '../lib/performance-analysis-service';
 import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
 import { generateBriefingSpin } from '../lib/briefing-spin-service';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
+import { generateSecretaryReport } from '../lib/secretary-report-service';
+import { SecretaryReportViewer } from '../components/secretary-report/SecretaryReportViewer';
 import type { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
 import type { BriefingSpin } from '../lib/types';
+import type { SecretaryReport } from '../lib/secretary-report-types';
 import { savePerformanceAnalysis } from '../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../lib/saved-analyses-service';
 
@@ -55,6 +58,8 @@ export default function RecordingsPage() {
   const [performanceAnalysisRecordingId, setPerformanceAnalysisRecordingId] = useState<string | null>(null);
   const [briefingAnalysisResult, setBriefingAnalysisResult] = useState<BriefingSpin | null>(null);
   const [briefingAnalysisRecordingId, setBriefingAnalysisRecordingId] = useState<string | null>(null);
+  const [secretaryReportResult, setSecretaryReportResult] = useState<SecretaryReport | null>(null);
+  const [secretaryReportRecordingId, setSecretaryReportRecordingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -162,6 +167,9 @@ export default function RecordingsPage() {
     } else if (type === 'performance') {
       // Performance: Show outcome modal first
       setShowOutcomeModal(true);
+    } else if (type === 'secretary') {
+      // Secretary: Process directly (no extra fields needed)
+      handleProcessAnalysis('secretary', null);
     }
   };
 
@@ -255,6 +263,33 @@ export default function RecordingsPage() {
         setPerformanceAnalysisRecordingId(currentRecordingForAnalysis.id);
         setAnalysisStep('Análise concluída e salva!');
         console.log(`✅ Análise Performance (${outcomeText}) concluída e salva`);
+
+      } else if (type === 'secretary') {
+        // Secretary Report Analysis - Análise direta sem campos extras
+        console.log('🔄 Iniciando geração do Relatório para Secretária...');
+
+        const patientName = currentRecordingForAnalysis.name || 'Paciente';
+        const result = await generateSecretaryReport({
+          patientName,
+          transcript: currentRecordingForAnalysis.transcription_text,
+        });
+
+        // Auto-save: Salvar análise automaticamente
+        setAnalysisStep('Salvando análise...');
+        console.log('💾 Salvando Relatório Secretária automaticamente...');
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: currentRecordingForAnalysis.id,
+          patientName,
+          analysisType: 'secretary_report',
+          analysisData: result,
+        });
+        console.log('✅ Relatório Secretária salvo automaticamente');
+
+        setSecretaryReportResult(result);
+        setSecretaryReportRecordingId(currentRecordingForAnalysis.id);
+        setAnalysisStep('Análise concluída e salva!');
+        console.log('✅ Relatório para Secretária gerado');
       }
 
     } catch (error: any) {
@@ -655,6 +690,35 @@ export default function RecordingsPage() {
             setBriefingAnalysisRecordingId(null);
           }}
         />
+      )}
+
+      {/* Secretary Report Result Modal */}
+      {secretaryReportResult && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="w-full max-w-4xl my-8">
+            <SecretaryReportViewer
+              report={secretaryReportResult}
+              recordingId={secretaryReportRecordingId}
+              autoSaved={false}
+              viewOnly={false}
+              onClose={() => {
+                setSecretaryReportResult(null);
+                setSecretaryReportRecordingId(null);
+              }}
+            />
+            <div className="mt-4 flex justify-center">
+              <button
+                onClick={() => {
+                  setSecretaryReportResult(null);
+                  setSecretaryReportRecordingId(null);
+                }}
+                className="px-6 py-2 bg-neutral-800 hover:bg-neutral-900 text-white rounded-lg transition-colors font-medium"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Delete Confirmation Modal */}

@@ -1,11 +1,13 @@
 // Analysis Upload Modal - UI Only (No backend logic)
 
 import { useState } from 'react';
-import { X, Upload, FileText, Users, TrendingDown, TrendingUp, Brain, Loader2, AlertCircle } from 'lucide-react';
+import { X, Upload, FileText, Users, TrendingDown, TrendingUp, Brain, Loader2, AlertCircle, ClipboardList } from 'lucide-react';
 import { BriefingSpin } from '../../lib/types';
 import { generateBriefingSpin } from '../../lib/briefing-spin-service';
 import { analyzePerformance } from '../../lib/performance-analysis-service';
+import { generateSecretaryReport } from '../../lib/secretary-report-service';
 import { PerformanceLostSaleAnalysis } from '../performance-analysis/types';
+import { SecretaryReport } from '../../lib/secretary-report-types';
 import { extractTextFromFile } from '../../lib/pdf-utils';
 import { saveAnalysis, type AnalysisType as SavedAnalysisType } from '../../lib/saved-analyses-service';
 import { savePerformanceAnalysis } from '../../lib/dashboard-service';
@@ -16,14 +18,15 @@ interface AnalysisUploadModalProps {
   onClose: () => void;
   onBriefingGenerated?: (briefing: BriefingSpin) => void;
   onPerformanceAnalysisGenerated?: (analysis: PerformanceLostSaleAnalysis, patientName: string, outcome: 'Venda Realizada' | 'Venda Perdida', ticketValue?: string) => void;
+  onSecretaryReportGenerated?: (report: SecretaryReport) => void;
 }
 
-type AnalysisType = 'performance' | 'briefing';
+type AnalysisType = 'performance' | 'briefing' | 'secretary';
 type SourceType = 'upload';
 type Outcome = 'Venda Realizada' | 'Venda Perdida';
 type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
 
-export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated }: AnalysisUploadModalProps) {
+export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated }: AnalysisUploadModalProps) {
   const { user } = useAuth();
   const [step, setStep] = useState<UploadStep>('type');
   const [analysisType, setAnalysisType] = useState<AnalysisType | null>(null);
@@ -92,6 +95,9 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     } else if (step === 'source' && sourceType) {
       if (analysisType === 'performance') {
         setStep('performance-details');
+      } else if (analysisType === 'secretary') {
+        // Secretary usa o mesmo step de briefing (só nome do paciente)
+        setStep('briefing-details');
       } else {
         setStep('briefing-details');
       }
@@ -200,6 +206,46 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
       } finally {
         setIsGenerating(false);
       }
+    } else if (analysisType === 'secretary') {
+      // Secretary Report - Relatório para Secretária (análise direta)
+      setIsGenerating(true);
+
+      console.log('[Secretary] ========================================');
+      console.log('[Secretary] Iniciando geração do relatório...');
+      console.log('[Secretary] Nome do Paciente:', patientName);
+      console.log('[Secretary] Transcrição:', transcript ? `${transcript.length} caracteres` : 'VAZIA!');
+      console.log('[Secretary] ========================================');
+
+      try {
+        const report = await generateSecretaryReport({
+          patientName,
+          transcript,
+        });
+
+        // Auto-save: Salvar análise automaticamente
+        console.log('💾 Salvando Relatório Secretária automaticamente...');
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: null,
+          patientName: report.pacienteNome,
+          analysisType: 'secretary_report',
+          analysisData: report,
+        });
+        console.log('✅ Relatório Secretária salvo automaticamente');
+
+        // Chamar callback com o relatório gerado
+        if (onSecretaryReportGenerated) {
+          onSecretaryReportGenerated(report);
+        }
+
+        resetModal();
+        onClose();
+      } catch (err) {
+        console.error('Erro ao gerar relatório para secretária:', err);
+        setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar relatório');
+      } finally {
+        setIsGenerating(false);
+      }
     }
   };
 
@@ -220,7 +266,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
             {step === 'type' && 'Escolha o Tipo de Análise'}
             {step === 'source' && 'Como deseja fornecer os dados?'}
             {step === 'performance-details' && 'Detalhes da Consulta'}
-            {step === 'briefing-details' && 'Informações do Paciente'}
+            {step === 'briefing-details' && (analysisType === 'secretary' ? 'Informações para Relatório' : 'Informações do Paciente')}
           </h2>
           <button
             onClick={handleClose}
@@ -305,6 +351,29 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                   </div>
                 </div>
               </button>
+
+              <button
+                onClick={() => setAnalysisType('secretary')}
+                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                  analysisType === 'secretary'
+                    ? 'border-green-500 bg-green-50 dark:bg-green-950'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-green-300'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                    <ClipboardList className="w-6 h-6 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      Relatório para Secretária
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Gere um resumo estratégico para a secretária usar no fechamento rápido de vendas após a consulta
+                    </p>
+                  </div>
+                </div>
+              </button>
             </div>
           )}
 
@@ -312,7 +381,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           {step === 'source' && (
             <div className="space-y-4">
               <p className="text-gray-600 dark:text-gray-400 mb-6">
-                Escolha como deseja fornecer os dados da {analysisType === 'performance' ? 'consulta' : 'pré-consulta'}
+                Escolha como deseja fornecer os dados da {analysisType === 'performance' ? 'consulta' : analysisType === 'secretary' ? 'consulta (transcrição)' : 'pré-consulta'}
               </p>
 
               <button
@@ -332,7 +401,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                       Upload de Arquivo
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Faça upload de um arquivo TXT, PDF ou CSV com {analysisType === 'briefing' ? 'as informações do paciente' : 'a transcrição da consulta'}
+                      Faça upload de um arquivo TXT, PDF ou CSV com {analysisType === 'briefing' ? 'as informações do paciente' : analysisType === 'secretary' ? 'a transcrição da consulta realizada' : 'a transcrição da consulta'}
                     </p>
                   </div>
                 </div>
@@ -463,6 +532,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
               </div>
             </div>
           )}
+
         </div>
 
         {/* Footer */}

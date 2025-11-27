@@ -1,8 +1,8 @@
 // Analysis Type Selection Modal - UI Only (No business logic)
 
-import { Brain, TrendingUp, X } from 'lucide-react';
+import { Brain, TrendingUp, X, UserCheck } from 'lucide-react';
 
-export type AnalysisTypeOption = 'briefing' | 'performance';
+export type AnalysisTypeOption = 'briefing' | 'performance' | 'secretary';
 
 interface AnalysisTypeModalProps {
   isOpen: boolean;
@@ -35,22 +35,22 @@ export function AnalysisTypeModal({ isOpen, onClose, onSelect }: AnalysisTypeMod
         </div>
 
         {/* Content */}
-        <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Briefing SPIN */}
           <button
             onClick={() => onSelect('briefing')}
             className="group relative overflow-hidden bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border-2 border-purple-200 dark:border-purple-700 hover:border-purple-400 dark:hover:border-purple-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
           >
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
-                <Brain className="w-8 h-8 text-white" />
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
+                <Brain className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-1">
+                <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-1">
                   Briefing SPIN
                 </h3>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                  Análise comportamental e metodologia SPIN para identificar perfil do paciente e estratégias de abordagem
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                  Análise comportamental e metodologia SPIN
                 </p>
               </div>
             </div>
@@ -62,15 +62,35 @@ export function AnalysisTypeModal({ isOpen, onClose, onSelect }: AnalysisTypeMod
             className="group relative overflow-hidden bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border-2 border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
           >
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center shadow-lg">
-                <TrendingUp className="w-8 h-8 text-white" />
+              <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center shadow-lg">
+                <TrendingUp className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-1">
-                  Performance de Vendas
+                <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-1">
+                  Performance
                 </h3>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                  Análise de desempenho da consulta, pontos fortes e áreas de melhoria na abordagem comercial
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                  Análise de desempenho da consulta
+                </p>
+              </div>
+            </div>
+          </button>
+
+          {/* Relatório Secretária */}
+          <button
+            onClick={() => onSelect('secretary')}
+            className="group relative overflow-hidden bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-2 border-green-200 dark:border-green-700 hover:border-green-400 dark:hover:border-green-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
+          >
+            <div className="flex flex-col items-center text-center gap-3">
+              <div className="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-lg">
+                <UserCheck className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-1">
+                  Rel. Secretária
+                </h3>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                  Relatório para fechamento rápido
                 </p>
               </div>
             </div>

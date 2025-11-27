@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import type { BriefingSpin } from './types';
 import type { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
+import type { SecretaryReport } from './secretary-report-types';
 
 // ====================================================
 // TIPOS
@@ -9,7 +10,8 @@ import type { PerformanceLostSaleAnalysis } from '../components/performance-anal
 export type AnalysisType =
   | 'briefing_spin'
   | 'performance_venda_realizada'
-  | 'performance_venda_perdida';
+  | 'performance_venda_perdida'
+  | 'secretary_report';
 
 export interface SavedAnalysis {
   id: string;
@@ -17,7 +19,7 @@ export interface SavedAnalysis {
   recording_id: string | null;
   patient_name: string;
   analysis_type: AnalysisType;
-  analysis_data: BriefingSpin | PerformanceLostSaleAnalysis;
+  analysis_data: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport;
   created_at: string;
   updated_at: string;
 }
@@ -27,7 +29,7 @@ export interface SaveAnalysisParams {
   recordingId: string | null;
   patientName: string;
   analysisType: AnalysisType;
-  analysisData: BriefingSpin | PerformanceLostSaleAnalysis;
+  analysisData: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport;
 }
 
 // ====================================================
@@ -116,12 +118,14 @@ export async function getAnalysisStats(userId: string) {
     briefing_spin: 0,
     performance_venda_realizada: 0,
     performance_venda_perdida: 0,
+    secretary_report: 0,
   };
 
   data.forEach((item) => {
     if (item.analysis_type === 'briefing_spin') stats.briefing_spin++;
     if (item.analysis_type === 'performance_venda_realizada') stats.performance_venda_realizada++;
     if (item.analysis_type === 'performance_venda_perdida') stats.performance_venda_perdida++;
+    if (item.analysis_type === 'secretary_report') stats.secretary_report++;
   });
 
   return stats;
@@ -142,6 +146,8 @@ export function getAnalysisTypeLabel(type: AnalysisType): string {
       return 'Venda Realizada';
     case 'performance_venda_perdida':
       return 'Venda Perdida';
+    case 'secretary_report':
+      return 'Relatório Secretária';
   }
 }
 
@@ -171,6 +177,12 @@ export function getAnalysisTypeColor(type: AnalysisType): {
         bg: 'bg-red-50',
         text: 'text-red-700',
         border: 'border-red-200',
+      };
+    case 'secretary_report':
+      return {
+        bg: 'bg-purple-50',
+        text: 'text-purple-700',
+        border: 'border-purple-200',
       };
   }
 }

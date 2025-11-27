@@ -20,8 +20,10 @@ import {
 } from '../lib/saved-analyses-service';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
 import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
+import { SecretaryReportViewer } from '../components/secretary-report/SecretaryReportViewer';
 import type { BriefingSpin } from '../lib/types';
 import type { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
+import type { SecretaryReport } from '../lib/secretary-report-types';
 
 export default function SavedAnalysesPage() {
   const { user } = useAuth();
@@ -121,7 +123,7 @@ export default function SavedAnalysesPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow p-4 border border-neutral-200">
           <div className="flex items-center justify-between">
             <div>
@@ -170,6 +172,18 @@ export default function SavedAnalysesPage() {
             <FileText className="w-8 h-8 text-red-400" />
           </div>
         </div>
+
+        <div className="bg-purple-50 rounded-lg shadow p-4 border border-purple-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-purple-700">Rel. Secretária</p>
+              <p className="text-2xl font-bold text-purple-900">
+                {analyses.filter((a) => a.analysis_type === 'secretary_report').length}
+              </p>
+            </div>
+            <FileText className="w-8 h-8 text-purple-400" />
+          </div>
+        </div>
       </div>
 
       {/* Filters */}
@@ -199,6 +213,7 @@ export default function SavedAnalysesPage() {
               <option value="briefing_spin">Briefing SPIN</option>
               <option value="performance_venda_realizada">Venda Realizada</option>
               <option value="performance_venda_perdida">Venda Perdida</option>
+              <option value="secretary_report">Relatório Secretária</option>
             </select>
           </div>
         </div>
@@ -318,6 +333,12 @@ export default function SavedAnalysesPage() {
                   <BriefingSpinViewer
                     briefing={viewingAnalysis.analysis_data as BriefingSpin}
                     viewOnly={true}
+                  />
+                ) : viewingAnalysis.analysis_type === 'secretary_report' ? (
+                  <SecretaryReportViewer
+                    report={viewingAnalysis.analysis_data as SecretaryReport}
+                    viewOnly={true}
+                    onClose={() => setViewingAnalysis(null)}
                   />
                 ) : (
                   <PerformanceLostSaleViewer
