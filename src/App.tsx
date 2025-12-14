@@ -9,6 +9,7 @@ import RecordingsPage from './pages/RecordingsPage'
 import DashboardPage from './pages/DashboardPage'
 import SettingsPage from './pages/SettingsPage'
 import ScriptsPage from './pages/ScriptsPage'
+import ProfileMappingPage from './pages/ProfileMappingPage'
 import { AnalysesPage } from './pages/AnalysesPage'
 import Layout from './components/Layout'
 import './index.css'
@@ -58,6 +59,7 @@ function App() {
                 <Route path="gravacoes" element={<RecordingsPage />} />
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="analises" element={<AnalysesPage />} />
+                <Route path="mapeamento-perfil" element={<ProfileMappingPage />} />
                 <Route path="scripts" element={<ScriptsPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />
               </Route>
