@@ -15,10 +15,8 @@ import {
   ChevronDown,
   ChevronUp,
   FileText,
-  Clock,
   User,
   Sparkles,
-  BarChart3,
   Save,
   Loader2,
 } from 'lucide-react';
@@ -35,11 +33,12 @@ import { useAuth } from '../../hooks/useAuth';
 
 interface ProfileAdherenceViewerProps {
   analysis: ProfileAdherenceAnalysis;
-  patientMapping: PatientProfileMappingRow;
-  recording: Recording;
-  onGenerateSaleReport: () => void;
+  patientMapping?: PatientProfileMappingRow;
+  patientName?: string; // Para modo viewOnly quando não temos patientMapping
+  recording?: Recording;
   onBack: () => void;
   onAnalysisSaved?: () => void;
+  viewOnly?: boolean; // Modo somente visualização (para análises salvas)
 }
 
 // ==================================
@@ -196,43 +195,52 @@ function ExpandableSection({
 export function ProfileAdherenceViewer({
   analysis,
   patientMapping,
+  patientName: propPatientName,
   recording,
-  onGenerateSaleReport,
   onBack,
   onAnalysisSaved,
+  viewOnly = false,
 }: ProfileAdherenceViewerProps) {
   const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaved, setIsSaved] = useState(viewOnly); // Se viewOnly, já está salvo
 
   const levelDisplay = getAdherenceLevelDisplay(analysis.executiveSummary.adherenceLevel);
   const { sectionAnalysis, executiveSummary, recommendations, triggerWordsAnalysis } = analysis;
 
-  const handleSaveAnalysis = async () => {
-    if (!user?.id || isSaved) return;
+  // Nome do paciente - pode vir do mapping ou da prop direta
+  const displayPatientName = patientMapping?.patient_name || propPatientName || 'Paciente';
+  // Nome da gravação - pode vir do recording ou dos metadados da análise
+  const displayRecordingName = recording?.name || analysis.metadata?.recordingName || 'Consulta';
 
-    setIsSaving(true);
-    try {
-      await saveAnalysis({
-        userId: user.id,
-        recordingId: recording.id,
-        patientName: patientMapping.patient_name,
-        analysisType: 'profile_adherence',
-        analysisData: analysis,
-        sourceType: 'profile_mapping',
-        sourceMappingId: patientMapping.id,
-      });
-      setIsSaved(true);
-      alert('Análise de aderência salva com sucesso!');
-      // Notificar a página pai que a análise foi salva
-      onAnalysisSaved?.();
-    } catch (error: any) {
-      console.error('Erro ao salvar análise:', error);
-      alert(`Erro ao salvar: ${error.message}`);
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  // Salvar automaticamente quando a análise é gerada (não em viewOnly)
+  React.useEffect(() => {
+    const autoSave = async () => {
+      if (viewOnly || isSaved || !user?.id || !recording || !patientMapping) return;
+
+      setIsSaving(true);
+      try {
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: recording.id,
+          patientName: patientMapping.patient_name,
+          analysisType: 'profile_adherence',
+          analysisData: analysis,
+          sourceType: 'profile_mapping',
+          sourceMappingId: patientMapping.id,
+        });
+        setIsSaved(true);
+        // Notificar a página pai que a análise foi salva
+        onAnalysisSaved?.();
+      } catch (error: any) {
+        console.error('Erro ao salvar análise automaticamente:', error);
+      } finally {
+        setIsSaving(false);
+      }
+    };
+
+    autoSave();
+  }, [analysis, user?.id, recording, patientMapping, viewOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
@@ -251,39 +259,42 @@ export function ProfileAdherenceViewer({
                 <h1 className="text-lg font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
                   <TrendingUp className="w-5 h-5 text-purple-600" />
                   Análise de Aderência
+                  {viewOnly && (
+                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full">
+                      Salvo
+                    </span>
+                  )}
                 </h1>
                 <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                  {patientMapping.patient_name} | {recording.name}
+                  {displayPatientName} | {displayRecordingName}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleSaveAnalysis}
-                disabled={isSaving || isSaved}
-                className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
-                  isSaved
-                    ? 'bg-green-100 text-green-700 cursor-default'
-                    : 'bg-white border border-purple-600 text-purple-600 hover:bg-purple-50'
-                }`}
-              >
-                {isSaving ? (
+            {/* Indicador de salvamento automático */}
+            <div className={`px-3 py-1.5 rounded-lg font-medium flex items-center gap-2 ${
+              isSaved
+                ? 'bg-green-100 text-green-700'
+                : isSaving
+                  ? 'bg-yellow-100 text-yellow-700'
+                  : 'bg-neutral-100 text-neutral-500'
+            }`}>
+              {isSaving ? (
+                <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                ) : isSaved ? (
+                  <span className="text-sm">Salvando...</span>
+                </>
+              ) : isSaved ? (
+                <>
                   <CheckCircle2 className="w-4 h-4" />
-                ) : (
+                  <span className="text-sm">Salvo</span>
+                </>
+              ) : (
+                <>
                   <Save className="w-4 h-4" />
-                )}
-                {isSaved ? 'Salvo' : 'Salvar Análise'}
-              </button>
-              <button
-                onClick={onGenerateSaleReport}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
-              >
-                <BarChart3 className="w-4 h-4" />
-                Gerar Relatório de Venda
-              </button>
+                  <span className="text-sm">Aguardando</span>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -291,28 +302,27 @@ export function ProfileAdherenceViewer({
 
       {/* Content */}
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
-        {/* Score Overview */}
+        {/* Score Overview - Layout simplificado */}
         <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            {/* Main Score */}
-            <div className="flex items-center gap-6">
-              <ScoreGauge score={analysis.overallAdherenceScore} label="Aderência Geral" size="lg" />
-              <div>
-                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${levelDisplay.bgColor} ${levelDisplay.color}`}>
-                  {levelDisplay.label}
-                </span>
-                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400 max-w-xs">
-                  {executiveSummary.overallAssessment}
-                </p>
-              </div>
+          {/* Score Principal e Badge */}
+          <div className="flex items-center gap-4 mb-4">
+            <ScoreGauge score={analysis.overallAdherenceScore} label="Aderência Geral" size="lg" />
+            <div className="flex-1">
+              <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${levelDisplay.bgColor} ${levelDisplay.color}`}>
+                {levelDisplay.label}
+              </span>
+              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+                {executiveSummary.overallAssessment}
+              </p>
             </div>
+          </div>
 
-            {/* Secondary Scores */}
-            <div className="flex gap-4">
-              <ScoreGauge score={analysis.informationUsageScore} label="Uso de Info" size="sm" />
-              <ScoreGauge score={analysis.questionsUsageScore} label="Perguntas" size="sm" />
-              <ScoreGauge score={analysis.communicationAlignmentScore} label="Comunicação" size="sm" />
-            </div>
+          {/* Scores Secundários */}
+          <div className="flex justify-center gap-6 pt-4 border-t border-neutral-200 dark:border-neutral-700">
+            <ScoreGauge score={analysis.informationUsageScore} label="Uso de Info" size="sm" />
+            <ScoreGauge score={analysis.questionsUsageScore} label="Perguntas" size="sm" />
+            <ScoreGauge score={analysis.communicationAlignmentScore} label="Comunicação" size="sm" />
+            <ScoreGauge score={analysis.objectionHandlingScore} label="Objeções" size="sm" />
           </div>
         </div>
 
@@ -698,24 +708,12 @@ export function ProfileAdherenceViewer({
           </div>
         </div>
 
-        {/* CTA */}
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl p-6 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-semibold">Pronto para o próximo passo?</h3>
-              <p className="text-purple-100 mt-1">
-                Gere um relatório completo de venda para registrar o resultado desta consulta
-              </p>
-            </div>
-            <button
-              onClick={onGenerateSaleReport}
-              className="px-6 py-3 bg-white text-purple-600 rounded-lg font-medium hover:bg-purple-50 transition-colors flex items-center gap-2"
-            >
-              <BarChart3 className="w-5 h-5" />
-              Gerar Relatório de Venda
-            </button>
+        {/* Footer info */}
+        {analysis.metadata && (
+          <div className="text-center text-sm text-neutral-500 dark:text-neutral-400">
+            Análise realizada em {new Date(analysis.metadata.analysisDate).toLocaleDateString('pt-BR')}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

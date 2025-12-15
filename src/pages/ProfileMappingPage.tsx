@@ -38,8 +38,6 @@ import { getSavedAnalysesByMappingId, type SavedAnalysis } from '../lib/saved-an
 // Import adherence components
 import { AdherenceAudioSelectModal } from '../components/patient-profile-mapping/AdherenceAudioSelectModal';
 import { ProfileAdherenceViewer } from '../components/patient-profile-mapping/ProfileAdherenceViewer';
-import { ProfileAdherenceSavedViewer } from '../components/patient-profile-mapping/ProfileAdherenceSavedViewer';
-import { SaleReportModal } from '../components/patient-profile-mapping/SaleReportModal';
 
 // Import sections
 import { ExecutiveSummarySection } from '../components/patient-profile-mapping/sections/ExecutiveSummarySection';
@@ -77,7 +75,6 @@ export default function ProfileMappingPage() {
   const [adherenceAnalysis, setAdherenceAnalysis] = useState<ProfileAdherenceAnalysis | null>(null);
   const [selectedRecordingForAdherence, setSelectedRecordingForAdherence] = useState<Recording | null>(null);
   const [showAdherenceViewer, setShowAdherenceViewer] = useState(false);
-  const [showSaleReportModal, setShowSaleReportModal] = useState(false);
 
   // Saved adherence analyses by mapping ID
   const [savedAdherenceByMapping, setSavedAdherenceByMapping] = useState<Record<string, SavedAnalysis[]>>({});
@@ -219,19 +216,6 @@ export default function ProfileMappingPage() {
     setSelectedRecordingForAdherence(null);
   };
 
-  const handleGenerateSaleReport = () => {
-    setShowSaleReportModal(true);
-  };
-
-  const handleSaleReportGenerated = (savedAnalysis: SavedAnalysis) => {
-    setShowSaleReportModal(false);
-    setShowAdherenceViewer(false);
-    setAdherenceAnalysis(null);
-    setSelectedRecordingForAdherence(null);
-    // Mostrar mensagem de sucesso ou navegar
-    alert('Relatório de venda salvo com sucesso! Você pode visualizá-lo na seção de Análises Salvas.');
-  };
-
   const copyToClipboard = async (text: string, fieldId: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -256,28 +240,13 @@ export default function ProfileMappingPage() {
   // Se está visualizando análise de aderência, mostrar o viewer
   if (showAdherenceViewer && adherenceAnalysis && selectedRecordingForAdherence && viewingMapping) {
     return (
-      <>
-        <ProfileAdherenceViewer
-          analysis={adherenceAnalysis}
-          patientMapping={viewingMapping}
-          recording={selectedRecordingForAdherence}
-          onGenerateSaleReport={handleGenerateSaleReport}
-          onBack={handleBackFromAdherence}
-          onAnalysisSaved={loadSavedAdherenceAnalyses}
-        />
-
-        {/* Sale Report Modal */}
-        {showSaleReportModal && (
-          <SaleReportModal
-            isOpen={showSaleReportModal}
-            onClose={() => setShowSaleReportModal(false)}
-            adherenceAnalysis={adherenceAnalysis}
-            patientMapping={viewingMapping}
-            recording={selectedRecordingForAdherence}
-            onReportGenerated={handleSaleReportGenerated}
-          />
-        )}
-      </>
+      <ProfileAdherenceViewer
+        analysis={adherenceAnalysis}
+        patientMapping={viewingMapping}
+        recording={selectedRecordingForAdherence}
+        onBack={handleBackFromAdherence}
+        onAnalysisSaved={loadSavedAdherenceAnalyses}
+      />
     );
   }
 
@@ -748,36 +717,15 @@ export default function ProfileMappingPage() {
         />
       )}
 
-      {/* Modal para visualizar análise de aderência salva */}
+      {/* Modal para visualizar análise de aderência salva - Usando o viewer completo */}
       {viewingSavedAdherence && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="w-full max-w-5xl my-8">
-            <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-2xl">
-              {/* Header */}
-              <div className="sticky top-0 bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700 p-4 flex items-center justify-between z-10 rounded-t-xl">
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-blue-600" />
-                  <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
-                    Análise de Aderência Salva
-                  </h2>
-                </div>
-                <button
-                  onClick={() => setViewingSavedAdherence(null)}
-                  className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
-                >
-                  Fechar
-                </button>
-              </div>
-
-              {/* Content */}
-              <div className="p-6 max-h-[80vh] overflow-y-auto">
-                <ProfileAdherenceSavedViewer
-                  analysis={viewingSavedAdherence.analysis_data as ProfileAdherenceAnalysis}
-                  patientName={viewingSavedAdherence.patient_name}
-                />
-              </div>
-            </div>
-          </div>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 overflow-y-auto">
+          <ProfileAdherenceViewer
+            analysis={viewingSavedAdherence.analysis_data as ProfileAdherenceAnalysis}
+            patientName={viewingSavedAdherence.patient_name}
+            onBack={() => setViewingSavedAdherence(null)}
+            viewOnly={true}
+          />
         </div>
       )}
     </div>

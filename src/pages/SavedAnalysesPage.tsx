@@ -75,8 +75,10 @@ export default function SavedAnalysesPage() {
     setIsLoading(true);
     try {
       const data = await getSavedAnalyses(user.id);
-      setAnalyses(data);
-      setFilteredAnalyses(data);
+      // Filtrar análises de aderência ao perfil - elas são visualizadas no Mapeamento de Perfil
+      const filteredData = data.filter(a => a.analysis_type !== 'profile_adherence');
+      setAnalyses(filteredData);
+      setFilteredAnalyses(filteredData);
     } catch (error) {
       console.error('Erro ao carregar análises:', error);
     } finally {
