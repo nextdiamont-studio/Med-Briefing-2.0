@@ -11,25 +11,35 @@ export type AnalysisType =
   | 'briefing_spin'
   | 'performance_venda_realizada'
   | 'performance_venda_perdida'
-  | 'secretary_report';
+  | 'secretary_report'
+  | 'patient_profile'
+  | 'profile_adherence';
+
+export type SourceType = 'recording' | 'profile_mapping';
 
 export interface SavedAnalysis {
   id: string;
   user_id: string;
+  patient_id?: string | null;
   recording_id: string | null;
   patient_name: string;
   analysis_type: AnalysisType;
-  analysis_data: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport;
+  analysis_data: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport | any;
+  source_type?: SourceType | null;
+  source_mapping_id?: string | null;
   created_at: string;
   updated_at: string;
 }
 
 export interface SaveAnalysisParams {
   userId: string;
-  recordingId: string | null;
+  patientId?: string | null;
+  recordingId?: string | null;
   patientName: string;
   analysisType: AnalysisType;
-  analysisData: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport;
+  analysisData: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport | any;
+  sourceType?: SourceType;
+  sourceMappingId?: string;
 }
 
 // ====================================================
@@ -40,16 +50,19 @@ export interface SaveAnalysisParams {
  * Salva uma análise no histórico
  */
 export async function saveAnalysis(params: SaveAnalysisParams): Promise<SavedAnalysis> {
-  const { userId, recordingId, patientName, analysisType, analysisData } = params;
+  const { userId, patientId, recordingId, patientName, analysisType, analysisData, sourceType, sourceMappingId } = params;
 
   const { data, error } = await supabase
     .from('saved_analyses')
     .insert({
       user_id: userId,
-      recording_id: recordingId,
+      patient_id: patientId || null,
+      recording_id: recordingId || null,
       patient_name: patientName,
       analysis_type: analysisType,
       analysis_data: analysisData,
+      source_type: sourceType || null,
+      source_mapping_id: sourceMappingId || null,
     })
     .select()
     .single();
@@ -91,6 +104,57 @@ export async function getSavedAnalysesByType(
 }
 
 /**
+ * Busca análises de perfil de paciente por patient_id
+ */
+export async function getPatientProfileAnalysesByPatient(
+  patientId: string
+): Promise<SavedAnalysis[]> {
+  const { data, error } = await supabase
+    .from('saved_analyses')
+    .select('*')
+    .eq('patient_id', patientId)
+    .eq('analysis_type', 'patient_profile')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Busca análises por tipo de origem
+ */
+export async function getSavedAnalysesBySource(
+  userId: string,
+  sourceType: SourceType
+): Promise<SavedAnalysis[]> {
+  const { data, error } = await supabase
+    .from('saved_analyses')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('source_type', sourceType)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Busca análises originadas de um mapeamento de perfil específico
+ */
+export async function getSavedAnalysesByMappingId(
+  mappingId: string
+): Promise<SavedAnalysis[]> {
+  const { data, error } = await supabase
+    .from('saved_analyses')
+    .select('*')
+    .eq('source_mapping_id', mappingId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+/**
  * Deleta uma análise salva
  */
 export async function deleteSavedAnalysis(analysisId: string): Promise<void> {
@@ -119,6 +183,9 @@ export async function getAnalysisStats(userId: string) {
     performance_venda_realizada: 0,
     performance_venda_perdida: 0,
     secretary_report: 0,
+    patient_profile: 0,
+    profile_adherence: 0,
+    from_profile_mapping: 0,
   };
 
   data.forEach((item) => {
@@ -126,6 +193,9 @@ export async function getAnalysisStats(userId: string) {
     if (item.analysis_type === 'performance_venda_realizada') stats.performance_venda_realizada++;
     if (item.analysis_type === 'performance_venda_perdida') stats.performance_venda_perdida++;
     if (item.analysis_type === 'secretary_report') stats.secretary_report++;
+    if (item.analysis_type === 'patient_profile') stats.patient_profile++;
+    if (item.analysis_type === 'profile_adherence') stats.profile_adherence++;
+    if (item.source_type === 'profile_mapping') stats.from_profile_mapping++;
   });
 
   return stats;
@@ -148,6 +218,54 @@ export function getAnalysisTypeLabel(type: AnalysisType): string {
       return 'Venda Perdida';
     case 'secretary_report':
       return 'Relatório Secretária';
+    case 'patient_profile':
+      return 'Perfil do Paciente';
+    case 'profile_adherence':
+      return 'Aderência ao Perfil';
+  }
+}
+
+/**
+ * Retorna o label formatado do tipo de origem
+ */
+export function getSourceTypeLabel(sourceType: SourceType | null | undefined): string {
+  switch (sourceType) {
+    case 'profile_mapping':
+      return 'Via Mapeamento de Perfil';
+    case 'recording':
+      return 'Via Gravação';
+    default:
+      return '';
+  }
+}
+
+/**
+ * Retorna a cor da tag do tipo de origem
+ */
+export function getSourceTypeColor(sourceType: SourceType | null | undefined): {
+  bg: string;
+  text: string;
+  border: string;
+} {
+  switch (sourceType) {
+    case 'profile_mapping':
+      return {
+        bg: 'bg-purple-50 dark:bg-purple-900/30',
+        text: 'text-purple-700 dark:text-purple-400',
+        border: 'border-purple-200 dark:border-purple-700',
+      };
+    case 'recording':
+      return {
+        bg: 'bg-gray-50 dark:bg-gray-800',
+        text: 'text-gray-700 dark:text-gray-400',
+        border: 'border-gray-200 dark:border-gray-700',
+      };
+    default:
+      return {
+        bg: 'bg-gray-50',
+        text: 'text-gray-500',
+        border: 'border-gray-200',
+      };
   }
 }
 
@@ -183,6 +301,18 @@ export function getAnalysisTypeColor(type: AnalysisType): {
         bg: 'bg-purple-50',
         text: 'text-purple-700',
         border: 'border-purple-200',
+      };
+    case 'patient_profile':
+      return {
+        bg: 'bg-indigo-50',
+        text: 'text-indigo-700',
+        border: 'border-indigo-200',
+      };
+    case 'profile_adherence':
+      return {
+        bg: 'bg-teal-50',
+        text: 'text-teal-700',
+        border: 'border-teal-200',
       };
   }
 }

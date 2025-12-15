@@ -9,14 +9,18 @@ import {
   Calendar,
   Loader2,
   AlertCircle,
+  UserSearch,
 } from 'lucide-react';
 import {
   getSavedAnalyses,
   deleteSavedAnalysis,
   getAnalysisTypeLabel,
   getAnalysisTypeColor,
+  getSourceTypeLabel,
+  getSourceTypeColor,
   type SavedAnalysis,
   type AnalysisType,
+  type SourceType,
 } from '../lib/saved-analyses-service';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
 import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
@@ -32,6 +36,7 @@ export default function SavedAnalysesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<AnalysisType | 'all'>('all');
+  const [filterSource, setFilterSource] = useState<SourceType | 'all'>('all');
   const [viewingAnalysis, setViewingAnalysis] = useState<SavedAnalysis | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -49,6 +54,11 @@ export default function SavedAnalysesPage() {
       filtered = filtered.filter((a) => a.analysis_type === filterType);
     }
 
+    // Filter by source
+    if (filterSource !== 'all') {
+      filtered = filtered.filter((a) => a.source_type === filterSource);
+    }
+
     // Filter by search term
     if (searchTerm) {
       filtered = filtered.filter((a) =>
@@ -57,7 +67,7 @@ export default function SavedAnalysesPage() {
     }
 
     setFilteredAnalyses(filtered);
-  }, [analyses, filterType, searchTerm]);
+  }, [analyses, filterType, filterSource, searchTerm]);
 
   const loadAnalyses = async () => {
     if (!user) return;
@@ -184,6 +194,7 @@ export default function SavedAnalysesPage() {
             <FileText className="w-8 h-8 text-purple-400" />
           </div>
         </div>
+
       </div>
 
       {/* Filters */}
@@ -214,6 +225,20 @@ export default function SavedAnalysesPage() {
               <option value="performance_venda_realizada">Venda Realizada</option>
               <option value="performance_venda_perdida">Venda Perdida</option>
               <option value="secretary_report">Relatório Secretária</option>
+            </select>
+          </div>
+
+          {/* Source Filter */}
+          <div className="flex items-center gap-2">
+            <UserSearch className="w-5 h-5 text-neutral-500" />
+            <select
+              value={filterSource}
+              onChange={(e) => setFilterSource(e.target.value as SourceType | 'all')}
+              className="px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            >
+              <option value="all">Todas as origens</option>
+              <option value="recording">Via Gravação</option>
+              <option value="profile_mapping">Via Mapeamento de Perfil</option>
             </select>
           </div>
         </div>
@@ -247,6 +272,9 @@ export default function SavedAnalysesPage() {
                     Tipo de Análise
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                    Origem
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
                     Data
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-neutral-500 uppercase tracking-wider">
@@ -257,6 +285,8 @@ export default function SavedAnalysesPage() {
               <tbody className="divide-y divide-neutral-200">
                 {filteredAnalyses.map((analysis) => {
                   const colors = getAnalysisTypeColor(analysis.analysis_type);
+                  const sourceColors = analysis.source_type ? getSourceTypeColor(analysis.source_type) : null;
+                  const sourceLabel = analysis.source_type ? getSourceTypeLabel(analysis.source_type) : null;
                   return (
                     <tr key={analysis.id} className="hover:bg-neutral-50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -273,6 +303,20 @@ export default function SavedAnalysesPage() {
                         >
                           {getAnalysisTypeLabel(analysis.analysis_type)}
                         </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {sourceLabel && sourceColors ? (
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${sourceColors.bg} ${sourceColors.text} ${sourceColors.border}`}
+                          >
+                            {analysis.source_type === 'profile_mapping' && (
+                              <UserSearch className="w-3 h-3" />
+                            )}
+                            {sourceLabel}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-neutral-400">-</span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center text-sm text-neutral-600">

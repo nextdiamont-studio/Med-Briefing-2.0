@@ -17,6 +17,7 @@ import {
   Trash2,
   Eye,
   RefreshCw,
+  TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import {
@@ -30,6 +31,15 @@ import {
   getPatientProfileMappingById,
   deletePatientProfileMapping,
 } from '../lib/patient-profile-mapping-db-service';
+import type { Recording } from '../lib/recordings-service';
+import type { ProfileAdherenceAnalysis } from '../lib/profile-adherence-types';
+import { getSavedAnalysesByMappingId, type SavedAnalysis } from '../lib/saved-analyses-service';
+
+// Import adherence components
+import { AdherenceAudioSelectModal } from '../components/patient-profile-mapping/AdherenceAudioSelectModal';
+import { ProfileAdherenceViewer } from '../components/patient-profile-mapping/ProfileAdherenceViewer';
+import { ProfileAdherenceSavedViewer } from '../components/patient-profile-mapping/ProfileAdherenceSavedViewer';
+import { SaleReportModal } from '../components/patient-profile-mapping/SaleReportModal';
 
 // Import sections
 import { ExecutiveSummarySection } from '../components/patient-profile-mapping/sections/ExecutiveSummarySection';
@@ -62,6 +72,17 @@ export default function ProfileMappingPage() {
   const [activeTab, setActiveTab] = useState<TabId>('perfil');
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
+  // Adherence flow state
+  const [showAdherenceModal, setShowAdherenceModal] = useState(false);
+  const [adherenceAnalysis, setAdherenceAnalysis] = useState<ProfileAdherenceAnalysis | null>(null);
+  const [selectedRecordingForAdherence, setSelectedRecordingForAdherence] = useState<Recording | null>(null);
+  const [showAdherenceViewer, setShowAdherenceViewer] = useState(false);
+  const [showSaleReportModal, setShowSaleReportModal] = useState(false);
+
+  // Saved adherence analyses by mapping ID
+  const [savedAdherenceByMapping, setSavedAdherenceByMapping] = useState<Record<string, SavedAnalysis[]>>({});
+  const [viewingSavedAdherence, setViewingSavedAdherence] = useState<SavedAnalysis | null>(null);
+
   // Ref para scroll automático ao conteúdo da aba
   const tabContentRef = useRef<HTMLDivElement>(null);
 
@@ -91,6 +112,35 @@ export default function ProfileMappingPage() {
   useEffect(() => {
     loadMappings();
   }, [loadMappings]);
+
+  // Carregar análises de aderência salvas para cada mapeamento
+  const loadSavedAdherenceAnalyses = useCallback(async () => {
+    if (savedMappings.length === 0) return;
+
+    const adherenceMap: Record<string, SavedAnalysis[]> = {};
+
+    // Carregar análises em paralelo
+    await Promise.all(
+      savedMappings.map(async (mapping) => {
+        try {
+          const analyses = await getSavedAnalysesByMappingId(mapping.id);
+          const adherenceAnalyses = analyses.filter(a => a.analysis_type === 'profile_adherence');
+          if (adherenceAnalyses.length > 0) {
+            adherenceMap[mapping.id] = adherenceAnalyses;
+          }
+        } catch (error) {
+          console.error(`Erro ao carregar aderências para ${mapping.id}:`, error);
+        }
+      })
+    );
+
+    setSavedAdherenceByMapping(adherenceMap);
+  }, [savedMappings]);
+
+  // Carregar análises de aderência quando mapeamentos mudam
+  useEffect(() => {
+    loadSavedAdherenceAnalyses();
+  }, [loadSavedAdherenceAnalyses]);
 
   // Visualizar um mapeamento salvo
   const handleViewMapping = async (id: string) => {
@@ -149,6 +199,37 @@ export default function ProfileMappingPage() {
   const handleBack = () => {
     setProcessingResult(null);
     setViewingMapping(null);
+    // Reset adherence state
+    setAdherenceAnalysis(null);
+    setSelectedRecordingForAdherence(null);
+    setShowAdherenceViewer(false);
+  };
+
+  // Adherence handlers
+  const handleAdherenceComplete = (analysis: ProfileAdherenceAnalysis, recording: Recording) => {
+    setAdherenceAnalysis(analysis);
+    setSelectedRecordingForAdherence(recording);
+    setShowAdherenceModal(false);
+    setShowAdherenceViewer(true);
+  };
+
+  const handleBackFromAdherence = () => {
+    setShowAdherenceViewer(false);
+    setAdherenceAnalysis(null);
+    setSelectedRecordingForAdherence(null);
+  };
+
+  const handleGenerateSaleReport = () => {
+    setShowSaleReportModal(true);
+  };
+
+  const handleSaleReportGenerated = (savedAnalysis: SavedAnalysis) => {
+    setShowSaleReportModal(false);
+    setShowAdherenceViewer(false);
+    setAdherenceAnalysis(null);
+    setSelectedRecordingForAdherence(null);
+    // Mostrar mensagem de sucesso ou navegar
+    alert('Relatório de venda salvo com sucesso! Você pode visualizá-lo na seção de Análises Salvas.');
   };
 
   const copyToClipboard = async (text: string, fieldId: string) => {
@@ -171,6 +252,34 @@ export default function ProfileMappingPage() {
 
   // Se tem resultado (novo ou carregado do banco), mostra o viewer
   const currentMapping = viewingMapping || processingResult;
+
+  // Se está visualizando análise de aderência, mostrar o viewer
+  if (showAdherenceViewer && adherenceAnalysis && selectedRecordingForAdherence && viewingMapping) {
+    return (
+      <>
+        <ProfileAdherenceViewer
+          analysis={adherenceAnalysis}
+          patientMapping={viewingMapping}
+          recording={selectedRecordingForAdherence}
+          onGenerateSaleReport={handleGenerateSaleReport}
+          onBack={handleBackFromAdherence}
+          onAnalysisSaved={loadSavedAdherenceAnalyses}
+        />
+
+        {/* Sale Report Modal */}
+        {showSaleReportModal && (
+          <SaleReportModal
+            isOpen={showSaleReportModal}
+            onClose={() => setShowSaleReportModal(false)}
+            adherenceAnalysis={adherenceAnalysis}
+            patientMapping={viewingMapping}
+            recording={selectedRecordingForAdherence}
+            onReportGenerated={handleSaleReportGenerated}
+          />
+        )}
+      </>
+    );
+  }
 
   if (currentMapping) {
     // Determinar dados com base na origem
@@ -232,8 +341,18 @@ export default function ProfileMappingPage() {
               </div>
             </div>
 
-            {/* Right - Saved Badge */}
+            {/* Right - Actions and Saved Badge */}
             <div className="flex items-center gap-3">
+              {/* Adherence Button - Only for saved mappings */}
+              {isFromDb && viewingMapping && (
+                <button
+                  onClick={() => setShowAdherenceModal(true)}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors text-sm font-medium"
+                >
+                  <TrendingUp className="w-4 h-4" />
+                  Analisar Aderência
+                </button>
+              )}
               <div className="px-3 py-1.5 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
                 <span className="text-sm font-medium text-green-700 dark:text-green-300">
@@ -381,6 +500,16 @@ export default function ProfileMappingPage() {
             </div>
           </div>
         </div>
+
+        {/* Adherence Audio Select Modal - dentro do visualizador */}
+        {showAdherenceModal && viewingMapping && (
+          <AdherenceAudioSelectModal
+            isOpen={showAdherenceModal}
+            onClose={() => setShowAdherenceModal(false)}
+            patientMapping={viewingMapping}
+            onAnalysisComplete={handleAdherenceComplete}
+          />
+        )}
       </div>
     );
   }
@@ -510,6 +639,30 @@ export default function ProfileMappingPage() {
                         <Eye className="w-4 h-4" />
                         Ver
                       </button>
+                      {/* Botão Ver Aderência (azul) - aparece quando existe análise salva */}
+                      {savedAdherenceByMapping[mapping.id]?.length > 0 && (
+                        <button
+                          onClick={() => {
+                            const savedAnalysis = savedAdherenceByMapping[mapping.id][0];
+                            setViewingSavedAdherence(savedAnalysis);
+                          }}
+                          className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                        >
+                          <TrendingUp className="w-4 h-4" />
+                          Ver Aderência
+                        </button>
+                      )}
+                      <button
+                        onClick={() => {
+                          // Carregar o mapeamento e abrir o modal de aderência
+                          setViewingMapping(mapping);
+                          setShowAdherenceModal(true);
+                        }}
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors"
+                      >
+                        <TrendingUp className="w-4 h-4" />
+                        Aderência
+                      </button>
                       <button
                         onClick={() => handleDeleteMapping(mapping.id, mapping.patient_name)}
                         className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
@@ -583,6 +736,49 @@ export default function ProfileMappingPage() {
           onClose={() => setShowUploadModal(false)}
           onSuccess={handleUploadSuccess}
         />
+      )}
+
+      {/* Adherence Audio Select Modal */}
+      {showAdherenceModal && viewingMapping && (
+        <AdherenceAudioSelectModal
+          isOpen={showAdherenceModal}
+          onClose={() => setShowAdherenceModal(false)}
+          patientMapping={viewingMapping}
+          onAnalysisComplete={handleAdherenceComplete}
+        />
+      )}
+
+      {/* Modal para visualizar análise de aderência salva */}
+      {viewingSavedAdherence && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="w-full max-w-5xl my-8">
+            <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-2xl">
+              {/* Header */}
+              <div className="sticky top-0 bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700 p-4 flex items-center justify-between z-10 rounded-t-xl">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-blue-600" />
+                  <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
+                    Análise de Aderência Salva
+                  </h2>
+                </div>
+                <button
+                  onClick={() => setViewingSavedAdherence(null)}
+                  className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
+                >
+                  Fechar
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 max-h-[80vh] overflow-y-auto">
+                <ProfileAdherenceSavedViewer
+                  analysis={viewingSavedAdherence.analysis_data as ProfileAdherenceAnalysis}
+                  patientName={viewingSavedAdherence.patient_name}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
