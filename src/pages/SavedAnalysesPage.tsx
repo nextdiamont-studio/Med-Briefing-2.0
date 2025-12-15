@@ -76,7 +76,7 @@ export default function SavedAnalysesPage() {
     try {
       const data = await getSavedAnalyses(user.id);
       // Filtrar análises de aderência ao perfil - elas são visualizadas no Mapeamento de Perfil
-      const filteredData = data.filter(a => a.analysis_type !== 'profile_adherence');
+      const filteredData = data.filter(a => a && a.analysis_type && a.analysis_type !== 'profile_adherence');
       setAnalyses(filteredData);
       setFilteredAnalyses(filteredData);
     } catch (error) {
