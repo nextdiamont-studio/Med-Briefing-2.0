@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Lock files (projeto usa pnpm)
+package-lock.json
+yarn.lock
+
 # Environment variables - CRÍTICO PARA SEGURANÇA
 .env
 .env.local

@@ -36,15 +36,15 @@ Deno.serve(async (req) => {
       throw new Error("GEMINI_API_KEY não configurada");
     }
 
-    // Inicializar Gemini
+    // GUERRILHA MED BRIEFING: Inicializar Gemini (gemini-2.5-flash)
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-2.5-flash",    // ATUALIZADO (GUERRILHA)
       generationConfig: {
-        temperature: 0.7,
-        topP: 0.95,
+        temperature: 0.3,           // REDUZIDO (GUERRILHA)
+        topP: 0.8,
         topK: 40,
-        maxOutputTokens: 16384,
+        maxOutputTokens: 65536,     // AUMENTADO 4x (GUERRILHA)
         responseMimeType: "application/json",
       },
     });

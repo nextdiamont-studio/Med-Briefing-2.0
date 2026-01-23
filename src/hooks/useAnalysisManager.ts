@@ -18,10 +18,11 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { supabase } from '../lib/supabase';
 import { uploadRecording as uploadToSupabase } from '../lib/storage-service';
 import { useAuth } from './useAuth';
+// GUERRILHA MED BRIEFING: Importar configuração centralizada
+import { genAI, GEMINI_MODELS, GENERATION_CONFIGS } from '../lib/gemini-config';
 
 // ====================================================
 // TIPOS
@@ -66,9 +67,7 @@ interface SaveRecordingParams {
 const STORAGE_KEY = 'med-briefing-recordings-v2';
 const SYNC_RETRY_DELAY = 5000; // 5 segundos
 const MAX_SYNC_RETRIES = 3;
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-const genAI = GEMINI_API_KEY ? new GoogleGenerativeAI(GEMINI_API_KEY) : null;
+// GUERRILHA MED BRIEFING: genAI agora vem de gemini-config.ts
 
 // ====================================================
 // FUNCOES AUXILIARES - STORAGE LOCAL
@@ -493,7 +492,16 @@ export function useAnalysisManager() {
     try {
       console.log('[useAnalysisManager] Starting transcription for:', id);
 
-      const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+      // GUERRILHA MED BRIEFING: Verificar API Key
+      if (!genAI) {
+        throw new Error('API Key do Gemini não configurada');
+      }
+
+      // GUERRILHA MED BRIEFING: Modelo atualizado para transcrição
+      const model = genAI.getGenerativeModel({
+        model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash
+        generationConfig: GENERATION_CONFIGS.TRANSCRIPTION, // temperature 0.1 para transcrição literal
+      });
 
       const result = await model.generateContent([
         {

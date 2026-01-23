@@ -3,14 +3,25 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "esbuild",
+      "core-js",
+      "supabase"
+    ]
+  },
   "scripts": {
-    "dev": "pnpm install --prefer-offline && vite",
-    "build": "pnpm install --prefer-offline && vite build",
-    "build:prod": "pnpm install --prefer-offline && cross-env BUILD_MODE=prod vite build",
+    "dev": "vite",
+    "build": "vite build",
+    "build:prod": "cross-env BUILD_MODE=prod vite build",
     "typecheck": "tsc -b --noEmit",
-    "lint": "pnpm install --prefer-offline && eslint .",
-    "preview": "pnpm install --prefer-offline && vite preview",
-    "install-deps": "pnpm install --prefer-offline",
+    "lint": "eslint .",
+    "preview": "vite preview",
     "clean": "rm -rf node_modules .pnpm-store pnpm-lock.yaml && pnpm store prune",
     "supabase": "supabase",
     "sb": "supabase"

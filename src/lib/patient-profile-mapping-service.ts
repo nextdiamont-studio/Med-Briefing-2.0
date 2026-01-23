@@ -1,24 +1,20 @@
 // Serviço de Mapeamento de Perfil do Paciente usando Gemini AI
 // Analisa arquivo do paciente e gera mapeamento completo
+// ATUALIZADO: Guerrilha Med Briefing - gemini-2.5-flash + anti-alucinação
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { jsonrepair } from 'jsonrepair';
 import type {
   PatientProfileMapping,
   AnalyzePatientFileRequest,
 } from './patient-profile-mapping-types';
-
-// ==================================
-// CONFIGURAÇÃO
-// ==================================
-
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-if (!GEMINI_API_KEY) {
-  console.error('[PatientProfileMapping] VITE_GEMINI_API_KEY não configurada');
-}
-
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY || '');
+import {
+  genAI,
+  GEMINI_MODELS,
+  GENERATION_CONFIGS,
+  ANTI_HALLUCINATION_HEADER,
+  parseJSONRobust,
+  aggressiveCommaFix,
+} from './gemini-config';
 
 // ==================================
 // FUNÇÕES AUXILIARES DE JSON
@@ -84,12 +80,18 @@ function aggressiveCommaFix(jsonText: string): string {
 function buildPrompt(input: AnalyzePatientFileRequest): string {
   const { patientName, patientAge, fileContent, fileName, fileType, additionalContext } = input;
 
-  return `Você é um ESPECIALISTA em análise comportamental e preparação de consultas médicas estéticas usando metodologia DISC e SPIN Selling.
+  // GUERRILHA MED BRIEFING: Header anti-alucinação
+  return `${ANTI_HALLUCINATION_HEADER}
 
-Sua missão é analisar o arquivo do paciente e gerar um MAPEAMENTO COMPLETO e DETALHADO do perfil para preparar o médico para a consulta.
+Você é um ESPECIALISTA em análise comportamental e preparação de consultas médicas estéticas usando metodologia DISC e SPIN Selling.
 
-🚨 REGRA ABSOLUTA: NENHUM CAMPO PODE FICAR VAZIO OU COM "Não disponível" 🚨
-Se a informação não está explícita, você DEVE INFERIR baseado no contexto, tom, comportamento e dados disponíveis.
+Sua missão é analisar o arquivo do paciente e gerar um MAPEAMENTO baseado APENAS nos dados EXPLÍCITOS fornecidos.
+
+REGRA ANTI-ALUCINAÇÃO (CRÍTICA):
+- Use APENAS informações que estão EXPLICITAMENTE no arquivo do paciente
+- Se um dado NÃO está no arquivo, marque como "DADO_NAO_FORNECIDO"
+- NUNCA invente, infira ou deduza informações não presentes
+- É MELHOR ter campos vazios do que campos com dados inventados
 
 ═══════════════════════════════════════════════════════════════════════════════
 📋 DADOS DO PACIENTE
@@ -187,14 +189,14 @@ Extraia do arquivo:
 - influenciadores: { quemInfluencia: [], contextoSocial: "" }
 
 ═══════════════════════════════════════════════════════════════════════════════
-🚨 REGRAS ABSOLUTAS
+REGRAS DE PREENCHIMENTO (ANTI-ALUCINAÇÃO)
 ═══════════════════════════════════════════════════════════════════════════════
 
-1. NENHUM CAMPO pode ficar vazio, com "Não disponível" ou arrays vazios []
-2. TODOS os textos devem ser PERSONALIZADOS com dados do arquivo
+1. Use APENAS dados EXPLÍCITOS do arquivo - NUNCA invente
+2. Campos sem dados devem usar "DADO_NAO_FORNECIDO" ou arrays vazios []
 3. USE o NOME "${patientName}" nos textos
-4. Se uma informação não está EXPLÍCITA, INFIRA baseado no contexto
-5. Calcule scoreConfianca (0-100) baseado em dados explícitos vs inferidos
+4. Se uma informação NÃO está explícita, NÃO a invente
+5. scoreConfianca deve refletir % de dados que vieram do arquivo (não inferidos)
 
 ═══════════════════════════════════════════════════════════════════════════════
 📋 FORMATO JSON ESPERADO
@@ -302,14 +304,20 @@ export async function generatePatientProfileMapping(
 ): Promise<PatientProfileMapping> {
   console.log('[PatientProfileMapping] Gerando mapeamento para:', input.patientName);
 
+  // GUERRILHA MED BRIEFING: Verificar API Key
+  if (!genAI) {
+    throw new Error('API Key do Gemini não configurada');
+  }
+
   try {
+    // GUERRILHA MED BRIEFING: Modelo atualizado + configuração anti-alucinação
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.0-flash-exp',
+      model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash (65K output)
       generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 100000,
+        temperature: 0.3,          // Baixa para consistência
+        maxOutputTokens: 65536,    // Máximo real do modelo 2.5
         responseMimeType: 'application/json',
-        topP: 0.95,
+        topP: 0.8,
         topK: 40,
       },
     });

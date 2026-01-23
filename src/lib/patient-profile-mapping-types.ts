@@ -254,7 +254,7 @@ export interface PatientProfileMappingRow {
   disc_profile: DISCProfile;
   disc_profile_secondary: DISCProfile | null;
   source_file_name: string;
-  source_file_type: 'pdf' | 'txt';
+  source_file_type: 'pdf' | 'txt' | 'csv';
   source_file_size: number | null;
   mapping_data: PatientProfileMapping;
   confidence_score: number | null;
@@ -272,7 +272,7 @@ export interface PatientProfileMappingInsert {
   disc_profile: DISCProfile;
   disc_profile_secondary?: DISCProfile | null;
   source_file_name: string;
-  source_file_type: 'pdf' | 'txt';
+  source_file_type: 'pdf' | 'txt' | 'csv';
   source_file_size?: number;
   mapping_data: PatientProfileMapping;
   confidence_score?: number;

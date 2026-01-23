@@ -1,22 +1,18 @@
 // Briefing SPIN Service - Geração de briefing pré-consulta usando Gemini API
 // Baseado EXATAMENTE no modelo das imagens de referência
+// ATUALIZADO: Guerrilha Med Briefing - gemini-2.5-flash + anti-alucinação
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { BriefingSpin } from './types';
 import { jsonrepair } from 'jsonrepair';
 import { sanitizeObject, needsPlaceholderCorrection, type SanitizationContext } from './placeholder-sanitizer';
-
-// ====================================================
-// CONFIGURAÇÃO
-// ====================================================
-
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-if (!GEMINI_API_KEY) {
-  console.error('[BriefingSpin] VITE_GEMINI_API_KEY não configurada');
-}
-
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY || '');
+import {
+  genAI,
+  GEMINI_MODELS,
+  GENERATION_CONFIGS,
+  ANTI_HALLUCINATION_HEADER,
+  parseJSONRobust,
+  aggressiveCommaFix,
+} from './gemini-config';
 
 // ====================================================
 // TIPOS
@@ -243,13 +239,18 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
   try {
     console.log('[BriefingSpin] Gerando briefing para:', input.patientName);
 
+    // GUERRILHA MED BRIEFING: Modelo atualizado + configuração anti-alucinação
+    if (!genAI) {
+      throw new Error('API Key do Gemini não configurada');
+    }
+
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.0-flash-exp',
+      model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash (65K output)
       generationConfig: {
-        temperature: 0.7, // Reduzido para maior consistência no JSON
-        maxOutputTokens: 100000, // Limite aumentado para 100 mil tokens para análises completas
-        responseMimeType: 'application/json', // Força resposta em JSON válido
-        topP: 0.95,
+        temperature: 0.3,          // REDUZIDO para consistência (anti-alucinação)
+        maxOutputTokens: 65536,    // Máximo real do modelo 2.5
+        responseMimeType: 'application/json',
+        topP: 0.8,
         topK: 40,
       },
     });
@@ -510,7 +511,10 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
 function buildPrompt(input: BriefingSpinInput): string {
   const { patientName, patientAge, patientConcern, additionalInfo } = input;
 
-  return `Você é um especialista em briefing pré-consulta para médicos estéticos usando a metodologia SPIN Selling.
+  // GUERRILHA MED BRIEFING: Header anti-alucinação + prompt otimizado
+  return `${ANTI_HALLUCINATION_HEADER}
+
+Você é um especialista em briefing pré-consulta para médicos estéticos usando a metodologia SPIN Selling.
 
 **DADOS DO PACIENTE:**
 - Nome: ${patientName}
@@ -996,13 +1000,19 @@ Se a queixa for: "Bigode chinês marcado e flacidez no rosto"
 - NÃO use aspas simples (') - apenas aspas duplas escapadas (\\")
 - Certifique-se de que TODOS os arrays e objetos estão fechados corretamente
 
-**⚠️ REGRA ANTI-TRUNCAMENTO (CRÍTICA):**
-- O limite de tokens de saída é 100.000. Você DEVE garantir que o JSON seja COMPLETO.
+**REGRA ANTI-TRUNCAMENTO (CRÍTICA):**
+- O limite de tokens de saída é 65.536. Você DEVE garantir que o JSON seja COMPLETO.
 - Se perceber que a resposta está ficando muito longa, REDUZA o tamanho dos scripts.
 - É ABSOLUTAMENTE CRÍTICO que o JSON termine corretamente com todas as chaves e colchetes fechados.
 - PRIORIDADE MÁXIMA: JSON completo > Scripts detalhados
-- Scripts em "scriptExato" devem ter 100-150 palavras (não 200+) para evitar truncamento
+- Scripts em "scriptExato" devem ter 80-120 palavras para evitar truncamento
 - Antes de finalizar, VERIFIQUE mentalmente: todas as 15 etapas estão presentes? O JSON fecha corretamente?
+
+**REGRA ANTI-ALUCINAÇÃO (CRÍTICA):**
+- USE APENAS os dados fornecidos sobre o paciente
+- NUNCA invente informações como datas de eventos, valores específicos ou detalhes não mencionados
+- Se um dado não foi fornecido, NÃO o invente - use a informação disponível de forma genérica
+- PROIBIDO inventar: nomes de familiares, eventos específicos (casamentos, formaturas), valores em R$
 
 **CONTEÚDO:**
 - Scripts devem ser naturais, conversacionais e específicos para ${patientName}

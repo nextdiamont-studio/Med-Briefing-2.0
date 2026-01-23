@@ -1,6 +1,12 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+// ATUALIZADO: Guerrilha Med Briefing - gemini-2.5-flash + anti-alucinação
 import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
 import { sanitizeObject, needsPlaceholderCorrection, type SanitizationContext } from './placeholder-sanitizer';
+import {
+  genAI,
+  GEMINI_MODELS,
+  GENERATION_CONFIGS,
+  ANTI_HALLUCINATION_HEADER,
+} from './gemini-config';
 
 const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de consultas estéticas para medicina, com profundo conhecimento em vendas consultivas e perfis comportamentais DISC.
 
@@ -1057,21 +1063,21 @@ export async function analyzePerformance({
   // Obter API Key do environment
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
-  if (!apiKey) {
+  // GUERRILHA MED BRIEFING: Verificar API Key
+  if (!genAI) {
     throw new Error('VITE_GEMINI_API_KEY não está configurada');
   }
 
-  // Inicializar Gemini
-  const genAI = new GoogleGenerativeAI(apiKey);
+  // GUERRILHA MED BRIEFING: Modelo atualizado + configuração anti-alucinação
   const model = genAI.getGenerativeModel({
-    model: 'gemini-2.0-flash-exp',
+    model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash (65K output)
   });
 
   const generationConfig = {
-    temperature: 0.7,
-    topP: 0.95,
+    temperature: 0.3,          // REDUZIDO (GUERRILHA)
+    topP: 0.8,
     topK: 40,
-    maxOutputTokens: 65536, // Limite máximo do modelo
+    maxOutputTokens: 65536,    // Máximo do modelo 2.5
     responseMimeType: 'application/json',
   };
 

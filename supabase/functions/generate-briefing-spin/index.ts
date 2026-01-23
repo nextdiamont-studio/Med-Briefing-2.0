@@ -298,9 +298,9 @@ INSTRUÇÕES CRÍTICAS:
 5. Mantenha tom profissional mas acolhedor
 6. RETORNE APENAS O JSON, sem explicações adicionais`;
 
-    // Chamar API do Gemini
+    // GUERRILHA MED BRIEFING: Chamar API do Gemini (gemini-2.5-flash)
     const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${geminiApiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
       {
         method: 'POST',
         headers: {
@@ -317,8 +317,8 @@ INSTRUÇÕES CRÍTICAS:
             },
           ],
           generationConfig: {
-            temperature: 0.8,
-            maxOutputTokens: 16384,
+            temperature: 0.3,       // REDUZIDO de 0.8 (GUERRILHA - era muito alta!)
+            maxOutputTokens: 65536, // AUMENTADO 4x (GUERRILHA)
           },
         }),
       }

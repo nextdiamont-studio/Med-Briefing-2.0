@@ -1,5 +1,5 @@
 // Serviço de Extração de Texto de Arquivos
-// Suporta PDF e TXT
+// Suporta PDF, TXT e CSV
 
 import * as pdfjsLib from 'pdfjs-dist';
 
@@ -18,7 +18,8 @@ const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 const SUPPORTED_TYPES = {
   pdf: ['application/pdf'],
-  txt: ['text/plain', 'text/csv', 'text/markdown'],
+  txt: ['text/plain', 'text/markdown'],
+  csv: ['text/csv', 'application/vnd.ms-excel'],
 };
 
 // ==================================
@@ -27,11 +28,13 @@ const SUPPORTED_TYPES = {
 
 export interface ExtractionResult {
   text: string;
-  type: 'pdf' | 'txt';
+  type: 'pdf' | 'txt' | 'csv';
   fileName: string;
   fileSize: number;
   pageCount?: number;
   warnings?: string[];
+  isCSV?: boolean;
+  csvRowCount?: number;
 }
 
 export interface ExtractionError {
@@ -62,13 +65,14 @@ export function validateFile(file: File): { valid: boolean; error?: ExtractionEr
   const fileExtension = file.name.split('.').pop()?.toLowerCase();
   const isPdf = SUPPORTED_TYPES.pdf.includes(file.type) || fileExtension === 'pdf';
   const isTxt = SUPPORTED_TYPES.txt.includes(file.type) || fileExtension === 'txt';
+  const isCsv = SUPPORTED_TYPES.csv.includes(file.type) || fileExtension === 'csv';
 
-  if (!isPdf && !isTxt) {
+  if (!isPdf && !isTxt && !isCsv) {
     return {
       valid: false,
       error: {
         code: 'UNSUPPORTED_FORMAT',
-        message: `Formato não suportado: ${file.type || fileExtension}. Use PDF ou TXT.`,
+        message: `Formato não suportado: ${file.type || fileExtension}. Use PDF, TXT ou CSV.`,
       },
     };
   }
@@ -79,12 +83,23 @@ export function validateFile(file: File): { valid: boolean; error?: ExtractionEr
 /**
  * Determina o tipo do arquivo
  */
-export function getFileType(file: File): 'pdf' | 'txt' {
+export function getFileType(file: File): 'pdf' | 'txt' | 'csv' {
   const fileExtension = file.name.split('.').pop()?.toLowerCase();
   if (SUPPORTED_TYPES.pdf.includes(file.type) || fileExtension === 'pdf') {
     return 'pdf';
   }
+  if (SUPPORTED_TYPES.csv.includes(file.type) || fileExtension === 'csv') {
+    return 'csv';
+  }
   return 'txt';
+}
+
+/**
+ * Verifica se o arquivo é um CSV
+ */
+export function isCSVFile(file: File): boolean {
+  const fileExtension = file.name.split('.').pop()?.toLowerCase();
+  return SUPPORTED_TYPES.csv.includes(file.type) || fileExtension === 'csv';
 }
 
 // ==================================
@@ -210,11 +225,62 @@ async function extractTextFromTXT(file: File): Promise<ExtractionResult> {
 }
 
 // ==================================
+// EXTRAÇÃO DE CSV
+// ==================================
+
+/**
+ * Extrai texto de um arquivo CSV (retorna como texto formatado)
+ */
+async function extractTextFromCSV(file: File): Promise<ExtractionResult> {
+  console.log('[FileExtraction] Extraindo texto de CSV:', file.name);
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+      const text = event.target?.result as string;
+
+      if (!text || text.trim().length === 0) {
+        reject({
+          code: 'EMPTY_CONTENT',
+          message: 'Arquivo CSV está vazio.',
+        } as ExtractionError);
+        return;
+      }
+
+      // Contar linhas (excluindo header)
+      const lines = text.split('\n').filter(line => line.trim() !== '');
+      const rowCount = Math.max(0, lines.length - 1);
+
+      console.log('[FileExtraction] CSV extraído, linhas:', lines.length, 'registros:', rowCount);
+
+      resolve({
+        text,
+        type: 'csv',
+        fileName: file.name,
+        fileSize: file.size,
+        isCSV: true,
+        csvRowCount: rowCount,
+      });
+    };
+
+    reader.onerror = () => {
+      reject({
+        code: 'EXTRACTION_FAILED',
+        message: 'Não foi possível ler o arquivo CSV.',
+      } as ExtractionError);
+    };
+
+    reader.readAsText(file, 'UTF-8');
+  });
+}
+
+// ==================================
 // FUNÇÃO PRINCIPAL
 // ==================================
 
 /**
- * Extrai texto de um arquivo (PDF ou TXT)
+ * Extrai texto de um arquivo (PDF, TXT ou CSV)
  */
 export async function extractTextFromFile(file: File): Promise<ExtractionResult> {
   console.log('[FileExtraction] Iniciando extração de:', file.name, 'tipo:', file.type);
@@ -230,6 +296,8 @@ export async function extractTextFromFile(file: File): Promise<ExtractionResult>
 
   if (fileType === 'pdf') {
     return extractTextFromPDF(file);
+  } else if (fileType === 'csv') {
+    return extractTextFromCSV(file);
   } else {
     return extractTextFromTXT(file);
   }

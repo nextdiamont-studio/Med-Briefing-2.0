@@ -106,9 +106,9 @@ IMPORTANTE:
 5. Seja específico e prático
 6. Cubra todas as 16 etapas da metodologia`;
 
-    // Chamar API do Gemini
+    // GUERRILHA MED BRIEFING: Chamar API do Gemini (gemini-2.5-flash)
     const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${geminiApiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
       {
         method: 'POST',
         headers: {
@@ -125,8 +125,8 @@ IMPORTANTE:
             },
           ],
           generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 8192,
+            temperature: 0.3,       // REDUZIDO (GUERRILHA)
+            maxOutputTokens: 65536, // AUMENTADO 8x (GUERRILHA)
           },
         }),
       }

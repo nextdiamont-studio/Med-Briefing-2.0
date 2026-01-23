@@ -1,18 +1,7 @@
 // Transcription Service - Transcrição de áudio usando Gemini API
-import { GoogleGenerativeAI } from '@google/generative-ai';
+// ATUALIZADO: Guerrilha Med Briefing - gemini-2.5-flash
 import { supabase } from './supabase';
-
-// ====================================================
-// CONFIGURAÇÃO
-// ====================================================
-
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-if (!GEMINI_API_KEY) {
-  console.error('[Transcription] VITE_GEMINI_API_KEY não configurada');
-}
-
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY || '');
+import { genAI, GEMINI_MODELS, GENERATION_CONFIGS } from './gemini-config';
 
 // ====================================================
 // TIPOS
@@ -193,7 +182,16 @@ export async function transcribeAudio(
       message: 'Transcrevendo com IA...',
     });
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+    // GUERRILHA MED BRIEFING: Verificar API Key
+    if (!genAI) {
+      throw new Error('API Key do Gemini não configurada');
+    }
+
+    // GUERRILHA MED BRIEFING: Modelo atualizado para transcrição
+    const model = genAI.getGenerativeModel({
+      model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash
+      generationConfig: GENERATION_CONFIGS.TRANSCRIPTION, // temperature 0.1 para transcrição literal
+    });
 
     const result = await model.generateContent([
       {

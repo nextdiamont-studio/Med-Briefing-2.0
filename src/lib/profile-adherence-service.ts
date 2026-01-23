@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+// ATUALIZADO: Guerrilha Med Briefing - gemini-2.5-flash + anti-alucinação
 import type { PatientProfileMapping, PatientProfileMappingRow, DISCProfile } from './patient-profile-mapping-types';
 import type {
   ProfileAdherenceAnalysis,
@@ -11,8 +11,11 @@ import type {
 } from './profile-adherence-types';
 import { getAdherenceLevelFromScore } from './profile-adherence-types';
 import { supabase } from './supabase';
-
-const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
+import {
+  genAI,
+  GEMINI_MODELS,
+  ANTI_HALLUCINATION_HEADER,
+} from './gemini-config';
 
 // ====================================================
 // FUNÇÃO PRINCIPAL
@@ -35,7 +38,20 @@ export async function analyzeProfileAdherence(
     recordingName,
   } = request;
 
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+  // GUERRILHA MED BRIEFING: Verificar API Key
+  if (!genAI) {
+    throw new Error('API Key do Gemini não configurada');
+  }
+
+  // GUERRILHA MED BRIEFING: Modelo atualizado + configuração anti-alucinação
+  const model = genAI.getGenerativeModel({
+    model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash (65K output)
+    generationConfig: {
+      temperature: 0.3,
+      maxOutputTokens: 65536,
+      responseMimeType: 'application/json',
+    },
+  });
   const prompt = buildProfileAdherencePrompt(mappingData, transcription, patientName);
 
   const result = await model.generateContent(prompt);

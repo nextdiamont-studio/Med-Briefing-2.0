@@ -1,22 +1,16 @@
 // Secretary Report Service - Geração de relatório para secretária usando Gemini API
 // Relatório focado em fechamento rápido de vendas
+// ATUALIZADO: Guerrilha Med Briefing - gemini-2.5-flash + anti-alucinação
 
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { SecretaryReport, SecretaryReportInput } from './secretary-report-types';
 import { jsonrepair } from 'jsonrepair';
 import { withCircuitBreaker, getGeminiCircuitStatus } from './circuit-breaker';
-
-// ====================================================
-// CONFIGURAÇÃO
-// ====================================================
-
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
-if (!GEMINI_API_KEY) {
-  console.error('[SecretaryReport] VITE_GEMINI_API_KEY não configurada');
-}
-
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY || '');
+import {
+  genAI,
+  GEMINI_MODELS,
+  ANTI_HALLUCINATION_HEADER,
+  aggressiveCommaFix,
+} from './gemini-config';
 
 // ====================================================
 // FUNÇÕES AUXILIARES
@@ -125,13 +119,19 @@ export async function generateSecretaryReport(input: SecretaryReportInput): Prom
     console.log('[SecretaryReport] Primeiros 500 chars da transcrição:', input.transcript.substring(0, 500));
     console.log('[SecretaryReport] ========================================');
 
+    // GUERRILHA MED BRIEFING: Verificar API Key
+    if (!genAI) {
+      throw new Error('API Key do Gemini não configurada');
+    }
+
+    // GUERRILHA MED BRIEFING: Modelo atualizado + configuração anti-alucinação
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.0-flash-exp',
+      model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash (65K output)
       generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 16000,
+        temperature: 0.3,          // REDUZIDO para consistência
+        maxOutputTokens: 65536,    // AUMENTADO 4x
         responseMimeType: 'application/json',
-        topP: 0.95,
+        topP: 0.8,
         topK: 40,
       },
     });
