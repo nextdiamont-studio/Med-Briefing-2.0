@@ -33,9 +33,9 @@ export async function savePerformanceAnalysis(
   // Extract DISC profile
   const discProfile = analysis.behavioralAnalysis.profileIdentified;
 
-  // Parse ticket value (only for Venda Realizada)
+  // Parse ticket value (para Venda Realizada e Venda Perdida)
   let parsedTicketValue: number | null = null;
-  if (outcome === 'Venda Realizada' && ticketValue) {
+  if (ticketValue) {
     // Remove R$, pontos e vírgulas, converte para número
     const cleanValue = ticketValue.replace(/[R$\s.]/g, '').replace(',', '.');
     const numValue = parseFloat(cleanValue);
@@ -200,10 +200,18 @@ function calculateKPIs(
     ? current.reduce((sum, a) => sum + a.average_score, 0) / totalAnalyses
     : 0;
 
-  // Calculate revenue metrics
+  // Calculate revenue metrics (Vendas Realizadas)
   const winsWithTicket = current.filter((a) => a.outcome === 'Venda Realizada' && a.ticket_value !== null);
   const totalRevenue = winsWithTicket.reduce((sum, a) => sum + (a.ticket_value || 0), 0);
   const averageTicket = winsWithTicket.length > 0 ? totalRevenue / winsWithTicket.length : 0;
+
+  // Calculate wasted metrics (Vendas Perdidas)
+  const lossesWithTicket = current.filter((a) => a.outcome === 'Venda Perdida' && a.ticket_value !== null);
+  const totalWasted = lossesWithTicket.reduce((sum, a) => sum + (a.ticket_value || 0), 0);
+  const averageLostTicket = lossesWithTicket.length > 0 ? totalWasted / lossesWithTicket.length : 0;
+
+  // Calculate net profit
+  const netProfit = totalRevenue - totalWasted;
 
   // Calculate trends
   const prevTotalAnalyses = previous.length;
@@ -217,6 +225,10 @@ function calculateKPIs(
   const prevWinsWithTicket = previous.filter((a) => a.outcome === 'Venda Realizada' && a.ticket_value !== null);
   const prevTotalRevenue = prevWinsWithTicket.reduce((sum, a) => sum + (a.ticket_value || 0), 0);
 
+  // Calculate previous wasted
+  const prevLossesWithTicket = previous.filter((a) => a.outcome === 'Venda Perdida' && a.ticket_value !== null);
+  const prevTotalWasted = prevLossesWithTicket.reduce((sum, a) => sum + (a.ticket_value || 0), 0);
+
   const conversionRateTrend = prevConversionRate > 0
     ? ((conversionRate - prevConversionRate) / prevConversionRate) * 100
     : 0;
@@ -229,6 +241,9 @@ function calculateKPIs(
   const totalRevenueTrend = prevTotalRevenue > 0
     ? ((totalRevenue - prevTotalRevenue) / prevTotalRevenue) * 100
     : 0;
+  const totalWastedTrend = prevTotalWasted > 0
+    ? ((totalWasted - prevTotalWasted) / prevTotalWasted) * 100
+    : 0;
 
   return {
     totalAnalyses,
@@ -238,11 +253,15 @@ function calculateKPIs(
     totalLosses,
     totalRevenue,
     averageTicket,
+    totalWasted,
+    averageLostTicket,
+    netProfit,
     trendVsPreviousPeriod: {
       conversionRate: conversionRateTrend,
       averageScore: averageScoreTrend,
       totalAnalyses: totalAnalysesTrend,
       totalRevenue: totalRevenueTrend,
+      totalWasted: totalWastedTrend,
     },
   };
 }

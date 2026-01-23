@@ -22,13 +22,17 @@ export interface DashboardKPIs {
   averageScore: number; // 0-10
   totalWins: number;
   totalLosses: number;
-  totalRevenue: number; // Faturamento total em reais
-  averageTicket: number; // Ticket médio em reais
+  totalRevenue: number; // Faturamento total em reais (vendas realizadas)
+  averageTicket: number; // Ticket médio em reais (vendas realizadas)
+  totalWasted: number; // Total desperdiçado em reais (vendas perdidas)
+  averageLostTicket: number; // Ticket médio perdido em reais
+  netProfit: number; // Lucro líquido (totalRevenue - totalWasted)
   trendVsPreviousPeriod: {
     conversionRate: number; // percentage change
     averageScore: number; // percentage change
     totalAnalyses: number; // percentage change
     totalRevenue: number; // percentage change
+    totalWasted: number; // percentage change
   };
 }
 

@@ -520,11 +520,18 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 </div>
               </div>
 
-              {outcome === 'Venda Realizada' && (
+              {outcome && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Valor do Ticket (Opcional)
+                    {outcome === 'Venda Realizada'
+                      ? 'Valor do Ticket (Opcional)'
+                      : 'Valor Perdido (Opcional)'}
                   </label>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                    {outcome === 'Venda Realizada'
+                      ? 'Valor faturado nesta venda'
+                      : 'Valor que poderia ter sido faturado'}
+                  </p>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                       R$

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import {
   TrendingUp,
+  TrendingDown,
   FileText,
   Target,
   BarChart3,
@@ -9,6 +10,8 @@ import {
   Filter,
   DollarSign,
   Receipt,
+  AlertTriangle,
+  Calculator,
 } from 'lucide-react';
 import { getDashboardData } from '../lib/dashboard-service';
 import type { DashboardData, DashboardFilters } from '../lib/dashboard-types';
@@ -172,6 +175,38 @@ export default function DashboardPage() {
           icon={<Receipt className="w-6 h-6" />}
           iconColor="text-teal-600"
           iconBg="bg-teal-100"
+        />
+      </div>
+
+      {/* KPI Cards - Row 3: Lost Sales & Net Profit */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <KPICard
+          title="Total Desperdiçado"
+          value={`R$ ${kpis.totalWasted.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle={`${kpis.totalLosses} vendas perdidas`}
+          trend={kpis.trendVsPreviousPeriod.totalWasted}
+          invertTrend={true}
+          icon={<TrendingDown className="w-6 h-6" />}
+          iconColor="text-red-600"
+          iconBg="bg-red-100"
+        />
+        <KPICard
+          title="Ticket Médio Perdido"
+          value={`R$ ${kpis.averageLostTicket.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle="Valor médio por venda perdida"
+          trend={0}
+          icon={<AlertTriangle className="w-6 h-6" />}
+          iconColor="text-orange-600"
+          iconBg="bg-orange-100"
+        />
+        <KPICard
+          title="Lucro Líquido"
+          value={`R$ ${kpis.netProfit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          subtitle="Faturamento - Desperdiçado"
+          trend={0}
+          icon={<Calculator className="w-6 h-6" />}
+          iconColor={kpis.netProfit >= 0 ? "text-green-600" : "text-red-600"}
+          iconBg={kpis.netProfit >= 0 ? "bg-green-100" : "bg-red-100"}
         />
       </div>
 

@@ -5,25 +5,30 @@ interface KPICardProps {
   value: string | number;
   subtitle?: string;
   trend?: number; // percentage change
+  invertTrend?: boolean; // if true, positive trend is bad (red) and negative is good (green)
   icon: React.ReactNode;
   iconColor: string;
   iconBg: string;
 }
 
-export function KPICard({ title, value, subtitle, trend, icon, iconColor, iconBg }: KPICardProps) {
+export function KPICard({ title, value, subtitle, trend, invertTrend = false, icon, iconColor, iconBg }: KPICardProps) {
   const getTrendIcon = () => {
     if (trend === undefined || trend === 0) {
       return <Minus className="w-4 h-4 text-neutral-500" />;
     }
-    if (trend > 0) {
-      return <TrendingUp className="w-4 h-4 text-green-600" />;
+    const isPositive = trend > 0;
+    const isGood = invertTrend ? !isPositive : isPositive;
+    if (isPositive) {
+      return <TrendingUp className={`w-4 h-4 ${isGood ? 'text-green-600' : 'text-red-600'}`} />;
     }
-    return <TrendingDown className="w-4 h-4 text-red-600" />;
+    return <TrendingDown className={`w-4 h-4 ${isGood ? 'text-green-600' : 'text-red-600'}`} />;
   };
 
   const getTrendColor = () => {
     if (trend === undefined || trend === 0) return 'text-neutral-600';
-    return trend > 0 ? 'text-green-600' : 'text-red-600';
+    const isPositive = trend > 0;
+    const isGood = invertTrend ? !isPositive : isPositive;
+    return isGood ? 'text-green-600' : 'text-red-600';
   };
 
   const formatTrend = () => {

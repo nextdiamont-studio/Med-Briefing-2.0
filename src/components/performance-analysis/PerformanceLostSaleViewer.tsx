@@ -16,7 +16,7 @@ interface PerformanceLostSaleViewerProps {
   patientName: string;
   outcome: 'Venda Realizada' | 'Venda Perdida';
   recordingId?: string | null;
-  ticketValue?: string | null; // Valor do ticket para vendas realizadas
+  ticketValue?: string | null; // Valor do ticket para vendas realizadas ou valor perdido para vendas perdidas
   autoSaved?: boolean; // Flag to indicate if analysis was auto-saved from audio
   viewOnly?: boolean; // Flag to hide save actions (for viewing saved analyses)
   onClose: () => void;
