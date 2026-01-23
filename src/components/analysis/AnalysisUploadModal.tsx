@@ -1,7 +1,7 @@
 // Analysis Upload Modal - UI Only (No backend logic)
-// Suporta processamento em lote de arquivos CSV
+// CSV é processado como arquivo único (texto completo)
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { X, Upload, FileText, TrendingDown, TrendingUp, Brain, Loader2, AlertCircle, ClipboardList, FileSpreadsheet } from 'lucide-react';
 import { BriefingSpin } from '../../lib/types';
 import { generateBriefingSpin } from '../../lib/briefing-spin-service';
@@ -14,8 +14,6 @@ import { isCSVFile } from '../../lib/file-extraction-service';
 import { saveAnalysis, type AnalysisType as SavedAnalysisType } from '../../lib/saved-analyses-service';
 import { savePerformanceAnalysis } from '../../lib/dashboard-service';
 import { useAuth } from '../../hooks/useAuth';
-import { parseCSV, CSVColumnMapping, CSVParseResult, extractRowData, combineRowDataForAnalysis } from '../../lib/csv-service';
-import { CsvPreviewModal, CsvBatchProgress, BatchItem } from '../csv';
 
 interface AnalysisUploadModalProps {
   isOpen: boolean;
@@ -28,7 +26,7 @@ interface AnalysisUploadModalProps {
 type AnalysisType = 'performance' | 'briefing' | 'secretary';
 type SourceType = 'upload';
 type Outcome = 'Venda Realizada' | 'Venda Perdida';
-type UploadStep = 'type' | 'source' | 'csv-mode' | 'performance-details' | 'briefing-details' | 'csv-preview' | 'csv-processing';
+type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
 
 export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated }: AnalysisUploadModalProps) {
   const { user } = useAuth();
@@ -50,182 +48,8 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // CSV Processing States
+  // Flag para indicar se é CSV (apenas visual)
   const [isCSV, setIsCSV] = useState(false);
-  const [csvParseResult, setCsvParseResult] = useState<CSVParseResult | null>(null);
-  const [csvRawText, setCsvRawText] = useState(''); // Texto bruto do CSV para modo único
-  const [csvProcessMode, setCsvProcessMode] = useState<'single' | 'batch' | null>(null); // Modo de processamento
-  const [csvMapping, setCsvMapping] = useState<CSVColumnMapping>({});
-  const [csvSelectedRows, setCsvSelectedRows] = useState<number[]>([]);
-  const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
-  const [currentBatchIndex, setCurrentBatchIndex] = useState(0);
-  const [isBatchComplete, setIsBatchComplete] = useState(false);
-  const [cancelBatch, setCancelBatch] = useState(false);
-
-  // Referência para armazenar dados do batch para processamento
-  const pendingBatchRef = useRef<{items: BatchItem[], mapping: CSVColumnMapping, selectedRows: number[]} | null>(null);
-
-  // Handler para confirmação do mapeamento CSV - DEVE ficar antes do early return
-  const handleCsvConfirm = useCallback((mapping: CSVColumnMapping, selectedRows: number[]) => {
-    setCsvMapping(mapping);
-    setCsvSelectedRows(selectedRows);
-
-    // Inicializar batch items
-    const items: BatchItem[] = selectedRows.map(rowIndex => {
-      const row = csvParseResult?.rows.find(r => r.index === rowIndex);
-      const rowData = row ? extractRowData(row, mapping) : null;
-      return {
-        index: rowIndex,
-        patientName: rowData?.patientName || `Registro #${rowIndex}`,
-        status: 'pending' as const,
-      };
-    });
-
-    setBatchItems(items);
-    setCurrentBatchIndex(0);
-    setIsBatchComplete(false);
-    setCancelBatch(false);
-
-    // Guardar dados para processamento (será iniciado pelo useEffect)
-    pendingBatchRef.current = { items, mapping, selectedRows };
-
-    // Ir para processamento
-    setStep('csv-processing');
-  }, [csvParseResult]);
-
-  // Cancelar processamento em lote - DEVE ficar antes do early return
-  const handleCancelBatch = useCallback(() => {
-    setCancelBatch(true);
-  }, []);
-
-  // Effect para iniciar processamento em lote quando step mudar para csv-processing
-  useEffect(() => {
-    if (step === 'csv-processing' && pendingBatchRef.current && !isGenerating) {
-      const { items, mapping, selectedRows } = pendingBatchRef.current;
-      pendingBatchRef.current = null; // Limpar para não processar novamente
-
-      // Iniciar processamento
-      const runBatch = async () => {
-        if (!user || !csvParseResult || !analysisType) return;
-
-        setIsGenerating(true);
-
-        for (let i = 0; i < items.length; i++) {
-          // Verificar se foi cancelado
-          if (cancelBatch) {
-            console.log('[CSV Batch] Processamento cancelado pelo usuário');
-            break;
-          }
-
-          const rowIndex = selectedRows[i];
-          const row = csvParseResult.rows.find(r => r.index === rowIndex);
-          if (!row) continue;
-
-          // Atualizar status para processing
-          setBatchItems(prev => prev.map((item, idx) =>
-            idx === i ? { ...item, status: 'processing' as const } : item
-          ));
-          setCurrentBatchIndex(i);
-
-          try {
-            const rowData = extractRowData(row, mapping);
-            const combinedText = combineRowDataForAnalysis(rowData);
-
-            if (analysisType === 'briefing') {
-              const briefing = await generateBriefingSpin({
-                patientName: rowData.patientName,
-                patientAge: rowData.patientAge,
-                patientConcern: combinedText || 'Informações do paciente',
-                additionalInfo: rowData.additionalInfo,
-              });
-
-              await saveAnalysis({
-                userId: user.id,
-                recordingId: null,
-                patientName: briefing.pacienteNome,
-                analysisType: 'briefing_spin',
-                analysisData: briefing,
-              });
-
-              if (onBriefingGenerated) {
-                onBriefingGenerated(briefing);
-              }
-            } else if (analysisType === 'performance') {
-              const outcomeValue = rowData.outcome || outcome || 'Venda Perdida';
-
-              const analysis = await analyzePerformance({
-                patientName: rowData.patientName,
-                outcome: outcomeValue,
-                transcript: rowData.transcript || combinedText,
-                ticketValue: rowData.ticketValue,
-              });
-
-              await savePerformanceAnalysis(
-                user.id,
-                null,
-                rowData.patientName,
-                outcomeValue,
-                analysis,
-                rowData.ticketValue
-              );
-
-              const savedType: SavedAnalysisType = outcomeValue === 'Venda Realizada'
-                ? 'performance_venda_realizada'
-                : 'performance_venda_perdida';
-
-              await saveAnalysis({
-                userId: user.id,
-                recordingId: null,
-                patientName: rowData.patientName,
-                analysisType: savedType,
-                analysisData: analysis,
-              });
-
-              if (onPerformanceAnalysisGenerated) {
-                onPerformanceAnalysisGenerated(analysis, rowData.patientName, outcomeValue, rowData.ticketValue);
-              }
-            } else if (analysisType === 'secretary') {
-              const report = await generateSecretaryReport({
-                patientName: rowData.patientName,
-                transcript: rowData.transcript || combinedText,
-              });
-
-              await saveAnalysis({
-                userId: user.id,
-                recordingId: null,
-                patientName: report.pacienteNome,
-                analysisType: 'secretary_report',
-                analysisData: report,
-              });
-
-              if (onSecretaryReportGenerated) {
-                onSecretaryReportGenerated(report);
-              }
-            }
-
-            setBatchItems(prev => prev.map((item, idx) =>
-              idx === i ? { ...item, status: 'completed' as const } : item
-            ));
-
-          } catch (err: any) {
-            console.error(`[CSV Batch] Erro no registro ${rowIndex}:`, err);
-            setBatchItems(prev => prev.map((item, idx) =>
-              idx === i ? { ...item, status: 'error' as const, error: err.message || 'Erro desconhecido' } : item
-            ));
-          }
-
-          if (i < items.length - 1) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-          }
-        }
-
-        setIsGenerating(false);
-        setIsBatchComplete(true);
-      };
-
-      runBatch();
-    }
-  }, [step, isGenerating, user, csvParseResult, analysisType, cancelBatch, outcome, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated]);
 
   // Early return DEPOIS de todos os hooks
   if (!isOpen) return null;
@@ -242,17 +66,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     setPatientAge('');
     setIsGenerating(false);
     setError(null);
-    // Reset CSV states
     setIsCSV(false);
-    setCsvParseResult(null);
-    setCsvRawText('');
-    setCsvProcessMode(null);
-    setCsvMapping({});
-    setCsvSelectedRows([]);
-    setBatchItems([]);
-    setCurrentBatchIndex(0);
-    setIsBatchComplete(false);
-    setCancelBatch(false);
   };
 
   const handleClose = () => {
@@ -270,42 +84,25 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     setError(null);
 
     try {
-      // Verificar se é CSV
-      if (isCSVFile(file)) {
+      // Verificar se é CSV (apenas para visual)
+      const isCsvFile = isCSVFile(file);
+      setIsCSV(isCsvFile);
+
+      if (isCsvFile) {
         console.log('[Upload] Arquivo CSV detectado:', file.name);
-        setIsCSV(true);
-
-        // Extrair texto do CSV (pdf-utils retorna string)
-        const csvText = await extractTextFromFile(file);
-        const parsed = parseCSV(csvText);
-
-        if (parsed.totalRows === 0) {
-          throw new Error('Arquivo CSV não contém registros válidos');
-        }
-
-        setCsvParseResult(parsed);
-        setCsvRawText(csvText); // Guardar texto bruto para modo único
-        setCsvProcessMode(null); // Resetar modo de processamento
-        console.log(`[Upload] CSV parseado: ${parsed.totalRows} registros, ${parsed.headers.length} colunas`);
-
-        // Para CSV, não definir transcript ainda - será configurado no preview
-        setTranscript('');
-      } else {
-        // Arquivo normal (PDF ou TXT) - pdf-utils retorna string diretamente
-        setIsCSV(false);
-        setCsvParseResult(null);
-
-        const extractedText = await extractTextFromFile(file);
-        setTranscript(extractedText);
-        console.log(`[Upload] Texto extraído de ${file.name}: ${extractedText.length} caracteres`);
       }
+
+      // Extrair texto do arquivo (PDF, TXT ou CSV) - todos tratados igualmente
+      const extractedText = await extractTextFromFile(file);
+      setTranscript(extractedText);
+      console.log(`[Upload] Texto extraído de ${file.name}: ${extractedText.length} caracteres`);
+
     } catch (err) {
       console.error('[Upload] Erro ao extrair texto do arquivo:', err);
       setError(err instanceof Error ? err.message : 'Erro ao processar arquivo');
       setUploadedFile(null);
       setTranscript('');
       setIsCSV(false);
-      setCsvParseResult(null);
     }
   };
 
@@ -313,37 +110,12 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     if (step === 'type' && analysisType) {
       setStep('source');
     } else if (step === 'source' && sourceType) {
-      // Se é CSV e ainda não escolheu o modo, ir para seleção de modo
-      if (isCSV && csvParseResult && !csvProcessMode) {
-        setStep('csv-mode');
-      } else if (isCSV && csvProcessMode === 'batch') {
-        setStep('csv-preview');
-      } else if (analysisType === 'performance') {
-        setStep('performance-details');
-      } else if (analysisType === 'secretary') {
-        // Secretary usa o mesmo step de briefing (só nome do paciente)
-        setStep('briefing-details');
-      } else {
-        setStep('briefing-details');
-      }
-    }
-  };
-
-  // Escolher modo de processamento do CSV
-  const handleCsvModeSelect = (mode: 'single' | 'batch') => {
-    setCsvProcessMode(mode);
-    if (mode === 'single') {
-      // Modo único: usar o texto bruto do CSV como transcript
-      setTranscript(csvRawText);
-      // Ir para o próximo passo normal (detalhes)
       if (analysisType === 'performance') {
         setStep('performance-details');
       } else {
+        // Briefing e Secretary usam o mesmo step
         setStep('briefing-details');
       }
-    } else {
-      // Modo em lote: ir para preview do CSV
-      setStep('csv-preview');
     }
   };
 
@@ -495,11 +267,8 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   const canProceed = () => {
     if (step === 'type') return analysisType !== null;
     if (step === 'source') return sourceType !== null && uploadedFile !== null;
-    if (step === 'csv-mode') return false; // Botões dentro do step fazem a navegação
     if (step === 'performance-details') return patientName.trim() !== '' && outcome !== null;
     if (step === 'briefing-details') return patientName.trim() !== '';
-    if (step === 'csv-preview') return csvParseResult !== null;
-    if (step === 'csv-processing') return isBatchComplete;
     return false;
   };
 
@@ -511,15 +280,12 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
             {step === 'type' && 'Escolha o Tipo de Análise'}
             {step === 'source' && 'Como deseja fornecer os dados?'}
-            {step === 'csv-mode' && 'Como deseja processar o CSV?'}
             {step === 'performance-details' && 'Detalhes da Consulta'}
             {step === 'briefing-details' && (analysisType === 'secretary' ? 'Informações para Relatório' : 'Informações do Paciente')}
-            {step === 'csv-preview' && 'Configurar Importação CSV'}
-            {step === 'csv-processing' && 'Processando em Lote'}
           </h2>
           <button
             onClick={handleClose}
-            disabled={step === 'csv-processing' && isGenerating}
+            disabled={isGenerating}
             className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
           >
             <X className="w-6 h-6 text-gray-500 dark:text-gray-400" />
@@ -687,7 +453,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                     </div>
                   </label>
                   {/* CSV Info Badge */}
-                  {isCSV && csvParseResult && (
+                  {isCSV && uploadedFile && (
                     <div className="mt-3 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
                       <div className="flex items-center gap-2">
                         <FileSpreadsheet className="w-5 h-5 text-green-600" />
@@ -696,7 +462,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                             Arquivo CSV detectado
                           </p>
                           <p className="text-xs text-green-600 dark:text-green-400">
-                            {csvParseResult.totalRows} registros encontrados - Processamento em lote disponível
+                            O conteúdo completo será usado para análise
                           </p>
                         </div>
                       </div>
@@ -704,55 +470,6 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                   )}
                 </div>
               )}
-            </div>
-          )}
-
-          {/* Step: CSV Mode Selection */}
-          {step === 'csv-mode' && csvParseResult && (
-            <div className="space-y-4">
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
-                Seu arquivo CSV contém <strong>{csvParseResult.totalRows} registros</strong>. Como deseja processar?
-              </p>
-
-              <button
-                onClick={() => handleCsvModeSelect('single')}
-                className="w-full p-6 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-blue-300 transition-all text-left"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                    <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Processar como Arquivo Único
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Todo o conteúdo do CSV será usado como entrada para <strong>uma única análise</strong>.
-                      Ideal quando o CSV contém uma transcrição completa ou dados de um único paciente.
-                    </p>
-                  </div>
-                </div>
-              </button>
-
-              <button
-                onClick={() => handleCsvModeSelect('batch')}
-                className="w-full p-6 rounded-xl border-2 border-gray-200 dark:border-gray-700 hover:border-green-300 transition-all text-left"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                    <FileSpreadsheet className="w-6 h-6 text-green-600 dark:text-green-400" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Processar em Lote ({csvParseResult.totalRows} análises)
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Cada linha do CSV será processada como uma análise separada.
-                      Ideal quando cada linha representa um paciente diferente.
-                    </p>
-                  </div>
-                </div>
-              </button>
             </div>
           )}
 
@@ -841,111 +558,61 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Idade (Opcional)
-                </label>
-                <input
-                  type="text"
-                  value={patientAge}
-                  onChange={(e) => setPatientAge(e.target.value)}
-                  placeholder="Ex: 35"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Step 5: CSV Processing */}
-          {step === 'csv-processing' && (
-            <div className="space-y-4">
-              <CsvBatchProgress
-                items={batchItems}
-                currentIndex={currentBatchIndex}
-                totalItems={csvSelectedRows.length}
-                analysisType={analysisType || 'briefing'}
-                onCancel={handleCancelBatch}
-                isComplete={isBatchComplete}
-              />
+              {analysisType === 'briefing' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Idade (Opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={patientAge}
+                    onChange={(e) => setPatientAge(e.target.value)}
+                    placeholder="Ex: 35"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                  />
+                </div>
+              )}
             </div>
           )}
 
         </div>
 
-        {/* CSV Preview Modal */}
-        {step === 'csv-preview' && csvParseResult && (
-          <CsvPreviewModal
-            isOpen={true}
-            onClose={() => setStep('csv-mode')}
-            onConfirm={handleCsvConfirm}
-            parseResult={csvParseResult}
-            analysisType={analysisType || 'briefing'}
-            fileName={uploadedFile?.name || 'arquivo.csv'}
-          />
-        )}
-
-        {/* Footer - Hidden during CSV preview since it has its own */}
-        {step !== 'csv-preview' && (
+        {/* Footer */}
         <div className="flex items-center justify-between p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
           <button
             onClick={() => {
               if (step === 'type') {
                 handleClose();
-              } else if (step === 'csv-processing' && isBatchComplete) {
-                handleClose();
-              } else if (step === 'csv-processing') {
-                // Can't go back during processing
               } else if (step === 'source') {
                 setStep('type');
-              } else if (step === 'csv-mode') {
-                setStep('source');
               } else if (step === 'performance-details' || step === 'briefing-details') {
-                // Se veio do modo único do CSV, voltar para csv-mode
-                if (isCSV && csvProcessMode === 'single') {
-                  setCsvProcessMode(null);
-                  setStep('csv-mode');
-                } else {
-                  setStep('source');
-                }
-              } else {
                 setStep('source');
               }
             }}
-            disabled={step === 'csv-processing' && isGenerating}
+            disabled={isGenerating}
             className="px-6 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors font-medium disabled:opacity-50"
           >
-            {step === 'type' ? 'Cancelar' : step === 'csv-processing' && isBatchComplete ? 'Fechar' : 'Voltar'}
+            {step === 'type' ? 'Cancelar' : 'Voltar'}
           </button>
 
-          {/* Hide next button on csv-mode step since internal buttons handle navigation */}
-          {step !== 'csv-mode' && (
           <button
             onClick={() => {
-              if (step === 'csv-processing' && isBatchComplete) {
-                resetModal();
-                onClose();
-              } else if (step === 'performance-details' || step === 'briefing-details') {
+              if (step === 'performance-details' || step === 'briefing-details') {
                 handleSubmit();
               } else {
                 handleNext();
               }
             }}
-            disabled={!canProceed() || (isGenerating && step !== 'csv-processing')}
+            disabled={!canProceed() || isGenerating}
             className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
-            {isGenerating && step !== 'csv-processing' && <Loader2 className="w-4 h-4 animate-spin" />}
-            {isGenerating && step !== 'csv-processing'
+            {isGenerating && <Loader2 className="w-4 h-4 animate-spin" />}
+            {isGenerating
               ? 'Gerando...'
-              : step === 'csv-processing' && isBatchComplete
-              ? 'Concluir'
-              : step === 'csv-processing'
-              ? 'Processando...'
               : (step === 'performance-details' || step === 'briefing-details' ? 'Gerar Análise' : 'Próximo')
             }
           </button>
-          )}
         </div>
-        )}
       </div>
     </div>
   );
