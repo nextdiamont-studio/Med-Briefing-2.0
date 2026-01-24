@@ -7,8 +7,10 @@ import { BriefingSpin } from '../../lib/types';
 import { generateBriefingSpin } from '../../lib/briefing-spin-service';
 import { analyzePerformance } from '../../lib/performance-analysis-service';
 import { generateSecretaryReport } from '../../lib/secretary-report-service';
+import { generateSecretaryClosing } from '../../lib/secretary-closing-service';
 import { PerformanceLostSaleAnalysis } from '../performance-analysis/types';
 import { SecretaryReport } from '../../lib/secretary-report-types';
+import { SecretaryClosingReport } from '../../lib/secretary-closing-types';
 import { extractTextFromFile } from '../../lib/pdf-utils';
 import { isCSVFile } from '../../lib/file-extraction-service';
 import { saveAnalysis, type AnalysisType as SavedAnalysisType } from '../../lib/saved-analyses-service';
@@ -21,18 +23,21 @@ interface AnalysisUploadModalProps {
   onBriefingGenerated?: (briefing: BriefingSpin) => void;
   onPerformanceAnalysisGenerated?: (analysis: PerformanceLostSaleAnalysis, patientName: string, outcome: 'Venda Realizada' | 'Venda Perdida', ticketValue?: string) => void;
   onSecretaryReportGenerated?: (report: SecretaryReport) => void;
+  onSecretaryClosingGenerated?: (report: SecretaryClosingReport) => void;
 }
 
 type AnalysisType = 'performance' | 'briefing' | 'secretary';
 type SourceType = 'upload';
 type Outcome = 'Venda Realizada' | 'Venda Perdida';
-type UploadStep = 'type' | 'source' | 'performance-details' | 'briefing-details';
+type SecretaryType = 'report' | 'closing';
+type UploadStep = 'type' | 'source' | 'secretary-type' | 'performance-details' | 'briefing-details';
 
-export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated }: AnalysisUploadModalProps) {
+export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated, onSecretaryClosingGenerated }: AnalysisUploadModalProps) {
   const { user } = useAuth();
   const [step, setStep] = useState<UploadStep>('type');
   const [analysisType, setAnalysisType] = useState<AnalysisType | null>(null);
   const [sourceType, setSourceType] = useState<SourceType | null>(null);
+  const [secretaryType, setSecretaryType] = useState<SecretaryType | null>(null);
 
   // Performance analysis fields
   const [patientName, setPatientName] = useState('');
@@ -58,6 +63,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     setStep('type');
     setAnalysisType(null);
     setSourceType(null);
+    setSecretaryType(null);
     setPatientName('');
     setOutcome(null);
     setTicketValue('');
@@ -112,10 +118,15 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     } else if (step === 'source' && sourceType) {
       if (analysisType === 'performance') {
         setStep('performance-details');
+      } else if (analysisType === 'secretary') {
+        // Secretary vai para escolha de tipo (report ou closing)
+        setStep('secretary-type');
       } else {
-        // Briefing e Secretary usam o mesmo step
+        // Briefing vai direto para detalhes
         setStep('briefing-details');
       }
+    } else if (step === 'secretary-type' && secretaryType) {
+      setStep('briefing-details');
     }
   };
 
@@ -222,44 +233,84 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
         setIsGenerating(false);
       }
     } else if (analysisType === 'secretary') {
-      // Secretary Report - Relatório para Secretária (análise direta)
       setIsGenerating(true);
 
-      console.log('[Secretary] ========================================');
-      console.log('[Secretary] Iniciando geração do relatório...');
-      console.log('[Secretary] Nome do Paciente:', patientName);
-      console.log('[Secretary] Transcrição:', transcript ? `${transcript.length} caracteres` : 'VAZIA!');
-      console.log('[Secretary] ========================================');
+      if (secretaryType === 'closing') {
+        // Secretary Closing - Fechamento para Secretária (Etapas 11-15)
+        console.log('[SecretaryClosing] ========================================');
+        console.log('[SecretaryClosing] Iniciando geração do fechamento...');
+        console.log('[SecretaryClosing] Nome do Paciente:', patientName);
+        console.log('[SecretaryClosing] Transcrição:', transcript ? `${transcript.length} caracteres` : 'VAZIA!');
+        console.log('[SecretaryClosing] ========================================');
 
-      try {
-        const report = await generateSecretaryReport({
-          patientName,
-          transcript,
-        });
+        try {
+          const report = await generateSecretaryClosing({
+            patientName,
+            transcript,
+          });
 
-        // Auto-save: Salvar análise automaticamente
-        console.log('💾 Salvando Relatório Secretária automaticamente...');
-        await saveAnalysis({
-          userId: user.id,
-          recordingId: null,
-          patientName: report.pacienteNome,
-          analysisType: 'secretary_report',
-          analysisData: report,
-        });
-        console.log('✅ Relatório Secretária salvo automaticamente');
+          // Auto-save: Salvar análise automaticamente
+          console.log('💾 Salvando Fechamento Secretária automaticamente...');
+          await saveAnalysis({
+            userId: user.id,
+            recordingId: null,
+            patientName: report.pacienteNome,
+            analysisType: 'secretary_closing',
+            analysisData: report,
+          });
+          console.log('✅ Fechamento Secretária salvo automaticamente');
 
-        // Chamar callback com o relatório gerado
-        if (onSecretaryReportGenerated) {
-          onSecretaryReportGenerated(report);
+          // Chamar callback com o relatório gerado
+          if (onSecretaryClosingGenerated) {
+            onSecretaryClosingGenerated(report);
+          }
+
+          resetModal();
+          onClose();
+        } catch (err) {
+          console.error('Erro ao gerar fechamento para secretária:', err);
+          setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar fechamento');
+        } finally {
+          setIsGenerating(false);
         }
+      } else {
+        // Secretary Report - Relatório para Secretária (análise direta)
+        console.log('[Secretary] ========================================');
+        console.log('[Secretary] Iniciando geração do relatório...');
+        console.log('[Secretary] Nome do Paciente:', patientName);
+        console.log('[Secretary] Transcrição:', transcript ? `${transcript.length} caracteres` : 'VAZIA!');
+        console.log('[Secretary] ========================================');
 
-        resetModal();
-        onClose();
-      } catch (err) {
-        console.error('Erro ao gerar relatório para secretária:', err);
-        setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar relatório');
-      } finally {
-        setIsGenerating(false);
+        try {
+          const report = await generateSecretaryReport({
+            patientName,
+            transcript,
+          });
+
+          // Auto-save: Salvar análise automaticamente
+          console.log('💾 Salvando Relatório Secretária automaticamente...');
+          await saveAnalysis({
+            userId: user.id,
+            recordingId: null,
+            patientName: report.pacienteNome,
+            analysisType: 'secretary_report',
+            analysisData: report,
+          });
+          console.log('✅ Relatório Secretária salvo automaticamente');
+
+          // Chamar callback com o relatório gerado
+          if (onSecretaryReportGenerated) {
+            onSecretaryReportGenerated(report);
+          }
+
+          resetModal();
+          onClose();
+        } catch (err) {
+          console.error('Erro ao gerar relatório para secretária:', err);
+          setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar relatório');
+        } finally {
+          setIsGenerating(false);
+        }
       }
     }
   };
@@ -267,6 +318,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   const canProceed = () => {
     if (step === 'type') return analysisType !== null;
     if (step === 'source') return sourceType !== null && uploadedFile !== null;
+    if (step === 'secretary-type') return secretaryType !== null;
     if (step === 'performance-details') return patientName.trim() !== '' && outcome !== null;
     if (step === 'briefing-details') return patientName.trim() !== '';
     return false;
@@ -280,6 +332,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
             {step === 'type' && 'Escolha o Tipo de Análise'}
             {step === 'source' && 'Como deseja fornecer os dados?'}
+            {step === 'secretary-type' && 'Tipo de Relatório'}
             {step === 'performance-details' && 'Detalhes da Consulta'}
             {step === 'briefing-details' && (analysisType === 'secretary' ? 'Informações para Relatório' : 'Informações do Paciente')}
           </h2>
@@ -473,7 +526,62 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
             </div>
           )}
 
-          {/* Step 3: Performance Details */}
+          {/* Step 3: Secretary Type Selection */}
+          {step === 'secretary-type' && (
+            <div className="space-y-4">
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                Escolha o tipo de relatório que deseja gerar
+              </p>
+
+              <button
+                onClick={() => setSecretaryType('report')}
+                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                  secretaryType === 'report'
+                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-950'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                    <ClipboardList className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      Relatório Secretária
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Resumo completo da consulta com perfil do paciente, objeções identificadas e pontos de atenção
+                    </p>
+                  </div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setSecretaryType('closing')}
+                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                  secretaryType === 'closing'
+                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-950'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-amber-300'
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900 rounded-lg flex items-center justify-center">
+                    <TrendingUp className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                      Fechamento Secretária
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Análise das Etapas 11-15 (Negociação e Preços) com scripts prontos para fechamento de vendas
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </div>
+          )}
+
+          {/* Step 4: Performance Details */}
           {step === 'performance-details' && (
             <div className="space-y-6">
               <div>
@@ -592,8 +700,16 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 handleClose();
               } else if (step === 'source') {
                 setStep('type');
-              } else if (step === 'performance-details' || step === 'briefing-details') {
+              } else if (step === 'secretary-type') {
                 setStep('source');
+              } else if (step === 'performance-details') {
+                setStep('source');
+              } else if (step === 'briefing-details') {
+                if (analysisType === 'secretary') {
+                  setStep('secretary-type');
+                } else {
+                  setStep('source');
+                }
               }
             }}
             disabled={isGenerating}

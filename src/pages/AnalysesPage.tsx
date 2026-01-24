@@ -7,9 +7,11 @@ import { AnalysisUploadModal } from '../components/analysis/AnalysisUploadModal'
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
 import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
 import { SecretaryReportViewer } from '../components/secretary-report/SecretaryReportViewer';
+import { SecretaryClosingViewer } from '../components/secretary-report/SecretaryClosingViewer';
 import { BriefingSpin } from '../lib/types';
 import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
 import { SecretaryReport } from '../lib/secretary-report-types';
+import { SecretaryClosingReport } from '../lib/secretary-closing-types';
 import {
   getSavedAnalyses,
   deleteSavedAnalysis,
@@ -19,7 +21,7 @@ import {
   type AnalysisType,
 } from '../lib/saved-analyses-service';
 
-type ViewMode = 'list' | 'briefing' | 'performance' | 'secretary';
+type ViewMode = 'list' | 'briefing' | 'performance' | 'secretary' | 'secretary_closing';
 
 export function AnalysesPage() {
   const { user } = useAuth();
@@ -33,6 +35,7 @@ export function AnalysesPage() {
     ticketValue?: string;
   } | null>(null);
   const [currentSecretaryReport, setCurrentSecretaryReport] = useState<SecretaryReport | null>(null);
+  const [currentSecretaryClosing, setCurrentSecretaryClosing] = useState<SecretaryClosingReport | null>(null);
   const [savedAnalyses, setSavedAnalyses] = useState<SavedAnalysis[]>([]);
   const [filteredAnalyses, setFilteredAnalyses] = useState<SavedAnalysis[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -103,10 +106,17 @@ export function AnalysesPage() {
     setIsModalOpen(false);
   };
 
+  const handleSecretaryClosingGenerated = (report: SecretaryClosingReport) => {
+    setCurrentSecretaryClosing(report);
+    setViewMode('secretary_closing');
+    setIsModalOpen(false);
+  };
+
   const handleBack = () => {
     setCurrentBriefing(null);
     setCurrentPerformanceAnalysis(null);
     setCurrentSecretaryReport(null);
+    setCurrentSecretaryClosing(null);
     setViewingSavedAnalysis(null);
     setViewMode('list');
     loadSavedAnalyses(); // Reload in case new analysis was saved
@@ -136,6 +146,9 @@ export function AnalysesPage() {
     } else if (analysis.analysis_type === 'secretary_report') {
       setCurrentSecretaryReport(analysis.analysis_data as SecretaryReport);
       setViewMode('secretary');
+    } else if (analysis.analysis_type === 'secretary_closing') {
+      setCurrentSecretaryClosing(analysis.analysis_data as SecretaryClosingReport);
+      setViewMode('secretary_closing');
     } else {
       setCurrentPerformanceAnalysis({
         analysis: analysis.analysis_data as PerformanceLostSaleAnalysis,
@@ -168,6 +181,7 @@ export function AnalysesPage() {
         onBriefingGenerated={handleBriefingGenerated}
         onPerformanceAnalysisGenerated={handlePerformanceAnalysisGenerated}
         onSecretaryReportGenerated={handleSecretaryReportGenerated}
+        onSecretaryClosingGenerated={handleSecretaryClosingGenerated}
       />
 
       <div className="p-4 sm:p-6">
@@ -211,6 +225,21 @@ export function AnalysesPage() {
               onClose={handleBack}
             />
           </div>
+        ) : viewMode === 'secretary_closing' && currentSecretaryClosing ? (
+          <div>
+            <button
+              onClick={handleBack}
+              className="mb-4 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors flex items-center gap-2"
+            >
+              ← Voltar
+            </button>
+            <SecretaryClosingViewer
+              report={currentSecretaryClosing}
+              autoSaved={viewingSavedAnalysis === null}
+              viewOnly={viewingSavedAnalysis !== null}
+              onClose={handleBack}
+            />
+          </div>
         ) : (
           <>
             {/* Header */}
@@ -236,7 +265,7 @@ export function AnalysesPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-6">
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between">
                   <div>
@@ -294,6 +323,18 @@ export function AnalysesPage() {
                   <FileText className="w-8 h-8 text-purple-400" />
                 </div>
               </div>
+
+              <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg shadow p-4 border border-amber-200 dark:border-amber-800">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-amber-700 dark:text-amber-400">Fechamento</p>
+                    <p className="text-2xl font-bold text-amber-900 dark:text-amber-300">
+                      {savedAnalyses.filter((a) => a.analysis_type === 'secretary_closing').length}
+                    </p>
+                  </div>
+                  <FileText className="w-8 h-8 text-amber-400" />
+                </div>
+              </div>
             </div>
 
             {/* Filters */}
@@ -322,6 +363,7 @@ export function AnalysesPage() {
                     <option value="performance_venda_realizada">Venda Realizada</option>
                     <option value="performance_venda_perdida">Venda Perdida</option>
                     <option value="secretary_report">Relatório Secretária</option>
+                    <option value="secretary_closing">Fechamento Secretária</option>
                   </select>
                 </div>
               </div>

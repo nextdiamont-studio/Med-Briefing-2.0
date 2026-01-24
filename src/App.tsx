@@ -54,7 +54,7 @@ function App() {
                   </PrivateRoute>
                 }
               >
-                <Route index element={<BriefingsPage />} />
+                <Route index element={<Navigate to="/dashboard" replace />} />
                 <Route path="briefings" element={<BriefingsPage />} />
                 <Route path="gravacoes" element={<RecordingsPage />} />
                 <Route path="dashboard" element={<DashboardPage />} />

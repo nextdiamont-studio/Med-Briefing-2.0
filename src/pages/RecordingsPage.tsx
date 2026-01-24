@@ -22,16 +22,20 @@ import { RecordingModal } from '../components/RecordingModal';
 import { TranscriptionModal } from '../components/TranscriptionModal';
 import { transcribeAudio, type TranscriptionProgress } from '../lib/transcription-service';
 import { AnalysisTypeModal, type AnalysisTypeOption } from '../components/analysis/AnalysisTypeModal';
+import { SecretaryTypeModal, type SecretaryTypeOption } from '../components/analysis/SecretaryTypeModal';
 import { OutcomeModal, type OutcomeType } from '../components/analysis/OutcomeModal';
 import { analyzePerformance } from '../lib/performance-analysis-service';
 import { PerformanceLostSaleViewer } from '../components/performance-analysis/PerformanceLostSaleViewer';
 import { generateBriefingSpin } from '../lib/briefing-spin-service';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
 import { generateSecretaryReport } from '../lib/secretary-report-service';
+import { generateSecretaryClosing } from '../lib/secretary-closing-service';
 import { SecretaryReportViewer } from '../components/secretary-report/SecretaryReportViewer';
+import { SecretaryClosingViewer } from '../components/secretary-report/SecretaryClosingViewer';
 import type { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
 import type { BriefingSpin } from '../lib/types';
 import type { SecretaryReport } from '../lib/secretary-report-types';
+import type { SecretaryClosingReport } from '../lib/secretary-closing-types';
 import { savePerformanceAnalysis } from '../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../lib/saved-analyses-service';
 
@@ -61,6 +65,9 @@ export default function RecordingsPage() {
   const [briefingAnalysisRecordingId, setBriefingAnalysisRecordingId] = useState<string | null>(null);
   const [secretaryReportResult, setSecretaryReportResult] = useState<SecretaryReport | null>(null);
   const [secretaryReportRecordingId, setSecretaryReportRecordingId] = useState<string | null>(null);
+  const [showSecretaryTypeModal, setShowSecretaryTypeModal] = useState(false);
+  const [secretaryClosingResult, setSecretaryClosingResult] = useState<SecretaryClosingReport | null>(null);
+  const [secretaryClosingRecordingId, setSecretaryClosingRecordingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -167,22 +174,27 @@ export default function RecordingsPage() {
 
     if (type === 'briefing') {
       // Briefing: Process directly
-      handleProcessAnalysis('briefing', null);
+      handleProcessAnalysis('briefing', null, null);
     } else if (type === 'performance') {
       // Performance: Show outcome modal first
       setShowOutcomeModal(true);
     } else if (type === 'secretary') {
-      // Secretary: Process directly (no extra fields needed)
-      handleProcessAnalysis('secretary', null);
+      // Secretary: Show secretary type modal first
+      setShowSecretaryTypeModal(true);
     }
+  };
+
+  const handleSecretaryTypeSelect = (secretaryType: SecretaryTypeOption) => {
+    setShowSecretaryTypeModal(false);
+    handleProcessAnalysis('secretary', null, secretaryType);
   };
 
   const handleOutcomeSelect = (outcome: OutcomeType) => {
     setShowOutcomeModal(false);
-    handleProcessAnalysis('performance', outcome);
+    handleProcessAnalysis('performance', outcome, null);
   };
 
-  const handleProcessAnalysis = async (type: AnalysisTypeOption, outcome: OutcomeType | null) => {
+  const handleProcessAnalysis = async (type: AnalysisTypeOption, outcome: OutcomeType | null, secretaryType: SecretaryTypeOption | null) => {
     if (!currentRecordingForAnalysis || !currentRecordingForAnalysis.transcription_text || !user) {
       alert('❌ Erro: Transcrição não disponível para análise');
       setCurrentRecordingForAnalysis(null);
@@ -268,8 +280,8 @@ export default function RecordingsPage() {
         setAnalysisStep('Análise concluída e salva!');
         console.log(`✅ Análise Performance (${outcomeText}) concluída e salva`);
 
-      } else if (type === 'secretary') {
-        // Secretary Report Analysis - Análise direta sem campos extras
+      } else if (type === 'secretary' && secretaryType === 'report') {
+        // Secretary Report Analysis - Relatório Secretária
         console.log('🔄 Iniciando geração do Relatório para Secretária...');
 
         const patientName = currentRecordingForAnalysis.name || 'Paciente';
@@ -294,6 +306,33 @@ export default function RecordingsPage() {
         setSecretaryReportRecordingId(currentRecordingForAnalysis.id);
         setAnalysisStep('Análise concluída e salva!');
         console.log('✅ Relatório para Secretária gerado');
+
+      } else if (type === 'secretary' && secretaryType === 'closing') {
+        // Secretary Closing Analysis - Fechamento Secretária (Etapas 11-15)
+        console.log('🔄 Iniciando geração do Fechamento Secretária (Etapas 11-15)...');
+
+        const patientName = currentRecordingForAnalysis.name || 'Paciente';
+        const result = await generateSecretaryClosing({
+          patientName,
+          transcript: currentRecordingForAnalysis.transcription_text,
+        });
+
+        // Auto-save: Salvar análise automaticamente
+        setAnalysisStep('Salvando análise...');
+        console.log('💾 Salvando Fechamento Secretária automaticamente...');
+        await saveAnalysis({
+          userId: user.id,
+          recordingId: currentRecordingForAnalysis.id,
+          patientName,
+          analysisType: 'secretary_closing',
+          analysisData: result,
+        });
+        console.log('✅ Fechamento Secretária salvo automaticamente');
+
+        setSecretaryClosingResult(result);
+        setSecretaryClosingRecordingId(currentRecordingForAnalysis.id);
+        setAnalysisStep('Análise concluída e salva!');
+        console.log('✅ Fechamento Secretária gerado');
       }
 
     } catch (error: any) {
@@ -661,6 +700,18 @@ export default function RecordingsPage() {
         />
       )}
 
+      {/* Secretary Type Modal */}
+      {showSecretaryTypeModal && (
+        <SecretaryTypeModal
+          isOpen={showSecretaryTypeModal}
+          onClose={() => {
+            setShowSecretaryTypeModal(false);
+            setCurrentRecordingForAnalysis(null);
+          }}
+          onSelect={handleSecretaryTypeSelect}
+        />
+      )}
+
       {/* Loading Modal - During Analysis */}
       {isAnalyzing && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
@@ -745,6 +796,19 @@ export default function RecordingsPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Secretary Closing Result Modal */}
+      {secretaryClosingResult && (
+        <SecretaryClosingViewer
+          report={secretaryClosingResult}
+          recordingId={secretaryClosingRecordingId}
+          autoSaved={true}
+          onClose={() => {
+            setSecretaryClosingResult(null);
+            setSecretaryClosingRecordingId(null);
+          }}
+        />
       )}
 
       {/* Delete Confirmation Modal */}

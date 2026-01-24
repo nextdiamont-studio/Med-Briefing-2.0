@@ -2,7 +2,7 @@
   "name": "Med Briefing - Estetica IA",
   "short_name": "Med Briefing",
   "description": "Sistema inteligente de analise de consultas de estetica medica com gravacao de audio",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "display": "minimal-ui",
   "orientation": "portrait",
   "background_color": "#0f172a",

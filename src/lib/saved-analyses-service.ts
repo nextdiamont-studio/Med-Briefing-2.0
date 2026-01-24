@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import type { BriefingSpin } from './types';
 import type { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
 import type { SecretaryReport } from './secretary-report-types';
+import type { SecretaryClosingReport } from './secretary-closing-types';
 
 // ====================================================
 // TIPOS
@@ -12,6 +13,7 @@ export type AnalysisType =
   | 'performance_venda_realizada'
   | 'performance_venda_perdida'
   | 'secretary_report'
+  | 'secretary_closing'
   | 'patient_profile'
   | 'profile_adherence';
 
@@ -24,7 +26,7 @@ export interface SavedAnalysis {
   recording_id: string | null;
   patient_name: string;
   analysis_type: AnalysisType;
-  analysis_data: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport | any;
+  analysis_data: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport | SecretaryClosingReport | any;
   source_type?: SourceType | null;
   source_mapping_id?: string | null;
   created_at: string;
@@ -37,7 +39,7 @@ export interface SaveAnalysisParams {
   recordingId?: string | null;
   patientName: string;
   analysisType: AnalysisType;
-  analysisData: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport | any;
+  analysisData: BriefingSpin | PerformanceLostSaleAnalysis | SecretaryReport | SecretaryClosingReport | any;
   sourceType?: SourceType;
   sourceMappingId?: string;
 }
@@ -183,6 +185,7 @@ export async function getAnalysisStats(userId: string) {
     performance_venda_realizada: 0,
     performance_venda_perdida: 0,
     secretary_report: 0,
+    secretary_closing: 0,
     patient_profile: 0,
     profile_adherence: 0,
     from_profile_mapping: 0,
@@ -193,6 +196,7 @@ export async function getAnalysisStats(userId: string) {
     if (item.analysis_type === 'performance_venda_realizada') stats.performance_venda_realizada++;
     if (item.analysis_type === 'performance_venda_perdida') stats.performance_venda_perdida++;
     if (item.analysis_type === 'secretary_report') stats.secretary_report++;
+    if (item.analysis_type === 'secretary_closing') stats.secretary_closing++;
     if (item.analysis_type === 'patient_profile') stats.patient_profile++;
     if (item.analysis_type === 'profile_adherence') stats.profile_adherence++;
     if (item.source_type === 'profile_mapping') stats.from_profile_mapping++;
@@ -218,6 +222,8 @@ export function getAnalysisTypeLabel(type: AnalysisType): string {
       return 'Venda Perdida';
     case 'secretary_report':
       return 'Relatório Secretária';
+    case 'secretary_closing':
+      return 'Fechamento Secretária';
     case 'patient_profile':
       return 'Perfil do Paciente';
     case 'profile_adherence':
@@ -301,6 +307,12 @@ export function getAnalysisTypeColor(type: AnalysisType): {
         bg: 'bg-purple-50',
         text: 'text-purple-700',
         border: 'border-purple-200',
+      };
+    case 'secretary_closing':
+      return {
+        bg: 'bg-amber-50',
+        text: 'text-amber-700',
+        border: 'border-amber-200',
       };
     case 'patient_profile':
       return {
