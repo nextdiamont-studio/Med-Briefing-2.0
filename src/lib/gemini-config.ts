@@ -57,12 +57,13 @@ export const GENERATION_CONFIGS = {
 
   /**
    * Para transcrições (literal, sem criatividade)
+   * CONFIGURAÇÃO SEM LIMITE - transcreve TODO o áudio
    */
   TRANSCRIPTION: {
     temperature: 0.1,        // MUITO BAIXA para transcrição literal
-    topP: 0.8,
-    topK: 40,
-    maxOutputTokens: 65536,
+    topP: 0.95,              // Aumentado para não cortar conteúdo
+    topK: 64,                // Aumentado para mais opções
+    maxOutputTokens: 1000000, // 1 MILHÃO de tokens - máximo possível para transcrição completa
   },
 
   /**

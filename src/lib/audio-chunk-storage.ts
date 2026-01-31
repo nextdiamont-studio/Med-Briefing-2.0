@@ -12,8 +12,9 @@
  */
 
 const DB_NAME = 'med-briefing-audio-chunks';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // Incrementado para adicionar store de pending uploads
 const STORE_NAME = 'chunks';
+const PENDING_UPLOADS_STORE = 'pending_uploads';
 
 // Intervalo de flush em milissegundos (10 minutos)
 export const FLUSH_INTERVAL_MS = 10 * 60 * 1000;
@@ -40,6 +41,22 @@ interface RecordingSession {
   totalDuration: number;
   mimeType: string;
   status: 'recording' | 'stopped' | 'processed';
+}
+
+// Interface para uploads pendentes (proteção contra perda de dados)
+interface PendingUpload {
+  id: string;               // ID único do upload pendente
+  sessionId: string;        // ID da sessão de gravação original
+  blob: Blob;               // Blob final do áudio
+  mimeType: string;         // Tipo do áudio
+  duration: number;         // Duração em segundos
+  patientId?: string;       // ID do paciente (opcional)
+  patientName?: string;     // Nome do paciente (opcional)
+  createdAt: Date;          // Data de criação
+  lastAttempt?: Date;       // Última tentativa de upload
+  attemptCount: number;     // Número de tentativas
+  status: 'pending' | 'uploading' | 'failed' | 'completed';
+  errorMessage?: string;    // Mensagem de erro (se houver)
 }
 
 class AudioChunkStorage {
@@ -85,6 +102,14 @@ class AudioChunkStorage {
           const sessionsStore = db.createObjectStore('sessions', { keyPath: 'sessionId' });
           sessionsStore.createIndex('startedAt', 'startedAt', { unique: false });
           sessionsStore.createIndex('status', 'status', { unique: false });
+        }
+
+        // Store para uploads pendentes (NOVO - proteção contra perda de dados)
+        if (!db.objectStoreNames.contains(PENDING_UPLOADS_STORE)) {
+          const pendingStore = db.createObjectStore(PENDING_UPLOADS_STORE, { keyPath: 'id' });
+          pendingStore.createIndex('sessionId', 'sessionId', { unique: false });
+          pendingStore.createIndex('status', 'status', { unique: false });
+          pendingStore.createIndex('createdAt', 'createdAt', { unique: false });
         }
 
         console.log('[AudioChunkStorage] Schema criado/atualizado');
@@ -336,10 +361,177 @@ class AudioChunkStorage {
 
     return concatenated;
   }
+
+  // ===========================================================================
+  // PENDING UPLOADS - Proteção contra perda de dados
+  // ===========================================================================
+
+  /**
+   * Salva um upload pendente (blob final) para proteção contra perda
+   */
+  async savePendingUpload(
+    sessionId: string,
+    blob: Blob,
+    mimeType: string,
+    duration: number,
+    patientId?: string,
+    patientName?: string
+  ): Promise<string> {
+    await this.init();
+
+    const id = `pending_${sessionId}_${Date.now()}`;
+    const pendingUpload: PendingUpload = {
+      id,
+      sessionId,
+      blob,
+      mimeType,
+      duration,
+      patientId,
+      patientName,
+      createdAt: new Date(),
+      attemptCount: 0,
+      status: 'pending',
+    };
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction([PENDING_UPLOADS_STORE], 'readwrite');
+      const store = transaction.objectStore(PENDING_UPLOADS_STORE);
+      const request = store.put(pendingUpload);
+
+      request.onsuccess = () => {
+        console.log(`[AudioChunkStorage] Upload pendente salvo: ${id} (${(blob.size / 1024 / 1024).toFixed(2)}MB)`);
+        resolve(id);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  /**
+   * Recupera um upload pendente por ID
+   */
+  async getPendingUpload(id: string): Promise<PendingUpload | null> {
+    await this.init();
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction([PENDING_UPLOADS_STORE], 'readonly');
+      const store = transaction.objectStore(PENDING_UPLOADS_STORE);
+      const request = store.get(id);
+
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  /**
+   * Lista todos os uploads pendentes
+   */
+  async getAllPendingUploads(): Promise<PendingUpload[]> {
+    await this.init();
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction([PENDING_UPLOADS_STORE], 'readonly');
+      const store = transaction.objectStore(PENDING_UPLOADS_STORE);
+      const request = store.getAll();
+
+      request.onsuccess = () => {
+        const uploads = request.result as PendingUpload[];
+        // Filtra apenas pendentes e falhos (não completos)
+        const pending = uploads.filter(u => u.status !== 'completed');
+        console.log(`[AudioChunkStorage] ${pending.length} uploads pendentes encontrados`);
+        resolve(pending);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  /**
+   * Atualiza status de um upload pendente
+   */
+  async updatePendingUploadStatus(
+    id: string,
+    status: PendingUpload['status'],
+    errorMessage?: string
+  ): Promise<void> {
+    await this.init();
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction([PENDING_UPLOADS_STORE], 'readwrite');
+      const store = transaction.objectStore(PENDING_UPLOADS_STORE);
+      const getRequest = store.get(id);
+
+      getRequest.onsuccess = () => {
+        const upload = getRequest.result as PendingUpload;
+        if (upload) {
+          upload.status = status;
+          upload.lastAttempt = new Date();
+          upload.attemptCount += 1;
+          if (errorMessage) {
+            upload.errorMessage = errorMessage;
+          }
+          store.put(upload);
+        }
+      };
+
+      transaction.oncomplete = () => {
+        console.log(`[AudioChunkStorage] Upload ${id} status: ${status}`);
+        resolve();
+      };
+      transaction.onerror = () => reject(transaction.error);
+    });
+  }
+
+  /**
+   * Remove um upload pendente (após sucesso)
+   */
+  async removePendingUpload(id: string): Promise<void> {
+    await this.init();
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction([PENDING_UPLOADS_STORE], 'readwrite');
+      const store = transaction.objectStore(PENDING_UPLOADS_STORE);
+      const request = store.delete(id);
+
+      request.onsuccess = () => {
+        console.log(`[AudioChunkStorage] Upload pendente removido: ${id}`);
+        resolve();
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  /**
+   * Limpa uploads completados ou muito antigos (mais de 7 dias)
+   */
+  async cleanupPendingUploads(): Promise<number> {
+    await this.init();
+
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    let cleanedCount = 0;
+
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction([PENDING_UPLOADS_STORE], 'readonly');
+      const store = transaction.objectStore(PENDING_UPLOADS_STORE);
+      const request = store.getAll();
+
+      request.onsuccess = async () => {
+        const uploads = request.result as PendingUpload[];
+        for (const upload of uploads) {
+          // Remove apenas completados ou muito antigos
+          if (upload.status === 'completed' || new Date(upload.createdAt) < sevenDaysAgo) {
+            await this.removePendingUpload(upload.id);
+            cleanedCount++;
+          }
+        }
+        console.log(`[AudioChunkStorage] Limpeza: ${cleanedCount} uploads pendentes antigos removidos`);
+        resolve(cleanedCount);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
 }
 
 // Singleton
 export const audioChunkStorage = new AudioChunkStorage();
 
 // Exporta tipos
-export type { StoredChunk, RecordingSession };
+export type { StoredChunk, RecordingSession, PendingUpload };

@@ -14,11 +14,13 @@ import {
   Search,
   Eye,
   Trash2,
-  RefreshCw
+  RefreshCw,
+  Upload
 } from 'lucide-react';
 import type { Recording } from '../lib/types';
 import { getTranscriptionDownloadUrl, deleteRecording } from '../lib/storage-service';
 import { RecordingModal } from '../components/RecordingModal';
+import { UploadRecordingModal } from '../components/UploadRecordingModal';
 import { TranscriptionModal } from '../components/TranscriptionModal';
 import { transcribeAudio, type TranscriptionProgress } from '../lib/transcription-service';
 import { AnalysisTypeModal, type AnalysisTypeOption } from '../components/analysis/AnalysisTypeModal';
@@ -45,6 +47,7 @@ export default function RecordingsPage() {
   const [filteredRecordings, setFilteredRecordings] = useState<Recording[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showRecordModal, setShowRecordModal] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [transcribingId, setTranscribingId] = useState<string | null>(null);
@@ -435,13 +438,22 @@ export default function RecordingsPage() {
             Gerencie suas gravações e transcrições de consultas
           </p>
         </div>
-        <button
-          onClick={() => setShowRecordModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-all font-medium shadow-lg shadow-primary-600/30"
-        >
-          <Plus className="w-5 h-5" />
-          Nova Gravação
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowUploadModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all font-medium shadow-lg shadow-blue-600/30"
+          >
+            <Upload className="w-5 h-5" />
+            Subir Gravação
+          </button>
+          <button
+            onClick={() => setShowRecordModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-all font-medium shadow-lg shadow-primary-600/30"
+          >
+            <Plus className="w-5 h-5" />
+            Nova Gravação
+          </button>
+        </div>
       </div>
 
       {/* Search Bar */}
@@ -654,6 +666,17 @@ export default function RecordingsPage() {
           onClose={() => setShowRecordModal(false)}
           onSuccess={() => {
             setShowRecordModal(false);
+            loadRecordings();
+          }}
+        />
+      )}
+
+      {/* Upload Recording Modal */}
+      {showUploadModal && (
+        <UploadRecordingModal
+          onClose={() => setShowUploadModal(false)}
+          onSuccess={() => {
+            setShowUploadModal(false);
             loadRecordings();
           }}
         />

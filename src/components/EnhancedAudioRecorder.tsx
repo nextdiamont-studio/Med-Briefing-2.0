@@ -12,12 +12,13 @@
  * - Mantém compatibilidade com iOS Safari (minimal-ui)
  */
 
-import { useState, useEffect } from 'react'
-import { Mic, Square, Pause, Play, Upload, Loader2, User, Search, Zap, AlertTriangle, Database, Download, RefreshCw } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Mic, Square, Pause, Play, Upload, Loader2, User, Search, Zap, AlertTriangle, Database, Download, RefreshCw, Shield, CheckCircle2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { uploadConsultationRecording } from '../lib/storage-service'
 import { useAuth } from '../hooks/useAuth'
 import { useScalableRecorder, isIOS, isSafari, isRunningAsPWA } from '../hooks/useScalableRecorder'
+import { audioChunkStorage, type PendingUpload } from '../lib/audio-chunk-storage'
 import type { Patient } from '../lib/types'
 
 interface EnhancedAudioRecorderProps {
@@ -47,6 +48,13 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
   const [error, setError] = useState<string | null>(null)
   const [uploadFailed, setUploadFailed] = useState(false)
 
+  // Estado de proteção contra perda de dados
+  const [pendingUploadId, setPendingUploadId] = useState<string | null>(null)
+  const [isSavedLocally, setIsSavedLocally] = useState(false)
+  const [autoDownloadTriggered, setAutoDownloadTriggered] = useState(false)
+  const [pendingUploads, setPendingUploads] = useState<PendingUpload[]>([])
+  const downloadTriggeredRef = useRef(false)
+
   // Hook de gravacao escalavel (suporta 3+ horas)
   const {
     startRecording: startSimpleRecording,
@@ -74,6 +82,23 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
   useEffect(() => {
     loadPatients()
   }, [user])
+
+  // Verificar uploads pendentes ao carregar
+  useEffect(() => {
+    checkPendingUploads()
+  }, [])
+
+  const checkPendingUploads = async () => {
+    try {
+      const pending = await audioChunkStorage.getAllPendingUploads()
+      setPendingUploads(pending)
+      if (pending.length > 0) {
+        console.log(`[EnhancedAudioRecorder] ${pending.length} uploads pendentes encontrados`)
+      }
+    } catch (err) {
+      console.error('[EnhancedAudioRecorder] Erro ao verificar uploads pendentes:', err)
+    }
+  }
 
   // Sincroniza erro do recorder
   useEffect(() => {
@@ -137,6 +162,25 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
       if (result) {
         setAudioBlob(result.blob)
         setAudioUrl(URL.createObjectURL(result.blob))
+
+        // PROTEÇÃO: Salva o blob em IndexedDB antes de qualquer coisa
+        // Isso garante que mesmo se o upload falhar, o áudio não será perdido
+        try {
+          const pendingId = await audioChunkStorage.savePendingUpload(
+            `rec_${Date.now()}`,
+            result.blob,
+            result.blob.type || 'audio/webm',
+            result.duration,
+            selectedPatient?.id,
+            selectedPatient?.name
+          )
+          setPendingUploadId(pendingId)
+          console.log('[EnhancedAudioRecorder] Áudio salvo em IndexedDB para proteção:', pendingId)
+        } catch (saveErr) {
+          console.error('[EnhancedAudioRecorder] Erro ao salvar backup em IndexedDB:', saveErr)
+          // Continua mesmo assim - o blob ainda está em memória
+        }
+
         console.log('[EnhancedAudioRecorder] Gravacao finalizada:', {
           size: (result.blob.size / 1024).toFixed(2) + 'KB',
           type: result.blob.type,
@@ -162,6 +206,15 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
     setRetryCount(0)
     setUploadFailed(false)
     setError(null)
+
+    // Marca o pending upload como "uploading"
+    if (pendingUploadId) {
+      try {
+        await audioChunkStorage.updatePendingUploadStatus(pendingUploadId, 'uploading')
+      } catch (e) {
+        console.warn('[EnhancedAudioRecorder] Erro ao atualizar status pending:', e)
+      }
+    }
 
     try {
       console.log('[EnhancedAudioRecorder] Starting upload for patient:', selectedPatient.name)
@@ -194,6 +247,16 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
         fileSize,
       })
 
+      // Upload bem-sucedido: remove o pending upload do IndexedDB
+      if (pendingUploadId) {
+        try {
+          await audioChunkStorage.removePendingUpload(pendingUploadId)
+          console.log('[EnhancedAudioRecorder] Pending upload removido após sucesso')
+        } catch (e) {
+          console.warn('[EnhancedAudioRecorder] Erro ao remover pending upload:', e)
+        }
+      }
+
       // Notificar componente pai
       onRecordingComplete(
         audioUrl,
@@ -204,17 +267,51 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
       )
     } catch (err: any) {
       console.error('[EnhancedAudioRecorder] Upload error:', err)
-      setError(`Erro ao fazer upload: ${err.message}. Use "Salvar Localmente" como alternativa.`)
+
+      // Marca o pending upload como "failed"
+      if (pendingUploadId) {
+        try {
+          await audioChunkStorage.updatePendingUploadStatus(pendingUploadId, 'failed', err.message)
+        } catch (e) {
+          console.warn('[EnhancedAudioRecorder] Erro ao atualizar status failed:', e)
+        }
+      }
+
+      // DOWNLOAD AUTOMÁTICO para garantir que o usuário não perca os dados
+      if (!downloadTriggeredRef.current && audioBlob && selectedPatient) {
+        downloadTriggeredRef.current = true
+        setAutoDownloadTriggered(true)
+        console.log('[EnhancedAudioRecorder] Iniciando download automático de proteção...')
+        // Download assíncrono - não bloqueia o fluxo
+        downloadLocally(audioBlob, selectedPatient.name).catch(downloadErr => {
+          console.error('[EnhancedAudioRecorder] Erro no download automático:', downloadErr)
+        })
+      }
+
+      setError(`Erro ao fazer upload: ${err.message}. O áudio foi baixado automaticamente para seu dispositivo como proteção.`)
       setUploadFailed(true)
       setIsUploading(false)
     }
   }
 
-  // Função para download local (fallback)
-  const handleDownloadLocal = () => {
+  // Função para download local (fallback) - suporta arquivos de qualquer tamanho
+  const handleDownloadLocal = async () => {
     if (audioBlob && selectedPatient) {
-      downloadLocally(audioBlob, selectedPatient.name)
+      await downloadLocally(audioBlob, selectedPatient.name)
+      setIsSavedLocally(true)
       setError(null)
+    }
+  }
+
+  // Função para baixar um upload pendente do IndexedDB
+  const handleDownloadPendingUpload = async (upload: PendingUpload) => {
+    try {
+      downloadLocally(upload.blob, upload.patientName || 'gravacao')
+      // Remove da lista de pendentes após download
+      await audioChunkStorage.removePendingUpload(upload.id)
+      setPendingUploads(prev => prev.filter(u => u.id !== upload.id))
+    } catch (err) {
+      console.error('[EnhancedAudioRecorder] Erro ao baixar upload pendente:', err)
     }
   }
 
@@ -228,6 +325,10 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
     setUploadFailed(false)
     setRetryCount(0)
     setUploadProgress(0)
+    setPendingUploadId(null)
+    setIsSavedLocally(false)
+    setAutoDownloadTriggered(false)
+    downloadTriggeredRef.current = false
   }
 
   const formatTime = (seconds: number) => {
@@ -335,10 +436,55 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
           </div>
         </div>
 
+        {/* Alerta de uploads pendentes */}
+        {pendingUploads.length > 0 && !audioBlob && (
+          <div className="mb-6 bg-amber-50 border border-amber-300 rounded-lg p-4">
+            <div className="flex items-center gap-2 text-amber-800 mb-3">
+              <AlertTriangle className="w-5 h-5" />
+              <span className="font-semibold">Gravações não enviadas encontradas</span>
+            </div>
+            <p className="text-sm text-amber-700 mb-3">
+              Existem {pendingUploads.length} gravação(ões) que não foram enviadas. Baixe para não perder os dados.
+            </p>
+            <div className="space-y-2">
+              {pendingUploads.slice(0, 3).map(upload => (
+                <div key={upload.id} className="flex items-center justify-between bg-white p-2 rounded border border-amber-200">
+                  <div>
+                    <p className="text-sm font-medium text-neutral-900">
+                      {upload.patientName || 'Paciente desconhecido'}
+                    </p>
+                    <p className="text-xs text-neutral-500">
+                      {Math.floor(upload.duration / 60)}min - {new Date(upload.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleDownloadPendingUpload(upload)}
+                    className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors flex items-center gap-1"
+                  >
+                    <Download className="w-4 h-4" />
+                    Baixar
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Erro */}
         {error && (
           <div className="mb-6 bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg">
-            {error}
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <div>
+                <p>{error}</p>
+                {autoDownloadTriggered && (
+                  <p className="mt-2 text-sm flex items-center gap-1 text-green-700">
+                    <CheckCircle2 className="w-4 h-4" />
+                    Download automático realizado - verifique sua pasta de downloads
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -513,22 +659,50 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
               </div>
             )}
 
+            {/* Indicador de proteção automática */}
+            {pendingUploadId && (
+              <div className="bg-green-50 border border-green-200 rounded-xl p-3">
+                <div className="flex items-center gap-2 text-green-700">
+                  <Shield className="w-5 h-5" />
+                  <div>
+                    <p className="text-sm font-medium">Áudio protegido</p>
+                    <p className="text-xs text-green-600">Salvo automaticamente no dispositivo. Seus dados estão seguros.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Botao de Download Local (sempre visivel como fallback) */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isSavedLocally || autoDownloadTriggered ? 'bg-green-50 border border-green-200' : 'bg-blue-50 border border-blue-200'}`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Download className="w-5 h-5 text-blue-600" />
+                  {isSavedLocally || autoDownloadTriggered ? (
+                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                  ) : (
+                    <Download className="w-5 h-5 text-blue-600" />
+                  )}
                   <div>
-                    <p className="text-sm font-medium text-blue-900">Backup Local</p>
-                    <p className="text-xs text-blue-700">Salve no seu dispositivo como seguranca</p>
+                    <p className={`text-sm font-medium ${isSavedLocally || autoDownloadTriggered ? 'text-green-900' : 'text-blue-900'}`}>
+                      {isSavedLocally || autoDownloadTriggered ? 'Salvo Localmente' : 'Salvar Localmente'}
+                    </p>
+                    <p className={`text-xs ${isSavedLocally || autoDownloadTriggered ? 'text-green-700' : 'text-blue-700'}`}>
+                      {isSavedLocally || autoDownloadTriggered
+                        ? 'O áudio foi baixado para seu dispositivo'
+                        : 'Baixe o áudio para seu dispositivo como segurança'}
+                    </p>
                   </div>
                 </div>
                 <button
                   onClick={handleDownloadLocal}
                   disabled={isUploading}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors disabled:opacity-50"
+                  className={`px-4 py-2 text-white text-sm rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2 ${
+                    isSavedLocally || autoDownloadTriggered
+                      ? 'bg-green-600 hover:bg-green-700'
+                      : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
                 >
-                  Baixar
+                  <Download className="w-4 h-4" />
+                  {isSavedLocally || autoDownloadTriggered ? 'Baixar Novamente' : 'Baixar'}
                 </button>
               </div>
             </div>

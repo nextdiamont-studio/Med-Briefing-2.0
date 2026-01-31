@@ -33,9 +33,49 @@ const ALLOWED_AUDIO_TYPES = [
   'audio/mp4',      // Safari/iOS grava neste formato
   'audio/x-m4a',    // Alternativa M4A
   'audio/aac',      // AAC puro
+  'audio/flac',     // FLAC lossless
+  'audio/x-wav',    // Alternativa WAV
+  'audio/wave',     // Alternativa WAV
   'video/mp4',      // Alguns navegadores reportam como video/mp4
+  'video/webm',     // WebM pode ser detectado como video mesmo sendo só áudio
   '',               // Alguns blobs não têm tipo definido
 ];
+
+/**
+ * Normaliza o MIME type para um formato aceito pelo Supabase Storage
+ * Converte tipos de vídeo para equivalentes de áudio
+ */
+function normalizeAudioMimeType(mimeType: string | undefined): string {
+  if (!mimeType) return 'audio/webm';
+
+  const type = mimeType.toLowerCase();
+
+  // Mapeamento de tipos de vídeo para áudio
+  const mimeTypeMap: Record<string, string> = {
+    'video/webm': 'audio/webm',
+    'video/mp4': 'audio/mp4',
+    'video/ogg': 'audio/ogg',
+    'audio/x-wav': 'audio/wav',
+    'audio/wave': 'audio/wav',
+    'audio/x-m4a': 'audio/mp4',
+    'audio/m4a': 'audio/mp4',
+  };
+
+  // Se tiver mapeamento, usa o mapeado
+  if (mimeTypeMap[type]) {
+    console.log(`[Storage] Normalizing MIME type: ${type} -> ${mimeTypeMap[type]}`);
+    return mimeTypeMap[type];
+  }
+
+  // Se já é um tipo de áudio válido, retorna como está
+  if (type.startsWith('audio/')) {
+    return type;
+  }
+
+  // Fallback para audio/webm
+  console.log(`[Storage] Unknown MIME type "${type}", using fallback: audio/webm`);
+  return 'audio/webm';
+}
 
 // Configuração de retry
 const RETRY_CONFIG = {
@@ -228,19 +268,25 @@ export async function uploadRecording(
   // 1. Validar arquivo
   validateAudioFile(audioBlob);
 
-  // 2. Determinar contentType (usar o tipo do blob ou fallback)
-  const contentType = audioBlob.type || 'audio/webm';
+  // 2. Determinar contentType (normalizar para tipo de áudio aceito pelo Supabase)
+  const contentType = normalizeAudioMimeType(audioBlob.type);
+  console.log('[Storage] Normalized content type:', contentType);
 
-  // 3. Gerar nome único do arquivo com extensão correta
+  // 3. Criar novo Blob com o MIME type correto (força o tipo de áudio)
+  // Isso é necessário porque o Supabase valida o tipo interno do Blob
+  const normalizedBlob = new Blob([audioBlob], { type: contentType });
+  console.log('[Storage] New blob type:', normalizedBlob.type);
+
+  // 4. Gerar nome único do arquivo com extensão correta
   const fileName = generateFileName(userId, recordingName, contentType);
   console.log('[Storage] Generated file name:', fileName);
 
-  // 4. Upload para Supabase Storage COM RETRY
+  // 5. Upload para Supabase Storage COM RETRY
   const result = await withRetry(
     async () => {
       const { data, error } = await supabase.storage
         .from(STORAGE_BUCKETS.RECORDINGS)
-        .upload(fileName, audioBlob, {
+        .upload(fileName, normalizedBlob, {
           contentType: contentType,
           upsert: true, // Permite sobrescrever em caso de retry
           cacheControl: '3600',

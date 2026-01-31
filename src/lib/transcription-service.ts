@@ -25,6 +25,147 @@ export interface TranscriptionProgress {
 // ====================================================
 
 /**
+ * SISTEMA ANTI-LOOPING: Remove repetições e loops na transcrição
+ * Detecta quando a mesma frase ou trecho se repete múltiplas vezes
+ */
+function removeLoopsAndRepetitions(text: string): string {
+  if (!text) return text;
+
+  let result = text;
+
+  // 1. Remove linhas duplicadas consecutivas (mesmo conteúdo)
+  const lines = result.split('\n');
+  const dedupedLines: string[] = [];
+  let lastLine = '';
+
+  for (const line of lines) {
+    const trimmedLine = line.trim();
+    // Ignora linhas vazias consecutivas ou linhas idênticas
+    if (trimmedLine && trimmedLine !== lastLine) {
+      dedupedLines.push(line);
+      lastLine = trimmedLine;
+    } else if (!trimmedLine && lastLine !== '') {
+      // Permite uma linha vazia entre parágrafos
+      dedupedLines.push('');
+      lastLine = '';
+    }
+  }
+  result = dedupedLines.join('\n');
+
+  // 2. Detecta e remove loops de frases (mesma frase repetida 3+ vezes)
+  const sentencePattern = /([^.!?]{20,}[.!?])\s*(?:\1\s*){2,}/gi;
+  result = result.replace(sentencePattern, '$1 ');
+
+  // 3. Detecta e remove loops de palavras (mesma palavra 4+ vezes seguidas)
+  const wordLoopPattern = /\b(\w{3,})\s+(?:\1\s+){3,}/gi;
+  result = result.replace(wordLoopPattern, '$1 ');
+
+  // 4. Remove padrões de repetição como "Médico: Médico: Médico:"
+  result = result.replace(/((?:Médico|Paciente|Doutor|Dr|Dra):\s*){2,}/gi, '$1');
+
+  // 5. Remove sequências de [inaudível] repetidas
+  result = result.replace(/(\[inaudível\]\s*){2,}/gi, '[inaudível] ');
+  result = result.replace(/(\[pausa\]\s*){3,}/gi, '[pausa] ');
+
+  // 6. Remove linhas que são apenas ruído (muito curtas ou sem sentido)
+  const cleanedLines = result.split('\n').filter(line => {
+    const trimmed = line.trim();
+    // Remove linhas com menos de 3 caracteres (exceto vazias para formatação)
+    if (trimmed.length > 0 && trimmed.length < 3) return false;
+    // Remove linhas que são só pontuação
+    if (/^[.!?,;:\-\s]+$/.test(trimmed)) return false;
+    return true;
+  });
+
+  result = cleanedLines.join('\n');
+
+  // 7. Normaliza espaços múltiplos
+  result = result.replace(/  +/g, ' ');
+  result = result.replace(/\n{3,}/g, '\n\n');
+
+  return result.trim();
+}
+
+/**
+ * REFINAMENTO: Limpa e refina a transcrição
+ * Remove partes não reconhecidas e formata o texto
+ */
+function refineTranscription(text: string): string {
+  if (!text) return text;
+
+  let result = text;
+
+  // 1. Remove múltiplos [inaudível] consecutivos - mantém apenas um
+  result = result.replace(/(\[inaudível\][,\s]*){2,}/gi, '[trecho não identificado] ');
+
+  // 2. Remove linhas que são apenas [inaudível] ou [pausa]
+  const lines = result.split('\n');
+  const refinedLines = lines.filter(line => {
+    const trimmed = line.trim();
+    // Remove linhas que são apenas marcadores
+    if (/^(Médico|Paciente|Doutor|Dr|Dra)?:?\s*\[inaudível\]\s*$/.test(trimmed)) return false;
+    if (/^(Médico|Paciente|Doutor|Dr|Dra)?:?\s*\[pausa\]\s*$/.test(trimmed)) return false;
+    if (/^\[.*\]$/.test(trimmed)) return false; // Linha só com marcador
+    return true;
+  });
+
+  result = refinedLines.join('\n');
+
+  // 3. Remove prefixos de falante duplicados na mesma linha
+  result = result.replace(/(Médico|Paciente):\s*(Médico|Paciente):/gi, '$2:');
+
+  // 4. Corrige formatação de diálogos
+  result = result.replace(/^(Médico|Paciente):([^\n])/gim, '$1: $2');
+
+  // 5. Remove texto claramente corrompido (muitos caracteres especiais seguidos)
+  result = result.replace(/[^\w\sÀ-ú.,!?;:\-\[\]()]{5,}/g, '');
+
+  // 6. Remove linhas muito curtas que não fazem sentido no contexto
+  const contextLines = result.split('\n');
+  const meaningfulLines = contextLines.filter(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return true; // Mantém linhas vazias para formatação
+
+    // Remove "falas" com menos de 5 caracteres após o prefixo
+    const match = trimmed.match(/^(Médico|Paciente):\s*(.*)$/i);
+    if (match && match[2].length < 5) return false;
+
+    return true;
+  });
+
+  result = meaningfulLines.join('\n');
+
+  // 7. Limpa espaçamento final
+  result = result.replace(/\n{3,}/g, '\n\n');
+  result = result.trim();
+
+  return result;
+}
+
+/**
+ * Processa a transcrição completa: anti-looping + refinamento
+ */
+function processTranscription(rawText: string): string {
+  console.log('[Transcription] Processing raw transcription, length:', rawText.length);
+
+  // 1. Remove loops e repetições
+  let processed = removeLoopsAndRepetitions(rawText);
+  console.log('[Transcription] After anti-looping, length:', processed.length);
+
+  // 2. Refina o texto
+  processed = refineTranscription(processed);
+  console.log('[Transcription] After refinement, length:', processed.length);
+
+  // 3. Validação final
+  if (processed.length < 50) {
+    console.warn('[Transcription] Processed text too short, using original');
+    return rawText.trim();
+  }
+
+  return processed;
+}
+
+/**
  * Converte áudio blob para base64
  */
 async function audioToBase64(audioBlob: Blob): Promise<string> {
@@ -201,34 +342,73 @@ export async function transcribeAudio(
         },
       },
       {
-        text: `Transcreva este áudio de uma consulta médica em português brasileiro.
+        text: `TRANSCRIÇÃO COMPLETA DE ÁUDIO MÉDICO - SEM LIMITE DE TAMANHO
 
-INSTRUÇÕES:
-1. Transcreva TUDO que for dito no áudio
+═══════════════════════════════════════════════════════════════
+INSTRUÇÃO CRÍTICA: TRANSCREVA 100% DO ÁUDIO
+═══════════════════════════════════════════════════════════════
+
+Você DEVE transcrever o áudio INTEIRO, do início ao fim, sem parar.
+NÃO existe limite de tamanho para esta transcrição.
+Continue transcrevendo até que TODO o áudio tenha sido processado.
+
+REGRAS DE TRANSCRIÇÃO:
+1. Transcreva CADA PALAVRA audível do início ao fim do áudio
 2. Identifique os falantes como "Médico:" e "Paciente:"
-3. Mantenha a ordem cronológica exata da conversa
-4. Inclua pausas significativas como [pausa]
-5. Marque trechos inaudíveis como [inaudível]
-6. Use pontuação adequada
-7. Corrija erros gramaticais óbvios, mas mantenha o vocabulário original
-8. NÃO resuma, NÃO omita nada, transcreva palavra por palavra
+3. Mantenha a ordem cronológica exata
+4. Use pontuação adequada
+5. NUNCA pare no meio - continue até o final completo do áudio
 
-Formato esperado:
-Médico: [texto]
-Paciente: [texto]
-Médico: [texto]
+REGRAS ANTI-REPETIÇÃO:
+- NUNCA repita a mesma frase - cada fala aparece UMA ÚNICA VEZ
+- Se um trecho não for claro, PULE para o próximo trecho audível
+- NÃO use marcadores como [inaudível], [pausa], [ruído]
+- Apenas texto falado, limpo e legível
+
+IMPORTANTE - NÃO TRUNCAR:
+- Esta transcrição não tem limite de caracteres
+- Transcreva até a última palavra do áudio
+- Se o áudio for longo (1h, 2h, 3h), transcreva TUDO
+- Não resuma, não encurte, transcreva literalmente
+
+Formato de saída:
+Médico: [fala completa]
+Paciente: [fala completa]
+Médico: [fala completa]
 ...
 
-Comece a transcrição agora:`,
+COMECE A TRANSCRIÇÃO COMPLETA AGORA:`,
       },
     ]);
 
-    const transcriptionText = result.response.text();
-    console.log('[Transcription] Transcription completed, length:', transcriptionText.length);
+    // Verificar se a resposta foi truncada
+    const response = result.response;
+    const finishReason = response.candidates?.[0]?.finishReason;
+    const usageMetadata = response.usageMetadata;
 
-    if (!transcriptionText || transcriptionText.trim().length === 0) {
+    console.log('[Transcription] Response metadata:', {
+      finishReason,
+      promptTokens: usageMetadata?.promptTokenCount,
+      outputTokens: usageMetadata?.candidatesTokenCount,
+      totalTokens: usageMetadata?.totalTokenCount,
+    });
+
+    // Aviso se foi truncado (não deve acontecer com o limite aumentado)
+    if (finishReason === 'MAX_TOKENS') {
+      console.warn('[Transcription] ⚠️ AVISO: Resposta pode ter sido truncada por limite de tokens');
+    }
+
+    const rawTranscriptionText = response.text();
+    console.log('[Transcription] Raw transcription received, length:', rawTranscriptionText.length);
+
+    if (!rawTranscriptionText || rawTranscriptionText.trim().length === 0) {
       throw new Error('Transcrição vazia - o áudio pode estar corrompido ou sem conteúdo');
     }
+
+    // Aplicar processamento anti-looping e refinamento
+    const transcriptionText = processTranscription(rawTranscriptionText);
+    console.log('[Transcription] Processed transcription, length:', transcriptionText.length);
+    console.log('[Transcription] Reduction:', ((1 - transcriptionText.length / rawTranscriptionText.length) * 100).toFixed(1) + '% removido pelo anti-looping');
 
     // 5. Upload da transcrição
     onProgress?.({

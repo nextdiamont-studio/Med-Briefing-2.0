@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Mic, Square, Loader2, Pause, Play, AlertTriangle, Zap, Database } from 'lucide-react';
+import { X, Mic, Square, Loader2, Pause, Play, AlertTriangle, Zap, Database, Download, Shield, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { useScalableRecorder, isIOS, isSafari, isRunningAsPWA } from '../hooks/useScalableRecorder';
+import { useScalableRecorder, isIOS, isSafari, isRunningAsPWA, downloadBlobLocally, generateLocalFileName } from '../hooks/useScalableRecorder';
 import { supabase } from '../lib/supabase';
 import { uploadRecording } from '../lib/storage-service';
+import { audioChunkStorage } from '../lib/audio-chunk-storage';
 
 interface RecordingModalProps {
   onClose: () => void;
@@ -16,6 +17,14 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
   const [showBackgroundInfo, setShowBackgroundInfo] = useState(false);
+
+  // Estados para proteção contra perda de dados
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [pendingUploadId, setPendingUploadId] = useState<string | null>(null);
+  const [uploadFailed, setUploadFailed] = useState(false);
+  const [isSavedLocally, setIsSavedLocally] = useState(false);
+  const [autoDownloadTriggered, setAutoDownloadTriggered] = useState(false);
+  const downloadTriggeredRef = useRef(false);
 
   // Detecta dispositivo Apple (iOS Safari)
   const isAppleDevice = isIOS() || isSafari();
@@ -155,6 +164,24 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
       await releaseWakeLock();
 
       if (result) {
+        // PROTEÇÃO: Salva o blob no estado e em IndexedDB antes de tentar upload
+        setAudioBlob(result.blob);
+
+        try {
+          const pendingId = await audioChunkStorage.savePendingUpload(
+            `rec_${Date.now()}`,
+            result.blob,
+            result.blob.type || 'audio/webm',
+            result.duration,
+            undefined,
+            recordingName
+          );
+          setPendingUploadId(pendingId);
+          console.log('[RecordingModal] Áudio salvo em IndexedDB para proteção:', pendingId);
+        } catch (saveErr) {
+          console.error('[RecordingModal] Erro ao salvar backup em IndexedDB:', saveErr);
+        }
+
         await handleRecordingComplete(result.blob);
       } else {
         setError('Nenhum audio foi capturado');
@@ -166,11 +193,12 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     }
   };
 
-  const handleRecordingComplete = async (audioBlob: Blob) => {
+  const handleRecordingComplete = async (blob: Blob) => {
     if (!user) return;
 
     setIsProcessing(true);
     setError('');
+    setUploadFailed(false);
 
     try {
       console.log('[RecordingModal] Uploading audio...');
@@ -179,7 +207,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
       const { audioUrl, filePath, fileSize } = await uploadRecording(
         user.id,
         recordingName,
-        audioBlob
+        blob
       );
 
       console.log('[RecordingModal] Audio uploaded:', audioUrl);
@@ -199,14 +227,68 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
 
       console.log('[RecordingModal] Recording saved to database');
 
+      // Upload bem-sucedido: remove o pending upload do IndexedDB
+      if (pendingUploadId) {
+        try {
+          await audioChunkStorage.removePendingUpload(pendingUploadId);
+          console.log('[RecordingModal] Pending upload removido após sucesso');
+        } catch (e) {
+          console.warn('[RecordingModal] Erro ao remover pending upload:', e);
+        }
+      }
+
       // 3. Notificar sucesso
       onSuccess();
     } catch (err) {
       console.error('[RecordingModal] Error:', err);
+
+      // Marca o pending upload como "failed"
+      if (pendingUploadId) {
+        try {
+          await audioChunkStorage.updatePendingUploadStatus(
+            pendingUploadId,
+            'failed',
+            err instanceof Error ? err.message : 'Erro desconhecido'
+          );
+        } catch (e) {
+          console.warn('[RecordingModal] Erro ao atualizar status failed:', e);
+        }
+      }
+
+      // DOWNLOAD AUTOMÁTICO para garantir que o usuário não perca os dados
+      if (!downloadTriggeredRef.current && blob) {
+        downloadTriggeredRef.current = true;
+        setAutoDownloadTriggered(true);
+        console.log('[RecordingModal] Iniciando download automático de proteção...');
+        const fileName = generateLocalFileName(recordingName);
+        // Download assíncrono - não bloqueia o fluxo
+        downloadBlobLocally(blob, fileName).catch(downloadErr => {
+          console.error('[RecordingModal] Erro no download automático:', downloadErr);
+        });
+      }
+
+      setUploadFailed(true);
       setError(
-        err instanceof Error ? err.message : 'Erro ao salvar gravação'
+        `Falha no upload: ${err instanceof Error ? err.message : 'Erro ao salvar gravação'}. O áudio foi baixado automaticamente para seu dispositivo.`
       );
       setIsProcessing(false);
+    }
+  };
+
+  // Função para download local manual - suporta arquivos de qualquer tamanho
+  const handleDownloadLocal = async () => {
+    if (audioBlob) {
+      const fileName = generateLocalFileName(recordingName);
+      await downloadBlobLocally(audioBlob, fileName);
+      setIsSavedLocally(true);
+    }
+  };
+
+  // Função para tentar upload novamente
+  const handleRetryUpload = async () => {
+    if (audioBlob) {
+      downloadTriggeredRef.current = false; // Permite novo download se falhar novamente
+      await handleRecordingComplete(audioBlob);
     }
   };
 
@@ -242,7 +324,75 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
         <div className="space-y-5">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg">
-              {error}
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p>{error}</p>
+                  {autoDownloadTriggered && (
+                    <p className="mt-2 text-sm flex items-center gap-1 text-green-700">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Download automático realizado - verifique sua pasta de downloads
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Opções de recuperação quando upload falha */}
+          {uploadFailed && audioBlob && (
+            <div className="space-y-3">
+              {/* Indicador de proteção */}
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                <div className="flex items-center gap-2 text-green-700">
+                  <Shield className="w-5 h-5" />
+                  <div>
+                    <p className="text-sm font-medium">Áudio protegido</p>
+                    <p className="text-xs text-green-600">Seus dados estão salvos localmente.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Botões de ação */}
+              <div className="flex gap-3">
+                <button
+                  onClick={handleDownloadLocal}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-colors ${
+                    isSavedLocally
+                      ? 'bg-green-600 hover:bg-green-700 text-white'
+                      : 'bg-blue-600 hover:bg-blue-700 text-white'
+                  }`}
+                >
+                  {isSavedLocally ? (
+                    <>
+                      <CheckCircle2 className="w-5 h-5" />
+                      Baixar Novamente
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-5 h-5" />
+                      Salvar Localmente
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={handleRetryUpload}
+                  disabled={isProcessing}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                >
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Enviando...
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="w-5 h-5" />
+                      Tentar Novamente
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           )}
 

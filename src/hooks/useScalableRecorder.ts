@@ -69,8 +69,8 @@ interface UseScalableRecorderReturn {
   resumeRecording: () => void;
   /** Descarta a gravação atual */
   discardRecording: () => void;
-  /** Baixa o áudio localmente (fallback) */
-  downloadLocally: (blob: Blob, patientName?: string) => void;
+  /** Baixa o áudio localmente (fallback) - suporta arquivos de qualquer tamanho */
+  downloadLocally: (blob: Blob, patientName?: string) => Promise<void>;
   /** Indica se está gravando */
   isRecording: boolean;
   /** Indica se está pausado */
@@ -157,17 +157,82 @@ function generateLocalFileName(patientName?: string): string {
 
 /**
  * Força download do blob como arquivo local (fallback)
+ * Suporta arquivos de qualquer tamanho (1GB+) sem limitações
+ * Usa File System Access API quando disponível para melhor performance
  */
-function downloadBlobLocally(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  console.log(`[ScalableRecorder] Download local iniciado: ${fileName}`);
+async function downloadBlobLocally(blob: Blob, fileName: string): Promise<void> {
+  const fileSizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+  console.log(`[ScalableRecorder] Iniciando download: ${fileName} (${fileSizeMB}MB)`);
+
+  try {
+    // Tenta usar File System Access API (mais moderna e eficiente para arquivos grandes)
+    if ('showSaveFilePicker' in window) {
+      try {
+        const handle = await (window as any).showSaveFilePicker({
+          suggestedName: fileName,
+          types: [
+            {
+              description: 'Arquivo de áudio WebM',
+              accept: { 'audio/webm': ['.webm'] },
+            },
+          ],
+        });
+
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+
+        console.log(`[ScalableRecorder] Download concluído via File System API: ${fileName} (${fileSizeMB}MB)`);
+        return;
+      } catch (fsError: any) {
+        // Usuário cancelou ou API não suportada - usa fallback
+        if (fsError.name === 'AbortError') {
+          console.log('[ScalableRecorder] Usuário cancelou o download');
+          return;
+        }
+        console.log('[ScalableRecorder] File System API não disponível, usando fallback');
+      }
+    }
+
+    // Fallback: método tradicional com createObjectURL
+    // Funciona para qualquer tamanho de arquivo sem limitações
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = fileName;
+
+    // Adiciona ao DOM temporariamente
+    document.body.appendChild(a);
+
+    // Dispara o download
+    a.click();
+
+    // Cleanup após pequeno delay para garantir que o download iniciou
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+
+    console.log(`[ScalableRecorder] Download iniciado via fallback: ${fileName} (${fileSizeMB}MB)`);
+
+  } catch (error) {
+    console.error('[ScalableRecorder] Erro no download:', error);
+
+    // Última tentativa: criar link manual
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // Não revoga imediatamente para dar tempo do download começar
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    console.log(`[ScalableRecorder] Download via último recurso: ${fileName}`);
+  }
 }
 
 // ============================================================================
@@ -552,10 +617,10 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     sessionIdRef.current = null;
   }, [cleanup]);
 
-  // Função wrapper para download local
-  const downloadLocally = useCallback((blob: Blob, patientName?: string) => {
+  // Função wrapper para download local (suporta arquivos de qualquer tamanho)
+  const downloadLocally = useCallback(async (blob: Blob, patientName?: string): Promise<void> => {
     const fileName = generateLocalFileName(patientName);
-    downloadBlobLocally(blob, fileName);
+    await downloadBlobLocally(blob, fileName);
   }, []);
 
   return {
