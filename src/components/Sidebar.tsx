@@ -61,12 +61,12 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
       <div className="p-4 sm:p-6 border-b border-neutral-700 bg-gradient-to-br from-neutral-800 to-neutral-900">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-lg flex items-center justify-center shadow-lg">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-lg">
               <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-bold text-white">Med Briefing</h1>
-              <p className="text-xs text-rose-300">Estética IA</p>
+              <p className="text-xs text-primary-300">Estética IA</p>
             </div>
           </div>
           {/* Close button for mobile */}
@@ -98,7 +98,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-600/50'
+                      ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg shadow-primary-500/50'
                       : 'text-neutral-300 hover:bg-neutral-700 hover:text-white'
                   }`
                 }
@@ -134,7 +134,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         {/* Perfil do usuário */}
         <div className="p-4 bg-neutral-900/50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-aesthetic-500 flex items-center justify-center text-white font-semibold text-sm shadow-lg overflow-hidden">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center text-white font-semibold text-sm shadow-lg overflow-hidden">
               {userAvatar ? (
                 <img src={userAvatar} alt="Avatar" className="w-full h-full object-cover" />
               ) : (

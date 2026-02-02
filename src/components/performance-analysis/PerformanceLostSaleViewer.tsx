@@ -174,7 +174,7 @@ export function PerformanceLostSaleViewer({
             <button
               onClick={handleExportPDF}
               disabled={isExporting}
-              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors text-xs sm:text-sm"
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-secondary-600 hover:bg-secondary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors text-xs sm:text-sm"
             >
               {isExporting ? (
                 <>
@@ -232,7 +232,7 @@ export function PerformanceLostSaleViewer({
         </div>
 
         {/* Summary Footer */}
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
+        <div className="bg-gradient-to-r from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 rounded-xl p-6 border border-primary-200 dark:border-primary-800">
           <div className="text-center">
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
               Análise concluída com sucesso

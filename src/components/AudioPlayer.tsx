@@ -34,9 +34,9 @@ export default function AudioPlayer({
       // Inicializar WaveSurfer com configurações profissionais
       const wavesurfer = WaveSurfer.create({
         container: waveformRef.current,
-        waveColor: '#e5e7eb', // Neutral-200
-        progressColor: '#0891b2', // Primary-600 medicina estética
-        cursorColor: '#0891b2',
+        waveColor: '#D1D9E0', // Neutral-200 da nova paleta
+        progressColor: '#4ECDC4', // Primary-500 turquesa do logo
+        cursorColor: '#4ECDC4',
         barWidth: 2,
         barRadius: 3,
         cursorWidth: 2,

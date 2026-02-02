@@ -39,10 +39,10 @@ export function AnalysisTypeModal({ isOpen, onClose, onSelect }: AnalysisTypeMod
           {/* Briefing SPIN */}
           <button
             onClick={() => onSelect('briefing')}
-            className="group relative overflow-hidden bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border-2 border-purple-200 dark:border-purple-700 hover:border-purple-400 dark:hover:border-purple-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
+            className="group relative overflow-hidden bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 border-2 border-primary-200 dark:border-primary-700 hover:border-primary-400 dark:hover:border-primary-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
           >
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
+              <div className="w-14 h-14 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center shadow-lg">
                 <Brain className="w-7 h-7 text-white" />
               </div>
               <div>
@@ -59,10 +59,10 @@ export function AnalysisTypeModal({ isOpen, onClose, onSelect }: AnalysisTypeMod
           {/* Performance de Vendas */}
           <button
             onClick={() => onSelect('performance')}
-            className="group relative overflow-hidden bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border-2 border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
+            className="group relative overflow-hidden bg-gradient-to-br from-secondary-50 to-secondary-100 dark:from-secondary-900/20 dark:to-secondary-800/20 border-2 border-secondary-300 dark:border-secondary-700 hover:border-secondary-400 dark:hover:border-secondary-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
           >
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center shadow-lg">
+              <div className="w-14 h-14 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-full flex items-center justify-center shadow-lg">
                 <TrendingUp className="w-7 h-7 text-white" />
               </div>
               <div>
@@ -79,10 +79,10 @@ export function AnalysisTypeModal({ isOpen, onClose, onSelect }: AnalysisTypeMod
           {/* Relatório Secretária */}
           <button
             onClick={() => onSelect('secretary')}
-            className="group relative overflow-hidden bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-2 border-green-200 dark:border-green-700 hover:border-green-400 dark:hover:border-green-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
+            className="group relative overflow-hidden bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 border-2 border-primary-300 dark:border-primary-700 hover:border-primary-400 dark:hover:border-primary-500 rounded-xl p-6 transition-all duration-200 hover:scale-105 hover:shadow-lg"
           >
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-lg">
+              <div className="w-14 h-14 bg-gradient-to-br from-primary-600 to-primary-700 rounded-full flex items-center justify-center shadow-lg">
                 <UserCheck className="w-7 h-7 text-white" />
               </div>
               <div>

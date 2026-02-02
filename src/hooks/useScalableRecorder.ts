@@ -39,6 +39,7 @@ import {
   FLUSH_INTERVAL_SECONDS,
   type StoredChunk
 } from '../lib/audio-chunk-storage';
+import { useBackgroundRecording } from './useBackgroundRecording';
 
 // ============================================================================
 // TIPOS
@@ -255,6 +256,22 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [savedChunks, setSavedChunks] = useState(0);
 
+  // Hook de proteção para background (iOS/Safari)
+  const {
+    startBackgroundProtection,
+    stopBackgroundProtection,
+  } = useBackgroundRecording({
+    onBackgroundEnter: () => {
+      console.log('[ScalableRecorder] App entrou em background durante gravação');
+    },
+    onBackgroundExit: () => {
+      console.log('[ScalableRecorder] App voltou do background');
+    },
+    onError: (err) => {
+      console.warn('[ScalableRecorder] Erro na proteção de background:', err);
+    }
+  });
+
   // Refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -456,6 +473,9 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       setIsRecording(true);
       setIsPaused(false);
 
+      // Inicia proteções de background (crítico para iOS)
+      await startBackgroundProtection();
+
       // Log informações
       const deviceInfo = {
         isIOS: isIOS(),
@@ -465,7 +485,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
         flushInterval: `${flushIntervalSeconds}s`,
         sessionId: newSessionId,
       };
-      console.log('[ScalableRecorder] Gravação iniciada', deviceInfo);
+      console.log('[ScalableRecorder] Gravação iniciada com proteção de background', deviceInfo);
 
       return true;
 
@@ -477,7 +497,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       cleanup();
       return false;
     }
-  }, [onError, cleanup, isPaused, flushIntervalSeconds, flushChunksToStorage]);
+  }, [onError, cleanup, isPaused, flushIntervalSeconds, flushChunksToStorage, startBackgroundProtection]);
 
   /**
    * Para a gravação e processa o áudio final
@@ -536,7 +556,10 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           // 6. Cleanup
           cleanup();
 
-          // 7. Atualiza estados
+          // 7. Para proteções de background
+          stopBackgroundProtection();
+
+          // 8. Atualiza estados
           setIsRecording(false);
           setIsPaused(false);
           setIsProcessing(false);
@@ -551,6 +574,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
         } catch (err) {
           console.error('[ScalableRecorder] Erro ao processar gravação:', err);
           cleanup();
+          stopBackgroundProtection();
           setIsRecording(false);
           setIsPaused(false);
           setIsProcessing(false);
@@ -563,7 +587,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
         mediaRecorder.stop();
       }
     });
-  }, [isRecording, duration, cleanup, flushChunksToStorage]);
+  }, [isRecording, duration, cleanup, flushChunksToStorage, stopBackgroundProtection]);
 
   /**
    * Pausa a gravação
@@ -607,6 +631,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     }
 
     cleanup();
+    stopBackgroundProtection();
     setIsRecording(false);
     setIsPaused(false);
     setIsProcessing(false);
@@ -615,7 +640,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     setSessionId(null);
     setSavedChunks(0);
     sessionIdRef.current = null;
-  }, [cleanup]);
+  }, [cleanup, stopBackgroundProtection]);
 
   // Função wrapper para download local (suporta arquivos de qualquer tamanho)
   const downloadLocally = useCallback(async (blob: Blob, patientName?: string): Promise<void> => {

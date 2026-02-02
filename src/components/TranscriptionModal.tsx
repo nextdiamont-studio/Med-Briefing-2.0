@@ -188,7 +188,7 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
             {transcriptionText && onAnalyze && (
               <button
                 onClick={onAnalyze}
-                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-colors font-medium shadow-lg shadow-purple-600/30"
+                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-lg transition-colors font-medium shadow-lg shadow-primary-500/30"
               >
                 <Brain className="w-5 h-5" />
                 Analisar

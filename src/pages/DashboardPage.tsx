@@ -173,8 +173,8 @@ export default function DashboardPage() {
           subtitle="Valor médio por venda"
           trend={0}
           icon={<Receipt className="w-6 h-6" />}
-          iconColor="text-teal-600"
-          iconBg="bg-teal-100"
+          iconColor="text-primary-600"
+          iconBg="bg-primary-100"
         />
       </div>
 
@@ -229,8 +229,8 @@ export default function DashboardPage() {
       </div>
 
       {/* Footer note */}
-      <div className="bg-blue-50 rounded-xl border border-blue-200 p-4 text-center">
-        <p className="text-sm text-blue-800">
+      <div className="bg-primary-50 rounded-xl border border-primary-200 p-4 text-center">
+        <p className="text-sm text-primary-800">
           💡 <strong>Dica:</strong> Use os filtros acima para analisar períodos específicos ou
           tipos de consulta. Os dados são atualizados automaticamente a cada nova análise.
         </p>

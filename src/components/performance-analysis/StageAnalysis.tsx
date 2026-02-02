@@ -102,14 +102,14 @@ export function StageAnalysis({ data }: StageAnalysisProps) {
 
           {/* Diferença Crucial */}
           {data.crucialDifference && (
-            <div className="bg-cyan-50 dark:bg-cyan-900/20 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg p-4">
+            <div className="bg-primary-50 dark:bg-primary-900/20 border-2 border-primary-200 dark:border-primary-800 rounded-lg p-4">
               <div className="flex items-start gap-3">
-                <Zap className="w-5 h-5 text-cyan-600 dark:text-cyan-400 flex-shrink-0 mt-0.5" />
+                <Zap className="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-sm font-bold text-cyan-900 dark:text-cyan-100 mb-2 uppercase">
+                  <h4 className="text-sm font-bold text-primary-900 dark:text-primary-100 mb-2 uppercase">
                     Diferença Crucial:
                   </h4>
-                  <p className="text-sm text-cyan-800 dark:text-cyan-200 leading-relaxed font-medium">
+                  <p className="text-sm text-primary-800 dark:text-primary-200 leading-relaxed font-medium">
                     {data.crucialDifference}
                   </p>
                 </div>

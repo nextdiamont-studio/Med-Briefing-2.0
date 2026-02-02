@@ -93,7 +93,7 @@ export default function BriefingSPINResultView({
         </button>
         <button
           onClick={handleDownloadPDF}
-          className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl hover:from-rose-600 hover:to-pink-700 transition-all shadow-lg shadow-rose-600/40 font-semibold"
+          className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg shadow-primary-500/40 font-semibold"
         >
           <Download className="w-5 h-5" />
           Baixar PDF
@@ -101,16 +101,16 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Patient Info */}
-      <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl p-6">
+      <div className="bg-gradient-to-r from-primary-50 to-primary-100 border-2 border-primary-200 rounded-xl p-6">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <User className="w-6 h-6 text-white" />
           </div>
           <div className="flex-1">
-            <h2 className="text-2xl font-bold text-purple-900 mb-2">
+            <h2 className="text-2xl font-bold text-primary-900 mb-2">
               {result.patientName}
             </h2>
-            <div className="flex flex-wrap gap-4 text-sm text-purple-800">
+            <div className="flex flex-wrap gap-4 text-sm text-primary-800">
               {result.patientAge && <span>Idade: {result.patientAge} anos</span>}
               {result.mainComplaint && (
                 <span>Queixa: {result.mainComplaint}</span>
@@ -235,7 +235,7 @@ export default function BriefingSPINResultView({
       {/* Emotional Triggers */}
       <div className="bg-white rounded-xl shadow-lg border border-neutral-200 p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-rose-500 to-pink-600 rounded-lg flex items-center justify-center">
+          <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
             <Heart className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -362,7 +362,7 @@ export default function BriefingSPINResultView({
               className="border-2 border-neutral-200 rounded-xl p-6 hover:border-purple-300 transition-colors"
             >
               <h4 className="font-bold text-lg text-neutral-900 mb-3 flex items-center gap-2">
-                <span className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                <span className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
                   {index + 1}
                 </span>
                 {script.titulo}
@@ -376,16 +376,16 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Conversation Guide */}
-      <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl shadow-lg border-2 border-purple-200 p-8">
+      <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl shadow-lg border-2 border-primary-200 p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
+          <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
             <Brain className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h3 className="text-2xl font-bold text-purple-900">
+            <h3 className="text-2xl font-bold text-primary-900">
               Plano Guia Completo
             </h3>
-            <p className="text-sm text-purple-700">
+            <p className="text-sm text-primary-700">
               Passo a Passo da Consulta
             </p>
           </div>
@@ -408,7 +408,7 @@ export default function BriefingSPINResultView({
             number={3}
             title="Apresentação da Solução"
             content={result.conversationGuide.passo3_solucao}
-            color="from-rose-500 to-pink-600"
+            color="from-primary-500 to-primary-600"
           />
           <GuideStep
             number={4}
@@ -474,7 +474,7 @@ function GuideStep({
   color: string;
 }) {
   return (
-    <div className="bg-white rounded-xl p-6 shadow-md border border-purple-200">
+    <div className="bg-white rounded-xl p-6 shadow-md border border-primary-200">
       <div className="flex items-center gap-4 mb-4">
         <div
           className={`w-12 h-12 bg-gradient-to-br ${color} rounded-lg flex items-center justify-center text-white text-xl font-bold shadow-lg`}

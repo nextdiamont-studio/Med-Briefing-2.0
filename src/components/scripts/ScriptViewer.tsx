@@ -19,19 +19,19 @@ interface ScriptViewerProps {
 
 const colorMap = {
   rose: {
-    header: 'from-rose-500 to-pink-600',
-    step: 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300',
-    stepBorder: 'border-rose-300 dark:border-rose-700',
+    header: 'from-primary-500 to-primary-600',
+    step: 'bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300',
+    stepBorder: 'border-primary-300 dark:border-primary-700',
   },
   violet: {
-    header: 'from-violet-500 to-purple-600',
-    step: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
-    stepBorder: 'border-violet-300 dark:border-violet-700',
+    header: 'from-secondary-500 to-secondary-600',
+    step: 'bg-secondary-100 text-secondary-700 dark:bg-secondary-900/50 dark:text-secondary-300',
+    stepBorder: 'border-secondary-300 dark:border-secondary-700',
   },
   emerald: {
-    header: 'from-emerald-500 to-teal-600',
-    step: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
-    stepBorder: 'border-emerald-300 dark:border-emerald-700',
+    header: 'from-primary-600 to-primary-700',
+    step: 'bg-primary-100 text-primary-800 dark:bg-primary-900/50 dark:text-primary-300',
+    stepBorder: 'border-primary-300 dark:border-primary-700',
   },
 };
 
@@ -93,7 +93,7 @@ function SectionContent({ section, scriptId }: { section: ScriptSection; scriptI
       >
         {/* Step Number */}
         <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-          phase ? phaseColors[phase.color] : 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
+          phase ? phaseColors[phase.color] : 'bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300'
         }`}>
           {section.step}
         </div>
@@ -102,7 +102,7 @@ function SectionContent({ section, scriptId }: { section: ScriptSection; scriptI
         <div className="flex-1 text-left">
           {section.subtitle && (
             <p className={`text-xs font-semibold uppercase tracking-wider mb-1 ${
-              phase ? phaseColors[phase.color].replace('bg-', 'text-').split(' ')[0] : 'text-rose-500'
+              phase ? phaseColors[phase.color].replace('bg-', 'text-').split(' ')[0] : 'text-primary-500'
             }`}>
               {section.subtitle}
             </p>

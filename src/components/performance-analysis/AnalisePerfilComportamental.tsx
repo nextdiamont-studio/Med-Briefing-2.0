@@ -24,7 +24,7 @@ export function AnalisePerfilComportamental({ data }: AnalisePerfilComportamenta
     } else if (data.perfilIdentificado.includes('Estável')) {
       return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700';
     } else if (data.perfilIdentificado.includes('Analítico') || data.perfilIdentificado.includes('Conforme')) {
-      return 'text-cyan-600 dark:text-cyan-400 bg-cyan-100 dark:bg-cyan-900/30 border-cyan-300 dark:border-cyan-700';
+      return 'text-primary-600 dark:text-primary-400 bg-primary-100 dark:bg-primary-900/30 border-primary-300 dark:border-primary-700';
     }
     return 'text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-900/30 border-gray-300 dark:border-gray-700';
   };
@@ -70,7 +70,7 @@ export function AnalisePerfilComportamental({ data }: AnalisePerfilComportamenta
         <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase mb-3">
           Recomendações:
         </h3>
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border-l-4 border-blue-500">
+        <div className="bg-primary-50 dark:bg-primary-900/20 rounded-lg p-4 border-l-4 border-primary-500">
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
             {data.recomendacoes}
           </p>

@@ -18,7 +18,7 @@ export function BriefingSpinMedos({ medos, pacienteNome, perfilComportamental }:
       Dominante: 'text-red-600 dark:text-red-400',
       Influente: 'text-yellow-600 dark:text-yellow-400',
       Estável: 'text-green-600 dark:text-green-400',
-      Analítico: 'text-cyan-600 dark:text-cyan-400',
+      Analítico: 'text-primary-600 dark:text-primary-400',
     };
     return colors[perfilComportamental] || colors.Analítico;
   };
@@ -27,8 +27,8 @@ export function BriefingSpinMedos({ medos, pacienteNome, perfilComportamental }:
     <div className="bg-gray-100 dark:bg-gray-900 rounded-xl shadow-lg p-8 mb-8 border border-gray-300 dark:border-gray-700">
       {/* Header com ícone e título */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="bg-cyan-100 dark:bg-cyan-500/20 p-3 rounded-lg">
-          <User className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
+        <div className="bg-primary-100 dark:bg-primary-500/20 p-3 rounded-lg">
+          <User className="w-6 h-6 text-primary-600 dark:text-primary-400" />
         </div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
           Relatório - Perfil Comportamental
