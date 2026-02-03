@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom'
 import {
   Mic,
   Settings,
-  Sparkles,
   X,
   Brain,
   BarChart3,
@@ -57,29 +56,27 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
   return (
     <div className="w-64 bg-neutral-800 dark:bg-neutral-900 flex flex-col h-screen shadow-xl">
-      {/* Logo e nome */}
-      <div className="p-4 sm:p-6 border-b border-neutral-700 bg-gradient-to-br from-neutral-800 to-neutral-900">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-lg">
-              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg sm:text-xl font-bold text-white">Med Briefing</h1>
-              <p className="text-xs text-primary-300">Estética IA</p>
-            </div>
-          </div>
-          {/* Close button for mobile */}
-          {onCloseMobile && (
-            <button
-              onClick={onCloseMobile}
-              className="lg:hidden p-1 text-neutral-400 hover:text-white hover:bg-neutral-700 rounded transition-colors"
-              aria-label="Fechar menu"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-        </div>
+      {/* Logo */}
+      <div className="relative h-20 border-b border-neutral-700 bg-gradient-to-br from-neutral-800 to-neutral-900 overflow-hidden flex items-center justify-center">
+        <img
+          src="/logo-bg.png"
+          alt="Med Briefing"
+          className="object-contain scale-[1.35] translate-y-3"
+          style={{
+            mixBlendMode: 'lighten',
+            filter: 'brightness(1.2) contrast(1.1)',
+          }}
+        />
+        {/* Close button for mobile */}
+        {onCloseMobile && (
+          <button
+            onClick={onCloseMobile}
+            className="lg:hidden absolute top-1/2 -translate-y-1/2 right-2 p-1 text-neutral-400 hover:text-white hover:bg-neutral-700 rounded transition-colors z-10"
+            aria-label="Fechar menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       {/* Navegação principal */}

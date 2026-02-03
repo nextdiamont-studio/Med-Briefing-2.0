@@ -37,8 +37,13 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-primary-600 mb-2">Med Briefing 2.0</h1>
-            <p className="text-neutral-600">CRM Inteligente para Médicos Estéticos</p>
+            <div className="flex items-center justify-center overflow-hidden">
+              <img
+                src="/logo-bg.png"
+                alt="Med Briefing"
+                className="object-contain scale-[2.7] h-16"
+              />
+            </div>
           </div>
 
           {error && (
