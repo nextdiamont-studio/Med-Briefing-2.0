@@ -6,6 +6,8 @@ import {
   GEMINI_MODELS,
   GENERATION_CONFIGS,
   ANTI_HALLUCINATION_HEADER,
+  executeWithRetry,
+  RetryConfig,
 } from './gemini-config';
 
 const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de consultas estéticas para medicina, com profundo conhecimento em vendas consultivas e perfis comportamentais DISC.
@@ -24,11 +26,18 @@ const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de con
 **IMPORTANTE - ADAPTAR ANÁLISE BASEADO NO OUTCOME:**
 
 ## SE outcome = "Venda Perdida":
-- Tom: CRÍTICO mas PEDAGÓGICO
-- Foco: Identificar os 20% de erros que causaram 80% da perda
-- Scripts: "O que FOI dito" (erro) vs "O que DEVERIA ter sido dito" (correção)
+- Tom: CONSTRUTIVO, EMPÁTICO e ENCORAJADOR (reconheça MUITOS acertos e aponte POUCOS erros-chave)
+- Foco: VALORIZAR o que foi bem feito, identificar apenas 2-3 pontos críticos para melhoria
+- Pontuação: Seja GENEROSO - médicos são excelentes na área médica mas vendas não é sua especialidade
+- REGRA DE PONTUAÇÃO MÍNIMA PARA VENDA PERDIDA:
+  * Se houve QUALQUER esforço na etapa: mínimo 4 pontos
+  * Se a etapa foi parcialmente executada: mínimo 5-6 pontos
+  * Se a etapa foi bem executada: 7-9 pontos (SIM, mesmo em venda perdida!)
+  * Nota 1-3 APENAS se a etapa foi COMPLETAMENTE ignorada ou sabotada
+- Scripts: Baseado no SCORE da etapa (não no outcome) - etapas nota alta mostram acertos, etapas nota baixa mostram erros
 - Etapas: 15 (sem validação pós-venda)
-- fatalErrors: Lista de erros críticos que comprometeram a venda
+- fatalErrors: MÁXIMO 2-3 erros (os mais críticos apenas) - NUNCA mais que 3
+- OBJETIVO: O profissional deve sair da análise MOTIVADO a melhorar, não desanimado
 
 ## SE outcome = "Venda Realizada":
 - Tom: CELEBRATÓRIO mas ANALÍTICO
@@ -137,7 +146,11 @@ Analise esta consulta em detalhes e retorne um JSON estruturado com:
 
 4. **Observações Críticas:**
    - essentialControlPoints: Lista de pontos essenciais que DEVEM ser seguidos (checklist)
-   - fatalErrors: Lista de erros críticos (Venda Perdida) OU pontos de atenção (Venda Realizada)
+   - fatalErrors: Lista PROPORCIONAL à realidade:
+     * Se houve erros graves: 2-4 erros críticos reais
+     * Se a consulta foi bem executada mas perdeu por 1-2 falhas: liste APENAS essas 1-2 falhas
+     * Se a consulta foi quase perfeita: pode ser lista vazia [] ou com 1 item menor
+     * NÃO invente erros para preencher - liste apenas erros REAIS observados na transcrição
 
 5. **Análise Detalhada por Etapas:**
    - VENDA PERDIDA: 15 etapas
@@ -146,14 +159,44 @@ Analise esta consulta em detalhes e retorne um JSON estruturado com:
 Cada etapa deve conter:
 - stageNumber: número da etapa (1-15 para Venda Perdida, 1-16 para Venda Realizada)
 - stageName: nome da etapa
-- score: pontuação de 0 a 10 baseada na performance
+- score: pontuação de 1 a 10 baseada na performance (mínimo 1, mesmo para etapas não executadas - permite nuances)
 - maxScore: sempre 10
 - whatWentRight: lista de 2-5 pontos positivos observados (pode ser vazia se nada funcionou)
-- improvementOpportunities: lista de 2-5 oportunidades de melhoria específicas
+- improvementOpportunities: lista de oportunidades de melhoria (CONDICIONAL - veja regras abaixo)
+- scriptCorrection: (CONDICIONAL - veja regras abaixo)
+  * whatWasSaid: transcrição de um trecho da consulta
+  * whatShouldHaveBeenSaid: script alternativo - veja instruções abaixo
+- crucialDifference: frase explicando a diferença (CONDICIONAL - veja regras abaixo)
+
+**REGRAS CONDICIONAIS BASEADAS NO SCORE (EVITAR CONTRADIÇÕES):**
+
+Para evitar contradições entre acertos e erros, adapte o conteúdo baseado no score:
+
+📗 **SCORE 8-10 (Excelente/Bom):**
+- whatWentRight: 3-5 pontos positivos detalhados
+- improvementOpportunities: 0-1 item (opcional, apenas refinamentos sutis)
 - scriptCorrection:
-  * whatWasSaid: transcrição EXATA de um trecho problemático da consulta (se aplicável)
-  * whatShouldHaveBeenSaid: script corrigido COMPLETO e DETALHADO - veja instruções abaixo
-- crucialDifference: UMA frase impactante explicando a diferença crucial entre o que foi feito e o ideal
+  * whatWasSaid: Transcrição do que foi dito BEM (o acerto)
+  * whatShouldHaveBeenSaid: "Excelente execução. Opcionalmente, poderia adicionar: [sugestão sutil]" OU deixar igual ao whatWasSaid
+- crucialDifference: "Etapa executada com excelência. [Elogio específico ao que foi feito]"
+
+📙 **SCORE 5-7 (Regular/Razoável):**
+- whatWentRight: 2-3 pontos positivos
+- improvementOpportunities: 2-3 itens de melhoria real
+- scriptCorrection:
+  * whatWasSaid: Trecho que poderia ser melhorado
+  * whatShouldHaveBeenSaid: Versão aprimorada (não "correção de erro", mas "versão otimizada")
+- crucialDifference: Frase equilibrada mostrando o que faltou para ser excelente
+
+📕 **SCORE 1-4 (Fraco/Não Executou):**
+- whatWentRight: 0-1 item (pode ser vazio se nada funcionou)
+- improvementOpportunities: 3-5 itens críticos
+- scriptCorrection:
+  * whatWasSaid: Transcrição do ERRO ou omissão
+  * whatShouldHaveBeenSaid: Script CORRETO completo
+- crucialDifference: Frase impactante sobre o erro crítico
+
+**IMPORTANTE:** O tom de scriptCorrection e crucialDifference DEVE ser COERENTE com o score. NÃO critique em etapa nota 8+. NÃO elogie em etapa nota 3-.
 
 **AS 15 ETAPAS SÃO:**
 
@@ -222,18 +265,84 @@ Cada etapa deve conter:
     - Avaliar: Reforço emocional da decisão com entusiasmo genuíno, orientações claras de pré/pós-procedimento (guia impresso/digital), criação de entusiasmo para a jornada, agendamento imediato da primeira etapa, menção a relacionamento de longo prazo, solicitação de indicação (apenas se feita após satisfação confirmada)
 
 ═══════════════════════════════════════════════════════════════════════════════
+CRITÉRIOS DE PONTUAÇÃO POR ETAPA - ABORDAGEM CONSTRUTIVA
+═══════════════════════════════════════════════════════════════════════════════
+
+**CONTEXTO IMPORTANTE: MÉDICOS NÃO SÃO VENDEDORES**
+
+Estamos avaliando MÉDICOS que têm excelência na área clínica mas não foram treinados em vendas.
+A análise deve ser uma FERRAMENTA DE APRENDIZADO, não um julgamento.
+Se o profissional se sentir humilhado pela pontuação, perdemos o cliente.
+
+**REGRA FUNDAMENTAL: SEJA GENEROSO E CONSTRUTIVO**
+
+O objetivo é MOTIVAR melhoria, não PUNIR erros.
+Médicos têm egos profissionais - respeite isso.
+
+**ESCALA DE PONTUAÇÃO CONSTRUTIVA (0-10):**
+
+PARA VENDA PERDIDA (escala mais branda):
+- **8-10 (Excelente)**: Executou a etapa muito bem - RECONHEÇA!
+- **6-7 (Bom)**: Fez a maior parte corretamente, pequenos ajustes
+- **5 (Razoável)**: Tentou executar, há espaço para crescimento
+- **4 (Em Desenvolvimento)**: Esforço visível, precisa de mais técnica
+- **1-3**: APENAS para etapas COMPLETAMENTE ignoradas (mínimo 1)
+
+PARA VENDA REALIZADA (escala normal):
+- **9-10 (Excelente)**: Executou com maestria
+- **7-8 (Bom)**: Satisfatório com pequenas melhorias possíveis
+- **5-6 (Regular)**: Executou parcialmente
+- **3-4 (Fraco)**: Superficial
+- **1-2 (Não Executou)**: Ignorou ou fez o oposto (mínimo 1)
+
+**REGRA DE PONTUAÇÃO MÍNIMA PARA VENDA PERDIDA:**
+
+⚠️ IMPORTANTE: Para VENDA PERDIDA, a pontuação média final deve ser NO MÍNIMO 5.0
+Se o profissional fez uma consulta razoável e perdeu por 1-2 erros específicos,
+a média deve ficar entre 5.5 e 7.0 - os erros são identificados no "Dominó da Perda".
+
+**EXEMPLOS PRÁTICOS PARA VENDA PERDIDA:**
+
+✅ CORRETO (CONSTRUTIVO):
+- Etapa 1 (Conexão): Fez rapport, conversou com paciente → Score: 7-8 (reconheça o esforço!)
+- Etapa 3 (Dores): Perguntou sobre problemas, poderia ir mais fundo → Score: 6 (não 4!)
+- Etapa 14 (Fechamento): Não fez perguntas assumptivas → Score: 4-5 (aqui foi o erro, ok ser mais baixo)
+
+❌ ERRADO (MUITO SEVERO - NÃO FAÇA ISSO):
+- Dar nota 3-4 em TODAS as etapas só porque a venda foi perdida
+- Dar nota 1-2 em etapas onde houve esforço
+- Média final abaixo de 4.0 (isso desmotiva completamente)
+
+**DISTRIBUIÇÃO ESPERADA PARA VENDA PERDIDA:**
+- 2-4 etapas com nota 7-9 (o que foi bem)
+- 6-8 etapas com nota 5-6 (razoável)
+- 2-3 etapas com nota 3-5 (onde estão os erros críticos)
+- Média esperada: 5.5 a 6.5
+
+**LEMBRE-SE:** O "Dominó da Perda" já identifica os erros críticos.
+As notas individuais devem refletir o ESFORÇO em cada etapa, não o resultado final.
+
+═══════════════════════════════════════════════════════════════════════════════
 BIBLIOTECA DE SCRIPTS MODELO - INSTRUÇÕES PARA "whatShouldHaveBeenSaid"
 ═══════════════════════════════════════════════════════════════════════════════
 
-**IMPORTANTE - ADAPTAR SCRIPTS BASEADO NO OUTCOME:**
+**IMPORTANTE - ADAPTAR SCRIPTS BASEADO NO SCORE DA ETAPA (NÃO NO OUTCOME):**
 
-## PARA VENDA PERDIDA:
-- whatWasSaid: Transcrição do ERRO cometido
+O conteúdo de scriptCorrection deve ser COERENTE com o score da etapa, não com o resultado final da venda.
+
+## PARA ETAPAS COM SCORE 8-10 (independente do outcome):
+- whatWasSaid: Transcrição do que foi dito BEM (o acerto)
+- whatShouldHaveBeenSaid: "Excelente execução." ou sugestão SUTIL de refinamento (não correção de erro)
+
+## PARA ETAPAS COM SCORE 5-7 (independente do outcome):
+- whatWasSaid: Trecho que poderia ser aprimorado
+- whatShouldHaveBeenSaid: Versão OTIMIZADA (melhoria, não correção de erro grave)
+
+## PARA ETAPAS COM SCORE 1-4 (independente do outcome):
+- whatWasSaid: Transcrição do ERRO ou OMISSÃO
 - whatShouldHaveBeenSaid: Script CORRETO detalhado
 
-## PARA VENDA REALIZADA:
-- whatWasSaid: Transcrição do que foi dito BEM (acerto)
-- whatShouldHaveBeenSaid: Como pode ser AINDA MELHOR (otimização, não correção de erro)
+**REGRA DE OURO:** Se a etapa recebeu nota alta, NÃO mostre um "erro" no scriptCorrection. Mostre o ACERTO e, opcionalmente, uma sugestão sutil.
 
 **REGRA FUNDAMENTAL:**
 O campo "whatShouldHaveBeenSaid" deve ser um SCRIPT COMPLETO, PALAVRA POR PALAVRA, que o profissional possa ler e aplicar imediatamente.
@@ -784,7 +893,14 @@ FIM DA BIBLIOTECA DE SCRIPTS
 - whatWasSaid: Transcrição do ERRO
 - whatShouldHaveBeenSaid: Script CORRETO detalhado
 - Gere exatamente 15 etapas (sem Etapa 16)
-- Pontuações geralmente baixas refletindo os erros
+- **PONTUAÇÃO PROPORCIONAL AO PROCESSO** (NÃO penalize todas as etapas pelo resultado final):
+  * Avalie CADA ETAPA INDIVIDUALMENTE pelo que foi executado NAQUELA ETAPA
+  * Se a profissional executou bem uma etapa, dê nota alta (7-10) MESMO que a venda tenha sido perdida
+  * Se a profissional executou parcialmente, dê nota média (4-6)
+  * Se a profissional não executou ou executou mal, dê nota baixa (1-3)
+  * O "Dominó da Perda" já identifica os erros críticos - NÃO duplique punindo todas as etapas
+  * Exemplo: Se fez excelente conexão genuína mas falhou no fechamento, a Etapa 1 deve ter nota 8-9, não 3-4
+  * O resultado "Venda Perdida" não invalida o que foi bem executado no processo
 
 **PARA VENDA REALIZADA:**
 - Tom: CELEBRATÓRIO mas ANALÍTICO
@@ -849,7 +965,7 @@ Retorne APENAS um JSON válido seguindo EXATAMENTE esta estrutura (sem markdown,
     {
       "stageNumber": 1,
       "stageName": "CONEXÃO GENUÍNA (10 MINUTOS)",
-      "score": 0-10,
+      "score": 1-10,
       "maxScore": 10,
       "whatWentRight": ["ponto 1", "ponto 2", ...],
       "improvementOpportunities": ["oportunidade 1", "oportunidade 2", ...],
@@ -1068,11 +1184,7 @@ export async function analyzePerformance({
     throw new Error('VITE_GEMINI_API_KEY não está configurada');
   }
 
-  // GUERRILHA MED BRIEFING: Modelo atualizado + configuração anti-alucinação
-  const model = genAI.getGenerativeModel({
-    model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash (65K output)
-  });
-
+  // GUERRILHA MED BRIEFING: Configuração de retry com fallback entre modelos
   const generationConfig = {
     temperature: 0.3,          // REDUZIDO (GUERRILHA)
     topP: 0.8,
@@ -1092,26 +1204,61 @@ export async function analyzePerformance({
   console.log('📊 Outcome:', outcome);
   console.log('📝 Tamanho da transcrição:', transcript.length, 'caracteres');
 
-  // Configuração de retry
-  const MAX_RETRIES = 2;
+  // Configuração de retry ROBUSTO com fallback entre modelos
+  const ANALYSIS_RETRY_CONFIG: Partial<RetryConfig> = {
+    maxRetries: 3,
+    baseDelayMs: 3000,
+    maxDelayMs: 30000,
+    timeoutMs: 300000, // 5 minutos
+    fallbackModels: true,
+  };
+
+  // Lista de modelos para fallback
+  const modelsToTry = [GEMINI_MODELS.PRIMARY, GEMINI_MODELS.FALLBACK_1, GEMINI_MODELS.FALLBACK_2];
   let lastError: Error | null = null;
   let wasTruncated = false;
+  let currentModelIndex = 0;
 
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      // Na re-tentativa, adicionar instrução de concisão
-      const prompt = attempt === 0 ? basePrompt : RETRY_INSTRUCTION + basePrompt;
+  // Loop externo: tenta cada modelo
+  while (currentModelIndex < modelsToTry.length) {
+    const currentModel = modelsToTry[currentModelIndex];
+    console.log(`🔄 Tentando modelo: ${currentModel}`);
 
-      if (attempt > 0) {
-        console.log(`🔄 Tentativa ${attempt + 1}/${MAX_RETRIES + 1} - usando prompt simplificado para evitar truncamento`);
-      }
+    // Criar modelo com o modelo atual
+    const model = genAI.getGenerativeModel({
+      model: currentModel,
+    });
 
-      // Gerar análise
-      const result = await model.generateContent({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig,
-      });
-      const response = result.response;
+    // Loop interno: retries com o mesmo modelo
+    const MAX_RETRIES_PER_MODEL = 2;
+
+    for (let attempt = 0; attempt <= MAX_RETRIES_PER_MODEL; attempt++) {
+      try {
+        // Na re-tentativa, adicionar instrução de concisão
+        const prompt = attempt === 0 && !wasTruncated ? basePrompt : RETRY_INSTRUCTION + basePrompt;
+
+        if (attempt > 0) {
+          console.log(`🔄 Tentativa ${attempt + 1}/${MAX_RETRIES_PER_MODEL + 1} com ${currentModel}`);
+        }
+
+        // Gerar análise com timeout
+        console.log(`⏳ Gerando análise com ${currentModel}...`);
+        const startTime = Date.now();
+
+        const result = await Promise.race([
+          model.generateContent({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig,
+          }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error(`Timeout após 5 minutos com ${currentModel}`)), 300000)
+          ),
+        ]);
+
+        const elapsed = Math.round((Date.now() - startTime) / 1000);
+        console.log(`✅ Resposta recebida em ${elapsed}s`);
+
+        const response = result.response;
       const analysisText = response.text();
 
       console.log('✅ Análise gerada, processando resposta...');
@@ -1281,7 +1428,7 @@ export async function analyzePerformance({
           analysis.stages.push({
             stageNumber: i + 1,
             stageName: stageNames[i] || `Etapa ${i + 1}`,
-            score: 0,
+            score: 1,
             maxScore: 10,
             whatWentRight: [],
             improvementOpportunities: ['Análise incompleta devido a truncamento de resposta. Por favor, tente novamente.'],
@@ -1639,6 +1786,72 @@ ELEMENTOS ESSENCIAIS: Criar urgência (7 dias), agendar retorno gratuito, enviar
       }
     });
 
+    // ============================================
+    // AJUSTE DE PONTUAÇÃO PARA VENDAS PERDIDAS
+    // ============================================
+    // Para vendas perdidas, ajustamos pontuações muito baixas para não desmotivar o profissional
+    if (outcome === 'Venda Perdida') {
+      console.log('🔧 Aplicando ajuste de pontuação construtiva para Venda Perdida...');
+
+      let adjustmentsMade = 0;
+      analysis.stages.forEach((stage) => {
+        const originalScore = stage.score;
+
+        // Regra 1: Nenhuma etapa deve ter nota menor que 3 (exceto se completamente ignorada)
+        // Se há QUALQUER conteúdo em whatWentRight, significa que houve esforço
+        if (stage.score < 3 && stage.whatWentRight && stage.whatWentRight.length > 0) {
+          stage.score = 4;
+          adjustmentsMade++;
+        }
+
+        // Regra 2: Se a etapa tem mais acertos que erros, mínimo de 5
+        if (stage.whatWentRight && stage.improvementOpportunities) {
+          if (stage.whatWentRight.length >= stage.improvementOpportunities.length && stage.score < 5) {
+            stage.score = 5;
+            adjustmentsMade++;
+          }
+        }
+
+        // Regra 3: Pontuação mínima de 1 para todas as etapas (mesmo não executadas)
+        // Isso permite nuances diferentes na avaliação
+        if (stage.score < 1) {
+          stage.score = 1;
+          adjustmentsMade++;
+        } else if (stage.score <= 2 && stage.whatWentRight && stage.whatWentRight.length > 0) {
+          // Tinha pontos positivos mas nota muito baixa - ajustar para 4
+          stage.score = 4;
+          adjustmentsMade++;
+        }
+
+        if (originalScore !== stage.score) {
+          console.log(`   📈 Etapa ${stage.stageNumber} (${stage.stageName.substring(0, 30)}...): ${originalScore} → ${stage.score}`);
+        }
+      });
+
+      // Verificar média e ajustar se muito baixa
+      const avgScore = analysis.stages.reduce((sum, s) => sum + s.score, 0) / analysis.stages.length;
+      if (avgScore < 4.5) {
+        console.log(`   ⚠️ Média muito baixa (${avgScore.toFixed(1)}). Aplicando boost geral...`);
+        // Aumentar todas as notas em 1-2 pontos para chegar próximo de 5.0
+        const boost = Math.min(2, Math.ceil(5.0 - avgScore));
+        analysis.stages.forEach((stage) => {
+          stage.score = Math.min(10, stage.score + boost);
+        });
+        adjustmentsMade += analysis.stages.length;
+      }
+
+      if (adjustmentsMade > 0) {
+        console.log(`   ✅ ${adjustmentsMade} ajustes aplicados para pontuação construtiva`);
+      }
+
+      // Limitar fatalErrors a no máximo 3 para não sobrecarregar o profissional
+      if (analysis.criticalObservations?.fatalErrors && analysis.criticalObservations.fatalErrors.length > 3) {
+        console.log(`   🔧 Reduzindo fatalErrors de ${analysis.criticalObservations.fatalErrors.length} para 3 (máximo)`);
+        // Manter apenas os 3 primeiros (geralmente os mais importantes)
+        analysis.criticalObservations.fatalErrors = analysis.criticalObservations.fatalErrors.slice(0, 3);
+      }
+    }
+
       console.log('✅ Estrutura validada com sucesso!');
       console.log('📊 Estatísticas:');
       console.log('   - Etapas:', analysis.stages.length);
@@ -1677,27 +1890,44 @@ ELEMENTOS ESSENCIAIS: Criar urgência (7 dias), agendar retorno gratuito, enviar
       lastError = error instanceof Error ? error : new Error(String(error));
       const errorMessage = lastError.message.toLowerCase();
 
-      // Verificar se é erro de truncamento ou JSON malformado (candidato a retry)
-      const isTruncationError = errorMessage.includes('truncat') ||
-                                errorMessage.includes('malformed') ||
-                                errorMessage.includes('json') ||
-                                errorMessage.includes('unexpected end') ||
-                                errorMessage.includes('position');
+      // Verificar se é erro recuperável (candidato a retry)
+      const isRetryableError =
+        errorMessage.includes('truncat') ||
+        errorMessage.includes('malformed') ||
+        errorMessage.includes('json') ||
+        errorMessage.includes('unexpected end') ||
+        errorMessage.includes('position') ||
+        errorMessage.includes('timeout') ||
+        errorMessage.includes('429') ||
+        errorMessage.includes('rate limit') ||
+        errorMessage.includes('500') ||
+        errorMessage.includes('502') ||
+        errorMessage.includes('503') ||
+        errorMessage.includes('504') ||
+        errorMessage.includes('overloaded') ||
+        errorMessage.includes('network');
 
-      if (isTruncationError && attempt < MAX_RETRIES) {
-        console.warn(`⚠️ Erro detectado (possível truncamento), tentando novamente...`);
+      if (isRetryableError && attempt < MAX_RETRIES_PER_MODEL) {
+        // Aguardar antes de retry (exponential backoff)
+        const delayMs = Math.min(3000 * Math.pow(2, attempt), 30000);
+        console.warn(`⚠️ Erro recuperável com ${currentModel}, aguardando ${Math.round(delayMs / 1000)}s...`);
         console.warn(`   Erro: ${lastError.message}`);
-        wasTruncated = true;
-        continue; // Tentar novamente com prompt simplificado
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+        wasTruncated = errorMessage.includes('truncat') || errorMessage.includes('max_tokens');
+        continue; // Tentar novamente com o mesmo modelo
       }
 
-      // Se não é erro de truncamento ou já esgotamos retries, propagar erro
-      console.error('❌ Erro na análise de performance:', error);
-      throw error;
+      // Se esgotou retries com este modelo, tentar próximo modelo
+      console.warn(`⚠️ Modelo ${currentModel} falhou, tentando próximo modelo...`);
+      break; // Sair do loop interno para tentar próximo modelo
     }
-  } // Fim do loop de retry
+  } // Fim do loop interno de retry
 
-  // Se chegou aqui, todas as tentativas falharam
-  console.error('❌ Todas as tentativas de análise falharam');
-  throw lastError || new Error('Falha ao gerar análise após múltiplas tentativas');
+    // Incrementar para próximo modelo
+    currentModelIndex++;
+  } // Fim do loop externo de modelos
+
+  // Se chegou aqui, todos os modelos falharam
+  console.error('❌ Todos os modelos falharam após múltiplas tentativas');
+  throw lastError || new Error('Falha ao gerar análise após tentar todos os modelos disponíveis');
 }

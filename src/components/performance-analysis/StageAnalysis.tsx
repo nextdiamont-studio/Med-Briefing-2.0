@@ -10,15 +10,19 @@ interface StageAnalysisProps {
 export function StageAnalysis({ data }: StageAnalysisProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
+  // Thresholds ajustados para serem mais construtivos
+  // Vermelho apenas para notas muito baixas (0-2)
+  // Amarelo para notas médias (3-5)
+  // Verde para notas boas (6+)
   const getScoreColor = (score: number) => {
-    if (score <= 3) return 'text-red-600 dark:text-red-400';
-    if (score <= 6) return 'text-amber-600 dark:text-amber-400';
+    if (score <= 2) return 'text-red-600 dark:text-red-400';
+    if (score <= 5) return 'text-amber-600 dark:text-amber-400';
     return 'text-green-600 dark:text-green-400';
   };
 
   const getScoreBgColor = (score: number) => {
-    if (score <= 3) return 'bg-red-100 dark:bg-red-900/30';
-    if (score <= 6) return 'bg-amber-100 dark:bg-amber-900/30';
+    if (score <= 2) return 'bg-red-100 dark:bg-red-900/30';
+    if (score <= 5) return 'bg-amber-100 dark:bg-amber-900/30';
     return 'bg-green-100 dark:bg-green-900/30';
   };
 

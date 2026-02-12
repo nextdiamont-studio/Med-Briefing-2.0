@@ -53,7 +53,7 @@ export interface ScriptCorrection {
 export interface StageAnalysis {
   stageNumber: number;
   stageName: string;
-  score: number; // 0-10
+  score: number; // 1-10 (mínimo 1 para permitir nuances)
   maxScore: number; // sempre 10
   whatWentRight: string[];
   improvementOpportunities: string[];

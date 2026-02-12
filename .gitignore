@@ -40,6 +40,11 @@ yarn.lock
 # Vercel
 .vercel
 
+# Python
+__pycache__/
+*.pyc
+venv/
+
 # Build artifacts
 .cache
 build

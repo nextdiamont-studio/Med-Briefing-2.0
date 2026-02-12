@@ -57,13 +57,14 @@ export const GENERATION_CONFIGS = {
 
   /**
    * Para transcrições (literal, sem criatividade)
-   * CONFIGURAÇÃO SEM LIMITE - transcreve TODO o áudio
+   * LIMITE REAL DO GEMINI 2.5: 65.536 tokens de saída
+   * ~260.000 caracteres = ~2-3 horas de áudio transcrito
    */
   TRANSCRIPTION: {
-    temperature: 0.1,        // MUITO BAIXA para transcrição literal
-    topP: 0.95,              // Aumentado para não cortar conteúdo
-    topK: 64,                // Aumentado para mais opções
-    maxOutputTokens: 1000000, // 1 MILHÃO de tokens - máximo possível para transcrição completa
+    temperature: 0.05,       // MÍNIMA para transcrição 100% literal
+    topP: 0.99,              // MÁXIMO para não cortar nada
+    topK: 1,                 // Sempre escolhe a palavra mais provável
+    maxOutputTokens: 65536,  // Limite real do Gemini 2.5 Flash
   },
 
   /**
@@ -457,6 +458,199 @@ export function validateNoPlaceholders(response: string, maxAllowed: number = 3)
 }
 
 // ============================================
+// SISTEMA DE RETRY COM EXPONENTIAL BACKOFF
+// ============================================
+
+export interface RetryConfig {
+  maxRetries: number;
+  baseDelayMs: number;
+  maxDelayMs: number;
+  timeoutMs: number;
+  fallbackModels: boolean;
+}
+
+export const DEFAULT_RETRY_CONFIG: RetryConfig = {
+  maxRetries: 3,
+  baseDelayMs: 2000,
+  maxDelayMs: 30000,
+  timeoutMs: 300000, // 5 minutos
+  fallbackModels: true,
+};
+
+/**
+ * Delay com exponential backoff
+ */
+function calculateBackoffDelay(attempt: number, config: RetryConfig): number {
+  const delay = Math.min(
+    config.baseDelayMs * Math.pow(2, attempt),
+    config.maxDelayMs
+  );
+  // Adiciona jitter para evitar thundering herd
+  return delay + Math.random() * 1000;
+}
+
+/**
+ * Promise com timeout
+ */
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, errorMsg: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(errorMsg)), timeoutMs)
+    ),
+  ]);
+}
+
+/**
+ * Verifica se o erro é recuperável (pode fazer retry)
+ */
+function isRetryableError(error: any): boolean {
+  const message = error?.message?.toLowerCase() || '';
+
+  // Erros de rate limit - SEMPRE retry
+  if (message.includes('429') || message.includes('rate limit') || message.includes('quota')) {
+    return true;
+  }
+
+  // Erros de timeout/rede - retry
+  if (message.includes('timeout') || message.includes('network') || message.includes('econnreset')) {
+    return true;
+  }
+
+  // Erros 5xx do servidor - retry
+  if (message.includes('500') || message.includes('502') || message.includes('503') || message.includes('504')) {
+    return true;
+  }
+
+  // Erros de sobrecarga - retry
+  if (message.includes('overloaded') || message.includes('busy')) {
+    return true;
+  }
+
+  // Erros 4xx (exceto rate limit) - NÃO retry
+  if (message.includes('400') || message.includes('401') || message.includes('403') || message.includes('404')) {
+    return false;
+  }
+
+  // Default: tentar retry
+  return true;
+}
+
+export interface RetryResult<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  attempts: number;
+  modelUsed?: string;
+  lastError?: string;
+}
+
+/**
+ * Executa uma função com retry e exponential backoff
+ * Tenta fallback para outros modelos se configurado
+ */
+export async function executeWithRetry<T>(
+  fn: (modelName: string) => Promise<T>,
+  config: Partial<RetryConfig> = {}
+): Promise<RetryResult<T>> {
+  const cfg: RetryConfig = { ...DEFAULT_RETRY_CONFIG, ...config };
+
+  const modelsToTry = cfg.fallbackModels ? MODELS_ARRAY : [GEMINI_MODELS.PRIMARY];
+  let totalAttempts = 0;
+  let lastError: string = '';
+
+  for (const modelName of modelsToTry) {
+    console.log(`[Retry] Tentando modelo: ${modelName}`);
+
+    for (let attempt = 0; attempt < cfg.maxRetries; attempt++) {
+      totalAttempts++;
+
+      try {
+        console.log(`[Retry] Tentativa ${attempt + 1}/${cfg.maxRetries} com ${modelName}`);
+
+        const result = await withTimeout(
+          fn(modelName),
+          cfg.timeoutMs,
+          `Timeout após ${cfg.timeoutMs / 1000}s`
+        );
+
+        console.log(`[Retry] Sucesso com ${modelName} na tentativa ${attempt + 1}`);
+
+        return {
+          success: true,
+          data: result,
+          attempts: totalAttempts,
+          modelUsed: modelName,
+        };
+
+      } catch (error: any) {
+        lastError = error.message || 'Erro desconhecido';
+        console.error(`[Retry] Erro (tentativa ${attempt + 1}):`, lastError);
+
+        // Se não é recuperável, não faz retry
+        if (!isRetryableError(error)) {
+          console.log(`[Retry] Erro não recuperável, pulando para próximo modelo`);
+          break;
+        }
+
+        // Se ainda tem tentativas, aguarda antes de retry
+        if (attempt < cfg.maxRetries - 1) {
+          const delayMs = calculateBackoffDelay(attempt, cfg);
+          console.log(`[Retry] Aguardando ${Math.round(delayMs / 1000)}s antes do retry...`);
+          await new Promise(resolve => setTimeout(resolve, delayMs));
+        }
+      }
+    }
+
+    console.log(`[Retry] Modelo ${modelName} falhou, tentando próximo...`);
+  }
+
+  console.error(`[Retry] Todos os modelos falharam após ${totalAttempts} tentativas`);
+
+  return {
+    success: false,
+    error: `Falha após ${totalAttempts} tentativas: ${lastError}`,
+    attempts: totalAttempts,
+    lastError,
+  };
+}
+
+/**
+ * Wrapper específico para chamadas do Gemini com retry automático
+ */
+export async function geminiGenerateWithRetry(
+  prompt: string | Array<{ text?: string; fileData?: { mimeType: string; fileUri: string } }>,
+  configType: keyof typeof GENERATION_CONFIGS = 'ANALYSIS',
+  retryConfig: Partial<RetryConfig> = {}
+): Promise<RetryResult<{ text: string; finishReason?: string; usage?: any }>> {
+  if (!genAI) {
+    return { success: false, error: 'API Key não configurada', attempts: 0 };
+  }
+
+  const config = GENERATION_CONFIGS[configType];
+
+  return executeWithRetry(async (modelName) => {
+    const model = genAI.getGenerativeModel({
+      model: modelName,
+      generationConfig: config,
+    });
+
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+    const text = response.text();
+    const finishReason = response.candidates?.[0]?.finishReason;
+    const usage = response.usageMetadata;
+
+    // Se truncou, lança erro para tentar com outro modelo
+    if (finishReason === 'MAX_TOKENS') {
+      throw new Error('Resposta truncada (MAX_TOKENS)');
+    }
+
+    return { text, finishReason, usage };
+  }, retryConfig);
+}
+
+// ============================================
 // EXPORT DEFAULT CONFIG
 // ============================================
 
@@ -473,4 +667,8 @@ export default {
   checkTokenLimits,
   detectPlaceholders,
   validateNoPlaceholders,
+  executeWithRetry,
+  geminiGenerateWithRetry,
+  DEFAULT_RETRY_CONFIG,
+  isRetryableError,
 };

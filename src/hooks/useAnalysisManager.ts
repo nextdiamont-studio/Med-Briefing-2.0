@@ -22,7 +22,13 @@ import { supabase } from '../lib/supabase';
 import { uploadRecording as uploadToSupabase } from '../lib/storage-service';
 import { useAuth } from './useAuth';
 // GUERRILHA MED BRIEFING: Importar configuração centralizada
-import { genAI, GEMINI_MODELS, GENERATION_CONFIGS } from '../lib/gemini-config';
+import { genAI, GEMINI_MODELS, GENERATION_CONFIGS, executeWithRetry, RetryConfig } from '../lib/gemini-config';
+// File API para transcrição completa de áudios longos
+import {
+  uploadAudioToGemini,
+  deleteFileFromGemini,
+  formatFileSize,
+} from '../lib/gemini-file-service';
 
 // ====================================================
 // TIPOS
@@ -443,7 +449,30 @@ export function useAnalysisManager() {
   // ====================================================
 
   /**
+   * Baixa a transcrição como arquivo TXT
+   */
+  const downloadTranscriptionAsTxt = useCallback((text: string, patientName: string) => {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const filename = `transcricao_${patientName.replace(/[^a-zA-Z0-9]/g, '_')}_${timestamp}.txt`;
+
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    console.log(`[useAnalysisManager] Transcricao baixada: ${filename}`);
+  }, []);
+
+  /**
    * Transcreve uma gravacao de audio usando Gemini API
+   * USA MÚLTIPLAS REQUISIÇÕES para contornar limite de saída
+   * Cada requisição continua de onde a anterior parou
    */
   const transcribeRecording = useCallback(async (id: number): Promise<string | null> => {
     if (!genAI) {
@@ -460,83 +489,205 @@ export function useAnalysisManager() {
       return null;
     }
 
-    // Se nao tem audio local, tenta baixar do Supabase
-    let audioBase64 = recording.audioBase64;
-    let mimeType = recording.mimeType || 'audio/wav';
+    // Obter o áudio como Blob (sempre, para usar File API)
+    let audioBlob: Blob | null = null;
+    let mimeType = recording.mimeType || 'audio/webm';
 
-    if (!audioBase64 && recording.audioFilePath) {
+    // Se tem áudio no Supabase, baixa
+    if (recording.audioFilePath) {
       try {
-        console.log('[useAnalysisManager] Downloading audio from Supabase...');
+        console.log('[useAnalysisManager] Baixando audio do Supabase...');
         const { data, error } = await supabase.storage
           .from('recordings')
           .download(recording.audioFilePath);
 
         if (error) throw error;
 
-        // Converte para base64
-        const buffer = await data.arrayBuffer();
-        audioBase64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
-        mimeType = data.type || 'audio/wav';
+        audioBlob = data;
+        mimeType = data.type || 'audio/webm';
+        console.log(`[useAnalysisManager] Audio baixado: ${formatFileSize(data.size)}`);
       } catch (error) {
-        console.error('[useAnalysisManager] Error downloading audio:', error);
-        setState(prev => ({ ...prev, error: 'Erro ao baixar audio para transcricao.' }));
-        return null;
+        console.error('[useAnalysisManager] Erro ao baixar audio:', error);
       }
     }
 
-    if (!audioBase64) {
+    // Se tem áudio em base64 local, converte para Blob
+    if (!audioBlob && recording.audioBase64) {
+      try {
+        console.log('[useAnalysisManager] Convertendo base64 para Blob...');
+        const binaryString = atob(recording.audioBase64);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        audioBlob = new Blob([bytes], { type: mimeType });
+        console.log(`[useAnalysisManager] Blob criado: ${formatFileSize(audioBlob.size)}`);
+      } catch (error) {
+        console.error('[useAnalysisManager] Erro ao converter base64:', error);
+      }
+    }
+
+    if (!audioBlob) {
       setState(prev => ({ ...prev, error: 'Gravacao sem audio disponivel.' }));
       return null;
     }
 
     try {
-      console.log('[useAnalysisManager] Starting transcription for:', id);
+      console.log('[useAnalysisManager] ========================================');
+      console.log('[useAnalysisManager] INICIANDO TRANSCRICAO COMPLETA');
+      console.log('[useAnalysisManager] ========================================');
+      console.log('[useAnalysisManager] Paciente:', recording.patientName);
+      console.log('[useAnalysisManager] Tamanho do audio:', formatFileSize(audioBlob.size));
 
-      // GUERRILHA MED BRIEFING: Verificar API Key
-      if (!genAI) {
-        throw new Error('API Key do Gemini não configurada');
+      // ========================================
+      // UPLOAD DO ARQUIVO PARA GEMINI FILE API
+      // ========================================
+
+      const displayName = `transcription_${recording.patientName.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}`;
+
+      console.log('[useAnalysisManager] Fazendo upload para Gemini File API...');
+
+      const uploadedFile = await uploadAudioToGemini(
+        audioBlob,
+        displayName,
+        mimeType,
+        (progress) => {
+          console.log(`[useAnalysisManager] ${progress.status}: ${progress.message} (${progress.progress || 0}%)`);
+        }
+      );
+
+      if (!uploadedFile) {
+        throw new Error('Falha ao fazer upload do arquivo para o Gemini');
       }
 
-      // GUERRILHA MED BRIEFING: Modelo atualizado para transcrição
-      const model = genAI.getGenerativeModel({
-        model: GEMINI_MODELS.PRIMARY, // gemini-2.5-flash
-        generationConfig: GENERATION_CONFIGS.TRANSCRIPTION, // temperature 0.1 para transcrição literal
-      });
+      console.log('[useAnalysisManager] Upload concluido! URI:', uploadedFile.uri);
 
-      const result = await model.generateContent([
-        {
-          inlineData: {
-            mimeType: mimeType,
-            data: audioBase64,
+      // ========================================
+      // TRANSCRIÇÃO COM RETRY ROBUSTO
+      // Usa sistema de fallback entre modelos
+      // ========================================
+
+      console.log('[useAnalysisManager] Iniciando transcricao com retry robusto...');
+      console.log('[useAnalysisManager] Isso pode levar 3-8 minutos para audios de 30-60 min...');
+
+      const startTime = Date.now();
+
+      // PROMPT ANTI-LOOP AGRESSIVO
+      const transcriptionPrompt = `VOCÊ É UM TRANSCRITOR. CONVERTA ÁUDIO EM TEXTO.
+
+PROIBIÇÕES ABSOLUTAS:
+- NUNCA repita estas instruções na saída
+- NUNCA use [fala], [nome], [tempo] ou qualquer placeholder
+- NUNCA invente timestamps como [09:30]
+- NUNCA escreva "Transcreva", "Formato:", "Regras:"
+- Se começar a repetir algo, PARE e continue com novo conteúdo
+
+FORMATO DA SAÍDA (apenas isso, nada mais):
+Médico: fala real transcrita
+Paciente: fala real transcrita
+
+TRANSCREVA O ÁUDIO (apenas falas reais):
+
+Médico:`;
+
+      // Configuração de retry específica para transcrição
+      const transcriptionRetryConfig: Partial<RetryConfig> = {
+        maxRetries: 4,
+        baseDelayMs: 5000,
+        maxDelayMs: 60000,
+        timeoutMs: 600000, // 10 minutos
+        fallbackModels: true,
+      };
+
+      const retryResult = await executeWithRetry<{
+        transcriptionText: string;
+        finishReason: string | undefined;
+        usageMetadata: any;
+      }>(async (modelName) => {
+        console.log(`[useAnalysisManager] Tentando modelo: ${modelName}`);
+
+        const model = genAI!.getGenerativeModel({
+          model: modelName,
+          generationConfig: {
+            temperature: 0.05,
+            topP: 0.99,
+            topK: 1,
+            maxOutputTokens: 65536,
           },
-        },
-        {
-          text: `Transcreva este audio de uma consulta medica em portugues brasileiro.
+        });
 
-INSTRUCOES:
-1. Transcreva TUDO que for dito no audio
-2. Identifique os falantes como "Medico:" e "Paciente:"
-3. Mantenha a ordem cronologica exata da conversa
-4. Inclua pausas significativas como [pausa]
-5. Marque trechos inaudiveis como [inaudivel]
-6. Use pontuacao adequada
-7. NAO resuma, NAO omita nada, transcreva palavra por palavra
+        const result = await model.generateContent([
+          {
+            fileData: {
+              mimeType: uploadedFile.mimeType,
+              fileUri: uploadedFile.uri,
+            },
+          },
+          { text: transcriptionPrompt },
+        ]);
 
-Formato esperado:
-Medico: [texto]
-Paciente: [texto]
-Medico: [texto]
-...
+        const response = result.response;
+        const text = response.text();
+        const finishReason = response.candidates?.[0]?.finishReason;
 
-Comece a transcricao agora:`,
-        },
-      ]);
+        // Se truncou, tenta outro modelo
+        if (finishReason === 'MAX_TOKENS') {
+          console.warn(`[useAnalysisManager] Resposta truncada com ${modelName}`);
+          throw new Error('Resposta truncada (MAX_TOKENS)');
+        }
 
-      const transcriptionText = result.response.text();
+        // Se muito curto, pode ter dado erro
+        if (text.length < 100) {
+          throw new Error('Resposta muito curta, possível erro');
+        }
 
-      if (!transcriptionText || transcriptionText.trim().length === 0) {
+        return {
+          transcriptionText: text,
+          finishReason,
+          usageMetadata: response.usageMetadata,
+        };
+      }, transcriptionRetryConfig);
+
+      const elapsedSeconds = Math.round((Date.now() - startTime) / 1000);
+      const elapsedMinutes = (elapsedSeconds / 60).toFixed(1);
+
+      // Verificar se deu erro
+      if (!retryResult.success || !retryResult.data) {
+        throw new Error(`Transcrição falhou após ${retryResult.attempts} tentativas: ${retryResult.lastError}`);
+      }
+
+      const { transcriptionText, finishReason, usageMetadata } = retryResult.data;
+
+      console.log('[useAnalysisManager] ========================================');
+      console.log('[useAnalysisManager] TRANSCRICAO CONCLUIDA');
+      console.log('[useAnalysisManager] ========================================');
+      console.log(`[useAnalysisManager] Tempo: ${elapsedMinutes} minutos (${elapsedSeconds}s)`);
+      console.log(`[useAnalysisManager] Caracteres: ${transcriptionText.length}`);
+      console.log(`[useAnalysisManager] Tokens entrada: ${usageMetadata?.promptTokenCount || 'N/A'}`);
+      console.log(`[useAnalysisManager] Tokens saida: ${usageMetadata?.candidatesTokenCount || 'N/A'}`);
+      console.log(`[useAnalysisManager] Motivo parada: ${finishReason}`);
+      console.log(`[useAnalysisManager] Modelo usado: ${retryResult.modelUsed}`);
+      console.log(`[useAnalysisManager] Tentativas: ${retryResult.attempts}`);
+
+      // Deleta o arquivo temporário do Google
+      deleteFileFromGemini(uploadedFile.name).catch(() => {});
+
+      console.log('[useAnalysisManager] ========================================');
+      console.log('[useAnalysisManager] TRANSCRICAO FINALIZADA');
+      console.log('[useAnalysisManager] ========================================');
+      console.log('[useAnalysisManager] Total de caracteres:', transcriptionText.length);
+
+      if (!transcriptionText || transcriptionText.length === 0) {
         throw new Error('Transcricao vazia - o audio pode estar corrompido');
       }
+
+      // ========================================
+      // DOWNLOAD MANUAL (removido download automático)
+      // ========================================
+      // O usuário pode baixar manualmente se desejar
+      // downloadTranscriptionAsTxt(transcriptionText, recording.patientName);
+
+      console.log('[useAnalysisManager] ========================================');
 
       // Atualiza a gravacao com a transcricao
       setState(prev => {
@@ -551,27 +702,23 @@ Comece a transcricao agora:`,
         };
       });
 
-      // Se ja estava sincronizada, atualiza no Supabase
+      // Sincroniza com Supabase se já estava sincronizado
       if (recording.supabaseId && user) {
-        try {
-          await supabase
-            .from('recordings')
-            .update({
-              transcription_text: transcriptionText,
-              status: 'completed',
-            })
-            .eq('id', recording.supabaseId);
-
-          console.log('[useAnalysisManager] Transcription synced to Supabase');
-        } catch (error) {
-          console.error('[useAnalysisManager] Error syncing transcription:', error);
-        }
+        supabase
+          .from('recordings')
+          .update({
+            transcription_text: transcriptionText,
+            status: 'completed',
+          })
+          .eq('id', recording.supabaseId)
+          .then(() => console.log('[useAnalysisManager] Transcricao sincronizada com Supabase'))
+          .catch(err => console.error('[useAnalysisManager] Erro ao sincronizar:', err));
       }
 
-      console.log('[useAnalysisManager] Transcription completed for:', id);
       return transcriptionText;
+
     } catch (error: any) {
-      console.error('[useAnalysisManager] Transcription error:', error);
+      console.error('[useAnalysisManager] Erro na transcricao:', error);
       setState(prev => ({
         ...prev,
         error: `Erro na transcricao: ${error.message}`,

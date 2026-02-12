@@ -22,7 +22,7 @@ import { getTranscriptionDownloadUrl, deleteRecording } from '../lib/storage-ser
 import { RecordingModal } from '../components/RecordingModal';
 import { UploadRecordingModal } from '../components/UploadRecordingModal';
 import { TranscriptionModal } from '../components/TranscriptionModal';
-import { transcribeAudio, type TranscriptionProgress } from '../lib/transcription-service';
+import { transcribeAudioAuto, type TranscriptionProgress } from '../lib/transcription-service';
 import { AnalysisTypeModal, type AnalysisTypeOption } from '../components/analysis/AnalysisTypeModal';
 import { SecretaryTypeModal, type SecretaryTypeOption } from '../components/analysis/SecretaryTypeModal';
 import { OutcomeModal, type OutcomeType } from '../components/analysis/OutcomeModal';
@@ -148,7 +148,8 @@ export default function RecordingsPage() {
         .eq('id', recordingId);
 
       // Iniciar transcrição com callback de progresso
-      await transcribeAudio(recordingId, (progress) => {
+      // Usa backend Python se disponível, senão fallback para Gemini
+      await transcribeAudioAuto(recordingId, (progress) => {
         setTranscriptionProgress(progress);
       });
 
