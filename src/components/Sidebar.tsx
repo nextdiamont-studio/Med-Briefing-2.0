@@ -7,6 +7,7 @@ import {
   BarChart3,
   ScrollText,
   UserSearch,
+  ClipboardList,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useEffect, useState } from 'react'
@@ -18,6 +19,7 @@ const clinicNavigation = [
   { name: 'Mapeamento de Perfil', href: '/mapeamento-perfil', icon: UserSearch },
   { name: 'Análises', href: '/analises', icon: Brain },
   { name: 'Gravações', href: '/gravacoes', icon: Mic },
+  { name: 'Protocolo', href: '/protocolo', icon: ClipboardList },
   { name: 'Scripts', href: '/scripts', icon: ScrollText },
 ]
 

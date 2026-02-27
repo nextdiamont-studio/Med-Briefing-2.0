@@ -15,7 +15,8 @@ export type AnalysisType =
   | 'secretary_report'
   | 'secretary_closing'
   | 'patient_profile'
-  | 'profile_adherence';
+  | 'profile_adherence'
+  | 'protocolo';
 
 export type SourceType = 'recording' | 'profile_mapping';
 
@@ -188,6 +189,7 @@ export async function getAnalysisStats(userId: string) {
     secretary_closing: 0,
     patient_profile: 0,
     profile_adherence: 0,
+    protocolo: 0,
     from_profile_mapping: 0,
   };
 
@@ -199,6 +201,7 @@ export async function getAnalysisStats(userId: string) {
     if (item.analysis_type === 'secretary_closing') stats.secretary_closing++;
     if (item.analysis_type === 'patient_profile') stats.patient_profile++;
     if (item.analysis_type === 'profile_adherence') stats.profile_adherence++;
+    if (item.analysis_type === 'protocolo') stats.protocolo++;
     if (item.source_type === 'profile_mapping') stats.from_profile_mapping++;
   });
 
@@ -228,6 +231,8 @@ export function getAnalysisTypeLabel(type: AnalysisType): string {
       return 'Perfil do Paciente';
     case 'profile_adherence':
       return 'Aderência ao Perfil';
+    case 'protocolo':
+      return 'Protocolo';
   }
 }
 
@@ -325,6 +330,12 @@ export function getAnalysisTypeColor(type: AnalysisType): {
         bg: 'bg-teal-50',
         text: 'text-teal-700',
         border: 'border-teal-200',
+      };
+    case 'protocolo':
+      return {
+        bg: 'bg-cyan-50',
+        text: 'text-cyan-700',
+        border: 'border-cyan-200',
       };
   }
 }

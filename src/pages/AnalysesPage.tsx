@@ -72,8 +72,8 @@ export function AnalysesPage() {
     setIsLoading(true);
     try {
       const data = await getSavedAnalyses(user.id);
-      // Filtrar análises de aderência ao perfil - elas são visualizadas no Mapeamento de Perfil
-      const filteredData = data.filter(a => a && a.analysis_type && a.analysis_type !== 'profile_adherence');
+      // Filtrar análises de aderência ao perfil e protocolos - possuem páginas próprias
+      const filteredData = data.filter(a => a && a.analysis_type && a.analysis_type !== 'profile_adherence' && a.analysis_type !== 'protocolo');
       setSavedAnalyses(filteredData);
       setFilteredAnalyses(filteredData);
     } catch (error) {

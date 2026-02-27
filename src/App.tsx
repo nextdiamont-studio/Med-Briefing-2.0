@@ -10,6 +10,7 @@ import DashboardPage from './pages/DashboardPage'
 import SettingsPage from './pages/SettingsPage'
 import ScriptsPage from './pages/ScriptsPage'
 import ProfileMappingPage from './pages/ProfileMappingPage'
+import ProtocolPage from './pages/ProtocolPage'
 import { AnalysesPage } from './pages/AnalysesPage'
 import Layout from './components/Layout'
 import './index.css'
@@ -61,6 +62,7 @@ function App() {
                 <Route path="analises" element={<AnalysesPage />} />
                 <Route path="mapeamento-perfil" element={<ProfileMappingPage />} />
                 <Route path="scripts" element={<ScriptsPage />} />
+                <Route path="protocolo" element={<ProtocolPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />
               </Route>
             </Routes>
