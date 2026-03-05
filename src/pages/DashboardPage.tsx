@@ -112,47 +112,52 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards - Row 1 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <KPICard
-          title="Taxa de Conversão"
-          value={`${kpis.conversionRate.toFixed(1)}%`}
-          subtitle={`${kpis.totalWins} vendas de ${kpis.totalAnalyses} consultas`}
-          trend={kpis.trendVsPreviousPeriod.conversionRate}
-          icon={<Target className="w-6 h-6" />}
-          iconColor="text-green-600"
-          iconBg="bg-green-100"
-        />
+      {/* KPI Cards - Row 1: Consultas e Conversão */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         <KPICard
           title="Total de Consultas"
           value={kpis.totalAnalyses}
-          subtitle="Análises realizadas"
+          subtitle={`${kpis.totalWins} realizadas + ${kpis.totalLosses} perdidas`}
           trend={kpis.trendVsPreviousPeriod.totalAnalyses}
           icon={<FileText className="w-6 h-6" />}
           iconColor="text-blue-600"
           iconBg="bg-blue-100"
         />
         <KPICard
+          title="Vendas Realizadas"
+          value={kpis.totalWins}
+          subtitle={`${kpis.totalAnalyses > 0 ? ((kpis.totalWins / kpis.totalAnalyses) * 100).toFixed(1) : '0.0'}% das consultas`}
+          trend={kpis.trendVsPreviousPeriod.conversionRate}
+          icon={<TrendingUp className="w-6 h-6" />}
+          iconColor="text-green-600"
+          iconBg="bg-green-100"
+        />
+        <KPICard
+          title="Vendas Perdidas"
+          value={kpis.totalLosses}
+          subtitle={`${kpis.totalAnalyses > 0 ? ((kpis.totalLosses / kpis.totalAnalyses) * 100).toFixed(1) : '0.0'}% das consultas`}
+          trend={0}
+          icon={<TrendingDown className="w-6 h-6" />}
+          iconColor="text-red-600"
+          iconBg="bg-red-100"
+        />
+        <KPICard
+          title="Taxa de Conversão"
+          value={`${kpis.conversionRate.toFixed(1)}%`}
+          subtitle={`${kpis.totalWins} de ${kpis.totalAnalyses} consultas convertidas`}
+          trend={kpis.trendVsPreviousPeriod.conversionRate}
+          icon={<Target className="w-6 h-6" />}
+          iconColor="text-emerald-600"
+          iconBg="bg-emerald-100"
+        />
+        <KPICard
           title="Score Médio Geral"
           value={`${kpis.averageScore.toFixed(1)}/10`}
-          subtitle="Performance média"
+          subtitle="Performance média das consultas"
           trend={kpis.trendVsPreviousPeriod.averageScore}
           icon={<BarChart3 className="w-6 h-6" />}
           iconColor="text-purple-600"
           iconBg="bg-purple-100"
-        />
-        <KPICard
-          title="Tendência"
-          value={kpis.trendVsPreviousPeriod.conversionRate >= 0 ? '↗️' : '↘️'}
-          subtitle={
-            kpis.trendVsPreviousPeriod.conversionRate >= 0
-              ? 'Melhorando'
-              : 'Precisa atenção'
-          }
-          trend={kpis.trendVsPreviousPeriod.conversionRate}
-          icon={<TrendingUp className="w-6 h-6" />}
-          iconColor="text-amber-600"
-          iconBg="bg-amber-100"
         />
       </div>
 
@@ -161,16 +166,16 @@ export default function DashboardPage() {
         <KPICard
           title="Faturamento Total"
           value={`R$ ${kpis.totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-          subtitle="Receita total das vendas realizadas"
+          subtitle={`Soma de ${kpis.totalWins} vendas realizadas`}
           trend={kpis.trendVsPreviousPeriod.totalRevenue}
           icon={<DollarSign className="w-6 h-6" />}
           iconColor="text-emerald-600"
           iconBg="bg-emerald-100"
         />
         <KPICard
-          title="Ticket Médio"
+          title="Ticket Médio Realizado"
           value={`R$ ${kpis.averageTicket.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-          subtitle="Valor médio por venda"
+          subtitle="Valor médio por venda realizada"
           trend={0}
           icon={<Receipt className="w-6 h-6" />}
           iconColor="text-primary-600"
@@ -183,7 +188,7 @@ export default function DashboardPage() {
         <KPICard
           title="Total Desperdiçado"
           value={`R$ ${kpis.totalWasted.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-          subtitle={`${kpis.totalLosses} vendas perdidas`}
+          subtitle={`Soma de ${kpis.totalLosses} vendas perdidas`}
           trend={kpis.trendVsPreviousPeriod.totalWasted}
           invertTrend={true}
           icon={<TrendingDown className="w-6 h-6" />}

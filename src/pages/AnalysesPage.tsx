@@ -1,7 +1,7 @@
 // Analyses Page - UI Only (No business logic)
 
 import { useState, useEffect } from 'react';
-import { Plus, FileText, Trash2, Eye, Filter, Search, Calendar, Loader2, AlertCircle } from 'lucide-react';
+import { Plus, FileText, Trash2, Eye, Filter, Search, Calendar, Loader2, AlertCircle, DollarSign, Pencil, Check, X as XIcon } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { AnalysisUploadModal } from '../components/analysis/AnalysisUploadModal';
 import { BriefingSpinViewer } from '../components/briefing-spin/BriefingSpinViewer';
@@ -20,6 +20,7 @@ import {
   type SavedAnalysis,
   type AnalysisType,
 } from '../lib/saved-analyses-service';
+import { getAllTicketValues, updateTicketValue } from '../lib/dashboard-service';
 
 type ViewMode = 'list' | 'briefing' | 'performance' | 'secretary' | 'secretary_closing';
 
@@ -33,6 +34,7 @@ export function AnalysesPage() {
     patientName: string;
     outcome: 'Venda Realizada' | 'Venda Perdida';
     ticketValue?: string;
+    recordingId?: string | null;
   } | null>(null);
   const [currentSecretaryReport, setCurrentSecretaryReport] = useState<SecretaryReport | null>(null);
   const [currentSecretaryClosing, setCurrentSecretaryClosing] = useState<SecretaryClosingReport | null>(null);
@@ -43,6 +45,12 @@ export function AnalysesPage() {
   const [filterType, setFilterType] = useState<AnalysisType | 'all'>('all');
   const [viewingSavedAnalysis, setViewingSavedAnalysis] = useState<SavedAnalysis | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // Ticket value editing
+  const [ticketMap, setTicketMap] = useState<Map<string, { perfId: string; value: number | null }>>(new Map());
+  const [editingTicketId, setEditingTicketId] = useState<string | null>(null);
+  const [editTicketValue, setEditTicketValue] = useState('');
+  const [savingTicketId, setSavingTicketId] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -71,11 +79,25 @@ export function AnalysesPage() {
 
     setIsLoading(true);
     try {
-      const data = await getSavedAnalyses(user.id);
+      const [data, ticketValues] = await Promise.all([
+        getSavedAnalyses(user.id),
+        getAllTicketValues(user.id),
+      ]);
       // Filtrar análises de aderência ao perfil e protocolos - possuem páginas próprias
       const filteredData = data.filter(a => a && a.analysis_type && a.analysis_type !== 'profile_adherence' && a.analysis_type !== 'protocolo');
       setSavedAnalyses(filteredData);
       setFilteredAnalyses(filteredData);
+
+      // Build ticket value lookup map: key = "recording_id|patient_name|outcome"
+      const map = new Map<string, { perfId: string; value: number | null }>();
+      ticketValues.forEach((tv) => {
+        const key = `${tv.recording_id || ''}|${tv.patient_name}|${tv.outcome}`;
+        // Keep the most recent one (already sorted desc)
+        if (!map.has(key)) {
+          map.set(key, { perfId: tv.id, value: tv.ticket_value });
+        }
+      });
+      setTicketMap(map);
     } catch (error) {
       console.error('Erro ao carregar análises:', error);
     } finally {
@@ -138,6 +160,55 @@ export function AnalysesPage() {
     }
   };
 
+  const isPerformanceType = (type: AnalysisType) =>
+    type === 'performance_venda_realizada' || type === 'performance_venda_perdida';
+
+  const getTicketInfo = (analysis: SavedAnalysis) => {
+    if (!isPerformanceType(analysis.analysis_type)) return null;
+    const outcome = analysis.analysis_type === 'performance_venda_realizada' ? 'Venda Realizada' : 'Venda Perdida';
+    const key = `${analysis.recording_id || ''}|${analysis.patient_name}|${outcome}`;
+    return ticketMap.get(key) || null;
+  };
+
+  const handleStartEditTicket = (analysisId: string, currentValue: number | null) => {
+    setEditingTicketId(analysisId);
+    setEditTicketValue(currentValue ? currentValue.toFixed(2).replace('.', ',') : '');
+  };
+
+  const handleCancelEditTicket = () => {
+    setEditingTicketId(null);
+    setEditTicketValue('');
+  };
+
+  const handleSaveTicket = async (analysis: SavedAnalysis) => {
+    const info = getTicketInfo(analysis);
+    if (!info) return;
+
+    setSavingTicketId(analysis.id);
+    try {
+      await updateTicketValue(info.perfId, editTicketValue);
+      // Update local map
+      const cleanValue = editTicketValue.replace(/[R$\s.]/g, '').replace(',', '.');
+      const numValue = parseFloat(cleanValue);
+      const newValue = !isNaN(numValue) && numValue > 0 ? numValue : null;
+
+      const outcome = analysis.analysis_type === 'performance_venda_realizada' ? 'Venda Realizada' : 'Venda Perdida';
+      const key = `${analysis.recording_id || ''}|${analysis.patient_name}|${outcome}`;
+      setTicketMap((prev) => {
+        const next = new Map(prev);
+        next.set(key, { perfId: info.perfId, value: newValue });
+        return next;
+      });
+      setEditingTicketId(null);
+      setEditTicketValue('');
+    } catch (error: any) {
+      console.error('Erro ao atualizar valor:', error);
+      alert(`Erro ao atualizar valor: ${error.message}`);
+    } finally {
+      setSavingTicketId(null);
+    }
+  };
+
   const handleViewSavedAnalysis = (analysis: SavedAnalysis) => {
     setViewingSavedAnalysis(analysis);
     if (analysis.analysis_type === 'briefing_spin') {
@@ -157,6 +228,7 @@ export function AnalysesPage() {
           analysis.analysis_type === 'performance_venda_realizada'
             ? 'Venda Realizada'
             : 'Venda Perdida',
+        recordingId: analysis.recording_id,
       });
       setViewMode('performance');
     }
@@ -206,6 +278,7 @@ export function AnalysesPage() {
             patientName={currentPerformanceAnalysis.patientName}
             outcome={currentPerformanceAnalysis.outcome}
             ticketValue={currentPerformanceAnalysis.ticketValue}
+            recordingId={currentPerformanceAnalysis.recordingId}
             autoSaved={viewingSavedAnalysis === null}
             viewOnly={viewingSavedAnalysis !== null}
             onClose={handleBack}
@@ -412,6 +485,9 @@ export function AnalysesPage() {
                           Tipo de Análise
                         </th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          Valor (R$)
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                           Data
                         </th>
                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -438,6 +514,66 @@ export function AnalysesPage() {
                               >
                                 {getAnalysisTypeLabel(analysis.analysis_type)}
                               </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              {isPerformanceType(analysis.analysis_type) ? (() => {
+                                const info = getTicketInfo(analysis);
+                                const isEditing = editingTicketId === analysis.id;
+                                const isSaving = savingTicketId === analysis.id;
+
+                                if (isEditing) {
+                                  return (
+                                    <div className="flex items-center gap-1">
+                                      <DollarSign className="w-4 h-4 text-gray-400 shrink-0" />
+                                      <input
+                                        type="text"
+                                        inputMode="decimal"
+                                        value={editTicketValue}
+                                        onChange={(e) => setEditTicketValue(e.target.value.replace(/[^\d,]/g, ''))}
+                                        placeholder="0,00"
+                                        className="w-24 px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                                        autoFocus
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') handleSaveTicket(analysis);
+                                          if (e.key === 'Escape') handleCancelEditTicket();
+                                        }}
+                                      />
+                                      <button
+                                        onClick={() => handleSaveTicket(analysis)}
+                                        disabled={isSaving}
+                                        className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
+                                      >
+                                        {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                                      </button>
+                                      <button
+                                        onClick={handleCancelEditTicket}
+                                        className="p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+                                      >
+                                        <XIcon className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  );
+                                }
+
+                                return (
+                                  <button
+                                    onClick={() => handleStartEditTicket(analysis.id, info?.value ?? null)}
+                                    className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+                                    title="Clique para editar o valor"
+                                  >
+                                    <DollarSign className="w-4 h-4" />
+                                    <span>
+                                      {info?.value
+                                        ? `R$ ${info.value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
+                                        : 'Adicionar'
+                                      }
+                                    </span>
+                                    <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                  </button>
+                                );
+                              })() : (
+                                <span className="text-sm text-gray-400">—</span>
+                              )}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">

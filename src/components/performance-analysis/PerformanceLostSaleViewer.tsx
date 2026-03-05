@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { CheckCircle, ArrowLeft, Save, Check, FileDown, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { CheckCircle, ArrowLeft, Save, Check, FileDown, Loader2, DollarSign, Pencil, X as XIcon } from 'lucide-react';
 import { PerformanceLostSaleAnalysis } from './types';
 import { ExecutiveSummary } from './ExecutiveSummary';
 import { BehavioralAnalysis } from './BehavioralAnalysis';
 import { CriticalObservations } from './CriticalObservations';
 import { StageAnalysis } from './StageAnalysis';
-import { savePerformanceAnalysis } from '../../lib/dashboard-service';
+import { savePerformanceAnalysis, getTicketValue, updateTicketValue } from '../../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../../lib/saved-analyses-service';
 import { useAuth } from '../../hooks/useAuth';
 import { exportPerformanceAnalysisToPDF } from '../../lib/pdf-export-service';
@@ -36,6 +36,58 @@ export function PerformanceLostSaleViewer({
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(autoSaved);
   const [isExporting, setIsExporting] = useState(false);
+
+  // Ticket value editing state
+  const [performanceAnalysisId, setPerformanceAnalysisId] = useState<string | null>(null);
+  const [currentTicketValue, setCurrentTicketValue] = useState<number | null>(null);
+  const [isEditingTicket, setIsEditingTicket] = useState(false);
+  const [editTicketValue, setEditTicketValue] = useState('');
+  const [isSavingTicket, setIsSavingTicket] = useState(false);
+
+  // Load ticket value from performance_analyses table
+  useEffect(() => {
+    if (user && patientName && outcome) {
+      getTicketValue(user.id, recordingId || null, patientName, outcome)
+        .then((record) => {
+          if (record) {
+            setPerformanceAnalysisId(record.id);
+            setCurrentTicketValue(record.ticket_value);
+          }
+        })
+        .catch((err) => console.error('Erro ao carregar ticket value:', err));
+    }
+  }, [user, recordingId, patientName, outcome]);
+
+  const handleEditTicket = () => {
+    setEditTicketValue(currentTicketValue ? currentTicketValue.toFixed(2).replace('.', ',') : '');
+    setIsEditingTicket(true);
+  };
+
+  const handleCancelEditTicket = () => {
+    setIsEditingTicket(false);
+    setEditTicketValue('');
+  };
+
+  const handleSaveTicket = async () => {
+    if (!performanceAnalysisId) return;
+    setIsSavingTicket(true);
+    try {
+      await updateTicketValue(performanceAnalysisId, editTicketValue);
+      const cleanValue = editTicketValue.replace(/[R$\s.]/g, '').replace(',', '.');
+      const numValue = parseFloat(cleanValue);
+      setCurrentTicketValue(!isNaN(numValue) && numValue > 0 ? numValue : null);
+      setIsEditingTicket(false);
+    } catch (error: any) {
+      console.error('Erro ao atualizar valor:', error);
+      alert(`Erro ao atualizar valor: ${error.message}`);
+    } finally {
+      setIsSavingTicket(false);
+    }
+  };
+
+  const formatTicketCurrency = (value: string) => {
+    return value.replace(/[^\d,]/g, '');
+  };
 
   const totalScore = analysis.stages.reduce((sum, stage) => sum + stage.score, 0);
   const maxTotalScore = analysis.stages.length * 10;
@@ -118,6 +170,59 @@ export function PerformanceLostSaleViewer({
               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5 sm:mt-1 truncate">
                 Paciente: {patientName}
               </p>
+              {/* Ticket Value Display/Edit */}
+              {performanceAnalysisId && (
+                <div className="flex items-center justify-center gap-2 mt-1">
+                  {isEditingTicket ? (
+                    <div className="flex items-center gap-1.5">
+                      <DollarSign className="w-3.5 h-3.5 text-gray-400" />
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={editTicketValue}
+                        onChange={(e) => setEditTicketValue(formatTicketCurrency(e.target.value))}
+                        placeholder="0,00"
+                        className="w-28 px-2 py-0.5 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                        autoFocus
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleSaveTicket();
+                          if (e.key === 'Escape') handleCancelEditTicket();
+                        }}
+                      />
+                      <button
+                        onClick={handleSaveTicket}
+                        disabled={isSavingTicket}
+                        className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
+                        title="Salvar"
+                      >
+                        {isSavingTicket ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                      </button>
+                      <button
+                        onClick={handleCancelEditTicket}
+                        className="p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+                        title="Cancelar"
+                      >
+                        <XIcon className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={handleEditTicket}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+                      title="Clique para editar o valor"
+                    >
+                      <DollarSign className="w-3.5 h-3.5" />
+                      <span>
+                        {currentTicketValue
+                          ? `R$ ${currentTicketValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`
+                          : 'Adicionar valor'
+                        }
+                      </span>
+                      <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="text-right shrink-0">

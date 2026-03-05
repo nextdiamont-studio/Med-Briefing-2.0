@@ -67,6 +67,68 @@ export async function savePerformanceAnalysis(
 }
 
 // ====================================================
+// UPDATE TICKET VALUE
+// ====================================================
+
+export async function getTicketValue(
+  userId: string,
+  recordingId: string | null,
+  patientName: string,
+  outcome: 'Venda Realizada' | 'Venda Perdida'
+): Promise<{ id: string; ticket_value: number | null } | null> {
+  let query = supabase
+    .from('performance_analyses')
+    .select('id, ticket_value')
+    .eq('user_id', userId)
+    .eq('outcome', outcome)
+    .eq('patient_name', patientName)
+    .order('created_at', { ascending: false })
+    .limit(1);
+
+  if (recordingId) {
+    query = query.eq('recording_id', recordingId);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function getAllTicketValues(
+  userId: string
+): Promise<{ id: string; recording_id: string | null; patient_name: string; outcome: string; ticket_value: number | null; created_at: string }[]> {
+  const { data, error } = await supabase
+    .from('performance_analyses')
+    .select('id, recording_id, patient_name, outcome, ticket_value, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function updateTicketValue(
+  analysisId: string,
+  ticketValue: string
+): Promise<void> {
+  let parsedTicketValue: number | null = null;
+  if (ticketValue) {
+    const cleanValue = ticketValue.replace(/[R$\s.]/g, '').replace(',', '.');
+    const numValue = parseFloat(cleanValue);
+    if (!isNaN(numValue) && numValue > 0) {
+      parsedTicketValue = numValue;
+    }
+  }
+
+  const { error } = await supabase
+    .from('performance_analyses')
+    .update({ ticket_value: parsedTicketValue })
+    .eq('id', analysisId);
+
+  if (error) throw error;
+}
+
+// ====================================================
 // GET DASHBOARD DATA
 // ====================================================
 
