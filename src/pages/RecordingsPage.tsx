@@ -193,12 +193,12 @@ export default function RecordingsPage() {
     handleProcessAnalysis('secretary', null, secretaryType);
   };
 
-  const handleOutcomeSelect = (outcome: OutcomeType) => {
+  const handleOutcomeSelect = (outcome: OutcomeType, ticketValue: string) => {
     setShowOutcomeModal(false);
-    handleProcessAnalysis('performance', outcome, null);
+    handleProcessAnalysis('performance', outcome, null, ticketValue);
   };
 
-  const handleProcessAnalysis = async (type: AnalysisTypeOption, outcome: OutcomeType | null, secretaryType: SecretaryTypeOption | null) => {
+  const handleProcessAnalysis = async (type: AnalysisTypeOption, outcome: OutcomeType | null, secretaryType: SecretaryTypeOption | null, ticketValue?: string) => {
     if (!currentRecordingForAnalysis || !currentRecordingForAnalysis.transcription_text || !user) {
       alert('❌ Erro: Transcrição não disponível para análise');
       setCurrentRecordingForAnalysis(null);
@@ -246,7 +246,7 @@ export default function RecordingsPage() {
           patientName,
           outcome: outcomeText,
           transcript: currentRecordingForAnalysis.transcription_text,
-          ticketValue: undefined, // Could be added to UI in the future
+          ticketValue: ticketValue || undefined,
           doctorName
         });
 
@@ -260,7 +260,8 @@ export default function RecordingsPage() {
           currentRecordingForAnalysis.id,
           patientName,
           outcomeText,
-          result
+          result,
+          ticketValue || null
         );
 
         // Save to saved analyses (for viewing)
