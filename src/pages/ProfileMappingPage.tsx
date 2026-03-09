@@ -18,6 +18,7 @@ import {
   Eye,
   RefreshCw,
   TrendingUp,
+  Download,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import {
@@ -31,6 +32,7 @@ import {
   getPatientProfileMappingById,
   deletePatientProfileMapping,
 } from '../lib/patient-profile-mapping-db-service';
+import { exportProfileMappingToPDF } from '../lib/pdf-export-service';
 import type { Recording } from '../lib/recordings-service';
 import type { ProfileAdherenceAnalysis } from '../lib/profile-adherence-types';
 import { getSavedAnalysesByMappingId, type SavedAnalysis } from '../lib/saved-analyses-service';
@@ -82,6 +84,9 @@ export default function ProfileMappingPage() {
 
   // Ref para scroll automático ao conteúdo da aba
   const tabContentRef = useRef<HTMLDivElement>(null);
+
+  // PDF download state
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   // Carregar mapeamentos salvos
   const loadMappings = useCallback(async () => {
@@ -216,6 +221,28 @@ export default function ProfileMappingPage() {
     setSelectedRecordingForAdherence(null);
   };
 
+  // Exportar mapeamento completo para PDF
+  const handleExportPdf = async () => {
+    const mapping = viewingMapping || processingResult;
+    if (!mapping) return;
+
+    setIsExportingPdf(true);
+    try {
+      const isFromDb = !!viewingMapping;
+      const mappingData = isFromDb ? viewingMapping!.mapping_data : processingResult!.mapping;
+      const name = isFromDb ? viewingMapping!.patient_name : processingResult!.patientName;
+      const age = isFromDb ? viewingMapping!.patient_age : processingResult!.patientAge;
+      const score = isFromDb ? (viewingMapping!.confidence_score || 0) : processingResult!.confidenceScore;
+
+      await exportProfileMappingToPDF(mappingData, name, age, score);
+    } catch (error: any) {
+      console.error('[Page] Erro ao exportar PDF:', error);
+      alert('Erro ao gerar PDF: ' + (error.message || 'Erro desconhecido'));
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
   const copyToClipboard = async (text: string, fieldId: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -312,6 +339,20 @@ export default function ProfileMappingPage() {
 
             {/* Right - Actions and Saved Badge */}
             <div className="flex items-center gap-3">
+              {/* PDF Download Button */}
+              <button
+                onClick={handleExportPdf}
+                disabled={isExportingPdf}
+                className="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg transition-colors text-sm font-medium"
+                title="Baixar análise completa em PDF"
+              >
+                {isExportingPdf ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                Baixar PDF
+              </button>
               {/* Adherence Button - Only for saved mappings */}
               {isFromDb && viewingMapping && (
                 <button

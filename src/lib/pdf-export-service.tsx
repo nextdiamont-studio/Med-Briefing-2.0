@@ -4,6 +4,8 @@
 import { jsPDF } from 'jspdf';
 import { BriefingSpin } from './types';
 import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
+import type { PatientProfileMapping } from './patient-profile-mapping-types';
+import { DISC_LABELS } from './patient-profile-mapping-types';
 
 /**
  * Gera nome de arquivo sanitizado e descritivo
@@ -228,6 +230,404 @@ function performanceToText(
 }
 
 /**
+ * Converte Mapeamento de Perfil do Paciente para texto formatado completo
+ */
+function profileMappingToText(
+  data: PatientProfileMapping,
+  patientName: string,
+  patientAge: number,
+  confidenceScore: number
+): string {
+  const lines: string[] = [];
+  const discLabel = DISC_LABELS[data.perfilComportamental.perfilIdentificado];
+
+  // ===== CABEÇALHO =====
+  lines.push('='.repeat(80));
+  lines.push('MAPEAMENTO DE PERFIL DO PACIENTE');
+  lines.push('='.repeat(80));
+  lines.push('');
+  lines.push(`Paciente: ${patientName}`);
+  lines.push(`Idade: ${patientAge} anos`);
+  lines.push(`Perfil DISC: ${discLabel.letter} - ${discLabel.name}`);
+  if (data.perfilComportamental.perfilSecundario) {
+    const secLabel = DISC_LABELS[data.perfilComportamental.perfilSecundario];
+    lines.push(`Perfil Secundario: ${secLabel.letter} - ${secLabel.name}`);
+  }
+  lines.push(`Confianca da Analise: ${Math.round(confidenceScore)}%`);
+  lines.push(`Data da Analise: ${data.dataAnalise || new Date().toLocaleDateString('pt-BR')}`);
+  lines.push('');
+
+  // ===== 1. RESUMO EXECUTIVO =====
+  lines.push('='.repeat(80));
+  lines.push('1. RESUMO EXECUTIVO');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  const resumo = data.resumoExecutivo;
+  if (resumo) {
+    lines.push('VISAO GERAL:');
+    lines.push(resumo.visaoGeral);
+    lines.push('');
+
+    if (resumo.pontosAtencao?.length > 0) {
+      lines.push('PONTOS DE ATENCAO:');
+      resumo.pontosAtencao.forEach((p, i) => lines.push(`  ${i + 1}. ${p}`));
+      lines.push('');
+    }
+
+    if (resumo.oportunidades?.length > 0) {
+      lines.push('OPORTUNIDADES:');
+      resumo.oportunidades.forEach((o, i) => lines.push(`  ${i + 1}. ${o}`));
+      lines.push('');
+    }
+
+    lines.push('ESTRATEGIA RECOMENDADA:');
+    lines.push(resumo.estrategiaRecomendada);
+    lines.push('');
+
+    if (resumo.riscoPerca) {
+      lines.push(`RISCO DE PERDA: ${resumo.riscoPerca.nivel.toUpperCase()}`);
+      if (resumo.riscoPerca.fatoresPrincipais?.length > 0) {
+        resumo.riscoPerca.fatoresPrincipais.forEach((f, i) => lines.push(`  - ${f}`));
+      }
+      lines.push('');
+    }
+
+    if (resumo.potencialTicket) {
+      lines.push(`POTENCIAL DE TICKET: ${resumo.potencialTicket.nivel.toUpperCase()}${resumo.potencialTicket.estimativa ? ` - ${resumo.potencialTicket.estimativa}` : ''}`);
+      if (resumo.potencialTicket.fatores?.length > 0) {
+        resumo.potencialTicket.fatores.forEach((f) => lines.push(`  - ${f}`));
+      }
+      lines.push('');
+    }
+
+    if (resumo.palavrasGatilho?.length > 0) {
+      lines.push('PALAVRAS-GATILHO:');
+      lines.push(`  ${resumo.palavrasGatilho.join(', ')}`);
+      lines.push('');
+    }
+
+    if (resumo.objetivosConsulta?.length > 0) {
+      lines.push('OBJETIVOS DA CONSULTA:');
+      resumo.objetivosConsulta.forEach((o, i) => lines.push(`  ${i + 1}. ${o}`));
+      lines.push('');
+    }
+
+    if (resumo.errosFatais?.length > 0) {
+      lines.push('ERROS FATAIS A EVITAR:');
+      resumo.errosFatais.forEach((e, i) => lines.push(`  ${i + 1}. ${e.replace(/^❌\s*/, '')}`));
+      lines.push('');
+    }
+  }
+
+  // ===== 2. PERFIL COMPORTAMENTAL DISC =====
+  lines.push('='.repeat(80));
+  lines.push('2. PERFIL COMPORTAMENTAL DISC');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  const perfil = data.perfilComportamental;
+  lines.push(`Perfil Principal: ${discLabel.letter} - ${discLabel.name} (${discLabel.description})`);
+  if (perfil.perfilSecundario) {
+    const secLabel = DISC_LABELS[perfil.perfilSecundario];
+    lines.push(`Perfil Secundario: ${secLabel.letter} - ${secLabel.name}`);
+  }
+  lines.push('');
+
+  lines.push('SCORES POR DIMENSAO:');
+  lines.push(`  D - Dominancia:    ${perfil.scores.dominancia}%`);
+  lines.push(`  I - Influencia:    ${perfil.scores.influencia}%`);
+  lines.push(`  S - Estabilidade:  ${perfil.scores.estabilidade}%`);
+  lines.push(`  C - Conformidade:  ${perfil.scores.conformidade}%`);
+  lines.push('');
+
+  lines.push('DESCRICAO DO PERFIL:');
+  lines.push(perfil.descricao);
+  lines.push('');
+
+  lines.push('COMO SE COMUNICAR:');
+  lines.push(perfil.comoSeComunicar);
+  lines.push('');
+
+  if (perfil.caracteristicasObservadas?.length > 0) {
+    lines.push('CARACTERISTICAS OBSERVADAS:');
+    perfil.caracteristicasObservadas.forEach((c, i) => lines.push(`  ${i + 1}. ${c}`));
+    lines.push('');
+  }
+
+  if (perfil.evidenciasTexto?.length > 0) {
+    lines.push('EVIDENCIAS DO TEXTO:');
+    perfil.evidenciasTexto.forEach((e, i) => lines.push(`  ${i + 1}. "${e}"`));
+    lines.push('');
+  }
+
+  // ===== 3. ANALISE SPIN =====
+  lines.push('='.repeat(80));
+  lines.push('3. ANALISE SPIN DO PACIENTE');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  const spin = data.spinDoPaciente;
+  if (spin) {
+    // Situação
+    lines.push('--- SITUACAO ---');
+    lines.push(spin.situacao.descricao);
+    if (spin.situacao.profissao) lines.push(`  Profissao: ${spin.situacao.profissao}`);
+    if (spin.situacao.estiloVida) lines.push(`  Estilo de Vida: ${spin.situacao.estiloVida}`);
+    if (spin.situacao.contextoSocial) lines.push(`  Contexto Social: ${spin.situacao.contextoSocial}`);
+    if (spin.situacao.rotina) lines.push(`  Rotina: ${spin.situacao.rotina}`);
+    if (spin.situacao.fatoresAmbientais) lines.push(`  Fatores Ambientais: ${spin.situacao.fatoresAmbientais}`);
+    lines.push('');
+
+    // Problemas
+    lines.push('--- PROBLEMAS APRESENTADOS ---');
+    if (spin.problemasApresentados?.length > 0) {
+      spin.problemasApresentados.forEach((p, i) => {
+        lines.push(`  ${i + 1}. ${p.problema} [Severidade: ${p.severidade.toUpperCase()}]`);
+        if (p.duracao) lines.push(`     Duracao: ${p.duracao}`);
+        lines.push(`     Area Afetada: ${p.areaAfetada}`);
+        lines.push(`     Impacto na Vida: ${p.impactoNaVida}`);
+        lines.push('');
+      });
+    }
+
+    // Implicações
+    lines.push('--- IMPLICACOES EMOCIONAIS ---');
+    if (spin.implicacoesEmocionais?.length > 0) {
+      spin.implicacoesEmocionais.forEach((imp, i) => {
+        lines.push(`  ${i + 1}. ${imp.implicacao} [Intensidade: ${imp.intensidade.toUpperCase()}]`);
+        if (imp.evidencia) lines.push(`     Evidencia: "${imp.evidencia}"`);
+      });
+      lines.push('');
+    }
+
+    // Necessidade
+    lines.push('--- NECESSIDADE DE SOLUCAO ---');
+    lines.push(`  Descricao: ${spin.necessidadeDeSolucao.descricao}`);
+    lines.push(`  Resultado Desejado: ${spin.necessidadeDeSolucao.resultadoDesejado}`);
+    if (spin.necessidadeDeSolucao.prazoEsperado) {
+      lines.push(`  Prazo Esperado: ${spin.necessidadeDeSolucao.prazoEsperado}`);
+    }
+    lines.push(`  Motivacao Principal: ${spin.necessidadeDeSolucao.motivacaoPrincipal}`);
+    lines.push('');
+  }
+
+  // ===== 4. PERGUNTAS ESTRATÉGICAS =====
+  lines.push('='.repeat(80));
+  lines.push('4. PERGUNTAS ESTRATEGICAS');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  if (Array.isArray(data.perguntasEstrategicas) && data.perguntasEstrategicas.length > 0) {
+    data.perguntasEstrategicas.forEach((p, i) => {
+      lines.push(`  ${i + 1}. [${p.tipoSPIN.toUpperCase()}] "${p.pergunta}"`);
+      lines.push(`     Objetivo: ${p.objetivo}`);
+      lines.push(`     Momento: ${p.momento}`);
+      lines.push('');
+    });
+  } else {
+    lines.push('  Nenhuma pergunta estrategica gerada.');
+    lines.push('');
+  }
+
+  // ===== 5. MEDOS E OBJEÇÕES =====
+  lines.push('='.repeat(80));
+  lines.push('5. MEDOS E OBJECOES');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  const medos = data.medosEObjecoes;
+  if (medos) {
+    // Medos
+    lines.push('--- MEDOS IDENTIFICADOS ---');
+    if (medos.medosIdentificados?.length > 0) {
+      medos.medosIdentificados.forEach((m, i) => {
+        lines.push(`  ${i + 1}. ${m.medo}`);
+        lines.push(`     Baseado em: ${m.baseadoEm}`);
+        lines.push(`     Como Tratar: ${m.comoTratar}`);
+        lines.push('');
+      });
+    } else {
+      lines.push('  Nenhum medo identificado.');
+      lines.push('');
+    }
+
+    // Objeções
+    lines.push('--- OBJECOES PROVAVEIS ---');
+    if (medos.objecoesProvaveis?.length > 0) {
+      const tipoLabels: Record<string, string> = {
+        preco: 'Preco', tempo: 'Tempo', medo: 'Medo',
+        confianca: 'Confianca', prioridade: 'Prioridade', outro: 'Outro',
+      };
+      medos.objecoesProvaveis.forEach((o, i) => {
+        lines.push(`  ${i + 1}. "${o.objecao}" [Tipo: ${tipoLabels[o.tipo] || o.tipo}] [Prob: ${o.probabilidade.toUpperCase()}]`);
+        lines.push(`     Resposta Sugerida: ${o.respostaSugerida}`);
+        if (o.prevencao) lines.push(`     Prevencao: ${o.prevencao}`);
+        lines.push('');
+      });
+    } else {
+      lines.push('  Nenhuma objecao identificada.');
+      lines.push('');
+    }
+  }
+
+  // ===== 6. CASOS RELACIONADOS =====
+  lines.push('='.repeat(80));
+  lines.push('6. CASOS RELACIONADOS');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  if (Array.isArray(data.casosRelacionados) && data.casosRelacionados.length > 0) {
+    data.casosRelacionados.forEach((caso, i) => {
+      lines.push(`  CASO ${i + 1}: ${caso.titulo}`);
+      lines.push(`  Situacao Inicial: ${caso.situacaoInicial}`);
+      lines.push(`  Protocolo Realizado: ${caso.protocoloRealizado}`);
+      lines.push(`  Resultado Alcancado: ${caso.resultadoAlcancado}`);
+      lines.push(`  Por que Relevante: ${caso.porqueRelevante}`);
+      if (caso.investimento) lines.push(`  Investimento: ${caso.investimento}`);
+      lines.push('');
+    });
+  } else {
+    lines.push('  Nenhum caso relacionado disponivel.');
+    lines.push('');
+  }
+
+  // ===== 7. OPORTUNIDADES DE TRATAMENTO =====
+  lines.push('='.repeat(80));
+  lines.push('7. OPORTUNIDADES DE TRATAMENTO');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  if (Array.isArray(data.oportunidadesTratamento) && data.oportunidadesTratamento.length > 0) {
+    const prioridadeLabels: Record<string, string> = {
+      principal: 'PRINCIPAL', complementar: 'COMPLEMENTAR', futuro: 'FUTURO',
+    };
+    data.oportunidadesTratamento.forEach((op, i) => {
+      lines.push(`  ${i + 1}. ${op.protocolo} [${prioridadeLabels[op.prioridade] || op.prioridade}]`);
+      lines.push(`     Motivacao: ${op.motivacao}`);
+      if (op.valorEstimado) lines.push(`     Valor Estimado: ${op.valorEstimado}`);
+      if (op.problemasRelacionados?.length > 0) {
+        lines.push(`     Problemas Relacionados: ${op.problemasRelacionados.join(', ')}`);
+      }
+      lines.push(`     Momento de Abordagem: ${op.momentoAbordagem}`);
+      lines.push('');
+    });
+  } else {
+    lines.push('  Nenhuma oportunidade de tratamento identificada.');
+    lines.push('');
+  }
+
+  // ===== 8. HISTÓRICO E CONTEXTO =====
+  lines.push('='.repeat(80));
+  lines.push('8. HISTORICO E CONTEXTO');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  const hist = data.historicoContexto;
+  if (hist) {
+    // Informações Pessoais
+    lines.push('--- INFORMACOES PESSOAIS ---');
+    const info = hist.informacoesPessoais;
+    if (info) {
+      if (info.profissao) lines.push(`  Profissao: ${info.profissao}`);
+      if (info.estadoCivil) lines.push(`  Estado Civil: ${info.estadoCivil}`);
+      if (info.filhos) lines.push(`  Filhos: ${info.filhos}`);
+      if (info.estiloVida) lines.push(`  Estilo de Vida: ${info.estiloVida}`);
+      if (info.hobbies) lines.push(`  Hobbies: ${info.hobbies}`);
+    }
+    lines.push('');
+
+    // Histórico de Saúde
+    lines.push('--- HISTORICO DE SAUDE ---');
+    const saude = hist.historicoSaude;
+    if (saude) {
+      if (saude.procedimentosAnteriores?.length > 0) {
+        lines.push('  Procedimentos Anteriores:');
+        saude.procedimentosAnteriores.forEach((p, i) => {
+          let line = `    ${i + 1}. ${p.procedimento}`;
+          if (p.quando) line += ` (${p.quando})`;
+          if (p.resultado) line += ` - Resultado: ${p.resultado}`;
+          lines.push(line);
+          if (p.observacoes) lines.push(`       Obs: ${p.observacoes}`);
+        });
+      }
+      if (saude.contraindicacoes?.length > 0) {
+        lines.push(`  Contraindicacoes: ${saude.contraindicacoes.join(', ')}`);
+      }
+      if (saude.alergias?.length) {
+        lines.push(`  Alergias: ${saude.alergias.join(', ')}`);
+      }
+      if (saude.medicamentosUso?.length) {
+        lines.push(`  Medicamentos em Uso: ${saude.medicamentosUso.join(', ')}`);
+      }
+    }
+    lines.push('');
+
+    // Experiências Anteriores
+    lines.push('--- EXPERIENCIAS ANTERIORES ---');
+    const exp = hist.experienciasAnteriores;
+    if (exp) {
+      if (exp.tentativasResolucao?.length > 0) {
+        lines.push('  Tentativas de Resolucao:');
+        exp.tentativasResolucao.forEach((t, i) => lines.push(`    ${i + 1}. ${t}`));
+      }
+      if (exp.locaisVisitados?.length) {
+        lines.push(`  Locais Visitados: ${exp.locaisVisitados.join(', ')}`);
+      }
+      if (exp.frustracoes?.length) {
+        lines.push('  Frustracoes:');
+        exp.frustracoes.forEach((f, i) => lines.push(`    ${i + 1}. ${f}`));
+      }
+    }
+    lines.push('');
+
+    // Influenciadores
+    lines.push('--- INFLUENCIADORES ---');
+    const inf = hist.influenciadores;
+    if (inf) {
+      if (inf.quemInfluencia?.length > 0) {
+        lines.push(`  Quem Influencia: ${inf.quemInfluencia.join(', ')}`);
+      }
+      lines.push(`  Contexto Social: ${inf.contextoSocial}`);
+    }
+    lines.push('');
+  }
+
+  // ===== RODAPÉ =====
+  lines.push('');
+  lines.push('='.repeat(80));
+  lines.push(`Gerado em: ${new Date().toLocaleDateString('pt-BR')} as ${new Date().toLocaleTimeString('pt-BR')}`);
+  lines.push('Gerado por: Med Briefing 2.0 - Mapeamento de Perfil');
+  lines.push('='.repeat(80));
+
+  return lines.join('\n');
+}
+
+/**
+ * Sanitiza texto para compatibilidade com jsPDF (fonte Helvetica/WinAnsiEncoding)
+ * A fonte Helvetica só suporta caracteres no range U+0020-007E e U+00A0-00FF.
+ * Qualquer caractere fora desses ranges causa espaçamento irregular no PDF.
+ */
+function sanitizeTextForPDF(text: string): string {
+  return text
+    // Normaliza para forma composta (NFC) - garante que ã seja um único codepoint
+    .normalize('NFC')
+    // Smart quotes → aspas normais
+    .replace(/[\u2018\u2019\u201A]/g, "'")
+    .replace(/[\u201C\u201D\u201E]/g, '"')
+    // Travessões → hífen
+    .replace(/[\u2013\u2014\u2015]/g, '-')
+    // Reticências Unicode → três pontos
+    .replace(/\u2026/g, '...')
+    // Bullet points Unicode → hífen
+    .replace(/[\u2022\u2023\u25E6\u2043\u2219]/g, '-')
+    // Espaços especiais → espaço normal
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+    // Remove TUDO que está fora do WinAnsiEncoding (mantém só ASCII + Latin-1 + newline)
+    .replace(/[^\x0A\x20-\x7E\xA0-\xFF]/g, '');
+}
+
+/**
  * Adiciona texto ao PDF com quebra de linha automática
  */
 function addTextToPDF(doc: jsPDF, text: string, fontSize: number = 10) {
@@ -241,7 +641,9 @@ function addTextToPDF(doc: jsPDF, text: string, fontSize: number = 10) {
 
   let yPosition = margin;
 
-  const lines = text.split('\n');
+  // Sanitiza o texto inteiro antes de processar
+  const sanitizedText = sanitizeTextForPDF(text);
+  const lines = sanitizedText.split('\n');
 
   lines.forEach((line) => {
     // Quebra de linha automática
@@ -336,6 +738,42 @@ export async function exportPerformanceAnalysisToPDF(
   } catch (error) {
     console.error('[PDF Export] ❌ Erro ao exportar Análise de Performance:', error);
     throw new Error('Falha ao gerar PDF da Análise de Performance');
+  }
+}
+
+/**
+ * Exporta Mapeamento de Perfil completo para PDF
+ */
+export async function exportProfileMappingToPDF(
+  data: PatientProfileMapping,
+  patientName: string,
+  patientAge: number,
+  confidenceScore: number
+): Promise<void> {
+  console.log('[PDF Export] Iniciando exportacao de Mapeamento de Perfil...');
+
+  try {
+    const textContent = profileMappingToText(data, patientName, patientAge, confidenceScore);
+    console.log('[PDF Export] Texto gerado:', textContent.length, 'caracteres');
+
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    addTextToPDF(doc, textContent, 9);
+
+    const patientNameSanitized = sanitizeFilename(patientName);
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `mapeamento_perfil_${patientNameSanitized}_${date}.pdf`;
+
+    doc.save(filename);
+
+    console.log('[PDF Export] Download iniciado com sucesso:', filename);
+  } catch (error) {
+    console.error('[PDF Export] Erro ao exportar Mapeamento de Perfil:', error);
+    throw new Error('Falha ao gerar PDF do Mapeamento de Perfil');
   }
 }
 
