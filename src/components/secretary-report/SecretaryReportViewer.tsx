@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Printer, Save, Check, FileDown, Loader2, AlertCircle, Target, Heart, Shield, User, Clock, Zap } from 'lucide-react';
 import { SecretaryReport } from '../../lib/secretary-report-types';
 import { saveAnalysis } from '../../lib/saved-analyses-service';
+import { exportSecretaryReportToPDF } from '../../lib/pdf-export-service';
 import { useAuth } from '../../hooks/useAuth';
 
 interface SecretaryReportViewerProps {
@@ -28,9 +29,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
   const handleExportPDF = async () => {
     setIsExporting(true);
     try {
-      // Por enquanto, usa print como fallback
-      window.print();
-      alert('Use Ctrl+P ou Cmd+P para salvar como PDF');
+      await exportSecretaryReportToPDF(report);
     } catch (error) {
       console.error('Erro ao exportar PDF:', error);
       alert('Erro ao exportar PDF. Tente novamente.');

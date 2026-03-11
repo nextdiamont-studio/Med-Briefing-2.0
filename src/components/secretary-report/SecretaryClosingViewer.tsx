@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import type { SecretaryClosingReport } from '../../lib/secretary-closing-types';
 import { saveAnalysis } from '../../lib/saved-analyses-service';
+import { exportSecretaryClosingToPDF } from '../../lib/pdf-export-service';
 import { useAuth } from '../../hooks/useAuth';
 
 interface SecretaryClosingViewerProps {
@@ -79,8 +80,7 @@ export function SecretaryClosingViewer({
   const handleExportPDF = async () => {
     setIsExporting(true);
     try {
-      window.print();
-      alert('Use Ctrl+P ou Cmd+P para salvar como PDF');
+      await exportSecretaryClosingToPDF(report);
     } catch (error) {
       console.error('Erro ao exportar PDF:', error);
       alert('Erro ao exportar PDF. Tente novamente.');

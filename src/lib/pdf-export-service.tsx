@@ -6,6 +6,8 @@ import { BriefingSpin } from './types';
 import { PerformanceLostSaleAnalysis } from '../components/performance-analysis/types';
 import type { PatientProfileMapping } from './patient-profile-mapping-types';
 import { DISC_LABELS } from './patient-profile-mapping-types';
+import type { SecretaryClosingReport } from './secretary-closing-types';
+import type { SecretaryReport } from './secretary-report-types';
 
 /**
  * Gera nome de arquivo sanitizado e descritivo
@@ -774,6 +776,335 @@ export async function exportProfileMappingToPDF(
   } catch (error) {
     console.error('[PDF Export] Erro ao exportar Mapeamento de Perfil:', error);
     throw new Error('Falha ao gerar PDF do Mapeamento de Perfil');
+  }
+}
+
+/**
+ * Converte Fechamento de Secretaria (Etapas 11-15) para texto formatado
+ */
+function secretaryClosingToText(report: SecretaryClosingReport): string {
+  const lines: string[] = [];
+
+  lines.push('='.repeat(80));
+  lines.push('FECHAMENTO SECRETARIA - ETAPAS 11-15');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  lines.push(`Paciente: ${report.pacienteNome}`);
+  lines.push(`Protocolo: ${report.protocolo}`);
+  lines.push(`Data da Consulta: ${report.dataConsulta}`);
+  lines.push('');
+
+  // Resumo Executivo
+  lines.push('-'.repeat(80));
+  lines.push('RESUMO EXECUTIVO');
+  lines.push('-'.repeat(80));
+  lines.push(`Perfil do Paciente: ${report.resumoExecutivo.perfilPaciente}`);
+  lines.push(`Principal Dor: ${report.resumoExecutivo.principalDor}`);
+  lines.push(`Principal Desejo: ${report.resumoExecutivo.principalDesejo}`);
+  lines.push(`Nivel de Urgencia: ${report.resumoExecutivo.nivelUrgencia}`);
+  lines.push(`Probabilidade de Fechamento: ${report.resumoExecutivo.probabilidadeFechamento}`);
+  lines.push('');
+
+  // Etapa 11
+  lines.push('='.repeat(80));
+  lines.push('ETAPA 11: CASOS E RESULTADOS');
+  lines.push('='.repeat(80));
+  lines.push('');
+  lines.push('Casos Relevantes para Mostrar:');
+  report.etapa11_casosResultados.casosRelevantes.forEach((caso, i) => {
+    lines.push(`  ${i + 1}. ${caso}`);
+  });
+  lines.push('');
+  lines.push('Historias Emocionais:');
+  report.etapa11_casosResultados.historiasEmocionais.forEach((historia, i) => {
+    lines.push(`  ${i + 1}. "${historia}"`);
+  });
+  lines.push('');
+  lines.push('Conexao com a Paciente:');
+  lines.push(`  ${report.etapa11_casosResultados.conexaoComPaciente}`);
+  lines.push('');
+
+  // Etapa 12
+  lines.push('='.repeat(80));
+  lines.push('ETAPA 12: ANCORAGEM DE VALOR');
+  lines.push('='.repeat(80));
+  lines.push('');
+  lines.push('Valor Percebido:');
+  lines.push(`  ${report.etapa12_ancoragemValor.valorPercebido}`);
+  lines.push('');
+  lines.push('Argumentos de ROI Emocional:');
+  report.etapa12_ancoragemValor.argumentosROI.forEach((arg, i) => {
+    lines.push(`  ${i + 1}. ${arg}`);
+  });
+  lines.push('');
+  lines.push('Quebra de Objecoes:');
+  report.etapa12_ancoragemValor.quebraObjecoes.forEach((item, i) => {
+    lines.push(`  ${i + 1}. Objecao: ${item.objecao}`);
+    lines.push(`     Argumento: ${item.argumento}`);
+  });
+  lines.push('');
+  lines.push('"Barato que Sai Caro":');
+  lines.push(`  "${report.etapa12_ancoragemValor.baratoSaiCaro}"`);
+  lines.push('');
+
+  // Etapa 13
+  lines.push('='.repeat(80));
+  lines.push('ETAPA 13: CONDICAO ESPECIAL');
+  lines.push('='.repeat(80));
+  lines.push('');
+  lines.push(`Valor Cheio: ${report.etapa13_condicaoEspecial.valorCheio}`);
+  lines.push(`Valor com Desconto: ${report.etapa13_condicaoEspecial.valorComDesconto}`);
+  lines.push(`Abatimento Consulta: ${report.etapa13_condicaoEspecial.abatimentoConsulta}`);
+  lines.push(`VALOR FINAL: ${report.etapa13_condicaoEspecial.valorFinal}`);
+  lines.push('');
+  lines.push('Urgencia para Fechar HOJE:');
+  lines.push(`  ${report.etapa13_condicaoEspecial.urgencia}`);
+  lines.push('');
+  lines.push('Condicoes Especiais:');
+  report.etapa13_condicaoEspecial.condicoes.forEach((cond, i) => {
+    lines.push(`  ${i + 1}. ${cond}`);
+  });
+  lines.push('');
+
+  // Etapa 14
+  lines.push('='.repeat(80));
+  lines.push('ETAPA 14: PERGUNTA DE FECHAMENTO');
+  lines.push('='.repeat(80));
+  lines.push('');
+  lines.push('Pergunta Principal:');
+  lines.push(`  "${report.etapa14_perguntaFechamento.perguntaPrincipal}"`);
+  lines.push('');
+  lines.push('O que Observar (Linguagem Corporal):');
+  report.etapa14_perguntaFechamento.observacoesLinguagemCorporal.forEach((obs, i) => {
+    lines.push(`  ${i + 1}. ${obs}`);
+  });
+  lines.push('');
+  lines.push('Dicas de Silencio:');
+  report.etapa14_perguntaFechamento.dicasSilencio.forEach((dica, i) => {
+    lines.push(`  ${i + 1}. ${dica}`);
+  });
+  lines.push('');
+
+  // Etapa 15
+  lines.push('='.repeat(80));
+  lines.push('ETAPA 15: FECHAMENTO ASSUMPTIVO');
+  lines.push('='.repeat(80));
+  lines.push('');
+  lines.push('Proximos Passos:');
+  report.etapa15_fechamentoAssumptivo.proximosPassos.forEach((passo, i) => {
+    lines.push(`  ${i + 1}. ${passo}`);
+  });
+  lines.push('');
+  lines.push('Agendamento Proxima Etapa:');
+  lines.push(`  ${report.etapa15_fechamentoAssumptivo.agendamentoProximaEtapa}`);
+  lines.push('');
+  lines.push('Frases de Reforco:');
+  report.etapa15_fechamentoAssumptivo.frasesReforco.forEach((frase, i) => {
+    lines.push(`  ${i + 1}. "${frase}"`);
+  });
+  lines.push('');
+  lines.push('Expectativa Positiva:');
+  lines.push(`  ${report.etapa15_fechamentoAssumptivo.expectativaPositiva}`);
+  lines.push('');
+
+  // Script de Fechamento
+  lines.push('='.repeat(80));
+  lines.push('SCRIPT DE FECHAMENTO COMPLETO');
+  lines.push('='.repeat(80));
+  lines.push('');
+  lines.push('1. ABERTURA:');
+  lines.push(`  ${report.scriptFechamento.abertura}`);
+  lines.push('');
+  lines.push('2. TRANSICAO PARA PRECO:');
+  lines.push(`  ${report.scriptFechamento.transicaoParaPreco}`);
+  lines.push('');
+  lines.push('3. APRESENTACAO DE VALORES:');
+  lines.push(`  ${report.scriptFechamento.apresentacaoValores}`);
+  lines.push('');
+  lines.push('4. RESPOSTAS PARA OBJECOES:');
+  report.scriptFechamento.respostaObjecoes.forEach((item, i) => {
+    lines.push(`  Se disser: "${item.objecao}"`);
+    lines.push(`  Responda: ${item.resposta}`);
+    lines.push('');
+  });
+  lines.push('5. FECHAMENTO FINAL:');
+  lines.push(`  ${report.scriptFechamento.fechamento}`);
+  lines.push('');
+
+  // Alertas e Dicas
+  lines.push('-'.repeat(80));
+  lines.push('ALERTAS:');
+  report.alertas.forEach((alerta, i) => {
+    lines.push(`  ! ${alerta}`);
+  });
+  lines.push('');
+  lines.push('DICAS FINAIS:');
+  report.dicasFinais.forEach((dica, i) => {
+    lines.push(`  ${i + 1}. ${dica}`);
+  });
+  lines.push('');
+
+  // Rodape
+  lines.push('='.repeat(80));
+  lines.push(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`);
+  lines.push('Gerado por: Med Briefing 2.0');
+  lines.push('='.repeat(80));
+
+  return lines.join('\n');
+}
+
+/**
+ * Converte Relatorio Rapido de Secretaria para texto formatado
+ */
+function secretaryReportToText(report: SecretaryReport): string {
+  const lines: string[] = [];
+
+  lines.push('='.repeat(80));
+  lines.push('RELATORIO PARA SECRETARIA - FECHAMENTO RAPIDO');
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  lines.push(`Paciente: ${report.pacienteNome}`);
+  lines.push(`Protocolo: ${report.protocolo}`);
+  lines.push(`Valor: ${report.valor}`);
+  lines.push('');
+
+  // Dor Principal
+  lines.push('-'.repeat(80));
+  lines.push('DOR PRINCIPAL');
+  lines.push('-'.repeat(80));
+  lines.push(`O que mais incomoda: ${report.dorPrincipal.oQueMaisIncomoda}`);
+  lines.push(`Impacto emocional: ${report.dorPrincipal.impactoEmocional}`);
+  lines.push('');
+
+  // Desejo/Sonho
+  lines.push('-'.repeat(80));
+  lines.push('DESEJO / SONHO');
+  lines.push('-'.repeat(80));
+  lines.push(`O que ela quer: ${report.desejoSonho.oQueElaQuer}`);
+  lines.push(`Motivacao: ${report.desejoSonho.motivacao}`);
+  lines.push('');
+
+  // Objecoes
+  lines.push('-'.repeat(80));
+  lines.push('OBJECOES IDENTIFICADAS');
+  lines.push('-'.repeat(80));
+  lines.push('Principal Preocupacao:');
+  lines.push(`  Tipo: ${report.objecoes.principalPreocupacao.tipo}`);
+  lines.push(`  Descricao: ${report.objecoes.principalPreocupacao.descricao}`);
+  lines.push(`  Como contornar: ${report.objecoes.principalPreocupacao.comoContornar}`);
+  lines.push('');
+  if (report.objecoes.objecoesSecundarias.length > 0) {
+    lines.push('Objecoes Secundarias:');
+    report.objecoes.objecoesSecundarias.forEach((obj, i) => {
+      lines.push(`  ${i + 1}. ${obj.objecao}: ${obj.argumento}`);
+    });
+    lines.push('');
+  }
+
+  // Perfil do Paciente
+  lines.push('-'.repeat(80));
+  lines.push('PERFIL DO PACIENTE');
+  lines.push('-'.repeat(80));
+  lines.push(`Tipo: ${report.perfilPaciente.tipo}`);
+  lines.push(`Tomador de Decisao: ${report.perfilPaciente.tomadorDecisao}`);
+  lines.push(`Urgencia: ${report.perfilPaciente.urgencia}`);
+  if (report.perfilPaciente.motivoUrgencia) {
+    lines.push(`Motivo da Urgencia: ${report.perfilPaciente.motivoUrgencia}`);
+  }
+  lines.push('');
+
+  // Estrategia de Fechamento
+  lines.push('-'.repeat(80));
+  lines.push('ESTRATEGIA DE FECHAMENTO');
+  lines.push('-'.repeat(80));
+  lines.push('O que foi aceito na consulta:');
+  report.estrategiaFechamento.oQueFoiAceito.forEach((item, i) => {
+    lines.push(`  ${i + 1}. ${item}`);
+  });
+  lines.push('');
+  lines.push('Condicao Especial:');
+  lines.push(`  De ${report.estrategiaFechamento.condicaoEspecial.valorCheio}`);
+  lines.push(`  Por ${report.estrategiaFechamento.condicaoEspecial.valorDesconto}`);
+  lines.push(`  ${report.estrategiaFechamento.condicaoEspecial.detalhes}`);
+  lines.push('');
+  lines.push('Urgencia para Fechamento:');
+  lines.push(`  ${report.estrategiaFechamento.urgenciaFechamento}`);
+  lines.push('');
+
+  // Rodape
+  lines.push('='.repeat(80));
+  lines.push(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`);
+  lines.push('Gerado por: Med Briefing 2.0');
+  lines.push('='.repeat(80));
+
+  return lines.join('\n');
+}
+
+/**
+ * Exporta Fechamento de Secretaria (Etapas 11-15) para PDF
+ */
+export async function exportSecretaryClosingToPDF(
+  report: SecretaryClosingReport
+): Promise<void> {
+  console.log('[PDF Export] Iniciando exportacao de Fechamento Secretaria...');
+
+  try {
+    const textContent = secretaryClosingToText(report);
+    console.log('[PDF Export] Texto gerado:', textContent.length, 'caracteres');
+
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    addTextToPDF(doc, textContent, 9);
+
+    const patientNameSanitized = sanitizeFilename(report.pacienteNome);
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `fechamento_secretaria_${patientNameSanitized}_${date}.pdf`;
+
+    doc.save(filename);
+
+    console.log('[PDF Export] Download iniciado com sucesso:', filename);
+  } catch (error) {
+    console.error('[PDF Export] Erro ao exportar Fechamento Secretaria:', error);
+    throw new Error('Falha ao gerar PDF do Fechamento Secretaria');
+  }
+}
+
+/**
+ * Exporta Relatorio Rapido de Secretaria para PDF
+ */
+export async function exportSecretaryReportToPDF(
+  report: SecretaryReport
+): Promise<void> {
+  console.log('[PDF Export] Iniciando exportacao de Relatorio Secretaria...');
+
+  try {
+    const textContent = secretaryReportToText(report);
+    console.log('[PDF Export] Texto gerado:', textContent.length, 'caracteres');
+
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    addTextToPDF(doc, textContent, 9);
+
+    const patientNameSanitized = sanitizeFilename(report.pacienteNome);
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `relatorio_secretaria_${patientNameSanitized}_${date}.pdf`;
+
+    doc.save(filename);
+
+    console.log('[PDF Export] Download iniciado com sucesso:', filename);
+  } catch (error) {
+    console.error('[PDF Export] Erro ao exportar Relatorio Secretaria:', error);
+    throw new Error('Falha ao gerar PDF do Relatorio Secretaria');
   }
 }
 

@@ -38,6 +38,7 @@ import type { PerformanceLostSaleAnalysis } from '../components/performance-anal
 import type { BriefingSpin } from '../lib/types';
 import type { SecretaryReport } from '../lib/secretary-report-types';
 import type { SecretaryClosingReport } from '../lib/secretary-closing-types';
+import AudioPlayer from '../components/AudioPlayer';
 import { savePerformanceAnalysis } from '../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../lib/saved-analyses-service';
 
@@ -118,6 +119,26 @@ export default function RecordingsPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const handleDownloadAudio = async (recording: Recording) => {
+    try {
+      const response = await fetch(recording.audio_url);
+      if (!response.ok) throw new Error('Falha ao baixar arquivo de áudio');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const ext = recording.audio_file_path.split('.').pop() || 'webm';
+      link.download = `${recording.name}.${ext}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error: any) {
+      console.error('Erro ao baixar áudio:', error);
+      alert(`Erro ao baixar áudio: ${error.message}`);
+    }
   };
 
   const formatDuration = (seconds: number | null) => {
@@ -609,6 +630,16 @@ export default function RecordingsPage() {
                       Ouvir
                     </button>
 
+                    {/* Download Audio */}
+                    <button
+                      onClick={() => handleDownloadAudio(recording)}
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600 rounded-lg text-sm font-medium transition-colors"
+                      title="Baixar áudio"
+                    >
+                      <Download className="w-4 h-4" />
+                      Baixar
+                    </button>
+
                     {/* View Transcription - Only show when completed */}
                     {recording.status === 'completed' && recording.transcription_text && (
                       <button
@@ -684,13 +715,19 @@ export default function RecordingsPage() {
         />
       )}
 
-      {/* Audio Player Modal */}
-      {playingAudio && (
-        <AudioPlayerModal
-          recording={recordings.find((r) => r.id === playingAudio)!}
-          onClose={() => setPlayingAudio(null)}
-        />
-      )}
+      {/* Audio Player Modal - WaveSurfer com controle total */}
+      {playingAudio && (() => {
+        const rec = recordings.find((r) => r.id === playingAudio);
+        if (!rec) return null;
+        return (
+          <AudioPlayer
+            audioUrl={rec.audio_url!}
+            consultationDate={rec.created_at}
+            duration={rec.duration_seconds ?? undefined}
+            onClose={() => setPlayingAudio(null)}
+          />
+        );
+      })()}
 
       {/* Transcription Modal */}
       {viewingTranscription && (
@@ -913,98 +950,3 @@ export default function RecordingsPage() {
   );
 }
 
-// Audio Player Modal com melhor UI
-function AudioPlayerModal({
-  recording,
-  onClose
-}: {
-  recording: Recording;
-  onClose: () => void;
-}) {
-  const formatDuration = (seconds: number | null) => {
-    if (!seconds) return '--:--';
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-2xl max-w-2xl w-full p-8">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-6">
-          <div className="flex-1">
-            <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2">
-              {recording.name}
-            </h2>
-            <div className="flex items-center gap-4 text-sm text-neutral-600 dark:text-neutral-400">
-              <div className="flex items-center gap-1">
-                <Clock className="w-4 h-4" />
-                Duração: {formatDuration(recording.duration_seconds)}
-              </div>
-              <div className="text-xs text-neutral-500 dark:text-neutral-400">
-                {new Date(recording.created_at).toLocaleDateString('pt-BR', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })}
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
-          >
-            <XCircle className="w-6 h-6" />
-          </button>
-        </div>
-
-        {/* Audio Player */}
-        <div className="bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/30 dark:to-primary-800/30 rounded-xl p-6 mb-6">
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-16 h-16 bg-primary-600 dark:bg-primary-500 rounded-full flex items-center justify-center shadow-lg">
-              <Play className="w-8 h-8 text-white" />
-            </div>
-          </div>
-          <audio
-            controls
-            className="w-full"
-            autoPlay
-            style={{
-              filter: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1))',
-            }}
-          >
-            <source src={recording.audio_url} type="audio/webm" />
-            Seu navegador não suporta o player de áudio.
-          </audio>
-        </div>
-
-        {/* Transcription Preview */}
-        {recording.transcription_text && (
-          <div className="mb-6">
-            <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
-              Transcrição:
-            </h3>
-            <div className="bg-neutral-50 dark:bg-neutral-900/50 rounded-lg p-4 max-h-60 overflow-y-auto">
-              <p className="text-sm text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap">
-                {recording.transcription_text}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex gap-3">
-          <button
-            onClick={onClose}
-            className="flex-1 px-4 py-2.5 bg-neutral-800 hover:bg-neutral-900 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-white rounded-lg transition-colors font-medium"
-          >
-            Fechar
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
