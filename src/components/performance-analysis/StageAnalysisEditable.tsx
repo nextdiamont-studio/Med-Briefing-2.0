@@ -8,6 +8,7 @@ interface StageAnalysisEditableProps {
   data: StageAnalysisType;
   stageIndex: number;
   editable?: boolean;
+  outcome?: 'Venda Realizada' | 'Venda Perdida';
   onFieldChange: (fieldPath: string, newValue: string) => Promise<void>;
 }
 
@@ -15,8 +16,11 @@ export function StageAnalysisEditable({
   data,
   stageIndex,
   editable = false,
+  outcome,
   onFieldChange,
 }: StageAnalysisEditableProps) {
+  const isVendaRealizada = outcome === 'Venda Realizada';
+  const isHighScore = data.score >= 7;
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Thresholds ajustados para serem mais construtivos
@@ -169,9 +173,9 @@ export function StageAnalysisEditable({
           {/* Script de Correção - Editável */}
           {data.scriptCorrection.whatWasSaid && (
             <div className="space-y-4">
-              <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
-                <h4 className="text-sm font-bold text-red-900 dark:text-red-100 mb-3 uppercase">
-                  ❌ O que foi dito:
+              <div className={`${isVendaRealizada && isHighScore ? 'bg-blue-50 dark:bg-blue-900/20' : 'bg-red-50 dark:bg-red-900/20'} rounded-lg p-4`}>
+                <h4 className={`text-sm font-bold mb-3 uppercase ${isVendaRealizada && isHighScore ? 'text-blue-900 dark:text-blue-100' : 'text-red-900 dark:text-red-100'}`}>
+                  {isVendaRealizada && isHighScore ? '✅ O que foi bem:' : '❌ O que foi dito:'}
                 </h4>
                 {editable ? (
                   <EditableField
@@ -191,7 +195,7 @@ export function StageAnalysisEditable({
 
               <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
                 <h4 className="text-sm font-bold text-green-900 dark:text-green-100 mb-3 uppercase">
-                  ✅ O que deveria ter sido dito:
+                  {isVendaRealizada && isHighScore ? '🔄 Como pode ser ainda melhor:' : '✅ O que deveria ter sido dito:'}
                 </h4>
                 {editable ? (
                   <EditableField

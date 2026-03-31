@@ -151,7 +151,7 @@ export function PerformanceLostSaleViewer({
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header - Responsivo para Mobile */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10 shadow-sm">
+      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
           {/* Linha 1: Voltar + Título + Pontuação */}
           <div className="flex items-center justify-between gap-2 mb-3 sm:mb-0">
@@ -300,7 +300,7 @@ export function PerformanceLostSaleViewer({
       {/* Content */}
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Executive Summary */}
-        <ExecutiveSummary data={analysis.executiveSummary} />
+        <ExecutiveSummary data={analysis.executiveSummary} outcome={outcome} />
 
         {/* Dominó da Perda (apenas Venda Perdida) */}
         {analysis.dominoDaPerda && (
@@ -310,7 +310,7 @@ export function PerformanceLostSaleViewer({
         {/* Grid: Behavioral Analysis + Critical Observations */}
         <div className="grid lg:grid-cols-2 gap-6 mb-6">
           <BehavioralAnalysis data={analysis.behavioralAnalysis} />
-          <CriticalObservations data={analysis.criticalObservations} />
+          <CriticalObservations data={analysis.criticalObservations} outcome={outcome} />
         </div>
 
         {/* Análise Completa das Etapas */}
@@ -331,7 +331,7 @@ export function PerformanceLostSaleViewer({
 
           <div className="space-y-4">
             {analysis.stages.map((stage) => (
-              <StageAnalysis key={stage.stageNumber} data={stage} />
+              <StageAnalysis key={stage.stageNumber} data={stage} outcome={outcome} />
             ))}
           </div>
         </div>

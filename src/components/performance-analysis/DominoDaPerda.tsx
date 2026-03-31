@@ -74,7 +74,7 @@ export function DominoDaPerda({ data }: DominoDaPerdaProps) {
       {/* Conclusão Final */}
       <div className="mt-6 bg-red-100 dark:bg-red-900/20 rounded-lg p-4 border border-red-300 dark:border-red-700">
         <p className="text-red-800 dark:text-red-300 text-sm font-medium text-center">
-          💡 Resultado: Efeito cascata que culminou na incapacidade de fechar a venda
+          💡 Resultado: Efeito cascata de {data.etapasSequencia.length} etapas — da Etapa {data.etapasSequencia[0]?.numero} ({data.etapasSequencia[0]?.nome}) até a Etapa {data.etapasSequencia[data.etapasSequencia.length - 1]?.numero} ({data.etapasSequencia[data.etapasSequencia.length - 1]?.nome})
         </p>
       </div>
     </div>

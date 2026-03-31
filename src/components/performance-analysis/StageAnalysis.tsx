@@ -5,9 +5,10 @@ import { ScriptCorrection } from './ScriptCorrection';
 
 interface StageAnalysisProps {
   data: StageAnalysisType;
+  outcome?: 'Venda Realizada' | 'Venda Perdida';
 }
 
-export function StageAnalysis({ data }: StageAnalysisProps) {
+export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Thresholds ajustados para serem mais construtivos
@@ -101,7 +102,7 @@ export function StageAnalysis({ data }: StageAnalysisProps) {
 
           {/* Script de Correção */}
           {data.scriptCorrection.whatWasSaid && (
-            <ScriptCorrection data={data.scriptCorrection} />
+            <ScriptCorrection data={data.scriptCorrection} outcome={outcome} score={data.score} />
           )}
 
           {/* Diferença Crucial */}

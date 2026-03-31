@@ -73,16 +73,16 @@ export function PerformanceAnalysisPDF({
         </View>
 
         {/* Resumo Executivo */}
-        <Section title="Resumo Executivo">
+        <Section title={outcome === 'Venda Realizada' ? 'Estratégia de Otimização' : 'Resumo Executivo'}>
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>📌 Foco Imediato</Text>
+            <Text style={styles.cardTitle}>{outcome === 'Venda Realizada' ? '🌟 Pontos Fortes' : '📌 Foco Imediato'}</Text>
             <Text style={styles.cardText}>
               {analysis.executiveSummary.focusImediato}
             </Text>
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>🎯 Foco para Próxima Consulta</Text>
+            <Text style={styles.cardTitle}>{outcome === 'Venda Realizada' ? '📈 Oportunidades de Crescimento' : '🎯 Foco para Próxima Consulta'}</Text>
             <Text style={styles.cardText}>
               {analysis.executiveSummary.focusProximaCall}
             </Text>
@@ -183,13 +183,13 @@ export function PerformanceAnalysisPDF({
 
           {/* Correção de Script */}
           {stage.scriptCorrection && (
-            <Section title="📝 Análise de Script">
+            <Section title={outcome === 'Venda Realizada' && stage.score >= 7 ? '📝 Script de Otimização' : '📝 Script de Correção'}>
               <ScriptBox
-                label={outcome === 'Venda Perdida' ? '❌ O que foi dito' : '✓ O que foi dito BEM'}
+                label={outcome === 'Venda Realizada' && stage.score >= 7 ? '✓ O que foi bem' : '❌ O que foi dito'}
                 text={stage.scriptCorrection.whatWasSaid}
               />
               <ScriptBox
-                label={outcome === 'Venda Perdida' ? '✅ O que deveria ter sido dito' : '⭐ Como pode ser AINDA MELHOR'}
+                label={outcome === 'Venda Realizada' && stage.score >= 7 ? '🔄 Como pode ser ainda melhor' : '✅ O que deveria ter sido dito'}
                 text={stage.scriptCorrection.whatShouldHaveBeenSaid}
               />
             </Section>
