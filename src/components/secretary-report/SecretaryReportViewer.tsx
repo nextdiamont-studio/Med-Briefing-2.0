@@ -2,7 +2,7 @@
 // Design compacto e otimizado para impressão em 1 página A4
 
 import { useState } from 'react';
-import { Printer, Save, Check, FileDown, Loader2, AlertCircle, Target, Heart, Shield, User, Clock, Zap } from 'lucide-react';
+import { Save, Check, FileDown, Loader2, AlertCircle, Target, Heart, Shield, User, Clock, Zap } from 'lucide-react';
 import { SecretaryReport } from '../../lib/secretary-report-types';
 import { saveAnalysis } from '../../lib/saved-analyses-service';
 import { exportSecretaryReportToPDF } from '../../lib/pdf-export-service';
@@ -21,10 +21,6 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(autoSaved);
   const [isExporting, setIsExporting] = useState(false);
-
-  const handlePrint = () => {
-    window.print();
-  };
 
   const handleExportPDF = async () => {
     setIsExporting(true);
@@ -125,13 +121,6 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           >
             <FileDown className="w-4 h-4" />
             PDF
-          </button>
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm transition-colors"
-          >
-            <Printer className="w-4 h-4" />
-            Imprimir
           </button>
         </div>
       </div>
@@ -376,34 +365,6 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
         </div>
       </div>
 
-      {/* Print Styles */}
-      <style>{`
-        @media print {
-          body {
-            print-color-adjust: exact;
-            -webkit-print-color-adjust: exact;
-          }
-          .print\\:hidden {
-            display: none !important;
-          }
-          .print\\:shadow-none {
-            box-shadow: none !important;
-          }
-          .print\\:border-0 {
-            border: none !important;
-          }
-          .print\\:p-3 {
-            padding: 0.75rem !important;
-          }
-          .print\\:space-y-3 > * + * {
-            margin-top: 0.75rem !important;
-          }
-          @page {
-            size: A4;
-            margin: 1cm;
-          }
-        }
-      `}</style>
     </div>
   );
 }

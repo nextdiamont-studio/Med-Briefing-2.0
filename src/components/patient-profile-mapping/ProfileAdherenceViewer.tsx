@@ -46,8 +46,15 @@ interface ProfileAdherenceViewerProps {
 // ==================================
 
 function ScoreGauge({ score, label, size = 'md' }: { score: number; label: string; size?: 'sm' | 'md' | 'lg' }) {
-  const circumference = 2 * Math.PI * 45;
-  const strokeDashoffset = circumference - (score / 100) * circumference;
+  const [animatedOffset, setAnimatedOffset] = React.useState<number | null>(null);
+  const radius = 45;
+  const circumference = 2 * Math.PI * radius;
+  const targetOffset = circumference - (score / 100) * circumference;
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => setAnimatedOffset(targetOffset), 100);
+    return () => clearTimeout(timer);
+  }, [targetOffset]);
 
   const getScoreColor = (s: number) => {
     if (s >= 85) return '#22c55e';
@@ -72,27 +79,27 @@ function ScoreGauge({ score, label, size = 'md' }: { score: number; label: strin
   return (
     <div className="flex flex-col items-center">
       <div className={`relative ${sizeClasses[size]}`}>
-        <svg className="w-full h-full transform -rotate-90">
+        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
           <circle
-            cx="50%"
-            cy="50%"
-            r="45%"
+            cx="50"
+            cy="50"
+            r={radius}
             stroke="currentColor"
             strokeWidth="8"
             fill="none"
             className="text-neutral-200 dark:text-neutral-700"
           />
           <circle
-            cx="50%"
-            cy="50%"
-            r="45%"
+            cx="50"
+            cy="50"
+            r={radius}
             stroke={getScoreColor(score)}
             strokeWidth="8"
             fill="none"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
-            className="transition-all duration-1000"
+            strokeDashoffset={animatedOffset !== null ? animatedOffset : circumference}
+            className="transition-all duration-1000 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
@@ -121,7 +128,26 @@ function MetricCard({
   total: number;
   color: string;
 }) {
+  const [animated, setAnimated] = React.useState(false);
   const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => setAnimated(true), 200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const getBgColor = (textColor: string) => {
+    const colorMap: Record<string, string> = {
+      'text-blue-600': 'bg-blue-600',
+      'text-orange-600': 'bg-orange-600',
+      'text-green-600': 'bg-green-600',
+      'text-purple-600': 'bg-purple-600',
+      'text-red-600': 'bg-red-600',
+      'text-yellow-600': 'bg-yellow-600',
+      'text-teal-600': 'bg-teal-600',
+    };
+    return colorMap[textColor] || 'bg-purple-600';
+  };
 
   return (
     <div className="bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 p-4">
@@ -139,8 +165,8 @@ function MetricCard({
       </div>
       <div className="mt-2 h-1.5 bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden">
         <div
-          className={`h-full rounded-full ${color.replace('text-', 'bg-')}`}
-          style={{ width: `${percentage}%` }}
+          className={`h-full rounded-full transition-all duration-1000 ease-out ${getBgColor(color)}`}
+          style={{ width: animated ? `${percentage}%` : '0%' }}
         />
       </div>
     </div>
@@ -243,82 +269,78 @@ export function ProfileAdherenceViewer({
   }, [analysis, user?.id, recording, patientMapping, viewOnly]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={onBack}
-                className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
-              >
-                <ArrowLeft className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
-              </button>
-              <div>
-                <h1 className="text-lg font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-purple-600" />
-                  Análise de Aderência
-                  {viewOnly && (
-                    <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full">
-                      Salvo
-                    </span>
-                  )}
-                </h1>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                  {displayPatientName} | {displayRecordingName}
-                </p>
-              </div>
+      <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={onBack}
+              className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors flex-shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-lg font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-purple-600 flex-shrink-0" />
+                <span className="truncate">Análise de Aderência</span>
+                {viewOnly && (
+                  <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full flex-shrink-0">
+                    Salvo
+                  </span>
+                )}
+              </h1>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400 truncate ml-9">
+                {displayPatientName} | {displayRecordingName}
+              </p>
             </div>
+          </div>
 
-            {/* Indicador de salvamento automático */}
-            <div className={`px-3 py-1.5 rounded-lg font-medium flex items-center gap-2 ${
-              isSaved
-                ? 'bg-green-100 text-green-700'
-                : isSaving
-                  ? 'bg-yellow-100 text-yellow-700'
-                  : 'bg-neutral-100 text-neutral-500'
-            }`}>
-              {isSaving ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span className="text-sm">Salvando...</span>
-                </>
-              ) : isSaved ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="text-sm">Salvo</span>
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  <span className="text-sm">Aguardando</span>
-                </>
-              )}
-            </div>
+          {/* Indicador de salvamento automático */}
+          <div className={`px-3 py-1.5 rounded-lg font-medium flex items-center gap-2 flex-shrink-0 ${
+            isSaved
+              ? 'bg-green-100 text-green-700'
+              : isSaving
+                ? 'bg-yellow-100 text-yellow-700'
+                : 'bg-neutral-100 text-neutral-500'
+          }`}>
+            {isSaving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="text-sm hidden sm:inline">Salvando...</span>
+              </>
+            ) : isSaved ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span className="text-sm hidden sm:inline">Salvo</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4" />
+                <span className="text-sm hidden sm:inline">Aguardando</span>
+              </>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
         {/* Score Overview - Layout simplificado */}
         <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
           {/* Score Principal e Badge */}
-          <div className="flex items-center gap-4 mb-4">
+          <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
             <ScoreGauge score={analysis.overallAdherenceScore} label="Aderência Geral" size="lg" />
-            <div className="flex-1">
+            <div className="flex-1 text-center sm:text-left">
               <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${levelDisplay.bgColor} ${levelDisplay.color}`}>
                 {levelDisplay.label}
               </span>
-              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 {executiveSummary.overallAssessment}
               </p>
             </div>
           </div>
 
           {/* Scores Secundários */}
-          <div className="flex justify-center gap-6 pt-4 border-t border-neutral-200 dark:border-neutral-700">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-neutral-200 dark:border-neutral-700">
             <ScoreGauge score={analysis.informationUsageScore} label="Uso de Info" size="sm" />
             <ScoreGauge score={analysis.questionsUsageScore} label="Perguntas" size="sm" />
             <ScoreGauge score={analysis.communicationAlignmentScore} label="Comunicação" size="sm" />
@@ -714,7 +736,6 @@ export function ProfileAdherenceViewer({
             Análise realizada em {new Date(analysis.metadata.analysisDate).toLocaleDateString('pt-BR')}
           </div>
         )}
-      </div>
     </div>
   );
 }

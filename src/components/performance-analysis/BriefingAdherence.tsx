@@ -1,4 +1,5 @@
 // Componente para exibir o Relatório de Aderência ao Briefing SPIN
+import { useState, useEffect } from 'react';
 import { ClipboardCheck, Check, X, Target, AlertTriangle, TrendingUp, Lightbulb } from 'lucide-react';
 import type { BriefingAdherenceAnalysis } from './types';
 
@@ -7,6 +8,13 @@ interface BriefingAdherenceProps {
 }
 
 export function BriefingAdherence({ data }: BriefingAdherenceProps) {
+  const [animated, setAnimated] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAnimated(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Calcular estatísticas
   const palavrasUsadas = data.palavrasGatilhoUsadas.filter(p => p.foiUsada).length;
   const totalPalavras = data.palavrasGatilhoUsadas.length;
@@ -50,7 +58,7 @@ export function BriefingAdherence({ data }: BriefingAdherenceProps) {
       {/* Score Principal */}
       <div className="flex flex-col md:flex-row gap-6 mb-6">
         <div className="flex-shrink-0">
-          <div className={`w-32 h-32 rounded-2xl bg-gradient-to-br ${getBgColor(data.percentualAderencia)} flex flex-col items-center justify-center shadow-xl`}>
+          <div className={`w-32 h-32 rounded-2xl bg-gradient-to-br ${getBgColor(data.percentualAderencia)} flex flex-col items-center justify-center shadow-xl transition-all duration-700 ease-out ${animated ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
             <span className="text-4xl font-bold text-white">{data.percentualAderencia}%</span>
             <span className="text-white/80 text-sm font-medium">Aderência</span>
           </div>
@@ -58,7 +66,7 @@ export function BriefingAdherence({ data }: BriefingAdherenceProps) {
 
         {/* Mini Stats */}
         <div className="flex-1 grid grid-cols-3 gap-3">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-md">
+          <div className={`bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-md transition-all duration-500 ease-out ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '200ms' }}>
             <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
               {palavrasUsadas}/{totalPalavras}
             </div>
@@ -66,7 +74,7 @@ export function BriefingAdherence({ data }: BriefingAdherenceProps) {
               Palavras-Gatilho
             </div>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-md">
+          <div className={`bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-md transition-all duration-500 ease-out ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '400ms' }}>
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
               {objetivosAlcancados}/{totalObjetivos}
             </div>
@@ -74,7 +82,7 @@ export function BriefingAdherence({ data }: BriefingAdherenceProps) {
               Objetivos
             </div>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-md">
+          <div className={`bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-md transition-all duration-500 ease-out ${animated ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{ transitionDelay: '600ms' }}>
             <div className="text-2xl font-bold text-green-600 dark:text-green-400">
               {errosEvitados}/{totalErros}
             </div>

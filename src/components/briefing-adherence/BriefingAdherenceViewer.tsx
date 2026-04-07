@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   CheckCircle2,
   XCircle,
@@ -29,6 +29,12 @@ interface BriefingAdherenceViewerProps {
 export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdherenceViewerProps) {
   const [expandedPhases, setExpandedPhases] = useState<number[]>([]);
   const [activeTab, setActiveTab] = useState<'summary' | 'phases' | 'information' | 'recommendations'>('summary');
+  const [animated, setAnimated] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAnimated(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   const togglePhase = (phaseNumber: number) => {
     setExpandedPhases((prev) =>
@@ -142,16 +148,16 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
         </div>
 
         {/* Scores Secundários */}
-        <div className="grid grid-cols-3 gap-4 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
           <div className="bg-neutral-50 dark:bg-gray-700/50 rounded-lg p-4 text-center">
             <div className={`text-2xl font-bold ${getScoreColor(analysis.informationUsageScore)}`}>
               {analysis.informationUsageScore}%
             </div>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1">Uso de Informações</p>
-            <div className="w-full bg-neutral-200 dark:bg-gray-600 rounded-full h-2 mt-2">
+            <div className="w-full bg-neutral-200 dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
               <div
-                className={`h-2 rounded-full ${getScoreBg(analysis.informationUsageScore)}`}
-                style={{ width: `${analysis.informationUsageScore}%` }}
+                className={`h-2.5 rounded-full transition-all duration-1000 ease-out ${getScoreBg(analysis.informationUsageScore)}`}
+                style={{ width: animated ? `${analysis.informationUsageScore}%` : '0%' }}
               />
             </div>
           </div>
@@ -161,10 +167,10 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
               {analysis.scriptAdherenceScore}%
             </div>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1">Aderência ao Script</p>
-            <div className="w-full bg-neutral-200 dark:bg-gray-600 rounded-full h-2 mt-2">
+            <div className="w-full bg-neutral-200 dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
               <div
-                className={`h-2 rounded-full ${getScoreBg(analysis.scriptAdherenceScore)}`}
-                style={{ width: `${analysis.scriptAdherenceScore}%` }}
+                className={`h-2.5 rounded-full transition-all duration-1000 ease-out ${getScoreBg(analysis.scriptAdherenceScore)}`}
+                style={{ width: animated ? `${analysis.scriptAdherenceScore}%` : '0%', transitionDelay: '200ms' }}
               />
             </div>
           </div>
@@ -174,10 +180,10 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
               {analysis.phaseCompletionScore}%
             </div>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1">Conclusão de Fases</p>
-            <div className="w-full bg-neutral-200 dark:bg-gray-600 rounded-full h-2 mt-2">
+            <div className="w-full bg-neutral-200 dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
               <div
-                className={`h-2 rounded-full ${getScoreBg(analysis.phaseCompletionScore)}`}
-                style={{ width: `${analysis.phaseCompletionScore}%` }}
+                className={`h-2.5 rounded-full transition-all duration-1000 ease-out ${getScoreBg(analysis.phaseCompletionScore)}`}
+                style={{ width: animated ? `${analysis.phaseCompletionScore}%` : '0%', transitionDelay: '400ms' }}
               />
             </div>
           </div>
@@ -185,7 +191,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
       </div>
 
       {/* Tabs de Navegação */}
-      <div className="flex gap-2 border-b border-neutral-200 dark:border-gray-700 pb-2">
+      <div className="flex gap-2 border-b border-neutral-200 dark:border-gray-700 pb-2 overflow-x-auto scrollbar-hide">
         {[
           { id: 'summary', label: 'Resumo', icon: FileText },
           { id: 'phases', label: 'Fases', icon: Target },
@@ -195,7 +201,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors flex-shrink-0 whitespace-nowrap ${
               activeTab === tab.id
                 ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
                 : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-gray-700'

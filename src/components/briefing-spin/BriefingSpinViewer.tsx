@@ -2,7 +2,7 @@
 // Design baseado EXATAMENTE nas imagens de referência
 
 import { useState } from 'react';
-import { Printer, Save, Check, FileDown, Loader2 } from 'lucide-react';
+import { Save, Check, FileDown, Loader2 } from 'lucide-react';
 import { BriefingSpin } from '../../lib/types';
 import { saveAnalysis } from '../../lib/saved-analyses-service';
 import { useAuth } from '../../hooks/useAuth';
@@ -24,10 +24,6 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(autoSaved);
   const [isExporting, setIsExporting] = useState(false);
-
-  const handlePrint = () => {
-    window.print();
-  };
 
   const handleExportPDF = async () => {
     setIsExporting(true);
@@ -134,13 +130,6 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
               </>
             )}
           </button>
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
-          >
-            <Printer className="w-4 h-4" />
-            Imprimir
-          </button>
         </div>
       </div>
 
@@ -167,18 +156,6 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
         <AnalisePerfilComportamental data={briefing.analisePerfilDetalhada} />
       )}
 
-      {/* Print Styles */}
-      <style>{`
-        @media print {
-          body {
-            print-color-adjust: exact;
-            -webkit-print-color-adjust: exact;
-          }
-          .print\\:hidden {
-            display: none !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

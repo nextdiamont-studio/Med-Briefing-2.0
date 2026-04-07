@@ -18,7 +18,6 @@ import {
   Clock,
   FileText,
   FileDown,
-  Printer,
   Save,
   Loader2,
 } from 'lucide-react';
@@ -71,10 +70,6 @@ export function SecretaryClosingViewer({
     } catch (err) {
       console.error('Erro ao copiar:', err);
     }
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   const handleExportPDF = async () => {
@@ -214,13 +209,6 @@ export function SecretaryClosingViewer({
           >
             <FileDown className="w-4 h-4" />
             PDF
-          </button>
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm transition-colors"
-          >
-            <Printer className="w-4 h-4" />
-            Imprimir
           </button>
         </div>
       </div>

@@ -8,6 +8,8 @@ import type { PatientProfileMapping } from './patient-profile-mapping-types';
 import { DISC_LABELS } from './patient-profile-mapping-types';
 import type { SecretaryClosingReport } from './secretary-closing-types';
 import type { SecretaryReport } from './secretary-report-types';
+import type { ProtocolData } from './protocol-types';
+import { NOTE_CATEGORY_LABELS } from './protocol-types';
 
 /**
  * Gera nome de arquivo sanitizado e descritivo
@@ -1105,6 +1107,179 @@ export async function exportSecretaryReportToPDF(
   } catch (error) {
     console.error('[PDF Export] Erro ao exportar Relatorio Secretaria:', error);
     throw new Error('Falha ao gerar PDF do Relatorio Secretaria');
+  }
+}
+
+/**
+ * Converte Protocolo de Consulta para texto formatado
+ */
+function protocolToText(protocol: ProtocolData): string {
+  const lines: string[] = [];
+  const isControl = protocol.mode === 'control';
+
+  const formatDate = (dateString: string) => {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(dateString));
+  };
+
+  lines.push('='.repeat(80));
+  lines.push('PROTOCOLO DE CONSULTA');
+  lines.push(`Modo: ${isControl ? 'Control (Documento Completo)' : 'Flash (Estruturado)'}`);
+  lines.push('='.repeat(80));
+  lines.push('');
+
+  // Dados do Paciente
+  lines.push('-'.repeat(80));
+  lines.push('DADOS DO PACIENTE');
+  lines.push('-'.repeat(80));
+  lines.push(`Nome: ${protocol.pacienteNome}`);
+  if (protocol.pacienteIdade) {
+    lines.push(`Idade: ${protocol.pacienteIdade} anos`);
+  }
+  lines.push(`Data da Consulta: ${formatDate(protocol.dataConsulta)}`);
+  lines.push(`Status: ${protocol.status === 'finalizado' ? 'Finalizado' : 'Rascunho'}`);
+  lines.push('');
+
+  if (isControl) {
+    // Modo Control - Documento completo
+    lines.push('-'.repeat(80));
+    lines.push('PROTOCOLO COMPLETO');
+    lines.push('-'.repeat(80));
+    lines.push(protocol.documentoCompleto || '(Documento vazio)');
+    lines.push('');
+  } else {
+    // Modo Flash - Campos estruturados
+    if (protocol.queixaPrincipal) {
+      lines.push(`Queixa Principal: ${protocol.queixaPrincipal}`);
+      lines.push('');
+    }
+
+    // Protocolo Recomendado e Valor
+    if (protocol.protocoloRecomendado || protocol.valorTotal) {
+      lines.push('-'.repeat(80));
+      lines.push('PROTOCOLO RECOMENDADO');
+      lines.push('-'.repeat(80));
+      if (protocol.protocoloRecomendado) {
+        lines.push(`Protocolo: ${protocol.protocoloRecomendado}`);
+      }
+      if (protocol.valorTotal) {
+        lines.push(`Valor Total: ${protocol.valorTotal}`);
+      }
+      if (protocol.condicoesEspeciais) {
+        lines.push(`Condicoes Especiais: ${protocol.condicoesEspeciais}`);
+      }
+      if (protocol.proximoRetorno) {
+        lines.push(`Proximo Retorno: ${protocol.proximoRetorno}`);
+      }
+      lines.push('');
+    }
+
+    // Procedimentos
+    if (protocol.procedimentosPlanejados.length > 0) {
+      lines.push('-'.repeat(80));
+      lines.push('PROCEDIMENTOS PLANEJADOS');
+      lines.push('-'.repeat(80));
+      protocol.procedimentosPlanejados.forEach((proc, i) => {
+        lines.push(`  ${i + 1}. ${proc}`);
+      });
+      lines.push('');
+    }
+
+    // Produtos
+    if (protocol.produtosRecomendados.length > 0) {
+      lines.push('-'.repeat(80));
+      lines.push('PRODUTOS RECOMENDADOS');
+      lines.push('-'.repeat(80));
+      protocol.produtosRecomendados.forEach((prod, i) => {
+        lines.push(`  ${i + 1}. ${prod}`);
+      });
+      lines.push('');
+    }
+
+    // Anotacoes
+    if (protocol.anotacoes.length > 0) {
+      lines.push('-'.repeat(80));
+      lines.push('ANOTACOES DA SESSAO');
+      lines.push('-'.repeat(80));
+      protocol.anotacoes.forEach((note) => {
+        const time = new Date(note.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        lines.push(`  [${time}] [${NOTE_CATEGORY_LABELS[note.category]}] ${note.content}`);
+      });
+      lines.push('');
+    }
+
+    // Observacoes Clinicas
+    if (protocol.observacoesClinicas) {
+      lines.push('-'.repeat(80));
+      lines.push('OBSERVACOES CLINICAS');
+      lines.push('-'.repeat(80));
+      lines.push(protocol.observacoesClinicas);
+      lines.push('');
+    }
+
+    // Orientacoes
+    if (protocol.orientacoesProcedimento) {
+      lines.push('-'.repeat(80));
+      lines.push('ORIENTACOES PRE/POS-PROCEDIMENTO');
+      lines.push('-'.repeat(80));
+      lines.push(protocol.orientacoesProcedimento);
+      lines.push('');
+    }
+
+    // Resumo para Secretaria
+    if (protocol.resumoParaSecretaria) {
+      lines.push('-'.repeat(80));
+      lines.push('RESUMO PARA SECRETARIA');
+      lines.push('-'.repeat(80));
+      lines.push(protocol.resumoParaSecretaria);
+      lines.push('');
+    }
+  }
+
+  // Rodape
+  lines.push('='.repeat(80));
+  lines.push(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`);
+  lines.push('Gerado por: Med Briefing 2.0');
+  lines.push('='.repeat(80));
+
+  return lines.join('\n');
+}
+
+/**
+ * Exporta Protocolo de Consulta para PDF
+ */
+export async function exportProtocolToPDF(
+  protocol: ProtocolData
+): Promise<void> {
+  console.log('[PDF Export] Iniciando exportacao de Protocolo...');
+
+  try {
+    const textContent = protocolToText(protocol);
+    console.log('[PDF Export] Texto gerado:', textContent.length, 'caracteres');
+
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    addTextToPDF(doc, textContent, 9);
+
+    const patientNameSanitized = sanitizeFilename(protocol.pacienteNome);
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `protocolo_${patientNameSanitized}_${date}.pdf`;
+
+    doc.save(filename);
+
+    console.log('[PDF Export] Download iniciado com sucesso:', filename);
+  } catch (error) {
+    console.error('[PDF Export] Erro ao exportar Protocolo:', error);
+    throw new Error('Falha ao gerar PDF do Protocolo');
   }
 }
 

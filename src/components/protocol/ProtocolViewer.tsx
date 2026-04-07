@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   User,
   Calendar,
@@ -7,13 +8,15 @@ import {
   Clock,
   FileText,
   ClipboardList,
-  Printer,
+  FileDown,
+  Loader2,
   AlertTriangle,
   Zap,
   FileEdit,
 } from 'lucide-react';
 import type { ProtocolData } from '../../lib/protocol-types';
 import { NOTE_CATEGORY_LABELS, NOTE_CATEGORY_COLORS } from '../../lib/protocol-types';
+import { exportProtocolToPDF } from '../../lib/pdf-export-service';
 
 interface ProtocolViewerProps {
   protocol: ProtocolData;
@@ -23,6 +26,19 @@ interface ProtocolViewerProps {
 
 export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerProps) {
   const isControl = protocol.mode === 'control';
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportPDF = async () => {
+    setIsExporting(true);
+    try {
+      await exportProtocolToPDF(protocol);
+    } catch (error) {
+      console.error('Erro ao exportar PDF:', error);
+      alert('Erro ao exportar PDF. Tente novamente.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const formatDate = (dateString: string) => {
     return new Intl.DateTimeFormat('pt-BR', {
@@ -76,20 +92,23 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
             {protocol.status === 'finalizado' ? 'Finalizado' : 'Rascunho'}
           </span>
           <button
-            onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors text-sm"
+            onClick={handleExportPDF}
+            disabled={isExporting}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white rounded-lg transition-colors text-sm"
           >
-            <Printer className="w-4 h-4" />
-            Imprimir
+            {isExporting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Gerando...
+              </>
+            ) : (
+              <>
+                <FileDown className="w-4 h-4" />
+                Exportar PDF
+              </>
+            )}
           </button>
         </div>
-      </div>
-
-      {/* Print Header */}
-      <div className="hidden print:block mb-6">
-        <h1 className="text-2xl font-bold">Protocolo de Consulta</h1>
-        <p className="text-gray-600">Paciente: {protocol.pacienteNome}</p>
-        {createdAt && <p className="text-sm text-gray-500">Data: {formatDate(createdAt)}</p>}
       </div>
 
       {/* ============================================ */}
