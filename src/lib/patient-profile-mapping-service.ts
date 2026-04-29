@@ -6,6 +6,7 @@ import { jsonrepair } from 'jsonrepair';
 import type {
   PatientProfileMapping,
   AnalyzePatientFileRequest,
+  DISCProfile,
 } from './patient-profile-mapping-types';
 import {
   genAI,
@@ -15,6 +16,9 @@ import {
   parseJSONRobust,
   aggressiveCommaFix,
 } from './gemini-config';
+import { normalizeDISCProfile } from './disc-normalizer';
+
+export { normalizeDISCProfile } from './disc-normalizer';
 
 // ==================================
 // FUNÇÕES AUXILIARES DE JSON
@@ -123,6 +127,17 @@ PREENCHA:
 - perfilIdentificado: UM perfil predominante (DOMINANTE/INFLUENTE/ESTAVEL/ANALITICO)
 - perfilSecundario: Segundo perfil mais forte (opcional)
 - scores: Distribua 100 pontos entre as 4 dimensões
+
+⚠️ FORMATO OBRIGATÓRIO E INEGOCIÁVEL DE perfilIdentificado E perfilSecundario:
+- DEVE ser EXATAMENTE uma destas 4 strings, nada mais: "DOMINANTE", "INFLUENTE", "ESTAVEL", "ANALITICO"
+- SEM acentos (escreva "ANALITICO", NUNCA "ANALÍTICO")
+- SEM barras (NUNCA "INFLUENTE/ESTAVEL")
+- SEM combinações com underscore ou hífen (NUNCA "INFLUENTE_DOMINANTE", NUNCA "INFLUENTE-ESTAVEL")
+- SEM parênteses ou letras avulsas (NUNCA "Influente (I)", NUNCA "INFLUENTE (I)")
+- SEM frases descritivas (NUNCA "INFLUENTE com traços de DOMINANTE")
+- Se houver perfil misto, escolha UM como perfilIdentificado e o outro como perfilSecundario, SEPARADOS
+- Se não houver secundário claro, OMITA o campo perfilSecundario ou retorne null
+- Os 4 valores válidos têm no MÁXIMO 9 caracteres — qualquer string maior é INVÁLIDA
 - descricao: MÍNIMO 150 palavras descrevendo comportamentos ESPECÍFICOS
 - comoSeComunicar: MÍNIMO 120 palavras com estratégias PRÁTICAS
 - caracteristicasObservadas: Lista de características do texto
@@ -421,7 +436,7 @@ function ensureArray<T>(value: unknown, defaultValue: T[] = []): T[] {
 /**
  * Valida e completa campos obrigatórios do mapeamento
  */
-function validateAndCompleteMapping(
+export function validateAndCompleteMapping(
   data: PatientProfileMapping,
   input: AnalyzePatientFileRequest
 ): PatientProfileMapping {
@@ -446,7 +461,19 @@ function validateAndCompleteMapping(
     };
   } else {
     // Garantir sub-campos do perfil
-    data.perfilComportamental.perfilIdentificado = data.perfilComportamental.perfilIdentificado || 'INFLUENTE';
+    data.perfilComportamental.perfilIdentificado = normalizeDISCProfile(
+      data.perfilComportamental.perfilIdentificado,
+      'INFLUENTE'
+    );
+    const secundarioNormalizado = normalizeDISCProfile(
+      data.perfilComportamental.perfilSecundario,
+      null
+    );
+    if (secundarioNormalizado === data.perfilComportamental.perfilIdentificado) {
+      data.perfilComportamental.perfilSecundario = undefined;
+    } else {
+      data.perfilComportamental.perfilSecundario = secundarioNormalizado ?? undefined;
+    }
     data.perfilComportamental.descricao = data.perfilComportamental.descricao || `Perfil de ${patientName} a ser detalhado.`;
     data.perfilComportamental.comoSeComunicar = data.perfilComportamental.comoSeComunicar || 'Abordagem empática recomendada.';
     data.perfilComportamental.scores = data.perfilComportamental.scores || { dominancia: 25, influencia: 25, estabilidade: 25, conformidade: 25 };

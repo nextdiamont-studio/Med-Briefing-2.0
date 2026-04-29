@@ -5,7 +5,7 @@ import React, { useState, useCallback } from 'react';
 import { X, Upload, FileText, AlertCircle, Loader2, CheckCircle2, Database, FileSpreadsheet } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { extractTextFromFile, validateFile, formatFileSize, isCSVFile } from '../../lib/file-extraction-service';
-import { generatePatientProfileMapping, calculateConfidenceScore } from '../../lib/patient-profile-mapping-service';
+import { generatePatientProfileMapping, calculateConfidenceScore, normalizeDISCProfile } from '../../lib/patient-profile-mapping-service';
 import { createPatientProfileMapping } from '../../lib/patient-profile-mapping-db-service';
 import type { PatientProfileMapping, PatientProfileMappingInsert } from '../../lib/patient-profile-mapping-types';
 
@@ -183,12 +183,24 @@ export function PatientProfileUploadModal({
       setModalState('saving');
       setProgress(85);
 
+      // Defesa redundante: garante que disc_profile/disc_profile_secondary
+      // sempre cabem em VARCHAR(20) e respeitam o CHECK constraint do banco,
+      // mesmo se validateAndCompleteMapping for alterado no futuro.
+      const safeDiscProfile = normalizeDISCProfile(
+        mapping.perfilComportamental.perfilIdentificado,
+        'INFLUENTE'
+      );
+      const safeDiscSecondary = normalizeDISCProfile(
+        mapping.perfilComportamental.perfilSecundario,
+        null
+      );
+
       const dbInsert: PatientProfileMappingInsert = {
         user_id: user.id,
         patient_name: patientName.trim(),
         patient_age: age,
-        disc_profile: mapping.perfilComportamental.perfilIdentificado,
-        disc_profile_secondary: mapping.perfilComportamental.perfilSecundario || null,
+        disc_profile: safeDiscProfile,
+        disc_profile_secondary: safeDiscSecondary && safeDiscSecondary !== safeDiscProfile ? safeDiscSecondary : null,
         source_file_name: selectedFile.name,
         source_file_type: fileType as 'pdf' | 'txt' | 'csv',
         source_file_size: selectedFile.size,
