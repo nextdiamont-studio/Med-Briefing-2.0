@@ -121,14 +121,14 @@ export function PerformanceAnalysisPDF({
           <View style={styles.card}>
             <Text style={styles.cardTitle}>🗣️ Frases-Chave</Text>
             <List
-              items={analysis.behavioralAnalysis.communicationRecommendations.keyPhrases}
+              items={analysis.behavioralAnalysis.communicationRecommendations?.keyPhrases ?? []}
             />
           </View>
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>🔑 Palavras-Chave</Text>
             <List
-              items={analysis.behavioralAnalysis.communicationRecommendations.keyWords}
+              items={analysis.behavioralAnalysis.communicationRecommendations?.keyWords ?? []}
             />
           </View>
         </Section>

@@ -150,12 +150,12 @@ function performanceToText(
   lines.push(analysis.behavioralAnalysis.professionalAdaptation);
   lines.push('');
   lines.push('Frases-Chave:');
-  analysis.behavioralAnalysis.communicationRecommendations.keyPhrases.forEach((phrase, idx) => {
+  (analysis.behavioralAnalysis.communicationRecommendations?.keyPhrases ?? []).forEach((phrase, idx) => {
     lines.push(`  ${idx + 1}. ${phrase}`);
   });
   lines.push('');
   lines.push('Palavras-Chave:');
-  analysis.behavioralAnalysis.communicationRecommendations.keyWords.forEach((word, idx) => {
+  (analysis.behavioralAnalysis.communicationRecommendations?.keyWords ?? []).forEach((word, idx) => {
     lines.push(`  ${idx + 1}. ${word}`);
   });
   lines.push('');

@@ -6,6 +6,9 @@ interface BehavioralAnalysisProps {
 }
 
 export function BehavioralAnalysis({ data }: BehavioralAnalysisProps) {
+  const keyPhrases = data?.communicationRecommendations?.keyPhrases ?? [];
+  const keyWords = data?.communicationRecommendations?.keyWords ?? [];
+
   return (
     <div className="bg-white rounded-[14px] shadow-lg p-6 mb-6">
       <div className="flex items-center gap-3 mb-6">
@@ -52,39 +55,43 @@ export function BehavioralAnalysis({ data }: BehavioralAnalysisProps) {
           </h3>
 
           {/* Frases-chave */}
-          <div className="mb-4">
-            <p className="text-xs font-semibold text-[#6B7A7D] uppercase mb-2">
-              FRASES-CHAVE
-            </p>
-            <ul className="space-y-2">
-              {data.communicationRecommendations.keyPhrases.map((phrase, index) => (
-                <li
-                  key={index}
-                  className="flex items-start gap-2 text-[#414749]"
-                >
-                  <span className="text-purple-600 mt-1">•</span>
-                  <span>{phrase}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {keyPhrases.length > 0 && (
+            <div className="mb-4">
+              <p className="text-xs font-semibold text-[#6B7A7D] uppercase mb-2">
+                FRASES-CHAVE
+              </p>
+              <ul className="space-y-2">
+                {keyPhrases.map((phrase, index) => (
+                  <li
+                    key={index}
+                    className="flex items-start gap-2 text-[#414749]"
+                  >
+                    <span className="text-purple-600 mt-1">•</span>
+                    <span>{phrase}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Palavras-chave */}
-          <div>
-            <p className="text-xs font-semibold text-[#6B7A7D] uppercase mb-2">
-              PALAVRAS-CHAVE
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {data.communicationRecommendations.keyWords.map((word, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 rounded-full text-sm font-medium"
-                >
-                  {word}
-                </span>
-              ))}
+          {keyWords.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold text-[#6B7A7D] uppercase mb-2">
+                PALAVRAS-CHAVE
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {keyWords.map((word, index) => (
+                  <span
+                    key={index}
+                    className="px-3 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 rounded-full text-sm font-medium"
+                  >
+                    {word}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
