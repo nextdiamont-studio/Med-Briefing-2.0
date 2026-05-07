@@ -92,31 +92,31 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
   return (
     <div className="max-w-4xl mx-auto">
       {/* Top Bar */}
-      <div className="sticky top-0 z-10 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border-b border-neutral-200 dark:border-neutral-700 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 mb-6">
+      <div className="sticky top-0 z-10 bg-white/95/95 backdrop-blur-sm border-b border-[#E0F7FB] -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 mb-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 max-w-4xl mx-auto">
           <div className="flex items-center gap-3">
             <button
               onClick={onBack}
-              className="px-3 py-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors text-sm"
+              className="px-3 py-1.5 text-[#414749] hover:bg-[#E0F7FB] rounded-[14px] transition-colors text-sm"
             >
               ← Voltar
             </button>
             <div>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-lg font-bold text-[#414749] flex items-center gap-2">
                 <FileEdit className="w-4 h-4 text-blue-600" />
                 {protocolId ? 'Editar Protocolo' : 'Novo Protocolo'}
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full text-xs font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
                   Control
                 </span>
               </h2>
-              <div className="flex items-center gap-3 text-xs text-gray-400 mt-0.5">
+              <div className="flex items-center gap-3 text-xs text-[#6B7A7D] mt-0.5">
                 {lastSaved && (
-                  <span className="text-green-600 dark:text-green-400">
+                  <span className="text-green-600">
                     Salvo às {lastSaved}
                   </span>
                 )}
                 <span>{wordCount} {wordCount === 1 ? 'palavra' : 'palavras'}</span>
-                <span className="hidden sm:inline text-gray-400">Ctrl+S para salvar</span>
+                <span className="hidden sm:inline text-[#6B7A7D]">Ctrl+S para salvar</span>
               </div>
             </div>
           </div>
@@ -127,7 +127,7 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
                 <button
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors text-sm disabled:opacity-50"
+                  className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-gray-600 hover:bg-[#414749] text-white font-medium rounded-[14px] transition-colors text-sm disabled:opacity-50"
                 >
                   {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   Salvar
@@ -135,14 +135,14 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
                 <button
                   onClick={handleFinalize}
                   disabled={isFinalizing}
-                  className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors text-sm disabled:opacity-50"
+                  className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-medium rounded-[14px] transition-colors text-sm disabled:opacity-50"
                 >
                   {isFinalizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   Finalizar
                 </button>
               </>
             ) : (
-              <span className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium rounded-lg text-sm">
+              <span className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 font-medium rounded-[14px] text-sm">
                 <CheckCircle2 className="w-4 h-4" />
                 Finalizado
               </span>
@@ -161,7 +161,7 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
               onChange={e => setData(prev => ({ ...prev, pacienteNome: e.target.value }))}
               disabled={isFinalized}
               placeholder="Nome do paciente *"
-              className="w-full px-0 py-2 border-0 border-b-2 border-gray-200 dark:border-neutral-600 bg-transparent text-xl font-semibold text-gray-900 dark:text-white focus:ring-0 focus:border-primary-500 disabled:opacity-60 placeholder:text-gray-300 dark:placeholder:text-neutral-600"
+              className="w-full px-0 py-2 border-0 border-b-2 border-[#E0F7FB] bg-transparent text-xl font-semibold text-[#414749] focus:ring-0 focus:border-[#1AB4D7] disabled:opacity-60 placeholder:text-[#6B7A7D] dark:placeholder:text-[#6B7A7D]"
             />
           </div>
           <div className="w-full sm:w-32">
@@ -171,21 +171,21 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
               onChange={e => setData(prev => ({ ...prev, pacienteIdade: e.target.value ? Number(e.target.value) : null }))}
               disabled={isFinalized}
               placeholder="Idade"
-              className="w-full px-0 py-2 border-0 border-b-2 border-gray-200 dark:border-neutral-600 bg-transparent text-xl font-semibold text-gray-900 dark:text-white focus:ring-0 focus:border-primary-500 disabled:opacity-60 placeholder:text-gray-300 dark:placeholder:text-neutral-600"
+              className="w-full px-0 py-2 border-0 border-b-2 border-[#E0F7FB] bg-transparent text-xl font-semibold text-[#414749] focus:ring-0 focus:border-[#1AB4D7] disabled:opacity-60 placeholder:text-[#6B7A7D] dark:placeholder:text-[#6B7A7D]"
             />
           </div>
         </div>
-        <div className="flex items-center gap-2 mt-2 text-xs text-gray-400">
+        <div className="flex items-center gap-2 mt-2 text-xs text-[#6B7A7D]">
           <Clock className="w-3 h-3" />
           {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(data.dataConsulta))}
         </div>
       </div>
 
       {/* Document Editor Area */}
-      <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 mb-6 overflow-hidden">
+      <div className="bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] mb-6 overflow-hidden">
         {/* Document toolbar hint */}
-        <div className="px-5 py-2.5 bg-gray-50 dark:bg-neutral-850 border-b border-neutral-200 dark:border-neutral-700 flex items-center justify-between">
-          <p className="text-xs text-gray-400 dark:text-gray-500">
+        <div className="px-5 py-2.5 bg-[#F0F8FA] dark:bg-neutral-850 border-b border-[#E0F7FB] flex items-center justify-between">
+          <p className="text-xs text-[#6B7A7D]">
             Escreva livremente o protocolo da consulta. Tudo que você escrever aqui ficará disponível para a secretária.
           </p>
         </div>
@@ -217,7 +217,7 @@ Paciente demonstrou muito interesse. Oferecer parcelamento em até 6x. Urgência
 
 ORIENTAÇÕES PÓS-PROCEDIMENTO
 Evitar exposição solar por 48h. Não massagear a região. Retorno em 15 dias para avaliação.`}
-            className="w-full min-h-[500px] px-0 py-0 border-0 bg-transparent text-gray-900 dark:text-white text-[15px] leading-relaxed focus:ring-0 focus:outline-none disabled:opacity-60 placeholder:text-gray-300 dark:placeholder:text-neutral-600 resize-none"
+            className="w-full min-h-[500px] px-0 py-0 border-0 bg-transparent text-[#414749] text-[15px] leading-relaxed focus:ring-0 focus:outline-none disabled:opacity-60 placeholder:text-[#6B7A7D] dark:placeholder:text-[#6B7A7D] resize-none"
             style={{ fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif" }}
           />
         </div>
@@ -229,7 +229,7 @@ Evitar exposição solar por 48h. Não massagear a região. Retorno em 15 dias p
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="flex items-center gap-2 px-6 py-2.5 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-2.5 bg-gray-600 hover:bg-[#414749] text-white font-medium rounded-[14px] transition-colors disabled:opacity-50"
           >
             {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Salvar Rascunho
@@ -237,7 +237,7 @@ Evitar exposição solar por 48h. Não massagear a região. Retorno em 15 dias p
           <button
             onClick={handleFinalize}
             disabled={isFinalizing}
-            className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-medium rounded-[14px] transition-colors disabled:opacity-50"
           >
             {isFinalizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             Finalizar Protocolo

@@ -69,10 +69,10 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
       {/* Header com ações */}
       <div className="mb-4 flex items-center justify-between print:hidden">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-[#414749]">
             Relatório para Secretária
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">
+          <p className="text-[#6B7A7D] text-sm">
             Fechamento Rápido - {report.pacienteNome}
           </p>
         </div>
@@ -80,7 +80,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           {!viewOnly && (
             <>
               {autoSaved ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-green-100 text-green-700 rounded-[14px] text-sm">
                   <Check className="w-4 h-4" />
                   <span className="font-medium">Salvo</span>
                 </div>
@@ -88,9 +88,9 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                 <button
                   onClick={handleSaveAnalysis}
                   disabled={isSaving || isSaved}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-sm transition-colors ${
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-[14px] font-medium text-sm transition-colors ${
                     isSaved
-                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
+                      ? 'bg-green-100 text-green-700 cursor-default'
                       : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
                   }`}
                 >
@@ -117,7 +117,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           <button
             onClick={handleExportPDF}
             disabled={isExporting}
-            className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white rounded-lg text-sm transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white rounded-[14px] text-sm transition-colors"
           >
             <FileDown className="w-4 h-4" />
             PDF
@@ -126,7 +126,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
       </div>
 
       {/* Relatório - Otimizado para 1 página A4 */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden print:shadow-none print:border-0">
+      <div className="bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] overflow-hidden print:shadow-none print:border-0">
         {/* Cabeçalho Principal */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 print:p-3">
           <div className="text-center">
@@ -134,7 +134,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
               Relatório para Secretária - Fechamento Rápido
             </h2>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-4 text-center">
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
             <div>
               <p className="text-blue-200 text-xs uppercase">Paciente</p>
               <p className="font-bold text-base">{report.pacienteNome}</p>
@@ -152,59 +152,59 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
 
         <div className="p-4 print:p-3 space-y-4 print:space-y-3">
           {/* Grid de 2 colunas para Dor e Desejo */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Dor Principal */}
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
+            <div className="bg-red-50 border border-red-200 rounded-[14px] p-3">
               <div className="flex items-center gap-2 mb-2">
-                <Heart className="w-4 h-4 text-red-600 dark:text-red-400" />
-                <h3 className="font-bold text-red-800 dark:text-red-300 text-sm uppercase">
+                <Heart className="w-4 h-4 text-red-600" />
+                <h3 className="font-bold text-red-800 text-sm uppercase">
                   Dor Principal
                 </h3>
               </div>
-              <p className="text-gray-800 dark:text-gray-200 text-sm font-medium mb-1">
+              <p className="text-[#414749] text-sm font-medium mb-1">
                 {report.dorPrincipal.oQueMaisIncomoda}
               </p>
-              <p className="text-gray-600 dark:text-gray-400 text-xs italic">
+              <p className="text-[#6B7A7D] text-xs italic">
                 Impacto: {report.dorPrincipal.impactoEmocional}
               </p>
             </div>
 
             {/* Desejo/Sonho */}
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3">
+            <div className="bg-green-50 border border-green-200 rounded-[14px] p-3">
               <div className="flex items-center gap-2 mb-2">
-                <Target className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <Target className="w-4 h-4 text-green-600" />
                 <h3 className="font-bold text-green-800 dark:text-green-300 text-sm uppercase">
                   Desejo/Sonho
                 </h3>
               </div>
-              <p className="text-gray-800 dark:text-gray-200 text-sm font-medium mb-1">
+              <p className="text-[#414749] text-sm font-medium mb-1">
                 {report.desejoSonho.oQueElaQuer}
               </p>
-              <p className="text-gray-600 dark:text-gray-400 text-xs italic">
+              <p className="text-[#6B7A7D] text-xs italic">
                 Motivação: {report.desejoSonho.motivacao}
               </p>
             </div>
           </div>
 
           {/* Objeções */}
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
+          <div className="bg-yellow-50 border border-yellow-200 rounded-[14px] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-              <h3 className="font-bold text-yellow-800 dark:text-yellow-300 text-sm uppercase">
+              <AlertCircle className="w-4 h-4 text-yellow-600" />
+              <h3 className="font-bold text-yellow-800 text-sm uppercase">
                 Objeções Identificadas
               </h3>
             </div>
 
             {/* Principal Preocupação */}
-            <div className="bg-white dark:bg-gray-800 rounded p-2 mb-2">
-              <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
+            <div className="bg-white rounded p-2 mb-2">
+              <p className="text-xs text-[#6B7A7D] uppercase font-semibold">
                 Principal Preocupação:
               </p>
-              <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                <span className="text-yellow-700 dark:text-yellow-400">[{report.objecoes.principalPreocupacao.tipo}]</span>{' '}
+              <p className="text-sm font-medium text-[#414749]">
+                <span className="text-yellow-700">[{report.objecoes.principalPreocupacao.tipo}]</span>{' '}
                 {report.objecoes.principalPreocupacao.descricao}
               </p>
-              <p className="text-xs text-blue-700 dark:text-blue-400 mt-1">
+              <p className="text-xs text-blue-700 mt-1">
                 <span className="font-semibold">Como contornar:</span> {report.objecoes.principalPreocupacao.comoContornar}
               </p>
             </div>
@@ -212,13 +212,13 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
             {/* Objeções Secundárias */}
             {report.objecoes.objecoesSecundarias.length > 0 && (
               <div className="space-y-1">
-                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
+                <p className="text-xs text-[#6B7A7D] uppercase font-semibold">
                   Objeções Secundárias:
                 </p>
                 {report.objecoes.objecoesSecundarias.map((obj, index) => (
                   <div key={index} className="flex items-start gap-2 text-xs">
                     <span className="text-yellow-600">•</span>
-                    <span className="text-gray-700 dark:text-gray-300">
+                    <span className="text-[#414749]">
                       <strong>{obj.objecao}:</strong> {obj.argumento}
                     </span>
                   </div>
@@ -228,18 +228,18 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           </div>
 
           {/* Perfil do Paciente */}
-          <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-3">
+          <div className="bg-purple-50 border border-purple-200 rounded-[14px] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <User className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <User className="w-4 h-4 text-purple-600" />
               <h3 className="font-bold text-purple-800 dark:text-purple-300 text-sm uppercase">
                 Perfil do Paciente
               </h3>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Tipo */}
               <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-semibold">Tipo:</p>
+                <p className="text-xs text-[#6B7A7D] mb-1 font-semibold">Tipo:</p>
                 <div className="flex flex-wrap gap-1">
                   {perfilOptions.map((option) => (
                     <span
@@ -247,7 +247,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                       className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded ${
                         report.perfilPaciente.tipo === option
                           ? 'bg-purple-600 text-white font-semibold'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                          : 'bg-[#E0F7FB] text-[#6B7A7D]'
                       }`}
                     >
                       {report.perfilPaciente.tipo === option ? '✓' : '○'} {option}
@@ -258,7 +258,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
 
               {/* Tomador de Decisão */}
               <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-semibold">Tomador de decisão:</p>
+                <p className="text-xs text-[#6B7A7D] mb-1 font-semibold">Tomador de decisão:</p>
                 <div className="flex flex-wrap gap-1">
                   {tomadorOptions.map((option) => (
                     <span
@@ -266,7 +266,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                       className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded ${
                         report.perfilPaciente.tomadorDecisao === option
                           ? 'bg-purple-600 text-white font-semibold'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                          : 'bg-[#E0F7FB] text-[#6B7A7D]'
                       }`}
                     >
                       {report.perfilPaciente.tomadorDecisao === option ? '✓' : '○'} {option}
@@ -277,7 +277,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
 
               {/* Urgência */}
               <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-semibold">Urgência:</p>
+                <p className="text-xs text-[#6B7A7D] mb-1 font-semibold">Urgência:</p>
                 <div className="flex flex-wrap gap-1">
                   {urgenciaOptions.map((option) => (
                     <span
@@ -289,7 +289,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                             : option === 'Média'
                             ? 'bg-yellow-600 text-white font-semibold'
                             : 'bg-green-600 text-white font-semibold'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                          : 'bg-[#E0F7FB] text-[#6B7A7D]'
                       }`}
                     >
                       {report.perfilPaciente.urgencia === option ? '✓' : '○'} {option}
@@ -297,7 +297,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                   ))}
                 </div>
                 {report.perfilPaciente.motivoUrgencia && report.perfilPaciente.urgencia === 'Alta' && (
-                  <p className="text-xs text-red-600 dark:text-red-400 mt-1 font-medium">
+                  <p className="text-xs text-red-600 mt-1 font-medium">
                     {report.perfilPaciente.motivoUrgencia}
                   </p>
                 )}
@@ -306,23 +306,23 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           </div>
 
           {/* Estratégia de Fechamento */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-300 dark:border-blue-700 rounded-lg p-3">
+          <div className="bg-blue-50 border border-blue-300 rounded-[14px] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Zap className="w-4 h-4 text-blue-600" />
               <h3 className="font-bold text-blue-800 dark:text-blue-300 text-sm uppercase">
                 Estratégia de Fechamento
               </h3>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* O que foi aceito */}
               <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">
+                <p className="text-xs text-[#6B7A7D] uppercase font-semibold mb-1">
                   O que foi aceito na consulta:
                 </p>
                 <ul className="space-y-0.5">
                   {report.estrategiaFechamento.oQueFoiAceito.map((item, index) => (
-                    <li key={index} className="text-xs text-gray-700 dark:text-gray-300 flex items-start gap-1">
+                    <li key={index} className="text-xs text-[#414749] flex items-start gap-1">
                       <span className="text-green-600">✓</span>
                       <span>{item}</span>
                     </li>
@@ -331,18 +331,18 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
               </div>
 
               {/* Condição Especial */}
-              <div className="bg-gradient-to-r from-green-100 to-green-50 dark:from-green-900/40 dark:to-green-900/20 rounded p-2 border border-green-300 dark:border-green-700">
-                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">
+              <div className="bg-gradient-to-r from-green-100 to-green-50 dark:from-green-900/40 dark:to-green-900/20 rounded p-2 border border-green-300">
+                <p className="text-xs text-[#6B7A7D] uppercase font-semibold mb-1">
                   Condição Especial:
                 </p>
                 <div className="text-center">
-                  <p className="text-xs text-gray-500 line-through">
+                  <p className="text-xs text-[#6B7A7D] line-through">
                     De {report.estrategiaFechamento.condicaoEspecial.valorCheio}
                   </p>
-                  <p className="text-lg font-bold text-green-700 dark:text-green-400">
+                  <p className="text-lg font-bold text-green-700">
                     por {report.estrategiaFechamento.condicaoEspecial.valorDesconto}
                   </p>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                  <p className="text-xs text-[#6B7A7D]">
                     {report.estrategiaFechamento.condicaoEspecial.detalhes}
                   </p>
                 </div>
@@ -350,14 +350,14 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
             </div>
 
             {/* Urgência para Fechar */}
-            <div className="mt-2 bg-red-100 dark:bg-red-900/30 rounded p-2 border border-red-300 dark:border-red-700">
+            <div className="mt-2 bg-red-100 rounded p-2 border border-red-300">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-red-600 dark:text-red-400" />
-                <p className="text-xs font-bold text-red-800 dark:text-red-300 uppercase">
+                <Clock className="w-4 h-4 text-red-600" />
+                <p className="text-xs font-bold text-red-800 uppercase">
                   Urgência:
                 </p>
               </div>
-              <p className="text-sm text-red-700 dark:text-red-300 font-medium">
+              <p className="text-sm text-red-700 font-medium">
                 {report.estrategiaFechamento.urgenciaFechamento}
               </p>
             </div>

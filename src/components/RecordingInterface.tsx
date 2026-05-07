@@ -322,8 +322,8 @@ const RecordingInterface: React.FC = () => {
     <div className="space-y-8 animate-fade-in pb-12">
       <header className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-neutral-900">Gravacao Profissional</h1>
-          <p className="text-neutral-600">
+          <h1 className="text-2xl font-bold text-[#414749]">Gravacao Profissional</h1>
+          <p className="text-[#6B7A7D]">
             Capture audio de alta qualidade ou transcreva em tempo real.
           </p>
         </div>
@@ -363,13 +363,13 @@ const RecordingInterface: React.FC = () => {
         {/* Painel de Controle de Gravacao */}
         <div className="bg-white rounded-2xl shadow-lg p-8 flex flex-col items-center text-center space-y-6">
           {/* Tabs */}
-          <div className="bg-neutral-100 p-1 rounded-xl inline-flex w-full max-w-sm mb-4">
+          <div className="bg-[#E0F7FB] p-1 rounded-xl inline-flex w-full max-w-sm mb-4">
             <button
               onClick={() => setFlow('async')}
               className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${
                 flow === 'async'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-500 hover:text-neutral-700'
+                  ? 'bg-white shadow-sm text-[#414749]'
+                  : 'text-[#6B7A7D] hover:text-[#414749]'
               }`}
             >
               Audio (WAV)
@@ -378,8 +378,8 @@ const RecordingInterface: React.FC = () => {
               onClick={() => setFlow('live')}
               className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${
                 flow === 'live'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-500 hover:text-neutral-700'
+                  ? 'bg-white shadow-sm text-[#414749]'
+                  : 'text-[#6B7A7D] hover:text-[#414749]'
               }`}
             >
               Ao Vivo (Texto)
@@ -388,14 +388,14 @@ const RecordingInterface: React.FC = () => {
 
           {/* Campo de Nome do Paciente */}
           <div className="w-full max-w-sm text-left">
-            <label className="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-2 ml-1">
+            <label className="block text-xs font-bold text-[#6B7A7D] uppercase tracking-wider mb-2 ml-1">
               Paciente
             </label>
             <input
               type="text"
               value={patientName}
               onChange={(e) => setPatientName(e.target.value)}
-              className="w-full bg-white border border-neutral-200 rounded-xl px-4 py-3 text-neutral-800 focus:ring-2 focus:ring-primary-500 outline-none shadow-sm"
+              className="w-full bg-white border border-[#E0F7FB] rounded-xl px-4 py-3 text-[#414749] focus:ring-2 focus:ring-[#1AB4D7] outline-none shadow-sm"
               placeholder="Nome completo..."
             />
           </div>
@@ -451,7 +451,7 @@ const RecordingInterface: React.FC = () => {
                     className={`w-32 h-32 rounded-full flex items-center justify-center transition-all duration-300 shadow-2xl ${
                       isSimpleRecording
                         ? 'bg-red-500 hover:bg-red-600 scale-110 ring-4 ring-red-200 animate-pulse'
-                        : 'bg-primary-600 hover:bg-primary-700 hover:scale-105 ring-8 ring-primary-50 disabled:bg-neutral-300 disabled:ring-transparent disabled:cursor-not-allowed'
+                        : 'bg-[#1AB4D7] hover:bg-[#0D8FAD] hover:scale-105 ring-8 ring-primary-50 disabled:bg-[#E0F7FB] disabled:ring-transparent disabled:cursor-not-allowed'
                     }`}
                   >
                     {isSimpleRecording ? (
@@ -462,23 +462,23 @@ const RecordingInterface: React.FC = () => {
                   </button>
                   <p
                     className={`mt-6 font-mono text-2xl font-bold ${
-                      isSimpleRecording ? 'text-red-500' : 'text-neutral-300'
+                      isSimpleRecording ? 'text-red-500' : 'text-[#6B7A7D]'
                     }`}
                   >
                     {isSimpleRecording ? formatTime(simpleTime) : '00:00'}
                   </p>
-                  <p className="text-sm text-neutral-400 mt-2">
+                  <p className="text-sm text-[#6B7A7D] mt-2">
                     {isSimpleRecording ? 'Gravando audio...' : 'Toque para iniciar'}
                   </p>
                 </div>
               ) : (
                 <div className="w-full max-w-sm space-y-4 animate-fade-in">
-                  <div className="bg-white border border-neutral-200 rounded-xl p-4 shadow-sm">
+                  <div className="bg-white border border-[#E0F7FB] rounded-xl p-4 shadow-sm">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded">
                         Gravado
                       </span>
-                      <span className="font-mono text-sm text-neutral-500">
+                      <span className="font-mono text-sm text-[#6B7A7D]">
                         {formatTime(finalDuration)}
                       </span>
                     </div>
@@ -488,7 +488,7 @@ const RecordingInterface: React.FC = () => {
                     <button
                       onClick={handleSaveAsyncRecording}
                       disabled={!patientName.trim() || isSaving}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 disabled:bg-neutral-300 disabled:cursor-not-allowed transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#1AB4D7] text-white font-semibold rounded-lg hover:bg-[#0D8FAD] disabled:bg-[#E0F7FB] disabled:cursor-not-allowed transition-colors"
                     >
                       {isSaving ? (
                         <>
@@ -502,7 +502,7 @@ const RecordingInterface: React.FC = () => {
                     <button
                       onClick={handleDiscardAsyncRecording}
                       disabled={isSaving}
-                      className="px-4 py-3 text-neutral-500 hover:text-red-500 font-medium bg-white border border-neutral-200 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+                      className="px-4 py-3 text-[#6B7A7D] hover:text-red-500 font-medium bg-white border border-[#E0F7FB] rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
                     >
                       Lixeira
                     </button>
@@ -519,7 +519,7 @@ const RecordingInterface: React.FC = () => {
                 className={`w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all ${
                   isLiveRecording
                     ? 'bg-red-500 hover:bg-red-600 animate-pulse'
-                    : 'bg-primary-600 hover:bg-primary-700 disabled:bg-neutral-300'
+                    : 'bg-[#1AB4D7] hover:bg-[#0D8FAD] disabled:bg-[#E0F7FB]'
                 }`}
               >
                 {isLiveRecording ? 'Parar Transcricao' : 'Iniciar Transcricao'}
@@ -529,7 +529,7 @@ const RecordingInterface: React.FC = () => {
                   <textarea
                     readOnly
                     value={liveTranscript}
-                    className="w-full h-48 bg-neutral-50 border border-neutral-200 rounded-xl p-4 text-sm text-neutral-700 resize-none focus:ring-2 focus:ring-primary-200 outline-none"
+                    className="w-full h-48 bg-[#F0F8FA] border border-[#E0F7FB] rounded-xl p-4 text-sm text-[#414749] resize-none focus:ring-2 focus:ring-primary-200 outline-none"
                   />
                   <button
                     onClick={handleSaveLiveTranscript}
@@ -552,35 +552,35 @@ const RecordingInterface: React.FC = () => {
 
         {/* Biblioteca de Gravacoes */}
         <div className="bg-white rounded-2xl shadow-lg h-full flex flex-col">
-          <div className="p-6 border-b border-neutral-100 bg-neutral-50/50 rounded-t-2xl flex items-center justify-between">
-            <h2 className="text-lg font-bold text-neutral-900">Biblioteca de Gravacoes</h2>
-            {state.isLoading && <Loader2 className="w-5 h-5 animate-spin text-neutral-400" />}
+          <div className="p-6 border-b border-neutral-100 bg-[#F0F8FA]/50 rounded-t-2xl flex items-center justify-between">
+            <h2 className="text-lg font-bold text-[#414749]">Biblioteca de Gravacoes</h2>
+            {state.isLoading && <Loader2 className="w-5 h-5 animate-spin text-[#6B7A7D]" />}
           </div>
           <div className="flex-1 overflow-y-auto p-4 space-y-3 max-h-[600px]">
             {savedRecordings.length > 0 ? (
               savedRecordings.map((rec) => (
                 <div
                   key={rec.id}
-                  className="bg-white border border-neutral-100 hover:border-primary-200 p-4 rounded-xl shadow-sm transition-all group"
+                  className="bg-white border border-neutral-100 hover:border-[#E0F7FB] p-4 rounded-xl shadow-sm transition-all group"
                 >
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <p className="font-bold text-neutral-800 truncate">{rec.patientName}</p>
+                        <p className="font-bold text-[#414749] truncate">{rec.patientName}</p>
                         <SyncStatusBadge
                           status={rec.syncStatus}
                           error={rec.syncError}
                           onRetry={() => retrySyncRecording(rec.id)}
                         />
                       </div>
-                      <p className="text-xs text-neutral-400">
+                      <p className="text-xs text-[#6B7A7D]">
                         {new Date(rec.createdAt).toLocaleDateString('pt-BR')} •{' '}
                         {rec.duration ? formatTime(rec.duration) : 'Texto'}
                       </p>
                     </div>
                     <button
                       onClick={() => deleteRecording(rec.id)}
-                      className="text-neutral-300 hover:text-red-500 p-1 flex-shrink-0"
+                      className="text-[#6B7A7D] hover:text-red-500 p-1 flex-shrink-0"
                     >
                       <TrashIcon className="w-4 h-4" />
                     </button>
@@ -621,7 +621,7 @@ const RecordingInterface: React.FC = () => {
                       <>
                         <button
                           onClick={() => startAnalysisFromRecording(rec)}
-                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold text-white bg-primary-600 hover:bg-primary-700 rounded-lg shadow-sm shadow-primary-200"
+                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold text-white bg-[#1AB4D7] hover:bg-[#0D8FAD] rounded-lg shadow-sm shadow-primary-200"
                         >
                           <BrainIcon className="w-3 h-3" /> Analisar
                         </button>
@@ -631,7 +631,7 @@ const RecordingInterface: React.FC = () => {
                               prev === rec.id ? null : rec.id
                             )
                           }
-                          className="px-3 py-2 text-xs font-bold text-neutral-600 bg-neutral-100 hover:bg-neutral-200 rounded-lg"
+                          className="px-3 py-2 text-xs font-bold text-[#6B7A7D] bg-[#E0F7FB] hover:bg-[#E0F7FB] rounded-lg"
                         >
                           <FileTextIcon className="w-3 h-3" />
                         </button>
@@ -642,13 +642,13 @@ const RecordingInterface: React.FC = () => {
                   {/* Transcricao Expandida */}
                   {expandedTranscriptId === rec.id && rec.transcript && (
                     <div className="mt-3 pt-3 border-t border-neutral-100 animate-fade-in">
-                      <div className="bg-neutral-50 p-3 rounded-lg text-xs text-neutral-600 max-h-32 overflow-y-auto mb-2">
+                      <div className="bg-[#F0F8FA] p-3 rounded-lg text-xs text-[#6B7A7D] max-h-32 overflow-y-auto mb-2">
                         {rec.transcript}
                       </div>
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleCopyTranscript(rec.transcript!, rec.id)}
-                          className="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs font-semibold text-neutral-500 bg-white border border-neutral-200 rounded hover:bg-neutral-50"
+                          className="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs font-semibold text-[#6B7A7D] bg-white border border-[#E0F7FB] rounded hover:bg-[#F0F8FA]"
                         >
                           {copySuccessId === rec.id ? (
                             <>
@@ -664,7 +664,7 @@ const RecordingInterface: React.FC = () => {
                           onClick={() =>
                             handleDownloadTranscript(rec.transcript!, rec.patientName)
                           }
-                          className="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs font-semibold text-neutral-500 bg-white border border-neutral-200 rounded hover:bg-neutral-50"
+                          className="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs font-semibold text-[#6B7A7D] bg-white border border-[#E0F7FB] rounded hover:bg-[#F0F8FA]"
                         >
                           <Download className="w-3 h-3" /> Baixar TXT
                         </button>
@@ -674,7 +674,7 @@ const RecordingInterface: React.FC = () => {
                 </div>
               ))
             ) : (
-              <div className="flex flex-col items-center justify-center h-48 text-neutral-400">
+              <div className="flex flex-col items-center justify-center h-48 text-[#6B7A7D]">
                 <MicrophoneIcon className="w-8 h-8 mb-2 opacity-50" />
                 <p className="text-sm">Nenhuma gravacao salva.</p>
               </div>

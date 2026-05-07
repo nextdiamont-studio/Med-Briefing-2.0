@@ -1,6 +1,6 @@
 // Service Worker para Med Briefing PWA
 // Versao do cache - incrementar quando houver mudancas
-const CACHE_VERSION = 'v2.0.0';
+const CACHE_VERSION = 'v2.0.1';
 const CACHE_NAME = `med-briefing-${CACHE_VERSION}`;
 
 // Arquivos essenciais para cache (funcionamento offline)

@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { Mail, Lock, AlertCircle } from 'lucide-react'
+import { Mail, Lock, AlertCircle, LogIn, Loader2 } from 'lucide-react'
 
 export default function LoginPage() {
-  const [isLogin, setIsLogin] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [fullName, setFullName] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const { signIn, signUp } = useAuth()
+  const { signIn } = useAuth()
   const navigate = useNavigate()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -19,11 +17,7 @@ export default function LoginPage() {
     setIsLoading(true)
 
     try {
-      if (isLogin) {
-        await signIn(email, password)
-      } else {
-        await signUp(email, password, fullName)
-      }
+      await signIn(email, password)
       navigate('/')
     } catch (err: any) {
       setError(err.message || 'Erro ao processar sua solicitação')
@@ -33,103 +27,81 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-primary-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center overflow-hidden">
-              <img
-                src="/logo-bg.png"
-                alt="Med Briefing"
-                className="object-contain scale-[2.7] h-16"
+    <div className="min-h-screen bg-[#F0F8FA] flex items-center justify-center p-5">
+      <div className="bg-white rounded-[24px] shadow-xl p-6 sm:p-10 w-full max-w-[460px]">
+        {/* Logo */}
+        <div className="text-center mb-7">
+          <img
+            src="/logo-completo.png"
+            alt="Med Briefing"
+            className="w-[260px] max-w-full h-auto mx-auto mb-3 block object-contain"
+          />
+          <p className="text-[14px] text-[#6B7A7D]">
+            Inteligência em consultas médicas
+          </p>
+        </div>
+
+        {error && (
+          <div className="mb-4 p-3.5 bg-[#FEE2E2] border-l-[3px] border-[#EF4444] rounded-[14px] flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-[#DC2626] flex-shrink-0 mt-0.5" strokeWidth={2} />
+            <p className="text-[13.5px] text-[#DC2626]">{error}</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[14px] font-medium text-[#414749]">
+              E-mail
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7A7D]" strokeWidth={1.75} />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+                placeholder="seu@email.com"
+                required
               />
             </div>
           </div>
 
-          {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-red-800">{error}</p>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[14px] font-medium text-[#414749]">
+              Senha
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7A7D]" strokeWidth={1.75} />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+                placeholder="••••••••"
+                required
+                minLength={6}
+              />
             </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">
-                  Nome Completo
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="Dr(a). Seu Nome"
-                  required={!isLogin}
-                />
-              </div>
-            )}
-
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="seu@email.com"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">
-                Senha
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="••••••••"
-                  required
-                  minLength={6}
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoading ? 'Processando...' : isLogin ? 'Entrar' : 'Criar Conta'}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => {
-                setIsLogin(!isLogin)
-                setError('')
-              }}
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-            >
-              {isLogin ? 'Não tem conta? Criar agora' : 'Já tem conta? Entrar'}
-            </button>
           </div>
-        </div>
 
-        <p className="text-center text-sm text-neutral-600 mt-6">
-          Sistema seguro com criptografia de dados médicos
-        </p>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="mt-2 w-full inline-flex items-center justify-center gap-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-semibold text-[14.5px] py-3 px-4 rounded-[14px] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
+                Processando...
+              </>
+            ) : (
+              <>
+                <LogIn className="w-[18px] h-[18px]" strokeWidth={2} />
+                Entrar na plataforma
+              </>
+            )}
+          </button>
+        </form>
       </div>
     </div>
   )

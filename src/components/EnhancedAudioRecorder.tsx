@@ -359,22 +359,22 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
   // Seletor de Paciente
   if (showPatientSelector) {
     return (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="bg-white rounded-[24px] shadow-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-neutral-900 mb-2">Selecionar Paciente</h2>
-            <p className="text-neutral-600">Escolha o paciente para esta gravacao</p>
+            <h2 className="text-2xl font-bold text-[#414749] mb-2">Selecionar Paciente</h2>
+            <p className="text-[#6B7A7D]">Escolha o paciente para esta gravacao</p>
           </div>
 
           {/* Busca */}
           <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7A7D]" />
             <input
               type="text"
               placeholder="Buscar por nome ou email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="w-full pl-10 pr-4 py-3 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
               autoFocus
             />
           </div>
@@ -383,23 +383,23 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {filteredPatients.length === 0 ? (
               <div className="text-center py-12">
-                <User className="w-12 h-12 text-neutral-400 mx-auto mb-3" />
-                <p className="text-neutral-600">Nenhum paciente encontrado</p>
+                <User className="w-12 h-12 text-[#6B7A7D] mx-auto mb-3" />
+                <p className="text-[#6B7A7D]">Nenhum paciente encontrado</p>
               </div>
             ) : (
               filteredPatients.map((patient) => (
                 <button
                   key={patient.id}
                   onClick={() => handleSelectPatient(patient)}
-                  className="w-full flex items-center gap-4 p-4 border-2 border-neutral-200 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-all text-left"
+                  className="w-full flex items-center gap-4 p-4 border-2 border-[#E0F7FB] rounded-lg hover:border-[#1AB4D7] hover:bg-[#E0F7FB] transition-all text-left"
                 >
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white font-bold text-lg shadow-lg">
                     {patient.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-neutral-900">{patient.name}</p>
+                    <p className="font-semibold text-[#414749]">{patient.name}</p>
                     {patient.email && (
-                      <p className="text-sm text-neutral-500">{patient.email}</p>
+                      <p className="text-sm text-[#6B7A7D]">{patient.email}</p>
                     )}
                   </div>
                 </button>
@@ -411,7 +411,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
           <div className="mt-6 flex gap-3">
             <button
               onClick={onCancel}
-              className="flex-1 px-4 py-3 border-2 border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors font-medium"
+              className="flex-1 px-4 py-3 border-2 border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors font-medium"
             >
               Cancelar
             </button>
@@ -423,16 +423,16 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
 
   // Interface de Gravacao
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-8">
+    <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-[24px] shadow-xl max-w-3xl w-full p-8">
         {/* Header com Paciente */}
-        <div className="mb-6 flex items-center gap-4 pb-6 border-b border-neutral-200">
+        <div className="mb-6 flex items-center gap-4 pb-6 border-b border-[#E0F7FB]">
           <div className="w-14 h-14 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white font-bold text-xl shadow-lg">
             {selectedPatient?.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-neutral-900">Gravacao de Consulta</h2>
-            <p className="text-neutral-600">Paciente: <span className="font-semibold">{selectedPatient?.name}</span></p>
+            <h2 className="text-2xl font-bold text-[#414749]">Gravacao de Consulta</h2>
+            <p className="text-[#6B7A7D]">Paciente: <span className="font-semibold">{selectedPatient?.name}</span></p>
           </div>
         </div>
 
@@ -450,10 +450,10 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
               {pendingUploads.slice(0, 3).map(upload => (
                 <div key={upload.id} className="flex items-center justify-between bg-white p-2 rounded border border-amber-200">
                   <div>
-                    <p className="text-sm font-medium text-neutral-900">
+                    <p className="text-sm font-medium text-[#414749]">
                       {upload.patientName || 'Paciente desconhecido'}
                     </p>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-[#6B7A7D]">
                       {Math.floor(upload.duration / 60)}min - {new Date(upload.createdAt).toLocaleDateString()}
                     </p>
                   </div>
@@ -527,7 +527,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
           <div className="space-y-6">
             {/* Timer e Status */}
             <div className="text-center">
-              <div className="text-6xl font-mono font-bold text-neutral-900 mb-2">
+              <div className="text-6xl font-mono font-bold text-[#414749] mb-2">
                 {formatTime(recordingTime)}
               </div>
               <div className="flex items-center justify-center gap-2">
@@ -548,7 +548,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
             {/* Estimativa de Tamanho */}
             {isRecording && (
               <div className="text-center">
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-[#6B7A7D]">
                   Tamanho estimado: <span className="font-semibold">{formatSize(estimatedSize)}</span>
                 </p>
               </div>
@@ -559,7 +559,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
               {!isRecording ? (
                 <button
                   onClick={startRecording}
-                  className="flex items-center gap-3 px-8 py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-xl transition-colors shadow-lg shadow-primary-600/30 font-medium text-lg"
+                  className="flex items-center gap-3 px-8 py-4 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-xl transition-colors shadow-lg  font-medium text-lg"
                 >
                   <Mic className="w-6 h-6" />
                   Iniciar Gravacao
@@ -599,7 +599,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
               <div className="flex justify-center">
                 <button
                   onClick={onCancel}
-                  className="px-6 py-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
+                  className="px-6 py-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#E0F7FB] rounded-lg transition-colors"
                 >
                   Cancelar
                 </button>
@@ -620,9 +620,9 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
             </div>
 
             {/* Nome do Arquivo */}
-            <div className="bg-neutral-50 rounded-xl p-4">
-              <p className="text-sm font-medium text-neutral-700 mb-2">Nome do Arquivo:</p>
-              <p className="text-sm text-neutral-900 font-mono bg-white px-3 py-2 rounded border border-neutral-200">
+            <div className="bg-[#F0F8FA] rounded-xl p-4">
+              <p className="text-sm font-medium text-[#414749] mb-2">Nome do Arquivo:</p>
+              <p className="text-sm text-[#414749] font-mono bg-white px-3 py-2 rounded border border-[#E0F7FB]">
                 {selectedPatient ? `consulta_${selectedPatient.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.webm` : 'Selecione um paciente'}
               </p>
             </div>
@@ -637,7 +637,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
             {/* Upload Progress */}
             {isUploading && (
               <div>
-                <div className="flex justify-between text-sm text-neutral-600 mb-2">
+                <div className="flex justify-between text-sm text-[#6B7A7D] mb-2">
                   <span className="flex items-center gap-2">
                     {retryCount > 0 ? (
                       <>
@@ -650,9 +650,9 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
                   </span>
                   <span>{uploadProgress}%</span>
                 </div>
-                <div className="h-2 bg-neutral-200 rounded-full overflow-hidden">
+                <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-primary-600 transition-all duration-300"
+                    className="h-full bg-[#1AB4D7] transition-all duration-300"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
@@ -711,7 +711,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
             <div className="flex gap-3">
               <button
                 onClick={resetRecording}
-                className="flex-1 px-6 py-3 border-2 border-neutral-300 text-neutral-700 rounded-xl hover:bg-neutral-50 transition-colors font-medium"
+                className="flex-1 px-6 py-3 border-2 border-[#E0F7FB] text-[#414749] rounded-xl hover:bg-[#F0F8FA] transition-colors font-medium"
                 disabled={isUploading}
               >
                 Regravar
@@ -719,7 +719,7 @@ export default function EnhancedAudioRecorder({ onRecordingComplete, onCancel }:
               <button
                 onClick={handleUpload}
                 disabled={isUploading}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl transition-colors font-medium shadow-lg shadow-primary-600/30 disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-xl transition-colors font-medium shadow-lg  disabled:opacity-50"
               >
                 {isUploading ? (
                   <>

@@ -16,53 +16,53 @@ export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
   // Amarelo para notas médias (3-5)
   // Verde para notas boas (6+)
   const getScoreColor = (score: number) => {
-    if (score <= 2) return 'text-red-600 dark:text-red-400';
+    if (score <= 2) return 'text-red-600';
     if (score <= 5) return 'text-amber-600 dark:text-amber-400';
-    return 'text-green-600 dark:text-green-400';
+    return 'text-green-600';
   };
 
   const getScoreBgColor = (score: number) => {
-    if (score <= 2) return 'bg-red-100 dark:bg-red-900/30';
+    if (score <= 2) return 'bg-red-100';
     if (score <= 5) return 'bg-amber-100 dark:bg-amber-900/30';
-    return 'bg-green-100 dark:bg-green-900/30';
+    return 'bg-green-100';
   };
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-lg overflow-hidden mb-4 border border-gray-200 dark:border-neutral-700">
+    <div className="bg-white rounded-[14px] shadow-lg overflow-hidden mb-4 border border-[#E0F7FB]">
       {/* Header - Always visible */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full p-5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors"
+        className="w-full p-5 flex items-center justify-between hover:bg-[#F0F8FA] transition-colors"
       >
         <div className="flex items-center gap-4">
-          <span className="text-2xl font-bold text-gray-400 dark:text-gray-600">
+          <span className="text-2xl font-bold text-[#6B7A7D] dark:text-[#6B7A7D]">
             {data.stageNumber}
           </span>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white text-left">
+          <h3 className="text-lg font-bold text-[#414749] text-left">
             {data.stageName}
           </h3>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className={`px-4 py-2 rounded-lg ${getScoreBgColor(data.score)}`}>
+          <div className={`px-4 py-2 rounded-[14px] ${getScoreBgColor(data.score)}`}>
             <span className={`text-xl font-bold ${getScoreColor(data.score)}`}>
               {data.score}/{data.maxScore}
             </span>
           </div>
           {isExpanded ? (
-            <ChevronUp className="w-6 h-6 text-gray-400" />
+            <ChevronUp className="w-6 h-6 text-[#6B7A7D]" />
           ) : (
-            <ChevronDown className="w-6 h-6 text-gray-400" />
+            <ChevronDown className="w-6 h-6 text-[#6B7A7D]" />
           )}
         </div>
       </button>
 
       {/* Expanded Content */}
       {isExpanded && (
-        <div className="p-6 border-t border-gray-200 dark:border-neutral-700 space-y-6">
+        <div className="p-6 border-t border-[#E0F7FB] space-y-6">
           {/* O que deu certo */}
           {data.whatWentRight.length > 0 && (
-            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+            <div className="bg-green-50 rounded-[14px] p-4">
               <h4 className="text-sm font-bold text-green-900 dark:text-green-100 mb-3 uppercase">
                 ✅ O que deu certo:
               </h4>
@@ -70,9 +70,9 @@ export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
                 {data.whatWentRight.map((item, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-2 text-sm text-green-800 dark:text-green-200"
+                    className="flex items-start gap-2 text-sm text-green-800"
                   >
-                    <span className="text-green-600 dark:text-green-400 mt-1">•</span>
+                    <span className="text-green-600 mt-1">•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -82,7 +82,7 @@ export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
 
           {/* Oportunidades de melhoria */}
           {data.improvementOpportunities.length > 0 && (
-            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-4">
+            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-[14px] p-4">
               <h4 className="text-sm font-bold text-amber-900 dark:text-amber-100 mb-3 uppercase">
                 🔶 Oportunidades de melhoria:
               </h4>
@@ -107,14 +107,14 @@ export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
 
           {/* Diferença Crucial */}
           {data.crucialDifference && (
-            <div className="bg-primary-50 dark:bg-primary-900/20 border-2 border-primary-200 dark:border-primary-800 rounded-lg p-4">
+            <div className="bg-[#E0F7FB] dark:bg-primary-900/20 border border-[#E0F7FB] dark:border-primary-800 rounded-[14px] p-4">
               <div className="flex items-start gap-3">
-                <Zap className="w-5 h-5 text-primary-600 dark:text-primary-400 flex-shrink-0 mt-0.5" />
+                <Zap className="w-5 h-5 text-[#1AB4D7] dark:text-[#1AB4D7] flex-shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-sm font-bold text-primary-900 dark:text-primary-100 mb-2 uppercase">
                     Diferença Crucial:
                   </h4>
-                  <p className="text-sm text-primary-800 dark:text-primary-200 leading-relaxed font-medium">
+                  <p className="text-sm text-[#0D8FAD] dark:text-primary-200 leading-relaxed font-medium">
                     {data.crucialDifference}
                   </p>
                 </div>

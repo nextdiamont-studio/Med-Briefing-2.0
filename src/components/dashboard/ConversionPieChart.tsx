@@ -6,8 +6,8 @@ interface ConversionPieChartProps {
 }
 
 const COLORS = {
-  wins: '#10b981', // green-500
-  losses: '#ef4444', // red-500
+  wins: '#22C55E',
+  losses: '#EF4444',
 };
 
 export function ConversionPieChart({ data }: ConversionPieChartProps) {
@@ -20,15 +20,15 @@ export function ConversionPieChart({ data }: ConversionPieChartProps) {
 
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center h-[300px] text-neutral-500">
+      <div className="flex items-center justify-center h-[300px] text-[#6B7A7D]">
         Nenhum dado disponível
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
-      <h3 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
+    <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+      <h3 className="text-lg font-semibold text-[#414749] mb-4">
         Conversão de Vendas
       </h3>
       <ResponsiveContainer width="100%" height={300}>
@@ -52,17 +52,18 @@ export function ConversionPieChart({ data }: ConversionPieChartProps) {
             formatter={(value: number) => [`${value} consultas`, '']}
             contentStyle={{
               backgroundColor: 'white',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
+              border: '1px solid #E0F7FB',
+              borderRadius: '14px',
+              boxShadow: '0 4px 6px rgba(65,71,73,0.07)',
             }}
           />
           <Legend />
         </PieChart>
       </ResponsiveContainer>
       <div className="mt-4 text-center">
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-[#6B7A7D]">
           Taxa de Conversão:{' '}
-          <span className="font-bold text-green-600 dark:text-green-400">
+          <span className="font-bold tabular-nums text-[#22C55E]">
             {data.conversionRate.toFixed(1)}%
           </span>
         </p>

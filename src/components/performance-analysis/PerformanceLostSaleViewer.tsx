@@ -149,25 +149,25 @@ export function PerformanceLostSaleViewer({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-[#F0F8FA]">
       {/* Header - Responsivo para Mobile */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+      <div className="bg-white border-b border-[#E0F7FB] shadow-sm">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
           {/* Linha 1: Voltar + Título + Pontuação */}
           <div className="flex items-center justify-between gap-2 mb-3 sm:mb-0">
             <button
               onClick={onClose}
-              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm sm:text-base"
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 text-[#6B7A7D] hover:bg-[#E0F7FB] rounded-[14px] transition-colors text-sm sm:text-base"
             >
               <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="hidden sm:inline">Voltar</span>
             </button>
 
             <div className="text-center flex-1 min-w-0">
-              <h1 className="text-base sm:text-2xl font-bold text-gray-900 dark:text-white truncate">
+              <h1 className="text-base sm:text-2xl font-bold text-[#414749] truncate">
                 Análise de Performance - {outcome}
               </h1>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5 sm:mt-1 truncate">
+              <p className="text-xs sm:text-sm text-[#6B7A7D] mt-0.5 sm:mt-1 truncate">
                 Paciente: {patientName}
               </p>
               {/* Ticket Value Display/Edit */}
@@ -175,14 +175,14 @@ export function PerformanceLostSaleViewer({
                 <div className="flex items-center justify-center gap-2 mt-1">
                   {isEditingTicket ? (
                     <div className="flex items-center gap-1.5">
-                      <DollarSign className="w-3.5 h-3.5 text-gray-400" />
+                      <DollarSign className="w-3.5 h-3.5 text-[#6B7A7D]" />
                       <input
                         type="text"
                         inputMode="decimal"
                         value={editTicketValue}
                         onChange={(e) => setEditTicketValue(formatTicketCurrency(e.target.value))}
                         placeholder="0,00"
-                        className="w-28 px-2 py-0.5 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-28 px-2 py-0.5 text-xs sm:text-sm border border-[#E0F7FB] rounded bg-white text-[#414749] focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleSaveTicket();
@@ -199,7 +199,7 @@ export function PerformanceLostSaleViewer({
                       </button>
                       <button
                         onClick={handleCancelEditTicket}
-                        className="p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+                        className="p-1 text-[#6B7A7D] hover:bg-[#E0F7FB] rounded transition-colors"
                         title="Cancelar"
                       >
                         <XIcon className="w-3.5 h-3.5" />
@@ -208,7 +208,7 @@ export function PerformanceLostSaleViewer({
                   ) : (
                     <button
                       onClick={handleEditTicket}
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#6B7A7D] hover:text-blue-600 dark:hover:text-blue-400 transition-colors group"
                       title="Clique para editar o valor"
                     >
                       <DollarSign className="w-3.5 h-3.5" />
@@ -226,10 +226,10 @@ export function PerformanceLostSaleViewer({
             </div>
 
             <div className="text-right shrink-0">
-              <p className="text-[10px] sm:text-xs text-gray-600 dark:text-gray-400 uppercase">
+              <p className="text-[10px] sm:text-xs text-[#6B7A7D] uppercase">
                 Pontuação
               </p>
-              <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">
+              <p className="text-lg sm:text-2xl font-bold text-[#414749]">
                 {averageScore.toFixed(1)}/10
               </p>
             </div>
@@ -240,7 +240,7 @@ export function PerformanceLostSaleViewer({
             {!viewOnly && (
               <>
                 {autoSaved ? (
-                  <div className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-xs sm:text-sm">
+                  <div className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-green-100 text-green-700 rounded-[14px] text-xs sm:text-sm">
                     <Check className="w-4 h-4 sm:w-5 sm:h-5" />
                     <span className="font-medium hidden sm:inline">Salvo Automaticamente</span>
                     <span className="font-medium sm:hidden">Salvo</span>
@@ -249,10 +249,10 @@ export function PerformanceLostSaleViewer({
                   <button
                     onClick={handleSaveAnalysis}
                     disabled={isSaving || isSaved}
-                    className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium transition-colors text-xs sm:text-sm ${
+                    className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-[14px] font-medium transition-colors text-xs sm:text-sm ${
                       isSaved
-                        ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
-                        : 'bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50'
+                        ? 'bg-green-100 text-green-700 cursor-default'
+                        : 'bg-[#1AB4D7] text-white hover:bg-[#0D8FAD] disabled:opacity-50'
                     }`}
                   >
                     {isSaving ? (
@@ -279,7 +279,7 @@ export function PerformanceLostSaleViewer({
             <button
               onClick={handleExportPDF}
               disabled={isExporting}
-              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-secondary-600 hover:bg-secondary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors text-xs sm:text-sm"
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-secondary-600 hover:bg-secondary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-[14px] transition-colors text-xs sm:text-sm"
             >
               {isExporting ? (
                 <>
@@ -308,22 +308,22 @@ export function PerformanceLostSaleViewer({
         )}
 
         {/* Grid: Behavioral Analysis + Critical Observations */}
-        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 mb-6">
           <BehavioralAnalysis data={analysis.behavioralAnalysis} />
           <CriticalObservations data={analysis.criticalObservations} outcome={outcome} />
         </div>
 
         {/* Análise Completa das Etapas */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+        <div className="bg-white rounded-[14px] shadow-lg p-6 mb-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+            <div className="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-[14px] flex items-center justify-center">
+              <CheckCircle className="w-6 h-6 text-green-600" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-[#414749]">
                 Análise Completa das Etapas
               </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-[#6B7A7D]">
                 {analysis.stages.length} etapas avaliadas • Clique para expandir
               </p>
             </div>
@@ -337,15 +337,15 @@ export function PerformanceLostSaleViewer({
         </div>
 
         {/* Summary Footer */}
-        <div className="bg-gradient-to-r from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 rounded-xl p-6 border border-primary-200 dark:border-primary-800">
+        <div className="bg-gradient-to-r from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 rounded-[14px] p-6 border border-[#E0F7FB] dark:border-primary-800">
           <div className="text-center">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+            <p className="text-sm text-[#6B7A7D] mb-2">
               Análise concluída com sucesso
             </p>
-            <p className="text-lg font-semibold text-gray-900 dark:text-white">
+            <p className="text-lg font-semibold text-[#414749]">
               Pontuação Total: {totalScore}/{maxTotalScore} pontos ({averageScore.toFixed(1)}/10)
             </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+            <p className="text-sm text-[#6B7A7D] mt-2">
               Use os insights acima para melhorar suas próximas consultas
             </p>
           </div>

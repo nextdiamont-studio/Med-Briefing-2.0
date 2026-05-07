@@ -33,7 +33,7 @@ export function BehavioralProfileSection({
     <div className="space-y-6">
       {/* Profile Badges */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className={`flex items-center gap-2 px-4 py-2 rounded-lg ${primaryColors.bg} ${primaryColorsDark.bg} border ${primaryColors.border} ${primaryColorsDark.border}`}>
+        <div className={`flex items-center gap-2 px-4 py-2 rounded-[14px] ${primaryColors.bg} ${primaryColorsDark.bg} border ${primaryColors.border} ${primaryColorsDark.border}`}>
           <span className={`text-2xl font-bold ${primaryColors.text} ${primaryColorsDark.text}`}>
             {primary.letter}
           </span>
@@ -48,15 +48,15 @@ export function BehavioralProfileSection({
         </div>
 
         {secondary && (
-          <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600">
-            <span className="text-xl font-bold text-neutral-600 dark:text-neutral-300">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-[14px] bg-[#E0F7FB] border border-[#E0F7FB]">
+            <span className="text-xl font-bold text-[#6B7A7D]">
               {secondary.letter}
             </span>
             <div>
-              <p className="font-medium text-neutral-700 dark:text-neutral-200">
+              <p className="font-medium text-[#414749]">
                 {secondary.name}
               </p>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-[#6B7A7D]">
                 Secundário
               </p>
             </div>
@@ -65,26 +65,26 @@ export function BehavioralProfileSection({
       </div>
 
       {/* Score Bars */}
-      <div className="bg-neutral-50 dark:bg-neutral-700/30 rounded-lg p-4">
-        <h3 className="font-medium text-neutral-900 dark:text-white mb-4">Scores por Dimensão</h3>
+      <div className="bg-[#F0F8FA]/30 rounded-[14px] p-4">
+        <h3 className="font-medium text-[#414749] mb-4">Scores por Dimensão</h3>
         <div className="space-y-3">
           {scoreConfig.map((item) => {
             const value = perfil.scores[item.key as keyof typeof perfil.scores];
             return (
               <div key={item.key} className="flex items-center gap-3">
-                <span className="w-6 text-center font-bold text-neutral-600 dark:text-neutral-400">
+                <span className="w-6 text-center font-bold text-[#6B7A7D]">
                   {item.letter}
                 </span>
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm text-neutral-600 dark:text-neutral-400">
+                    <span className="text-sm text-[#6B7A7D]">
                       {item.label}
                     </span>
-                    <span className="text-sm font-medium text-neutral-900 dark:text-white">
+                    <span className="text-sm font-medium text-[#414749]">
                       {value}%
                     </span>
                   </div>
-                  <div className="h-2 bg-neutral-200 dark:bg-neutral-600 rounded-full overflow-hidden">
+                  <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
                     <div
                       className={`h-full ${item.color} transition-all duration-500`}
                       style={{ width: `${value}%` }}
@@ -99,8 +99,8 @@ export function BehavioralProfileSection({
 
       {/* Descrição */}
       <div className="relative group">
-        <h3 className="font-medium text-neutral-900 dark:text-white mb-2">Descrição do Perfil</h3>
-        <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed whitespace-pre-line">
+        <h3 className="font-medium text-[#414749] mb-2">Descrição do Perfil</h3>
+        <p className="text-[#6B7A7D] leading-relaxed whitespace-pre-line">
           {perfil.descricao}
         </p>
         <button
@@ -110,15 +110,15 @@ export function BehavioralProfileSection({
           {copiedField === 'descricaoPerfil' ? (
             <Check className="w-4 h-4 text-green-600" />
           ) : (
-            <Copy className="w-4 h-4 text-neutral-400 hover:text-neutral-600" />
+            <Copy className="w-4 h-4 text-[#6B7A7D] hover:text-[#6B7A7D]" />
           )}
         </button>
       </div>
 
       {/* Como se Comunicar */}
-      <div className="relative group bg-primary-50 dark:bg-primary-900/20 rounded-lg p-4">
-        <h3 className="font-medium text-primary-800 dark:text-primary-200 mb-2">Como se Comunicar</h3>
-        <p className="text-primary-700 dark:text-primary-300 leading-relaxed whitespace-pre-line">
+      <div className="relative group bg-[#E0F7FB] dark:bg-primary-900/20 rounded-[14px] p-4">
+        <h3 className="font-medium text-[#0D8FAD] dark:text-primary-200 mb-2">Como se Comunicar</h3>
+        <p className="text-[#0D8FAD] dark:text-primary-300 leading-relaxed whitespace-pre-line">
           {perfil.comoSeComunicar}
         </p>
         <button
@@ -128,19 +128,19 @@ export function BehavioralProfileSection({
           {copiedField === 'comoSeComunicar' ? (
             <Check className="w-4 h-4 text-green-600" />
           ) : (
-            <Copy className="w-4 h-4 text-primary-400 hover:text-primary-600" />
+            <Copy className="w-4 h-4 text-[#1AB4D7] hover:text-[#1AB4D7]" />
           )}
         </button>
       </div>
 
       {/* Características Observadas */}
       <div>
-        <h3 className="font-medium text-neutral-900 dark:text-white mb-2">Características Observadas</h3>
+        <h3 className="font-medium text-[#414749] mb-2">Características Observadas</h3>
         <div className="flex flex-wrap gap-2">
           {perfil.caracteristicasObservadas.map((caracteristica, index) => (
             <span
               key={index}
-              className={`px-3 py-1.5 rounded-lg text-sm ${primaryColors.bg} ${primaryColorsDark.bg} ${primaryColors.text} ${primaryColorsDark.text}`}
+              className={`px-3 py-1.5 rounded-[14px] text-sm ${primaryColors.bg} ${primaryColorsDark.bg} ${primaryColors.text} ${primaryColorsDark.text}`}
             >
               {caracteristica}
             </span>
@@ -151,15 +151,15 @@ export function BehavioralProfileSection({
       {/* Evidências do Texto */}
       {perfil.evidenciasTexto.length > 0 && (
         <div>
-          <h3 className="font-medium text-neutral-900 dark:text-white mb-3">Evidências do Texto</h3>
+          <h3 className="font-medium text-[#414749] mb-3">Evidências do Texto</h3>
           <div className="space-y-2">
             {perfil.evidenciasTexto.map((evidencia, index) => (
               <div
                 key={index}
-                className="flex items-start gap-2 p-3 bg-neutral-50 dark:bg-neutral-700/30 rounded-lg"
+                className="flex items-start gap-2 p-3 bg-[#F0F8FA]/30 rounded-[14px]"
               >
-                <Quote className="w-4 h-4 text-neutral-400 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-neutral-600 dark:text-neutral-400 italic">
+                <Quote className="w-4 h-4 text-[#6B7A7D] flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-[#6B7A7D] italic">
                   "{evidencia}"
                 </p>
               </div>

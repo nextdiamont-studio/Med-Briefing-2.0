@@ -414,7 +414,7 @@ export default function RecordingsPage() {
     switch (status) {
       case 'saved':
         return (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 text-gray-600 rounded-full text-xs font-medium">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F8FA] text-[#6B7A7D] rounded-full text-xs font-medium">
             <CheckCircle2 className="w-3 h-3" />
             Salvo
           </div>
@@ -446,7 +446,7 @@ export default function RecordingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1AB4D7]"></div>
       </div>
     );
   }
@@ -456,8 +456,8 @@ export default function RecordingsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-neutral-900">Gravações</h1>
-          <p className="text-neutral-600 mt-1">
+          <h1 className="text-3xl font-bold text-[#414749]">Gravações</h1>
+          <p className="text-[#6B7A7D] mt-1">
             Gerencie suas gravações e transcrições de consultas
           </p>
         </div>
@@ -471,7 +471,7 @@ export default function RecordingsPage() {
           </button>
           <button
             onClick={() => setShowRecordModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-all font-medium shadow-lg shadow-primary-600/30"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-all font-medium shadow-lg "
           >
             <Plus className="w-5 h-5" />
             Nova Gravação
@@ -479,30 +479,28 @@ export default function RecordingsPage() {
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 dark:text-neutral-500" />
-          <input
-            type="text"
-            placeholder="Buscar por nome ou texto da transcrição..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-neutral-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:placeholder-neutral-400"
-          />
-        </div>
+      {/* Search Bar — sem wrapper extra (padronizado com outras páginas) */}
+      <div className="relative">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7A7D]" strokeWidth={1.75} />
+        <input
+          type="text"
+          placeholder="Buscar por nome ou texto da transcrição..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full pl-10 pr-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+        />
       </div>
 
       {/* Recordings Grid */}
       {filteredRecordings.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-12 text-center">
-          <div className="w-20 h-20 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Mic className="w-10 h-10 text-neutral-400" />
+        <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-12 text-center">
+          <div className="w-20 h-20 bg-[#E0F7FB] rounded-full flex items-center justify-center mx-auto mb-4">
+            <Mic className="w-10 h-10 text-[#6B7A7D]" />
           </div>
-          <h2 className="text-xl font-semibold text-neutral-900 mb-2">
+          <h2 className="text-xl font-semibold text-[#414749] mb-2">
             {searchTerm ? 'Nenhuma gravação encontrada' : 'Nenhuma gravação ainda'}
           </h2>
-          <p className="text-neutral-600 mb-6">
+          <p className="text-[#6B7A7D] mb-6">
             {searchTerm
               ? 'Tente buscar com outros termos'
               : 'Crie sua primeira gravação para começar a transcrever consultas'}
@@ -510,7 +508,7 @@ export default function RecordingsPage() {
           {!searchTerm && (
             <button
               onClick={() => setShowRecordModal(true)}
-              className="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
+              className="px-6 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors font-medium"
             >
               Criar Primeira Gravação
             </button>
@@ -521,7 +519,7 @@ export default function RecordingsPage() {
           {filteredRecordings.map((recording) => (
             <div
               key={recording.id}
-              className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border-2 border-neutral-200 dark:border-neutral-700 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg transition-all overflow-hidden group"
+              className="bg-white rounded-xl shadow-sm border-2 border-[#E0F7FB] hover:border-[#1AB4D7] dark:hover:border-[#1AB4D7] hover:shadow-lg transition-all overflow-hidden group"
             >
               {/* Card Header */}
               <div className="relative p-6 pb-4 bg-gradient-to-br from-neutral-50 to-white dark:from-neutral-800 dark:to-neutral-800">
@@ -548,27 +546,27 @@ export default function RecordingsPage() {
               {/* Card Body */}
               <div className="p-6 pt-4">
                 {/* Name */}
-                <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-3 truncate">
+                <h3 className="text-lg font-bold text-[#414749] mb-3 truncate">
                   {recording.name}
                 </h3>
 
                 {/* Info */}
-                <div className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400 mb-4">
+                <div className="space-y-2 text-sm text-[#6B7A7D] mb-4">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-neutral-400" />
+                    <Clock className="w-4 h-4 text-[#6B7A7D]" />
                     <span>
                       Duração: {formatDuration(recording.duration_seconds)}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-neutral-400" />
+                    <FileText className="w-4 h-4 text-[#6B7A7D]" />
                     <span>
                       Tamanho: {formatFileSize(recording.file_size_bytes)}
                     </span>
                   </div>
 
-                  <div className="text-xs text-neutral-500">
+                  <div className="text-xs text-[#6B7A7D]">
                     {new Date(recording.created_at).toLocaleDateString('pt-BR', {
                       day: '2-digit',
                       month: 'short',
@@ -610,20 +608,20 @@ export default function RecordingsPage() {
 
                 {/* Transcription Preview */}
                 {recording.transcription_text && (
-                  <div className="mb-4 p-3 bg-neutral-50 dark:bg-neutral-900/50 rounded-lg">
-                    <p className="text-xs text-neutral-700 dark:text-neutral-300 line-clamp-3">
+                  <div className="mb-4 p-3 bg-[#F0F8FA]/50 rounded-lg">
+                    <p className="text-xs text-[#414749] line-clamp-3">
                       {recording.transcription_text}
                     </p>
                   </div>
                 )}
 
                 {/* Actions */}
-                <div className="pt-4 border-t border-neutral-100 dark:border-neutral-700 flex flex-col gap-2">
+                <div className="pt-4 border-t border-neutral-100 flex flex-col gap-2">
                   <div className="flex gap-2">
                     {/* Play Audio */}
                     <button
                       onClick={() => setPlayingAudio(recording.id)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary-50 text-primary-600 hover:bg-primary-100 rounded-lg text-sm font-medium transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#E0F7FB] text-[#1AB4D7] hover:bg-[#E0F7FB] rounded-lg text-sm font-medium transition-colors"
                       title="Ouvir gravação"
                     >
                       <Play className="w-4 h-4" />
@@ -633,7 +631,7 @@ export default function RecordingsPage() {
                     {/* Download Audio */}
                     <button
                       onClick={() => handleDownloadAudio(recording)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600 rounded-lg text-sm font-medium transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#F0F8FA] text-[#6B7A7D] hover:bg-[#E0F7FB] dark:hover:bg-neutral-600 rounded-lg text-sm font-medium transition-colors"
                       title="Baixar áudio"
                     >
                       <Download className="w-4 h-4" />
@@ -776,13 +774,13 @@ export default function RecordingsPage() {
 
       {/* Loading Modal - During Analysis */}
       {isAnalyzing && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
-            <Loader2 className="w-16 h-16 text-primary-600 animate-spin mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-neutral-900 mb-2">
+        <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-[24px] shadow-xl max-w-md w-full p-8 text-center">
+            <Loader2 className="w-16 h-16 text-[#1AB4D7] animate-spin mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-[#414749] mb-2">
               Processando Análise...
             </h2>
-            <p className="text-neutral-600 mb-4">
+            <p className="text-[#6B7A7D] mb-4">
               A IA está analisando a consulta. Isso pode levar alguns momentos.
             </p>
             {analysisStep && (
@@ -833,7 +831,7 @@ export default function RecordingsPage() {
 
       {/* Secretary Report Result Modal */}
       {secretaryReportResult && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
           <div className="w-full max-w-4xl my-8">
             <SecretaryReportViewer
               report={secretaryReportResult}
@@ -851,7 +849,7 @@ export default function RecordingsPage() {
                   setSecretaryReportResult(null);
                   setSecretaryReportRecordingId(null);
                 }}
-                className="px-6 py-2 bg-neutral-800 hover:bg-neutral-900 text-white rounded-lg transition-colors font-medium"
+                className="px-6 py-2 bg-neutral-800 hover:bg-[#414749] text-white rounded-lg transition-colors font-medium"
               >
                 Fechar
               </button>
@@ -875,18 +873,18 @@ export default function RecordingsPage() {
 
       {/* Delete Confirmation Modal */}
       {confirmDelete && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+        <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-white rounded-[24px] shadow-xl max-w-md w-full p-6">
             {/* Header */}
             <div className="flex items-center gap-4 mb-4">
               <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
                 <Trash2 className="w-6 h-6 text-red-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-neutral-900">
+                <h2 className="text-xl font-bold text-[#414749]">
                   Excluir Gravação?
                 </h2>
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-[#6B7A7D]">
                   Esta ação não pode ser desfeita
                 </p>
               </div>
@@ -894,11 +892,11 @@ export default function RecordingsPage() {
 
             {/* Content */}
             <div className="mb-6">
-              <div className="bg-neutral-50 rounded-lg p-4 border border-neutral-200">
-                <p className="font-semibold text-neutral-900 mb-1">
+              <div className="bg-[#F0F8FA] rounded-lg p-4 border border-[#E0F7FB]">
+                <p className="font-semibold text-[#414749] mb-1">
                   {confirmDelete.name}
                 </p>
-                <div className="text-sm text-neutral-600 space-y-1">
+                <div className="text-sm text-[#6B7A7D] space-y-1">
                   <p>Duração: {formatDuration(confirmDelete.duration_seconds)}</p>
                   <p>Criado em: {new Date(confirmDelete.created_at).toLocaleDateString('pt-BR')}</p>
                   {confirmDelete.transcription_text && (
@@ -921,7 +919,7 @@ export default function RecordingsPage() {
               <button
                 onClick={() => setConfirmDelete(null)}
                 disabled={deletingId === confirmDelete.id}
-                className="flex-1 px-4 py-2.5 border-2 border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors font-medium disabled:opacity-50"
+                className="flex-1 px-4 py-2.5 border-2 border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors font-medium disabled:opacity-50"
               >
                 Cancelar
               </button>

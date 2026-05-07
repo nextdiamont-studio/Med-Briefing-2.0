@@ -11,6 +11,8 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
+const STORAGE_KEY = 'med-briefing-theme'
+
 function getSystemTheme(): ResolvedTheme {
   if (typeof window !== 'undefined') {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -20,7 +22,7 @@ function getSystemTheme(): ResolvedTheme {
 
 function getStoredTheme(): Theme {
   if (typeof window !== 'undefined') {
-    const stored = localStorage.getItem('med-briefing-theme')
+    const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === 'light' || stored === 'dark' || stored === 'auto') {
       return stored
     }
@@ -30,9 +32,12 @@ function getStoredTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(getStoredTheme)
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light')
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => {
+    const stored = getStoredTheme()
+    return stored === 'auto' ? getSystemTheme() : (stored as ResolvedTheme)
+  })
 
-  // Resolver tema baseado em configuração
+  // Resolver tema (auto → system)
   useEffect(() => {
     if (theme === 'auto') {
       setResolvedTheme(getSystemTheme())
@@ -41,35 +46,30 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme])
 
-  // Aplicar tema ao documento
+  // Aplicar classe e meta theme-color no documento
   useEffect(() => {
     const root = document.documentElement
     root.classList.remove('light', 'dark')
     root.classList.add(resolvedTheme)
-    
-    // Atualizar meta theme-color para mobile
+
     const metaThemeColor = document.querySelector('meta[name="theme-color"]')
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', resolvedTheme === 'dark' ? '#111827' : '#ffffff')
+      metaThemeColor.setAttribute('content', resolvedTheme === 'dark' ? '#1B1F20' : '#1AB4D7')
     }
   }, [resolvedTheme])
 
-  // Listener para mudanças de tema do sistema
+  // Listener para mudanças do sistema (apenas em modo auto)
   useEffect(() => {
     if (theme !== 'auto') return
-
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = () => {
-      setResolvedTheme(getSystemTheme())
-    }
-
+    const handleChange = () => setResolvedTheme(getSystemTheme())
     mediaQuery.addEventListener('change', handleChange)
     return () => mediaQuery.removeEventListener('change', handleChange)
   }, [theme])
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme)
-    localStorage.setItem('med-briefing-theme', newTheme)
+    localStorage.setItem(STORAGE_KEY, newTheme)
   }
 
   return (

@@ -87,7 +87,7 @@ function ScoreGauge({ score, label, size = 'md' }: { score: number; label: strin
             stroke="currentColor"
             strokeWidth="8"
             fill="none"
-            className="text-neutral-200 dark:text-neutral-700"
+            className="text-neutral-200 dark:text-[#414749]"
           />
           <circle
             cx="50"
@@ -103,12 +103,12 @@ function ScoreGauge({ score, label, size = 'md' }: { score: number; label: strin
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className={`${textSize[size]} font-bold text-neutral-900 dark:text-white`}>
+          <span className={`${textSize[size]} font-bold text-[#414749]`}>
             {score}%
           </span>
         </div>
       </div>
-      <span className="mt-2 text-xs text-neutral-500 dark:text-neutral-400 text-center">
+      <span className="mt-2 text-xs text-[#6B7A7D] text-center">
         {label}
       </span>
     </div>
@@ -150,20 +150,20 @@ function MetricCard({
   };
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 p-4">
+    <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
       <div className="flex items-center gap-2 mb-2">
         <Icon className={`w-4 h-4 ${color}`} />
-        <span className="text-sm text-neutral-600 dark:text-neutral-400">{label}</span>
+        <span className="text-sm text-[#6B7A7D]">{label}</span>
       </div>
       <div className="flex items-end justify-between">
-        <span className="text-2xl font-bold text-neutral-900 dark:text-white">
+        <span className="text-2xl font-bold text-[#414749]">
           {value}/{total}
         </span>
         <span className={`text-sm font-medium ${color}`}>
           {percentage}%
         </span>
       </div>
-      <div className="mt-2 h-1.5 bg-neutral-200 dark:bg-neutral-700 rounded-full overflow-hidden">
+      <div className="mt-2 h-1.5 bg-[#E0F7FB] rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-1000 ease-out ${getBgColor(color)}`}
           style={{ width: animated ? `${percentage}%` : '0%' }}
@@ -189,24 +189,24 @@ function ExpandableSection({
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border border-neutral-200 dark:border-neutral-700 rounded-lg overflow-hidden">
+    <div className="border border-[#E0F7FB] rounded-[14px] overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-4 bg-neutral-50 dark:bg-neutral-800/50 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+        className="w-full flex items-center justify-between p-4 bg-[#F0F8FA]/50 hover:bg-[#E0F7FB] transition-colors"
       >
         <div className="flex items-center gap-3">
           <Icon className="w-5 h-5 text-purple-600" />
-          <span className="font-medium text-neutral-900 dark:text-white">{title}</span>
+          <span className="font-medium text-[#414749]">{title}</span>
           {badge}
         </div>
         {isOpen ? (
-          <ChevronUp className="w-5 h-5 text-neutral-500" />
+          <ChevronUp className="w-5 h-5 text-[#6B7A7D]" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-neutral-500" />
+          <ChevronDown className="w-5 h-5 text-[#6B7A7D]" />
         )}
       </button>
       {isOpen && (
-        <div className="p-4 bg-white dark:bg-neutral-800">
+        <div className="p-4 bg-white">
           {children}
         </div>
       )}
@@ -271,17 +271,17 @@ export function ProfileAdherenceViewer({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-4 sm:p-6">
+      <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={onBack}
-              className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors flex-shrink-0"
+              className="p-2 hover:bg-[#E0F7FB] rounded-[14px] transition-colors flex-shrink-0"
             >
-              <ArrowLeft className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
+              <ArrowLeft className="w-5 h-5 text-[#6B7A7D]" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-lg font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
+              <h1 className="text-lg font-semibold text-[#414749] flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-purple-600 flex-shrink-0" />
                 <span className="truncate">Análise de Aderência</span>
                 {viewOnly && (
@@ -290,19 +290,19 @@ export function ProfileAdherenceViewer({
                   </span>
                 )}
               </h1>
-              <p className="text-sm text-neutral-500 dark:text-neutral-400 truncate ml-9">
+              <p className="text-sm text-[#6B7A7D] truncate ml-9">
                 {displayPatientName} | {displayRecordingName}
               </p>
             </div>
           </div>
 
           {/* Indicador de salvamento automático */}
-          <div className={`px-3 py-1.5 rounded-lg font-medium flex items-center gap-2 flex-shrink-0 ${
+          <div className={`px-3 py-1.5 rounded-[14px] font-medium flex items-center gap-2 flex-shrink-0 ${
             isSaved
               ? 'bg-green-100 text-green-700'
               : isSaving
                 ? 'bg-yellow-100 text-yellow-700'
-                : 'bg-neutral-100 text-neutral-500'
+                : 'bg-[#E0F7FB] text-[#6B7A7D]'
           }`}>
             {isSaving ? (
               <>
@@ -325,7 +325,7 @@ export function ProfileAdherenceViewer({
       </div>
 
         {/* Score Overview - Layout simplificado */}
-        <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
+        <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-6">
           {/* Score Principal e Badge */}
           <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
             <ScoreGauge score={analysis.overallAdherenceScore} label="Aderência Geral" size="lg" />
@@ -333,14 +333,14 @@ export function ProfileAdherenceViewer({
               <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${levelDisplay.bgColor} ${levelDisplay.color}`}>
                 {levelDisplay.label}
               </span>
-              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              <p className="mt-2 text-sm text-[#6B7A7D] leading-relaxed">
                 {executiveSummary.overallAssessment}
               </p>
             </div>
           </div>
 
           {/* Scores Secundários */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-neutral-200 dark:border-neutral-700">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#E0F7FB]">
             <ScoreGauge score={analysis.informationUsageScore} label="Uso de Info" size="sm" />
             <ScoreGauge score={analysis.questionsUsageScore} label="Perguntas" size="sm" />
             <ScoreGauge score={analysis.communicationAlignmentScore} label="Comunicação" size="sm" />
@@ -381,8 +381,8 @@ export function ProfileAdherenceViewer({
         </div>
 
         {/* Executive Summary */}
-        <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
-          <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
+        <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-6">
+          <h2 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-purple-600" />
             Resumo Executivo
           </h2>
@@ -390,13 +390,13 @@ export function ProfileAdherenceViewer({
           <div className="grid md:grid-cols-2 gap-6">
             {/* Achievements */}
             <div>
-              <h3 className="text-sm font-medium text-green-700 dark:text-green-400 mb-2 flex items-center gap-2">
+              <h3 className="text-sm font-medium text-green-700 mb-2 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 Conquistas ({executiveSummary.keyAchievements.length})
               </h3>
               <ul className="space-y-2">
                 {executiveSummary.keyAchievements.map((item, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+                  <li key={index} className="flex items-start gap-2 text-sm text-[#414749]">
                     <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
                     {item}
                   </li>
@@ -406,13 +406,13 @@ export function ProfileAdherenceViewer({
 
             {/* Critical Misses */}
             <div>
-              <h3 className="text-sm font-medium text-red-700 dark:text-red-400 mb-2 flex items-center gap-2">
+              <h3 className="text-sm font-medium text-red-700 mb-2 flex items-center gap-2">
                 <XCircle className="w-4 h-4" />
                 Falhas Críticas ({executiveSummary.criticalMisses.length})
               </h3>
               <ul className="space-y-2">
                 {executiveSummary.criticalMisses.map((item, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+                  <li key={index} className="flex items-start gap-2 text-sm text-[#414749]">
                     <XCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
                     {item}
                   </li>
@@ -424,7 +424,7 @@ export function ProfileAdherenceViewer({
 
         {/* Section Analysis */}
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
+          <h2 className="text-lg font-semibold text-[#414749]">
             Análise por Seção
           </h2>
 
@@ -435,26 +435,26 @@ export function ProfileAdherenceViewer({
             badge={
               <span className={`text-xs px-2 py-0.5 rounded-full ${
                 sectionAnalysis.behavioralProfile.wasUsed
-                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                  : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-red-100 text-red-700'
               }`}>
                 {sectionAnalysis.behavioralProfile.communicationAlignment}% alinhado
               </span>
             }
           >
             <div className="space-y-3">
-              <p className="text-sm text-neutral-700 dark:text-neutral-300">
+              <p className="text-sm text-[#414749]">
                 <strong>Qualidade da Adaptação:</strong> {sectionAnalysis.behavioralProfile.adaptationQuality || 'N/A'}
               </p>
-              <p className="text-sm text-neutral-700 dark:text-neutral-300">
+              <p className="text-sm text-[#414749]">
                 <strong>Feedback:</strong> {sectionAnalysis.behavioralProfile.feedback || 'N/A'}
               </p>
               {sectionAnalysis.behavioralProfile.evidences.length > 0 && (
                 <div>
-                  <strong className="text-sm text-neutral-700 dark:text-neutral-300">Evidências:</strong>
+                  <strong className="text-sm text-[#414749]">Evidências:</strong>
                   <ul className="mt-1 space-y-1">
                     {sectionAnalysis.behavioralProfile.evidences.map((e, i) => (
-                      <li key={i} className="text-sm text-neutral-600 dark:text-neutral-400 pl-4 border-l-2 border-purple-300">
+                      <li key={i} className="text-sm text-[#6B7A7D] pl-4 border-l-2 border-purple-300">
                         "{e}"
                       </li>
                     ))}
@@ -469,7 +469,7 @@ export function ProfileAdherenceViewer({
             title="Perguntas Estratégicas"
             icon={HelpCircle}
             badge={
-              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
                 {sectionAnalysis.strategicQuestions.usagePercentage}% usadas
               </span>
             }
@@ -478,13 +478,13 @@ export function ProfileAdherenceViewer({
               {sectionAnalysis.strategicQuestions.questionsAnalysis.map((q, index) => {
                 const qualityDisplay = q.executionQuality ? getExecutionQualityDisplay(q.executionQuality) : null;
                 return (
-                  <div key={index} className="p-3 bg-neutral-50 dark:bg-neutral-700/50 rounded-lg">
+                  <div key={index} className="p-3 bg-[#F0F8FA]/50 rounded-[14px]">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-neutral-900 dark:text-white">
+                        <p className="text-sm font-medium text-[#414749]">
                           {q.question}
                         </p>
-                        <p className="text-xs text-neutral-500 mt-1">Tipo: {q.questionType}</p>
+                        <p className="text-xs text-[#6B7A7D] mt-1">Tipo: {q.questionType}</p>
                       </div>
                       {qualityDisplay && (
                         <span className={`text-xs px-2 py-0.5 rounded-full ${qualityDisplay.bgColor} ${qualityDisplay.color}`}>
@@ -493,7 +493,7 @@ export function ProfileAdherenceViewer({
                       )}
                     </div>
                     {q.evidence && (
-                      <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400 italic border-l-2 border-blue-300 pl-2">
+                      <p className="mt-2 text-xs text-[#6B7A7D] italic border-l-2 border-blue-300 pl-2">
                         "{q.evidence}"
                       </p>
                     )}
@@ -508,7 +508,7 @@ export function ProfileAdherenceViewer({
             title="Objeções"
             icon={AlertTriangle}
             badge={
-              <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:text-orange-400">
                 {sectionAnalysis.objections.handlingPercentage}% tratadas
               </span>
             }
@@ -517,13 +517,13 @@ export function ProfileAdherenceViewer({
               {sectionAnalysis.objections.objectionsAnalysis.map((obj, index) => {
                 const qualityDisplay = obj.responseQuality ? getExecutionQualityDisplay(obj.responseQuality) : null;
                 return (
-                  <div key={index} className="p-3 bg-neutral-50 dark:bg-neutral-700/50 rounded-lg">
+                  <div key={index} className="p-3 bg-[#F0F8FA]/50 rounded-[14px]">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-neutral-900 dark:text-white">
+                        <p className="text-sm font-medium text-[#414749]">
                           {obj.objection}
                         </p>
-                        <p className="text-xs text-neutral-500 mt-1">Tipo: {obj.objectionType}</p>
+                        <p className="text-xs text-[#6B7A7D] mt-1">Tipo: {obj.objectionType}</p>
                       </div>
                       <div className="flex flex-col items-end gap-1">
                         {obj.wasAddressed ? (
@@ -539,7 +539,7 @@ export function ProfileAdherenceViewer({
                       </div>
                     </div>
                     {obj.responseUsed && (
-                      <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
+                      <p className="mt-2 text-xs text-[#6B7A7D]">
                         <strong>Resposta usada:</strong> "{obj.responseUsed}"
                       </p>
                     )}
@@ -554,20 +554,20 @@ export function ProfileAdherenceViewer({
             title="Oportunidades de Tratamento"
             icon={Stethoscope}
             badge={
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
                 {sectionAnalysis.treatmentOpportunities.presentationPercentage}% apresentados
               </span>
             }
           >
             <div className="space-y-3">
               {sectionAnalysis.treatmentOpportunities.opportunitiesAnalysis.map((opp, index) => (
-                <div key={index} className="p-3 bg-neutral-50 dark:bg-neutral-700/50 rounded-lg">
+                <div key={index} className="p-3 bg-[#F0F8FA]/50 rounded-[14px]">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-neutral-900 dark:text-white">
+                      <p className="text-sm font-medium text-[#414749]">
                         {opp.treatment}
                       </p>
-                      <p className="text-xs text-neutral-500 mt-1">Prioridade: {opp.priority}</p>
+                      <p className="text-xs text-[#6B7A7D] mt-1">Prioridade: {opp.priority}</p>
                     </div>
                     {opp.wasPresented ? (
                       <CheckCircle2 className="w-4 h-4 text-green-500" />
@@ -576,7 +576,7 @@ export function ProfileAdherenceViewer({
                     )}
                   </div>
                   {opp.context && (
-                    <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
+                    <p className="mt-2 text-xs text-[#6B7A7D]">
                       {opp.context}
                     </p>
                   )}
@@ -597,32 +597,32 @@ export function ProfileAdherenceViewer({
           >
             <div className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className={`p-3 rounded-lg ${sectionAnalysis.spinAnalysis.situationExplored ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}`}>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Situação</p>
-                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.situationExplored ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                <div className={`p-3 rounded-[14px] ${sectionAnalysis.spinAnalysis.situationExplored ? 'bg-green-50' : 'bg-red-50'}`}>
+                  <p className="text-xs font-medium text-[#6B7A7D]">Situação</p>
+                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.situationExplored ? 'text-green-700' : 'text-red-700'}`}>
                     {sectionAnalysis.spinAnalysis.situationExplored ? 'Explorada' : 'Não explorada'}
                   </p>
                 </div>
-                <div className={`p-3 rounded-lg ${sectionAnalysis.spinAnalysis.problemsAddressed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}`}>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Problemas</p>
-                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.problemsAddressed ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                <div className={`p-3 rounded-[14px] ${sectionAnalysis.spinAnalysis.problemsAddressed ? 'bg-green-50' : 'bg-red-50'}`}>
+                  <p className="text-xs font-medium text-[#6B7A7D]">Problemas</p>
+                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.problemsAddressed ? 'text-green-700' : 'text-red-700'}`}>
                     {sectionAnalysis.spinAnalysis.problemsAddressed ? 'Abordados' : 'Não abordados'}
                   </p>
                 </div>
-                <div className={`p-3 rounded-lg ${sectionAnalysis.spinAnalysis.implicationsDiscussed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}`}>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Implicações</p>
-                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.implicationsDiscussed ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                <div className={`p-3 rounded-[14px] ${sectionAnalysis.spinAnalysis.implicationsDiscussed ? 'bg-green-50' : 'bg-red-50'}`}>
+                  <p className="text-xs font-medium text-[#6B7A7D]">Implicações</p>
+                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.implicationsDiscussed ? 'text-green-700' : 'text-red-700'}`}>
                     {sectionAnalysis.spinAnalysis.implicationsDiscussed ? 'Discutidas' : 'Não discutidas'}
                   </p>
                 </div>
-                <div className={`p-3 rounded-lg ${sectionAnalysis.spinAnalysis.needsIdentified ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}`}>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Necessidades</p>
-                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.needsIdentified ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                <div className={`p-3 rounded-[14px] ${sectionAnalysis.spinAnalysis.needsIdentified ? 'bg-green-50' : 'bg-red-50'}`}>
+                  <p className="text-xs font-medium text-[#6B7A7D]">Necessidades</p>
+                  <p className={`text-sm font-semibold ${sectionAnalysis.spinAnalysis.needsIdentified ? 'text-green-700' : 'text-red-700'}`}>
                     {sectionAnalysis.spinAnalysis.needsIdentified ? 'Identificadas' : 'Não identificadas'}
                   </p>
                 </div>
               </div>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              <p className="text-sm text-[#6B7A7D]">
                 {sectionAnalysis.spinAnalysis.details}
               </p>
             </div>
@@ -631,8 +631,8 @@ export function ProfileAdherenceViewer({
 
         {/* Trigger Words */}
         {triggerWordsAnalysis.length > 0 && (
-          <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
-            <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
+          <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-6">
+            <h2 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-purple-600" />
               Palavras-Gatilho
             </h2>
@@ -642,8 +642,8 @@ export function ProfileAdherenceViewer({
                   key={index}
                   className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm ${
                     word.wasUsed
-                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                      : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-700 dark:text-neutral-400'
+                      ? 'bg-green-100 text-green-700'
+                      : 'bg-[#E0F7FB] text-[#6B7A7D]'
                   }`}
                 >
                   {word.word}
@@ -657,8 +657,8 @@ export function ProfileAdherenceViewer({
         )}
 
         {/* Recommendations */}
-        <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6">
-          <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
+        <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-6">
+          <h2 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-purple-600" />
             Recomendações
           </h2>
@@ -666,12 +666,12 @@ export function ProfileAdherenceViewer({
           <div className="grid md:grid-cols-2 gap-6">
             {recommendations.forNextConsultation.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                <h3 className="text-sm font-medium text-[#414749] mb-2">
                   Para Próxima Consulta
                 </h3>
                 <ul className="space-y-1">
                   {recommendations.forNextConsultation.map((item, index) => (
-                    <li key={index} className="text-sm text-neutral-600 dark:text-neutral-400 flex items-start gap-2">
+                    <li key={index} className="text-sm text-[#6B7A7D] flex items-start gap-2">
                       <span className="text-purple-600">•</span>
                       {item}
                     </li>
@@ -682,12 +682,12 @@ export function ProfileAdherenceViewer({
 
             {recommendations.trainingFocus.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                <h3 className="text-sm font-medium text-[#414749] mb-2">
                   Foco de Treinamento
                 </h3>
                 <ul className="space-y-1">
                   {recommendations.trainingFocus.map((item, index) => (
-                    <li key={index} className="text-sm text-neutral-600 dark:text-neutral-400 flex items-start gap-2">
+                    <li key={index} className="text-sm text-[#6B7A7D] flex items-start gap-2">
                       <span className="text-blue-600">•</span>
                       {item}
                     </li>
@@ -698,12 +698,12 @@ export function ProfileAdherenceViewer({
 
             {recommendations.strengths.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                <h3 className="text-sm font-medium text-[#414749] mb-2">
                   Pontos Fortes
                 </h3>
                 <ul className="space-y-1">
                   {recommendations.strengths.map((item, index) => (
-                    <li key={index} className="text-sm text-neutral-600 dark:text-neutral-400 flex items-start gap-2">
+                    <li key={index} className="text-sm text-[#6B7A7D] flex items-start gap-2">
                       <span className="text-green-600">•</span>
                       {item}
                     </li>
@@ -714,12 +714,12 @@ export function ProfileAdherenceViewer({
 
             {recommendations.processImprovements.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                <h3 className="text-sm font-medium text-[#414749] mb-2">
                   Melhorias no Processo
                 </h3>
                 <ul className="space-y-1">
                   {recommendations.processImprovements.map((item, index) => (
-                    <li key={index} className="text-sm text-neutral-600 dark:text-neutral-400 flex items-start gap-2">
+                    <li key={index} className="text-sm text-[#6B7A7D] flex items-start gap-2">
                       <span className="text-orange-600">•</span>
                       {item}
                     </li>
@@ -732,7 +732,7 @@ export function ProfileAdherenceViewer({
 
         {/* Footer info */}
         {analysis.metadata && (
-          <div className="text-center text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="text-center text-sm text-[#6B7A7D]">
             Análise realizada em {new Date(analysis.metadata.analysisDate).toLocaleDateString('pt-BR')}
           </div>
         )}

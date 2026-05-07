@@ -19,14 +19,14 @@ interface DominoDaPerdaProps {
 
 export function DominoDaPerda({ data }: DominoDaPerdaProps) {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+    <div className="bg-white rounded-[14px] shadow-lg p-6 mb-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
-          <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
+        <div className="w-10 h-10 bg-red-100 rounded-[14px] flex items-center justify-center">
+          <AlertTriangle className="w-6 h-6 text-red-600" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h2 className="text-2xl font-bold text-[#414749]">
             {data.titulo}
           </h2>
         </div>
@@ -34,7 +34,7 @@ export function DominoDaPerda({ data }: DominoDaPerdaProps) {
 
       {/* Descrição do Dominó */}
       <div className="mb-6">
-        <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
+        <p className="text-[#414749] leading-relaxed whitespace-pre-line">
           {data.descricao}
         </p>
       </div>
@@ -51,18 +51,18 @@ export function DominoDaPerda({ data }: DominoDaPerdaProps) {
             {/* Card da Etapa */}
             <div className="flex items-start gap-4 relative z-10">
               {/* Número da Etapa */}
-              <div className="flex-shrink-0 w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
-                <span className="text-red-700 dark:text-red-400 font-bold text-lg">
+              <div className="flex-shrink-0 w-12 h-12 bg-red-100 rounded-[14px] flex items-center justify-center">
+                <span className="text-red-700 font-bold text-lg">
                   {etapa.numero}
                 </span>
               </div>
 
               {/* Conteúdo */}
-              <div className="flex-1 bg-red-50 dark:bg-red-900/10 rounded-lg p-4 border-l-4 border-red-500">
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase mb-2">
+              <div className="flex-1 bg-red-50 dark:bg-red-900/10 rounded-[14px] p-4 border-l-4 border-red-500">
+                <h3 className="text-sm font-bold text-[#414749] uppercase mb-2">
                   ETAPA {etapa.numero} - {etapa.nome}
                 </h3>
-                <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+                <p className="text-[#414749] text-sm leading-relaxed">
                   {etapa.erro}
                 </p>
               </div>
@@ -72,8 +72,8 @@ export function DominoDaPerda({ data }: DominoDaPerdaProps) {
       </div>
 
       {/* Conclusão Final */}
-      <div className="mt-6 bg-red-100 dark:bg-red-900/20 rounded-lg p-4 border border-red-300 dark:border-red-700">
-        <p className="text-red-800 dark:text-red-300 text-sm font-medium text-center">
+      <div className="mt-6 bg-red-100 rounded-[14px] p-4 border border-red-300">
+        <p className="text-red-800 text-sm font-medium text-center">
           💡 Resultado: Efeito cascata de {data.etapasSequencia.length} etapas — da Etapa {data.etapasSequencia[0]?.numero} ({data.etapasSequencia[0]?.nome}) até a Etapa {data.etapasSequencia[data.etapasSequencia.length - 1]?.numero} ({data.etapasSequencia[data.etapasSequencia.length - 1]?.nome})
         </p>
       </div>

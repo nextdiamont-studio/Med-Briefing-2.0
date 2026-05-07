@@ -23,31 +23,31 @@ export function ExecutiveSummarySection({
   const getRiskColor = (nivel: string) => {
     switch (nivel) {
       case 'alto':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+        return 'bg-red-100 text-red-800';
       case 'medio':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+        return 'bg-yellow-100 text-yellow-800';
       case 'baixo':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+        return 'bg-green-100 text-green-800 dark:text-green-300';
       default:
-        return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300';
+        return 'bg-[#E0F7FB] text-[#414749]';
     }
   };
 
   const getTicketColor = (nivel: string) => {
     switch (nivel) {
       case 'alto':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+        return 'bg-green-100 text-green-800 dark:text-green-300';
       case 'medio':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+        return 'bg-yellow-100 text-yellow-800';
       case 'baixo':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+        return 'bg-red-100 text-red-800';
       default:
-        return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300';
+        return 'bg-[#E0F7FB] text-[#414749]';
     }
   };
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 overflow-hidden">
+    <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] overflow-hidden">
       {/* Header */}
       <div className={`px-4 py-3 ${discColors.bg} ${discColorsDark.bg} border-b ${discColors.border} ${discColorsDark.border}`}>
         <h2 className={`text-lg font-semibold ${discColors.text} ${discColorsDark.text}`}>
@@ -58,7 +58,7 @@ export function ExecutiveSummarySection({
       <div className="p-4 sm:p-6 space-y-6">
         {/* Visão Geral */}
         <div className="relative group">
-          <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
+          <p className="text-[#414749] leading-relaxed">
             {resumo.visaoGeral}
           </p>
           <button
@@ -68,7 +68,7 @@ export function ExecutiveSummarySection({
             {copiedField === 'visaoGeral' ? (
               <Check className="w-4 h-4 text-green-600" />
             ) : (
-              <Copy className="w-4 h-4 text-neutral-400 hover:text-neutral-600" />
+              <Copy className="w-4 h-4 text-[#6B7A7D] hover:text-[#6B7A7D]" />
             )}
           </button>
         </div>
@@ -76,14 +76,14 @@ export function ExecutiveSummarySection({
         {/* Grid de Pontos e Oportunidades */}
         <div className="grid md:grid-cols-2 gap-4">
           {/* Pontos de Atenção */}
-          <div className="bg-red-50 dark:bg-red-900/10 rounded-lg p-4">
+          <div className="bg-red-50 dark:bg-red-900/10 rounded-[14px] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
-              <h3 className="font-medium text-red-800 dark:text-red-300">Pontos de Atenção</h3>
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <h3 className="font-medium text-red-800">Pontos de Atenção</h3>
             </div>
             <ul className="space-y-2">
               {resumo.pontosAtencao.map((ponto, index) => (
-                <li key={index} className="flex items-start gap-2 text-sm text-red-700 dark:text-red-300">
+                <li key={index} className="flex items-start gap-2 text-sm text-red-700">
                   <span className="text-red-500 mt-1">•</span>
                   {ponto}
                 </li>
@@ -92,9 +92,9 @@ export function ExecutiveSummarySection({
           </div>
 
           {/* Oportunidades */}
-          <div className="bg-green-50 dark:bg-green-900/10 rounded-lg p-4">
+          <div className="bg-green-50 dark:bg-green-900/10 rounded-[14px] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
+              <TrendingUp className="w-5 h-5 text-green-600" />
               <h3 className="font-medium text-green-800 dark:text-green-300">Oportunidades</h3>
             </div>
             <ul className="space-y-2">
@@ -109,12 +109,12 @@ export function ExecutiveSummarySection({
         </div>
 
         {/* Estratégia Recomendada */}
-        <div className="bg-primary-50 dark:bg-primary-900/20 rounded-lg p-4">
+        <div className="bg-[#E0F7FB] dark:bg-primary-900/20 rounded-[14px] p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Target className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-            <h3 className="font-medium text-primary-800 dark:text-primary-300">Estratégia Recomendada</h3>
+            <Target className="w-5 h-5 text-[#1AB4D7] dark:text-[#1AB4D7]" />
+            <h3 className="font-medium text-[#0D8FAD] dark:text-primary-300">Estratégia Recomendada</h3>
           </div>
-          <p className="text-primary-700 dark:text-primary-300">
+          <p className="text-[#0D8FAD] dark:text-primary-300">
             {resumo.estrategiaRecomendada}
           </p>
         </div>
@@ -122,14 +122,14 @@ export function ExecutiveSummarySection({
         {/* Badges de Risco e Ticket */}
         <div className="flex flex-wrap gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-neutral-500">Risco de Perda:</span>
+            <span className="text-sm text-[#6B7A7D]">Risco de Perda:</span>
             <span className={`px-2 py-1 rounded text-xs font-medium ${getRiskColor(resumo.riscoPerca.nivel)}`}>
               {resumo.riscoPerca.nivel.toUpperCase()}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-sm text-neutral-500">Potencial de Ticket:</span>
+            <span className="text-sm text-[#6B7A7D]">Potencial de Ticket:</span>
             <span className={`px-2 py-1 rounded text-xs font-medium ${getTicketColor(resumo.potencialTicket.nivel)}`}>
               {resumo.potencialTicket.nivel.toUpperCase()}
               {resumo.potencialTicket.estimativa && ` - ${resumo.potencialTicket.estimativa}`}
@@ -139,12 +139,12 @@ export function ExecutiveSummarySection({
 
         {/* Objetivos da Consulta */}
         <div>
-          <h3 className="font-medium text-neutral-900 dark:text-white mb-2">Objetivos da Consulta</h3>
+          <h3 className="font-medium text-[#414749] mb-2">Objetivos da Consulta</h3>
           <div className="flex flex-wrap gap-2">
             {resumo.objetivosConsulta.map((objetivo, index) => (
               <span
                 key={index}
-                className="px-3 py-1.5 bg-neutral-100 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-sm"
+                className="px-3 py-1.5 bg-[#E0F7FB] text-[#414749] rounded-[14px] text-sm"
               >
                 {objetivo}
               </span>
@@ -153,13 +153,13 @@ export function ExecutiveSummarySection({
         </div>
 
         {/* Erros Fatais */}
-        <div className="bg-neutral-50 dark:bg-neutral-700/30 rounded-lg p-4">
-          <h3 className="font-medium text-neutral-900 dark:text-white mb-3">Erros Fatais a Evitar</h3>
+        <div className="bg-[#F0F8FA]/30 rounded-[14px] p-4">
+          <h3 className="font-medium text-[#414749] mb-3">Erros Fatais a Evitar</h3>
           <div className="grid sm:grid-cols-2 gap-2">
             {resumo.errosFatais.map((erro, index) => (
               <div
                 key={index}
-                className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-400"
+                className="flex items-start gap-2 text-sm text-[#6B7A7D]"
               >
                 <span className="text-red-500 flex-shrink-0">❌</span>
                 <span>{erro.replace(/^❌\s*/, '')}</span>

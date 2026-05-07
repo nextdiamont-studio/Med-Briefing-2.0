@@ -19,34 +19,34 @@ export function TreatmentOpportunitiesSection({
       case 'principal':
         return {
           label: 'Principal',
-          bg: 'bg-primary-100 dark:bg-primary-900/30',
-          text: 'text-primary-800 dark:text-primary-200',
-          border: 'border-primary-300 dark:border-primary-700',
-          badge: 'bg-primary-600 text-white',
+          bg: 'bg-[#E0F7FB] dark:bg-primary-900/30',
+          text: 'text-[#0D8FAD] dark:text-primary-200',
+          border: 'border-[#E0F7FB] dark:border-primary-700',
+          badge: 'bg-[#1AB4D7] text-white',
         };
       case 'complementar':
         return {
           label: 'Complementar',
-          bg: 'bg-blue-50 dark:bg-blue-900/20',
-          text: 'text-blue-800 dark:text-blue-200',
-          border: 'border-blue-200 dark:border-blue-800',
+          bg: 'bg-blue-50',
+          text: 'text-blue-800',
+          border: 'border-blue-200',
           badge: 'bg-blue-500 text-white',
         };
       case 'futuro':
         return {
           label: 'Futuro',
-          bg: 'bg-neutral-50 dark:bg-neutral-800',
-          text: 'text-neutral-700 dark:text-neutral-300',
-          border: 'border-neutral-200 dark:border-neutral-700',
-          badge: 'bg-neutral-500 text-white',
+          bg: 'bg-[#F0F8FA]',
+          text: 'text-[#414749]',
+          border: 'border-[#E0F7FB]',
+          badge: 'bg-[#F0F8FA]0 text-white',
         };
       default:
         return {
           label: prioridade,
-          bg: 'bg-neutral-50 dark:bg-neutral-800',
-          text: 'text-neutral-700 dark:text-neutral-300',
-          border: 'border-neutral-200 dark:border-neutral-700',
-          badge: 'bg-neutral-500 text-white',
+          bg: 'bg-[#F0F8FA]',
+          text: 'text-[#414749]',
+          border: 'border-[#E0F7FB]',
+          badge: 'bg-[#F0F8FA]0 text-white',
         };
     }
   };
@@ -62,10 +62,10 @@ export function TreatmentOpportunitiesSection({
     return (
       <div
         key={`${oportunidade.prioridade}-${index}`}
-        className={`border ${config.border} ${config.bg} rounded-lg overflow-hidden`}
+        className={`border ${config.border} ${config.bg} rounded-[14px] overflow-hidden`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-700">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E0F7FB]">
           <div className="flex items-center gap-3">
             <Sparkles className={`w-5 h-5 ${config.text}`} />
             <h4 className={`font-medium ${config.text}`}>
@@ -74,7 +74,7 @@ export function TreatmentOpportunitiesSection({
           </div>
           <div className="flex items-center gap-2">
             {oportunidade.valorEstimado && (
-              <span className="flex items-center gap-1 text-sm text-green-700 dark:text-green-400 font-medium">
+              <span className="flex items-center gap-1 text-sm text-green-700 font-medium">
                 <DollarSign className="w-4 h-4" />
                 {oportunidade.valorEstimado}
               </span>
@@ -97,14 +97,14 @@ export function TreatmentOpportunitiesSection({
           {/* Problemas Relacionados */}
           {oportunidade.problemasRelacionados.length > 0 && (
             <div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">
+              <p className="text-xs text-[#6B7A7D] mb-1.5">
                 Problemas que resolve:
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {oportunidade.problemasRelacionados.map((problema, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-neutral-100 dark:bg-neutral-700 rounded text-xs text-neutral-700 dark:text-neutral-300"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#E0F7FB] rounded text-xs text-[#414749]"
                   >
                     <Tag className="w-3 h-3" />
                     {problema}
@@ -115,7 +115,7 @@ export function TreatmentOpportunitiesSection({
           )}
 
           {/* Momento de Abordagem */}
-          <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <div className="flex items-center gap-2 text-sm text-[#6B7A7D]">
             <Clock className="w-4 h-4" />
             <span>
               <strong>Quando apresentar:</strong> {oportunidade.momentoAbordagem}
@@ -128,12 +128,12 @@ export function TreatmentOpportunitiesSection({
               const text = `${oportunidade.protocolo}\n\nMotivação: ${oportunidade.motivacao}\n\nValor: ${oportunidade.valorEstimado || 'A definir'}\n\nMomento: ${oportunidade.momentoAbordagem}`;
               copyToClipboard(text, `oportunidade-${oportunidade.prioridade}-${index}`);
             }}
-            className="absolute top-2 right-2 p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-700 opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#E0F7FB] opacity-0 group-hover:opacity-100 transition-opacity"
           >
             {copiedField === `oportunidade-${oportunidade.prioridade}-${index}` ? (
               <Check className="w-4 h-4 text-green-600" />
             ) : (
-              <Copy className="w-4 h-4 text-neutral-400" />
+              <Copy className="w-4 h-4 text-[#6B7A7D]" />
             )}
           </button>
         </div>
@@ -146,7 +146,7 @@ export function TreatmentOpportunitiesSection({
       {/* Principais */}
       {principais.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-primary-700 dark:text-primary-300 uppercase mb-3">
+          <h3 className="text-sm font-medium text-[#0D8FAD] dark:text-primary-300 uppercase mb-3">
             Tratamentos Principais
           </h3>
           <div className="space-y-3">
@@ -170,7 +170,7 @@ export function TreatmentOpportunitiesSection({
       {/* Futuros */}
       {futuros.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400 uppercase mb-3">
+          <h3 className="text-sm font-medium text-[#6B7A7D] uppercase mb-3">
             Para o Futuro
           </h3>
           <div className="space-y-3">
@@ -180,10 +180,10 @@ export function TreatmentOpportunitiesSection({
       )}
 
       {/* Summary */}
-      <div className="bg-gradient-to-r from-green-50 to-primary-50 dark:from-green-900/20 dark:to-primary-900/20 rounded-lg p-4">
+      <div className="bg-gradient-to-r from-green-50 to-primary-50 dark:from-green-900/20 dark:to-primary-900/20 rounded-[14px] p-4">
         <div className="flex items-center gap-3 text-sm">
-          <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
-          <span className="text-neutral-700 dark:text-neutral-300">
+          <DollarSign className="w-5 h-5 text-green-600" />
+          <span className="text-[#414749]">
             <strong>Potencial total:</strong>{' '}
             {oportunidades
               .filter((o) => o.valorEstimado)

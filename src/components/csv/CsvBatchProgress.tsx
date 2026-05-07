@@ -57,19 +57,19 @@ export function CsvBatchProgress({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white rounded-xl border border-[#E0F7FB] overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+      <div className="p-4 border-b border-[#E0F7FB] bg-[#F0F8FA]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-              <FileSpreadsheet className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <FileSpreadsheet className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 dark:text-white">
+              <h3 className="font-semibold text-[#414749]">
                 Processando {getAnalysisTypeLabel()}
               </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-[#6B7A7D]">
                 {isComplete
                   ? `Processamento concluído`
                   : `Processando ${currentIndex + 1} de ${totalItems}...`
@@ -92,10 +92,10 @@ export function CsvBatchProgress({
       {/* Progress Bar */}
       <div className="p-4">
         <div className="flex items-center justify-between text-sm mb-2">
-          <span className="text-gray-600 dark:text-gray-400">Progresso</span>
-          <span className="font-medium text-gray-900 dark:text-white">{progressPercent}%</span>
+          <span className="text-[#6B7A7D]">Progresso</span>
+          <span className="font-medium text-[#414749]">{progressPercent}%</span>
         </div>
-        <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
           <div
             className={`h-full transition-all duration-300 ${
               isComplete && errorCount === 0
@@ -112,21 +112,21 @@ export function CsvBatchProgress({
         <div className="flex items-center gap-6 mt-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-green-600" />
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+            <span className="text-sm text-[#6B7A7D]">
               <span className="font-medium text-green-600">{completedCount}</span> concluídos
             </span>
           </div>
           {errorCount > 0 && (
             <div className="flex items-center gap-2">
               <XCircle className="w-4 h-4 text-red-600" />
-              <span className="text-sm text-gray-600 dark:text-gray-400">
+              <span className="text-sm text-[#6B7A7D]">
                 <span className="font-medium text-red-600">{errorCount}</span> erros
               </span>
             </div>
           )}
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-gray-400" />
-            <span className="text-sm text-gray-600 dark:text-gray-400">
+            <Clock className="w-4 h-4 text-[#6B7A7D]" />
+            <span className="text-sm text-[#6B7A7D]">
               <span className="font-medium">{totalItems - completedCount - errorCount}</span> restantes
             </span>
           </div>
@@ -134,18 +134,18 @@ export function CsvBatchProgress({
       </div>
 
       {/* Items List */}
-      <div className="max-h-60 overflow-y-auto border-t border-gray-200 dark:border-gray-700">
+      <div className="max-h-60 overflow-y-auto border-t border-[#E0F7FB]">
         {items.map((item) => (
           <div
             key={item.index}
-            className={`flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${
-              item.status === 'processing' ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+            className={`flex items-center justify-between px-4 py-3 border-b border-[#E0F7FB] last:border-b-0 ${
+              item.status === 'processing' ? 'bg-blue-50' : ''
             }`}
           >
             <div className="flex items-center gap-3">
               {/* Status Icon */}
               {item.status === 'pending' && (
-                <div className="w-6 h-6 rounded-full border-2 border-gray-300 dark:border-gray-600" />
+                <div className="w-6 h-6 rounded-full border-2 border-[#E0F7FB]" />
               )}
               {item.status === 'processing' && (
                 <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
@@ -162,7 +162,7 @@ export function CsvBatchProgress({
                 <p className={`text-sm font-medium ${
                   item.status === 'error'
                     ? 'text-red-600'
-                    : 'text-gray-900 dark:text-white'
+                    : 'text-[#414749]'
                 }`}>
                   {item.patientName || `Registro #${item.index}`}
                 </p>
@@ -175,12 +175,12 @@ export function CsvBatchProgress({
             {/* Status Badge */}
             <span className={`px-2 py-1 text-xs rounded-full ${
               item.status === 'pending'
-                ? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                ? 'bg-[#E0F7FB] text-[#6B7A7D]'
                 : item.status === 'processing'
                 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
                 : item.status === 'completed'
                 ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-                : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                : 'bg-red-100 text-red-700 dark:bg-red-900/40'
             }`}>
               {item.status === 'pending' && 'Aguardando'}
               {item.status === 'processing' && 'Processando...'}
@@ -195,8 +195,8 @@ export function CsvBatchProgress({
       {isComplete && (
         <div className={`p-4 ${
           errorCount === 0
-            ? 'bg-green-50 dark:bg-green-900/20'
-            : 'bg-yellow-50 dark:bg-yellow-900/20'
+            ? 'bg-green-50'
+            : 'bg-yellow-50'
         }`}>
           <div className="flex items-center gap-3">
             {errorCount === 0 ? (
@@ -207,7 +207,7 @@ export function CsvBatchProgress({
             <div>
               <p className={`font-medium ${
                 errorCount === 0
-                  ? 'text-green-800 dark:text-green-200'
+                  ? 'text-green-800'
                   : 'text-yellow-800 dark:text-yellow-200'
               }`}>
                 {errorCount === 0
@@ -215,7 +215,7 @@ export function CsvBatchProgress({
                   : `Processamento concluído com ${errorCount} erro(s)`
                 }
               </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-sm text-[#6B7A7D] mt-1">
                 {completedCount} {getAnalysisTypeLabel().toLowerCase()} foram gerados e salvos automaticamente.
               </p>
             </div>

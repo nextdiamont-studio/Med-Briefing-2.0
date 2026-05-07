@@ -216,15 +216,15 @@ export default function ProfileMappingPage() {
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-neutral-200 dark:border-gray-700">
+        <div className="bg-white rounded-lg shadow border border-[#E0F7FB]">
           <div className="p-4 flex items-center justify-between">
             {/* Left */}
             <div className="flex items-center gap-4">
               <button
                 onClick={handleBack}
-                className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
+                className="p-2 hover:bg-[#E0F7FB] rounded-lg transition-colors"
               >
-                <ArrowLeft className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
+                <ArrowLeft className="w-5 h-5 text-[#6B7A7D]" />
               </button>
 
               <div className="flex items-center gap-3">
@@ -234,10 +234,10 @@ export default function ProfileMappingPage() {
                   {discLabel.letter}
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-neutral-900 dark:text-white">
+                  <h1 className="text-xl font-bold text-[#414749]">
                     {patientName}
                   </h1>
-                  <div className="flex items-center gap-2 text-sm text-neutral-500">
+                  <div className="flex items-center gap-2 text-sm text-[#6B7A7D]">
                     <span>{patientAge} anos</span>
                     <span>•</span>
                     <span
@@ -275,15 +275,15 @@ export default function ProfileMappingPage() {
                 )}
                 Baixar PDF
               </button>
-              <div className="px-3 py-1.5 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
+              <div className="px-3 py-1.5 bg-green-100 rounded-lg flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-green-600" />
                 <span className="text-sm font-medium text-green-700 dark:text-green-300">
                   Salvo
                 </span>
               </div>
               <div className="text-right text-sm">
-                <p className="text-neutral-500">Confiança</p>
-                <p className="font-semibold text-neutral-900 dark:text-white">
+                <p className="text-[#6B7A7D]">Confiança</p>
+                <p className="font-semibold text-[#414749]">
                   {Math.round(confidenceScore)}%
                 </p>
               </div>
@@ -291,7 +291,7 @@ export default function ProfileMappingPage() {
           </div>
 
           {/* Tabs */}
-          <div className="border-t border-neutral-200 dark:border-neutral-700">
+          <div className="border-t border-[#E0F7FB]">
             <div className="flex overflow-x-auto">
               {tabs.map((tab) => (
                 <button
@@ -299,8 +299,8 @@ export default function ProfileMappingPage() {
                   onClick={() => handleTabChange(tab.id)}
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-purple-600 text-purple-600 dark:text-purple-400'
-                      : 'border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200'
+                      ? 'border-purple-600 text-purple-600'
+                      : 'border-transparent text-[#6B7A7D] hover:text-[#414749] dark:hover:text-neutral-200'
                   }`}
                 >
                   <tab.icon className="w-4 h-4" />
@@ -312,7 +312,7 @@ export default function ProfileMappingPage() {
         </div>
 
         {/* Executive Summary */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-neutral-200 dark:border-gray-700 p-6">
+        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-6">
           <ExecutiveSummarySection
             resumo={data.resumoExecutivo}
             perfilIdentificado={profile.perfilIdentificado}
@@ -324,11 +324,11 @@ export default function ProfileMappingPage() {
         {/* Tab Content */}
         <div
           ref={tabContentRef}
-          className="bg-white dark:bg-gray-800 rounded-lg shadow border border-neutral-200 dark:border-gray-700 p-6"
+          className="bg-white rounded-lg shadow border border-[#E0F7FB] p-6"
         >
           {/* Título da seção ativa */}
-          <div className="mb-6 pb-4 border-b border-neutral-200 dark:border-neutral-700">
-            <h2 className="text-xl font-semibold text-neutral-900 dark:text-white flex items-center gap-2">
+          <div className="mb-6 pb-4 border-b border-[#E0F7FB]">
+            <h2 className="text-xl font-semibold text-[#414749] flex items-center gap-2">
               {tabs.find(t => t.id === activeTab)?.icon && (
                 (() => {
                   const Icon = tabs.find(t => t.id === activeTab)!.icon;
@@ -337,7 +337,7 @@ export default function ProfileMappingPage() {
               )}
               {tabs.find(t => t.id === activeTab)?.label}
             </h2>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+            <p className="text-sm text-[#6B7A7D] mt-1">
               {activeTab === 'perfil' && 'Análise comportamental DISC do paciente'}
               {activeTab === 'spin' && 'Situação, Problemas, Implicações e Necessidades'}
               {activeTab === 'perguntas' && 'Perguntas estratégicas personalizadas para a consulta'}
@@ -361,8 +361,8 @@ export default function ProfileMappingPage() {
               copiedField={copiedField}
             />
           ) : activeTab === 'spin' && (
-            <div className="text-center py-12 text-neutral-500">
-              <Target className="w-12 h-12 mx-auto mb-4 text-neutral-300" />
+            <div className="text-center py-12 text-[#6B7A7D]">
+              <Target className="w-12 h-12 mx-auto mb-4 text-[#6B7A7D]" />
               <p className="text-lg font-medium">Dados SPIN não disponíveis</p>
               <p className="text-sm mt-2">Os dados da análise SPIN não foram gerados para este paciente.</p>
             </div>
@@ -376,8 +376,8 @@ export default function ProfileMappingPage() {
               copiedField={copiedField}
             />
           ) : activeTab === 'perguntas' && (
-            <div className="text-center py-12 text-neutral-500">
-              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-neutral-300" />
+            <div className="text-center py-12 text-[#6B7A7D]">
+              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-[#6B7A7D]" />
               <p className="text-lg font-medium">Perguntas estratégicas não disponíveis</p>
               <p className="text-sm mt-2">Não foram geradas perguntas estratégicas para este paciente.</p>
             </div>
@@ -390,8 +390,8 @@ export default function ProfileMappingPage() {
               copiedField={copiedField}
             />
           ) : activeTab === 'objecoes' && (
-            <div className="text-center py-12 text-neutral-500">
-              <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-neutral-300" />
+            <div className="text-center py-12 text-[#6B7A7D]">
+              <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-[#6B7A7D]" />
               <p className="text-lg font-medium">Medos e objeções não disponíveis</p>
               <p className="text-sm mt-2">Os dados de medos e objeções não foram gerados.</p>
             </div>
@@ -399,11 +399,11 @@ export default function ProfileMappingPage() {
         </div>
 
         {/* Info Footer */}
-        <div className="bg-neutral-100 dark:bg-neutral-800 rounded-lg p-4 text-sm">
-          <p className="font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+        <div className="bg-[#E0F7FB] rounded-lg p-4 text-sm">
+          <p className="font-medium text-[#414749] mb-2">
             Informações do Registro:
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-neutral-600 dark:text-neutral-400">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[#6B7A7D]">
             <div>
               <span className="font-medium">ID:</span>{' '}
               <span className="font-mono text-xs">{recordId?.substring(0, 8)}...</span>
@@ -418,7 +418,7 @@ export default function ProfileMappingPage() {
             </div>
             <div>
               <span className="font-medium">Status:</span>{' '}
-              <span className="text-green-600 dark:text-green-400">Salvo</span>
+              <span className="text-green-600">Salvo</span>
             </div>
           </div>
         </div>
@@ -433,14 +433,14 @@ export default function ProfileMappingPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-neutral-900 dark:text-white flex items-center gap-3">
+          <h1 className="text-3xl font-bold text-[#414749] flex items-center gap-3">
             <UserSearch className="w-8 h-8 text-purple-600" />
             Mapeamento de Perfil
           </h1>
-          <p className="text-neutral-600 dark:text-neutral-400 mt-1">
+          <p className="text-[#6B7A7D] mt-1">
             Analise arquivos de pacientes e gere perfis comportamentais completos
           </p>
-          <p className="text-sm text-green-600 dark:text-green-400 mt-2 flex items-center gap-1">
+          <p className="text-sm text-green-600 mt-2 flex items-center gap-1">
             <Database className="w-4 h-4" />
             {savedMappings.length} mapeamento{savedMappings.length !== 1 ? 's' : ''} salvo{savedMappings.length !== 1 ? 's' : ''}
           </p>
@@ -450,10 +450,10 @@ export default function ProfileMappingPage() {
           <button
             onClick={loadMappings}
             disabled={isLoadingList}
-            className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 hover:bg-[#E0F7FB] rounded-lg transition-colors disabled:opacity-50"
             title="Atualizar lista"
           >
-            <RefreshCw className={`w-5 h-5 text-neutral-600 dark:text-neutral-400 ${isLoadingList ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-5 h-5 text-[#6B7A7D] ${isLoadingList ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={() => setShowUploadModal(true)}
@@ -467,37 +467,32 @@ export default function ProfileMappingPage() {
 
       {/* Loading State */}
       {isLoadingList && savedMappings.length === 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-neutral-200 dark:border-gray-700 p-12">
+        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-12">
           <div className="flex flex-col items-center justify-center">
             <Loader2 className="w-8 h-8 text-purple-600 animate-spin mb-4" />
-            <p className="text-neutral-600 dark:text-neutral-400">Carregando mapeamentos...</p>
+            <p className="text-[#6B7A7D]">Carregando mapeamentos...</p>
           </div>
         </div>
       )}
 
       {/* Error State */}
       {listError && (
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 flex items-center gap-3">
+        <div className="bg-red-50 rounded-lg p-4 flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
-          <p className="text-red-700 dark:text-red-300">{listError}</p>
+          <p className="text-red-700">{listError}</p>
           <button
             onClick={loadMappings}
-            className="ml-auto text-sm text-red-600 hover:text-red-800 dark:text-red-400"
+            className="ml-auto text-sm text-red-600 hover:text-red-800"
           >
             Tentar novamente
           </button>
         </div>
       )}
 
-      {/* Mappings List */}
+      {/* Mappings List — sem header redundante */}
       {!isLoadingList && savedMappings.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-neutral-200 dark:border-gray-700">
-          <div className="p-4 border-b border-neutral-200 dark:border-neutral-700">
-            <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
-              Mapeamentos Salvos
-            </h2>
-          </div>
-          <div className="divide-y divide-neutral-200 dark:divide-neutral-700">
+        <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] overflow-hidden">
+          <div className="divide-y divide-[#F0F8FA]">
             {savedMappings.map((mapping) => {
               const discColors = DISC_COLORS[mapping.disc_profile];
               const discLabel = DISC_LABELS[mapping.disc_profile];
@@ -505,7 +500,7 @@ export default function ProfileMappingPage() {
               return (
                 <div
                   key={mapping.id}
-                  className="p-4 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 transition-colors"
+                  className="p-4 hover:bg-[#F0F8FA]/50 transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
@@ -518,10 +513,10 @@ export default function ProfileMappingPage() {
 
                       {/* Info */}
                       <div>
-                        <h3 className="font-medium text-neutral-900 dark:text-white">
+                        <h3 className="font-medium text-[#414749]">
                           {mapping.patient_name}
                         </h3>
-                        <div className="flex items-center gap-2 text-sm text-neutral-500">
+                        <div className="flex items-center gap-2 text-sm text-[#6B7A7D]">
                           <span>{mapping.patient_age} anos</span>
                           <span>•</span>
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${discColors.bg} ${discColors.text}`}>
@@ -570,17 +565,17 @@ export default function ProfileMappingPage() {
 
       {/* Empty State */}
       {!isLoadingList && savedMappings.length === 0 && !listError && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow border border-neutral-200 dark:border-gray-700 p-12">
+        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-12">
           <div className="text-center max-w-md mx-auto">
-            <div className="w-20 h-20 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <Brain className="w-10 h-10 text-purple-600" />
             </div>
 
-            <h3 className="text-xl font-semibold text-neutral-900 dark:text-white mb-2">
+            <h3 className="text-xl font-semibold text-[#414749] mb-2">
               Pronto para Mapear!
             </h3>
 
-            <p className="text-neutral-600 dark:text-neutral-400 mb-6">
+            <p className="text-[#6B7A7D] mb-6">
               Faça upload de um arquivo de paciente (PDF ou TXT) para gerar uma análise
               completa do perfil comportamental, perguntas estratégicas, objeções e
               oportunidades de tratamento.
@@ -594,8 +589,8 @@ export default function ProfileMappingPage() {
               Selecionar Arquivo
             </button>
 
-            <div className="mt-8 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-left">
-              <p className="text-sm font-medium text-green-800 dark:text-green-200 mb-2 flex items-center gap-2">
+            <div className="mt-8 p-4 bg-green-50 rounded-lg text-left">
+              <p className="text-sm font-medium text-green-800 mb-2 flex items-center gap-2">
                 <Database className="w-4 h-4" />
                 Salvamento Automático
               </p>
@@ -610,10 +605,10 @@ export default function ProfileMappingPage() {
 
       {/* Loading Overlay */}
       {isLoadingMapping && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-neutral-800 rounded-lg p-6 flex items-center gap-4">
+        <div className="fixed inset-0 bg-[#414749]/45 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 flex items-center gap-4">
             <Loader2 className="w-6 h-6 text-purple-600 animate-spin" />
-            <p className="text-neutral-900 dark:text-white">Carregando mapeamento...</p>
+            <p className="text-[#414749]">Carregando mapeamento...</p>
           </div>
         </div>
       )}

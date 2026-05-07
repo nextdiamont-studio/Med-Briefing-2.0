@@ -154,10 +154,10 @@ export default function AudioUploadTest() {
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6 max-w-2xl mx-auto">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-neutral-900 mb-2">
+        <h2 className="text-2xl font-bold text-[#414749] mb-2">
           Teste de Upload de Audio
         </h2>
-        <p className="text-neutral-600">
+        <p className="text-[#6B7A7D]">
           Envie arquivos de audio para testar o limite de upload (ate 100GB)
         </p>
       </div>
@@ -170,8 +170,8 @@ export default function AudioUploadTest() {
         className={`
           border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all
           ${selectedFile
-            ? 'border-primary-500 bg-primary-50'
-            : 'border-neutral-300 hover:border-primary-400 hover:bg-neutral-50'
+            ? 'border-[#1AB4D7] bg-[#E0F7FB]'
+            : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
           }
         `}
       >
@@ -185,33 +185,33 @@ export default function AudioUploadTest() {
 
         {selectedFile ? (
           <div className="space-y-3">
-            <FileAudio className="w-16 h-16 text-primary-500 mx-auto" />
+            <FileAudio className="w-16 h-16 text-[#1AB4D7] mx-auto" />
             <div>
-              <p className="font-semibold text-neutral-900 text-lg">
+              <p className="font-semibold text-[#414749] text-lg">
                 {selectedFile.name}
               </p>
-              <div className="flex items-center justify-center gap-4 mt-2 text-sm text-neutral-600">
+              <div className="flex items-center justify-center gap-4 mt-2 text-sm text-[#6B7A7D]">
                 <span className="flex items-center gap-1">
                   <HardDrive className="w-4 h-4" />
                   {formatFileSize(selectedFile.size)}
                 </span>
-                <span className="text-neutral-400">|</span>
+                <span className="text-[#6B7A7D]">|</span>
                 <span>{selectedFile.type || 'Tipo desconhecido'}</span>
               </div>
             </div>
           </div>
         ) : (
           <div className="space-y-3">
-            <Upload className="w-16 h-16 text-neutral-400 mx-auto" />
+            <Upload className="w-16 h-16 text-[#6B7A7D] mx-auto" />
             <div>
-              <p className="font-semibold text-neutral-700">
+              <p className="font-semibold text-[#414749]">
                 Arraste um arquivo de audio aqui
               </p>
-              <p className="text-sm text-neutral-500 mt-1">
+              <p className="text-sm text-[#6B7A7D] mt-1">
                 ou clique para selecionar
               </p>
             </div>
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-[#6B7A7D]">
               Formatos: WebM, WAV, MP3, M4A, OGG, AAC, MP4
             </p>
           </div>
@@ -290,7 +290,7 @@ export default function AudioUploadTest() {
         {selectedFile && uploadStatus.status !== 'uploading' && (
           <button
             onClick={resetUpload}
-            className="flex-1 px-4 py-3 border-2 border-neutral-300 text-neutral-700 rounded-xl hover:bg-neutral-50 transition-colors font-medium"
+            className="flex-1 px-4 py-3 border-2 border-[#E0F7FB] text-[#414749] rounded-xl hover:bg-[#F0F8FA] transition-colors font-medium"
           >
             Limpar
           </button>
@@ -301,8 +301,8 @@ export default function AudioUploadTest() {
           className={`
             flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium transition-colors
             ${!selectedFile || uploadStatus.status === 'uploading'
-              ? 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
-              : 'bg-primary-600 hover:bg-primary-700 text-white shadow-lg shadow-primary-600/30'
+              ? 'bg-[#E0F7FB] text-[#6B7A7D] cursor-not-allowed'
+              : 'bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white shadow-lg '
             }
           `}
         >

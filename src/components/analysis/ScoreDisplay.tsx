@@ -1,4 +1,4 @@
-// Score Display Component - Visual score representation with rating colors
+// Score Display Component - Pabau visual com cores semânticas
 
 interface ScoreDisplayProps {
   score: number;
@@ -17,67 +17,51 @@ export function ScoreDisplay({
 }: ScoreDisplayProps) {
   const percentage = (score / maxScore) * 100;
 
-  const ratingColors: Record<string, string> = {
-    'Crítico': 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-950',
-    'Precisa Melhorar': 'text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-950',
-    'Moderado': 'text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-950',
-    'Bom': 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-950',
-    'Excelente': 'text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950',
+  const ratingPalette: Record<string, { fg: string; bg: string; bar: string }> = {
+    'Crítico': { fg: 'text-[#DC2626]', bg: 'bg-[#FEE2E2]', bar: 'bg-[#EF4444]' },
+    'Precisa Melhorar': { fg: 'text-[#D97706]', bg: 'bg-[#FEF3C7]', bar: 'bg-[#F59E0B]' },
+    'Moderado': { fg: 'text-[#D97706]', bg: 'bg-[#FEF3C7]', bar: 'bg-[#F59E0B]' },
+    'Bom': { fg: 'text-[#0D8FAD]', bg: 'bg-[#E0F7FB]', bar: 'bg-[#1AB4D7]' },
+    'Excelente': { fg: 'text-[#16A34A]', bg: 'bg-[#DCFCE7]', bar: 'bg-[#22C55E]' },
   };
 
-  const progressColors: Record<string, string> = {
-    'Crítico': 'bg-red-600',
-    'Precisa Melhorar': 'bg-orange-600',
-    'Moderado': 'bg-yellow-600',
-    'Bom': 'bg-green-600',
-    'Excelente': 'bg-emerald-600',
+  const sizeMap = {
+    sm: { score: 'text-[22px]', label: 'text-[12px]', badge: 'text-[10px] px-2 py-0.5' },
+    md: { score: 'text-[28px]', label: 'text-[13px]', badge: 'text-[11.5px] px-2.5 py-1' },
+    lg: { score: 'text-[36px]', label: 'text-[14px]', badge: 'text-[13px] px-3 py-1.5' },
   };
 
-  const sizeClasses = {
-    sm: 'text-sm',
-    md: 'text-base',
-    lg: 'text-lg',
-  };
-
-  const scoreSizeClasses = {
-    sm: 'text-2xl',
-    md: 'text-3xl',
-    lg: 'text-4xl',
-  };
-
-  const color = ratingColors[rating] || ratingColors['Moderado'];
-  const progressColor = progressColors[rating] || progressColors['Moderado'];
+  const palette = ratingPalette[rating] || ratingPalette['Moderado'];
+  const sizes = sizeMap[size];
 
   return (
     <div className="space-y-2">
       {label && (
-        <div className={`font-medium text-gray-700 dark:text-gray-300 ${sizeClasses[size]}`}>
+        <div className={`font-medium text-[#414749] ${sizes.label}`}>
           {label}
         </div>
       )}
 
-      <div className="flex items-center gap-4">
-        <div className={`font-bold ${scoreSizeClasses[size]} text-gray-900 dark:text-white`}>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className={`font-bold tabular-nums leading-none text-[#414749] ${sizes.score}`}>
           {score}
-          <span className="text-gray-500 dark:text-gray-400">/{maxScore}</span>
+          <span className="text-[#6B7A7D] font-medium">/{maxScore}</span>
         </div>
 
-        <div
-          className={`rounded-full px-3 py-1 text-sm font-semibold ${color}`}
-        >
+        <div className={`rounded-full font-semibold inline-flex items-center ${palette.fg} ${palette.bg} ${sizes.badge}`}>
           {rating}
         </div>
       </div>
 
       {/* Progress bar */}
-      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+      <div className="w-full bg-[#E0F7FB] rounded-full h-2 overflow-hidden">
         <div
-          className={`h-3 rounded-full transition-all duration-500 ${progressColor}`}
+          className={`h-full rounded-full transition-all duration-300 ${palette.bar}`}
           style={{ width: `${percentage}%` }}
         />
       </div>
 
-      <div className="text-xs text-gray-500 dark:text-gray-400">
+      <div className="text-[11.5px] font-mono text-[#6B7A7D] tabular-nums">
         {percentage.toFixed(1)}% de aproveitamento
       </div>
     </div>

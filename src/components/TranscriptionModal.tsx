@@ -14,26 +14,21 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
   const [transcriptionText, setTranscriptionText] = useState(recording.transcription_text || '');
   const [copied, setCopied] = useState(false);
 
-  // Carregar transcrição se não estiver em memória
   const loadTranscription = async () => {
     if (transcriptionText || !recording.transcription_url) return;
-
     setIsLoading(true);
     try {
       const text = await downloadTranscription(recording.audio_file_path.replace('.webm', '.txt'));
       setTranscriptionText(text);
     } catch (error) {
       console.error('Erro ao carregar transcrição:', error);
-      alert('Erro ao carregar transcrição');
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Baixar transcrição como arquivo .txt
   const handleDownload = () => {
     if (!transcriptionText) return;
-
     const blob = new Blob([transcriptionText], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -45,24 +40,18 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
     URL.revokeObjectURL(url);
   };
 
-  // Copiar transcrição para clipboard
   const handleCopy = async () => {
     if (!transcriptionText) return;
-
     try {
       await navigator.clipboard.writeText(transcriptionText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       console.error('Erro ao copiar:', error);
-      alert('Erro ao copiar transcrição');
     }
   };
 
-  // Carregar ao abrir (useEffect correto)
-  useEffect(() => {
-    loadTranscription();
-  }, []);
+  useEffect(() => { loadTranscription(); }, []);
 
   const formatDuration = (seconds: number | null) => {
     if (!seconds) return '--:--';
@@ -75,38 +64,34 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
   const charCount = transcriptionText.length;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-neutral-800 rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-start justify-between p-6 border-b border-neutral-200 dark:border-neutral-700">
+    <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-[24px] shadow-xl max-w-5xl w-full max-h-[90vh] flex flex-col">
+        <div className="flex items-start justify-between p-6 border-b border-[#F0F8FA]">
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg">
-                <FileText className="w-6 h-6 text-white" />
+            <div className="flex items-center gap-3 mb-1">
+              <div className="w-10 h-10 rounded-[4px] bg-[#E0F7FB] flex items-center justify-center flex-shrink-0">
+                <FileText className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">
-                  Transcrição
-                </h2>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">{recording.name}</p>
+                <h2 className="text-[18px] font-bold text-[#414749]">Transcrição</h2>
+                <p className="text-[13px] text-[#6B7A7D]">{recording.name}</p>
               </div>
             </div>
 
-            {/* Stats */}
-            <div className="flex items-center gap-6 text-sm text-neutral-600 dark:text-neutral-400 mt-3">
-              <div className="flex items-center gap-1">
-                <span className="font-medium">Duração:</span>
-                <span>{formatDuration(recording.duration_seconds)}</span>
+            <div className="flex items-center gap-5 text-[12px] font-mono text-[#6B7A7D] mt-3">
+              <div className="flex items-center gap-1.5">
+                <span className="uppercase tracking-wider">Duração:</span>
+                <span className="tabular-nums text-[#414749]">{formatDuration(recording.duration_seconds)}</span>
               </div>
               {transcriptionText && (
                 <>
-                  <div className="flex items-center gap-1">
-                    <span className="font-medium">Palavras:</span>
-                    <span>{wordCount.toLocaleString()}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="uppercase tracking-wider">Palavras:</span>
+                    <span className="tabular-nums text-[#414749]">{wordCount.toLocaleString()}</span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <span className="font-medium">Caracteres:</span>
-                    <span>{charCount.toLocaleString()}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="uppercase tracking-wider">Caracteres:</span>
+                    <span className="tabular-nums text-[#414749]">{charCount.toLocaleString()}</span>
                   </div>
                 </>
               )}
@@ -115,82 +100,76 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
 
           <button
             onClick={onClose}
-            className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 className="w-12 h-12 text-primary-600 animate-spin mb-4" />
-              <p className="text-neutral-600 dark:text-neutral-400">Carregando transcrição...</p>
+            <div className="flex flex-col items-center justify-center py-16">
+              <Loader2 className="w-10 h-10 text-[#1AB4D7] animate-spin mb-4" strokeWidth={1.75} />
+              <p className="text-[13.5px] text-[#6B7A7D]">Carregando transcrição...</p>
             </div>
           ) : transcriptionText ? (
-            <div className="bg-neutral-50 dark:bg-neutral-900/50 rounded-xl p-6 border border-neutral-200 dark:border-neutral-700">
-              <pre className="whitespace-pre-wrap font-sans text-sm text-neutral-800 dark:text-neutral-200 leading-relaxed">
+            <div className="bg-[#F0F8FA] rounded-[14px] p-6 border border-[#E0F7FB]">
+              <pre className="whitespace-pre-wrap font-sans text-[14px] text-[#414749] leading-relaxed">
                 {transcriptionText}
               </pre>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-20">
-              <FileText className="w-16 h-16 text-neutral-300 dark:text-neutral-600 mb-4" />
-              <p className="text-neutral-600 dark:text-neutral-400">Nenhuma transcrição disponível</p>
+            <div className="flex flex-col items-center justify-center py-16">
+              <FileText className="w-14 h-14 text-[#6B7A7D] mb-4" strokeWidth={1.5} />
+              <p className="text-[13.5px] text-[#6B7A7D]">Nenhuma transcrição disponível</p>
             </div>
           )}
         </div>
 
-        {/* Actions */}
-        <div className="border-t border-neutral-200 dark:border-neutral-700 p-6">
-          <div className="flex flex-wrap gap-3">
-            {/* Fechar */}
+        <div className="border-t border-[#F0F8FA] p-6">
+          <div className="flex flex-wrap gap-2.5">
             <button
               onClick={onClose}
-              className="px-4 py-2.5 border-2 border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors font-medium"
+              className="px-4 py-2.5 border-[1.5px] border-[#E0F7FB] text-[#6B7A7D] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13px]"
             >
               Fechar
             </button>
 
-            {/* Copiar */}
             {transcriptionText && (
               <button
                 onClick={handleCopy}
-                className="flex items-center gap-2 px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-neutral-700 dark:text-neutral-200 rounded-lg transition-colors font-medium"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F0F8FA] hover:bg-[#E0F7FB] text-[#414749] rounded-[14px] transition-colors font-semibold text-[13px]"
               >
                 {copied ? (
                   <>
-                    <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+                    <CheckCircle2 className="w-4 h-4 text-[#22C55E]" strokeWidth={2} />
                     Copiado!
                   </>
                 ) : (
                   <>
-                    <Copy className="w-5 h-5" />
+                    <Copy className="w-4 h-4" strokeWidth={1.75} />
                     Copiar
                   </>
                 )}
               </button>
             )}
 
-            {/* Download */}
             {transcriptionText && (
               <button
                 onClick={handleDownload}
-                className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium shadow-lg shadow-blue-600/30"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13px]"
               >
-                <Download className="w-5 h-5" />
+                <Download className="w-4 h-4" strokeWidth={2} />
                 Baixar TXT
               </button>
             )}
 
-            {/* Analisar */}
             {transcriptionText && onAnalyze && (
               <button
                 onClick={onAnalyze}
-                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-lg transition-colors font-medium shadow-lg shadow-primary-500/30"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white rounded-[14px] transition-colors font-semibold text-[13px]"
               >
-                <Brain className="w-5 h-5" />
+                <Brain className="w-4 h-4" strokeWidth={2} />
                 Analisar
               </button>
             )}

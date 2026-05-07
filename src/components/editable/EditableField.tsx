@@ -47,12 +47,8 @@ export function EditableField({
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(null);
 
-  // Atualizar valor quando prop mudar
-  useEffect(() => {
-    setEditValue(value);
-  }, [value]);
+  useEffect(() => { setEditValue(value); }, [value]);
 
-  // Focar no input quando entrar em modo edição
   useEffect(() => {
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
@@ -76,14 +72,9 @@ export function EditableField({
   };
 
   const handleSave = async () => {
-    if (editValue === value) {
-      setIsEditing(false);
-      return;
-    }
-
+    if (editValue === value) { setIsEditing(false); return; }
     setIsSaving(true);
     setError(null);
-
     try {
       await onSave(editValue, fieldPath);
       setIsEditing(false);
@@ -103,31 +94,23 @@ export function EditableField({
     }
   };
 
-  // Formatar valor para exibição
   const formatDisplayValue = (val: string) => {
-    if (!val) return <span className="text-gray-400 italic">{placeholder}</span>;
-
+    if (!val) return <span className="text-[#6B7A7D] italic">{placeholder}</span>;
     if (fieldType === 'currency') {
       const numVal = parseFloat(val.replace(/[^\d.,]/g, '').replace(',', '.'));
       if (!isNaN(numVal)) {
-        return new Intl.NumberFormat('pt-BR', {
-          style: 'currency',
-          currency: 'BRL',
-        }).format(numVal);
+        return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(numVal);
       }
     }
-
     if (fieldType === 'select' && selectOptions.length > 0) {
       const option = selectOptions.find(opt => opt.value === val);
       return option?.label || val;
     }
-
     return val;
   };
 
-  // Renderizar input baseado no tipo
   const renderInput = () => {
-    const baseInputClass = `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all dark:bg-gray-700 dark:border-gray-600 dark:text-white ${inputClassName}`;
+    const baseInputClass = `w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12] ${inputClassName}`;
 
     if (fieldType === 'textarea') {
       return (
@@ -167,7 +150,7 @@ export function EditableField({
     return (
       <input
         ref={inputRef as React.RefObject<HTMLInputElement>}
-        type={fieldType === 'number' || fieldType === 'currency' ? 'text' : 'text'}
+        type="text"
         value={editValue}
         onChange={(e) => setEditValue(e.target.value)}
         onKeyDown={handleKeyDown}
@@ -179,47 +162,38 @@ export function EditableField({
     );
   };
 
-  // Modo de edição
   if (isEditing) {
     return (
       <div className={`${className} ${inline ? 'inline-flex items-center gap-2' : ''}`}>
         {showLabel && label && (
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label className="block text-[13.5px] font-medium text-[#414749] mb-1.5">
             {label}
           </label>
         )}
         <div className={`flex ${fieldType === 'textarea' ? 'flex-col' : 'items-center'} gap-2`}>
-          <div className="flex-1">
-            {renderInput()}
-          </div>
-          <div className={`flex gap-1 ${fieldType === 'textarea' ? 'justify-end' : ''}`}>
+          <div className="flex-1">{renderInput()}</div>
+          <div className={`flex gap-1.5 ${fieldType === 'textarea' ? 'justify-end' : ''}`}>
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="p-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white rounded-lg transition-colors"
+              className="p-2 bg-[#22C55E] hover:bg-[#16A34A] disabled:opacity-50 text-white rounded-[14px] transition-colors"
               title="Salvar (Enter)"
             >
-              {isSaving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Check className="w-4 h-4" />
-              )}
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             </button>
             <button
               onClick={handleCancel}
               disabled={isSaving}
-              className="p-2 bg-gray-500 hover:bg-gray-600 disabled:bg-gray-400 text-white rounded-lg transition-colors"
+              className="p-2 bg-white border border-[#E0F7FB] hover:bg-[#F0F8FA] disabled:opacity-50 text-[#6B7A7D] rounded-[14px] transition-colors"
               title="Cancelar (Esc)"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-        {error && (
-          <p className="text-red-500 text-sm mt-1">{error}</p>
-        )}
+        {error && <p className="text-[#EF4444] text-[12px] mt-1">{error}</p>}
         {maxLength && (
-          <p className="text-gray-400 text-xs mt-1 text-right">
+          <p className="text-[#6B7A7D] text-[11px] font-mono mt-1 text-right">
             {editValue.length}/{maxLength}
           </p>
         )}
@@ -227,27 +201,26 @@ export function EditableField({
     );
   }
 
-  // Modo de visualização
   return (
     <div className={`group ${className} ${inline ? 'inline-flex items-center gap-2' : ''}`}>
       {showLabel && label && (
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label className="block text-[13.5px] font-medium text-[#414749] mb-1.5">
           {label}
         </label>
       )}
       <div
-        className={`flex items-start gap-2 cursor-pointer rounded-lg transition-colors ${
-          disabled ? 'cursor-not-allowed opacity-60' : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+        className={`flex items-start gap-2 cursor-pointer rounded-[14px] transition-colors ${
+          disabled ? 'cursor-not-allowed opacity-60' : 'hover:bg-[#F0F8FA]'
         } ${displayClassName}`}
         onClick={handleStartEdit}
       >
-        <span className="flex-1 break-words">{formatDisplayValue(value)}</span>
+        <span className="flex-1 break-words text-[14px] text-[#414749]">{formatDisplayValue(value)}</span>
         {!disabled && (
           <button
-            className="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+            className="p-1 text-[#6B7A7D] hover:text-[#1AB4D7] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
             title="Editar"
           >
-            <Pencil className="w-4 h-4" />
+            <Pencil className="w-3.5 h-3.5" />
           </button>
         )}
       </div>

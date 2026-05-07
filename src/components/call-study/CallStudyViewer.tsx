@@ -49,11 +49,11 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
   const overallScoreDisplay = getScoreDisplay(analysis.overallScore);
 
   const getScoreColor = (score: number) => {
-    if (score >= 85) return 'text-green-600 dark:text-green-400';
-    if (score >= 70) return 'text-blue-600 dark:text-blue-400';
-    if (score >= 50) return 'text-yellow-600 dark:text-yellow-400';
+    if (score >= 85) return 'text-green-600';
+    if (score >= 70) return 'text-blue-600';
+    if (score >= 50) return 'text-yellow-600';
     if (score >= 30) return 'text-orange-600 dark:text-orange-400';
-    return 'text-red-600 dark:text-red-400';
+    return 'text-red-600';
   };
 
   const getScoreBg = (score: number) => {
@@ -77,12 +77,12 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
   ];
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-neutral-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white rounded-[14px] shadow-xl border border-[#E0F7FB] overflow-hidden">
       {/* Header */}
       <div className="p-6 bg-gradient-to-br from-neutral-800 to-neutral-900 text-white">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
-            <div className={`w-14 h-14 rounded-xl ${analysis.outcome === 'won' ? 'bg-green-500' : 'bg-red-500'} flex items-center justify-center`}>
+            <div className={`w-14 h-14 rounded-[14px] ${analysis.outcome === 'won' ? 'bg-green-500' : 'bg-red-500'} flex items-center justify-center`}>
               {analysis.outcome === 'won' ? (
                 <Trophy className="w-7 h-7 text-white" />
               ) : (
@@ -91,14 +91,14 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
             </div>
             <div>
               <h2 className="text-2xl font-bold">Estudo de Call</h2>
-              <p className="text-neutral-300">
+              <p className="text-[#6B7A7D]">
                 Paciente: <span className="font-medium text-white">{analysis.patientName}</span>
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
-            <div className={`px-4 py-2 rounded-lg ${outcomeDisplay.bgColor}`}>
+            <div className={`px-4 py-2 rounded-[14px] ${outcomeDisplay.bgColor}`}>
               <span className={`text-lg font-bold ${outcomeDisplay.color}`}>
                 {outcomeDisplay.label}
               </span>
@@ -107,13 +107,13 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
               <div className={`text-4xl font-bold ${getScoreColor(analysis.overallScore)}`}>
                 {analysis.overallScore}%
               </div>
-              <p className="text-xs text-neutral-400">Score Geral</p>
+              <p className="text-xs text-[#6B7A7D]">Score Geral</p>
             </div>
           </div>
         </div>
 
         {/* Scores Grid */}
-        <div className="grid grid-cols-5 gap-3 mt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4">
           {[
             { label: 'Comunicação', score: analysis.communicationScore, icon: MessageSquare },
             { label: 'Rapport', score: analysis.rapportScore, icon: Heart },
@@ -121,19 +121,19 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
             { label: 'Objeções', score: analysis.objectionHandlingScore, icon: AlertTriangle },
             { label: 'Fechamento', score: analysis.closingScore, icon: Trophy },
           ].map((item) => (
-            <div key={item.label} className="bg-white/10 rounded-lg p-3 text-center">
-              <item.icon className="w-5 h-5 mx-auto mb-1 text-neutral-300" />
+            <div key={item.label} className="bg-white/10 rounded-[14px] p-3 text-center">
+              <item.icon className="w-5 h-5 mx-auto mb-1 text-[#6B7A7D]" />
               <div className={`text-xl font-bold ${getScoreColor(item.score)}`}>
                 {item.score}%
               </div>
-              <p className="text-xs text-neutral-400">{item.label}</p>
+              <p className="text-xs text-[#6B7A7D]">{item.label}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-neutral-200 dark:border-gray-700 px-4 overflow-x-auto">
+      <div className="border-b border-[#E0F7FB] px-4 overflow-x-auto">
         <div className="flex gap-1 min-w-max">
           {tabs.map((tab) => (
             <button
@@ -141,8 +141,8 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 ${
                 activeTab === tab.id
-                  ? 'border-primary-600 text-primary-600 dark:text-primary-400'
-                  : 'border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200'
+                  ? 'border-[#1AB4D7] text-[#1AB4D7] dark:text-[#1AB4D7]'
+                  : 'border-transparent text-[#6B7A7D] hover:text-[#414749] dark:hover:text-neutral-200'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -202,10 +202,10 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
 
       {/* Footer */}
       {onClose && (
-        <div className="p-4 border-t border-neutral-200 dark:border-gray-700 flex justify-end">
+        <div className="p-4 border-t border-[#E0F7FB] flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-neutral-800 hover:bg-neutral-900 text-white rounded-lg transition-colors"
+            className="px-4 py-2 bg-neutral-800 hover:bg-[#414749] text-white rounded-[14px] transition-colors"
           >
             Fechar
           </button>
@@ -226,25 +226,25 @@ function SummaryTab({
   return (
     <div className="space-y-6">
       {/* Outcome Reason */}
-      <div className={`p-4 rounded-lg border ${
+      <div className={`p-4 rounded-[14px] border ${
         analysis.outcome === 'won'
-          ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-          : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
+          ? 'bg-green-50 border-green-200'
+          : 'bg-red-50 border-red-200'
       }`}>
         <h3 className={`font-medium mb-2 ${
-          analysis.outcome === 'won' ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'
+          analysis.outcome === 'won' ? 'text-green-700' : 'text-red-700'
         }`}>
           {analysis.outcome === 'won' ? 'Motivo do Sucesso' : 'Motivo da Perda'}
         </h3>
-        <p className="text-neutral-700 dark:text-neutral-300">
+        <p className="text-[#414749]">
           {analysis.executiveSummary.outcomeReason}
         </p>
       </div>
 
       {/* Overall Assessment */}
-      <div className="bg-neutral-50 dark:bg-gray-700/50 rounded-lg p-4">
-        <h3 className="font-medium text-neutral-900 dark:text-white mb-2">Avaliação Geral</h3>
-        <p className="text-neutral-700 dark:text-neutral-300">
+      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+        <h3 className="font-medium text-[#414749] mb-2">Avaliação Geral</h3>
+        <p className="text-[#414749]">
           {analysis.executiveSummary.overallAssessment}
         </p>
       </div>
@@ -252,13 +252,13 @@ function SummaryTab({
       {/* Strengths & Weaknesses */}
       <div className="grid md:grid-cols-2 gap-6">
         <div>
-          <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+          <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-green-500" />
             Pontos Fortes
           </h4>
           <ul className="space-y-2">
             {analysis.executiveSummary.mainStrengths.map((strength, index) => (
-              <li key={index} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+              <li key={index} className="flex items-start gap-2 text-sm text-[#414749]">
                 <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
                 {strength}
               </li>
@@ -267,13 +267,13 @@ function SummaryTab({
         </div>
 
         <div>
-          <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+          <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
             <TrendingDown className="w-4 h-4 text-red-500" />
             Pontos Fracos
           </h4>
           <ul className="space-y-2">
             {analysis.executiveSummary.mainWeaknesses.map((weakness, index) => (
-              <li key={index} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+              <li key={index} className="flex items-start gap-2 text-sm text-[#414749]">
                 <XCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
                 {weakness}
               </li>
@@ -284,7 +284,7 @@ function SummaryTab({
 
       {/* Improvement Areas */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+        <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <Target className="w-4 h-4 text-purple-500" />
           Áreas de Melhoria Prioritárias
         </h4>
@@ -292,7 +292,7 @@ function SummaryTab({
           {analysis.executiveSummary.improvementAreas.map((area, index) => (
             <span
               key={index}
-              className="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-full text-sm"
+              className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm"
             >
               {area}
             </span>
@@ -301,12 +301,12 @@ function SummaryTab({
       </div>
 
       {/* Next Step */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
-        <h3 className="font-medium text-blue-700 dark:text-blue-400 mb-2 flex items-center gap-2">
+      <div className="bg-blue-50 rounded-[14px] p-4 border border-blue-200">
+        <h3 className="font-medium text-blue-700 mb-2 flex items-center gap-2">
           <Phone className="w-4 h-4" />
           Próximo Passo Sugerido
         </h3>
-        <p className="text-neutral-700 dark:text-neutral-300">
+        <p className="text-[#414749]">
           {analysis.executiveSummary.nextStepSuggestion}
         </p>
       </div>
@@ -331,33 +331,33 @@ function PhasesTab({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'excellent':
-        return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+        return 'bg-green-100 text-green-700';
       case 'good':
-        return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+        return 'bg-blue-100 text-blue-700';
       case 'partial':
-        return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
+        return 'bg-yellow-100 text-yellow-700';
       case 'poor':
-        return 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400';
+        return 'bg-orange-100 text-orange-700 dark:text-orange-400';
       default:
-        return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+        return 'bg-red-100 text-red-700';
     }
   };
 
   return (
     <div className="space-y-4">
       {phases.map((phase) => (
-        <div key={phase.phaseNumber} className="border border-neutral-200 dark:border-gray-700 rounded-lg overflow-hidden">
+        <div key={phase.phaseNumber} className="border border-[#E0F7FB] rounded-[14px] overflow-hidden">
           <button
             onClick={() => togglePhase(phase.phaseNumber)}
-            className="w-full p-4 flex items-center justify-between hover:bg-neutral-50 dark:hover:bg-gray-700/50 transition-colors"
+            className="w-full p-4 flex items-center justify-between hover:bg-[#F0F8FA]/50 transition-colors"
           >
             <div className="flex items-center gap-4">
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getScoreBg(phase.score)} bg-opacity-20`}>
+              <div className={`w-10 h-10 rounded-[14px] flex items-center justify-center ${getScoreBg(phase.score)} bg-opacity-20`}>
                 <span className={`text-lg font-bold ${getScoreColor(phase.score)}`}>{phase.phaseNumber}</span>
               </div>
               <div className="text-left">
-                <h4 className="font-medium text-neutral-900 dark:text-white">{phase.phaseName}</h4>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">{phase.timeSpent}</p>
+                <h4 className="font-medium text-[#414749]">{phase.phaseName}</h4>
+                <p className="text-sm text-[#6B7A7D]">{phase.timeSpent}</p>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -366,26 +366,26 @@ function PhasesTab({
               </span>
               <span className={`text-xl font-bold ${getScoreColor(phase.score)}`}>{phase.score}%</span>
               {expandedPhases.includes(phase.phaseNumber) ? (
-                <ChevronUp className="w-5 h-5 text-neutral-400" />
+                <ChevronUp className="w-5 h-5 text-[#6B7A7D]" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-neutral-400" />
+                <ChevronDown className="w-5 h-5 text-[#6B7A7D]" />
               )}
             </div>
           </button>
 
           {expandedPhases.includes(phase.phaseNumber) && (
-            <div className="border-t border-neutral-200 dark:border-gray-700 p-4 space-y-4">
+            <div className="border-t border-[#E0F7FB] p-4 space-y-4">
               {/* Briefing vs Reality */}
               <div className="grid md:grid-cols-2 gap-4">
-                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3">
-                  <p className="text-xs font-medium text-blue-700 dark:text-blue-400 mb-1">Planejado</p>
-                  <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                <div className="bg-blue-50 rounded-[14px] p-3">
+                  <p className="text-xs font-medium text-blue-700 mb-1">Planejado</p>
+                  <p className="text-sm text-[#414749]">
                     {phase.briefingVsReality.plannedApproach}
                   </p>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
-                  <p className="text-xs font-medium text-green-700 dark:text-green-400 mb-1">Executado</p>
-                  <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                <div className="bg-green-50 rounded-[14px] p-3">
+                  <p className="text-xs font-medium text-green-700 mb-1">Executado</p>
+                  <p className="text-sm text-[#414749]">
                     {phase.briefingVsReality.actualApproach}
                   </p>
                 </div>
@@ -393,19 +393,19 @@ function PhasesTab({
 
               {/* Key Actions */}
               <div>
-                <h5 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Ações-Chave</h5>
+                <h5 className="text-sm font-medium text-[#414749] mb-2">Ações-Chave</h5>
                 <div className="space-y-2">
                   {phase.keyActions.map((action, index) => (
-                    <div key={index} className="flex items-start gap-2 p-2 bg-neutral-50 dark:bg-gray-700/50 rounded">
+                    <div key={index} className="flex items-start gap-2 p-2 bg-[#F0F8FA]/50 rounded">
                       {action.wasExecuted ? (
                         <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5" />
                       ) : (
                         <XCircle className="w-4 h-4 text-red-500 mt-0.5" />
                       )}
                       <div className="flex-1">
-                        <p className="text-sm text-neutral-700 dark:text-neutral-300">{action.action}</p>
+                        <p className="text-sm text-[#414749]">{action.action}</p>
                         {action.evidence && (
-                          <p className="text-xs text-neutral-500 italic mt-1">"{action.evidence}"</p>
+                          <p className="text-xs text-[#6B7A7D] italic mt-1">"{action.evidence}"</p>
                         )}
                       </div>
                     </div>
@@ -416,8 +416,8 @@ function PhasesTab({
               {/* Improvements */}
               {phase.improvements.length > 0 && (
                 <div>
-                  <h5 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Sugestões de Melhoria</h5>
-                  <ul className="list-disc list-inside text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+                  <h5 className="text-sm font-medium text-[#414749] mb-2">Sugestões de Melhoria</h5>
+                  <ul className="list-disc list-inside text-sm text-[#6B7A7D] space-y-1">
                     {phase.improvements.map((imp, index) => (
                       <li key={index}>{imp}</li>
                     ))}
@@ -427,12 +427,12 @@ function PhasesTab({
 
               {/* Transcript */}
               {phase.transcript && (
-                <div className="border-t border-neutral-200 dark:border-gray-700 pt-4">
-                  <h5 className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2 flex items-center gap-2">
+                <div className="border-t border-[#E0F7FB] pt-4">
+                  <h5 className="text-sm font-medium text-[#414749] mb-2 flex items-center gap-2">
                     <Quote className="w-4 h-4" />
                     Trecho da Transcrição
                   </h5>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 italic bg-neutral-50 dark:bg-gray-700/50 p-3 rounded">
+                  <p className="text-sm text-[#6B7A7D] italic bg-[#F0F8FA]/50 p-3 rounded">
                     "{phase.transcript}"
                   </p>
                 </div>
@@ -458,17 +458,17 @@ function CommunicationTab({
       <div className="grid md:grid-cols-2 gap-6">
         {/* Strengths */}
         <div>
-          <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+          <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
             <ThumbsUp className="w-4 h-4 text-green-500" />
             Pontos Fortes
           </h4>
           <div className="space-y-3">
             {analysis.strengths.map((item, index) => (
-              <div key={index} className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <p className="font-medium text-green-700 dark:text-green-400">{item.aspect}</p>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">{item.description}</p>
+              <div key={index} className="p-3 bg-green-50 rounded-[14px]">
+                <p className="font-medium text-green-700">{item.aspect}</p>
+                <p className="text-sm text-[#6B7A7D] mt-1">{item.description}</p>
                 {item.example && (
-                  <p className="text-xs text-neutral-500 italic mt-1">"{item.example}"</p>
+                  <p className="text-xs text-[#6B7A7D] italic mt-1">"{item.example}"</p>
                 )}
               </div>
             ))}
@@ -477,17 +477,17 @@ function CommunicationTab({
 
         {/* Improvements */}
         <div>
-          <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+          <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
             <ThumbsDown className="w-4 h-4 text-orange-500" />
             A Melhorar
           </h4>
           <div className="space-y-3">
             {analysis.improvements.map((item, index) => (
-              <div key={index} className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+              <div key={index} className="p-3 bg-orange-50 rounded-[14px]">
                 <p className="font-medium text-orange-700 dark:text-orange-400">{item.aspect}</p>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">{item.description}</p>
+                <p className="text-sm text-[#6B7A7D] mt-1">{item.description}</p>
                 {item.example && (
-                  <p className="text-xs text-neutral-500 italic mt-1">"{item.example}"</p>
+                  <p className="text-xs text-[#6B7A7D] italic mt-1">"{item.example}"</p>
                 )}
               </div>
             ))}
@@ -496,14 +496,14 @@ function CommunicationTab({
       </div>
 
       {/* Active Listening */}
-      <div className="bg-neutral-50 dark:bg-gray-700/50 rounded-lg p-4">
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3">
+      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+        <h4 className="font-medium text-[#414749] mb-3">
           Escuta Ativa: <span className={getScoreColor(analysis.activeListening.score)}>{analysis.activeListening.score}%</span>
         </h4>
         <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <p className="text-sm font-medium text-green-600 dark:text-green-400 mb-2">Exemplos Positivos</p>
-            <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+            <p className="text-sm font-medium text-green-600 mb-2">Exemplos Positivos</p>
+            <ul className="text-sm text-[#6B7A7D] space-y-1">
               {analysis.activeListening.examples.map((ex, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <CheckCircle2 className="w-3 h-3 text-green-500 mt-1 flex-shrink-0" />
@@ -513,8 +513,8 @@ function CommunicationTab({
             </ul>
           </div>
           <div>
-            <p className="text-sm font-medium text-red-600 dark:text-red-400 mb-2">Sinais Perdidos</p>
-            <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+            <p className="text-sm font-medium text-red-600 mb-2">Sinais Perdidos</p>
+            <ul className="text-sm text-[#6B7A7D] space-y-1">
               {analysis.activeListening.missedCues.map((cue, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <XCircle className="w-3 h-3 text-red-500 mt-1 flex-shrink-0" />
@@ -527,23 +527,23 @@ function CommunicationTab({
       </div>
 
       {/* Question Analysis */}
-      <div className="bg-neutral-50 dark:bg-gray-700/50 rounded-lg p-4">
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3">Análise de Perguntas</h4>
-        <div className="grid grid-cols-3 gap-4 mb-3">
+      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+        <h4 className="font-medium text-[#414749] mb-3">Análise de Perguntas</h4>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-3">
           <div className="text-center">
             <div className="text-2xl font-bold text-blue-600">{analysis.questionAnalysis.openQuestions}</div>
-            <p className="text-xs text-neutral-500">Abertas</p>
+            <p className="text-xs text-[#6B7A7D]">Abertas</p>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-purple-600">{analysis.questionAnalysis.closedQuestions}</div>
-            <p className="text-xs text-neutral-500">Fechadas</p>
+            <p className="text-xs text-[#6B7A7D]">Fechadas</p>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-green-600">{analysis.questionAnalysis.followUpQuestions}</div>
-            <p className="text-xs text-neutral-500">Follow-up</p>
+            <p className="text-xs text-[#6B7A7D]">Follow-up</p>
           </div>
         </div>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">{analysis.questionAnalysis.qualityAssessment}</p>
+        <p className="text-sm text-[#6B7A7D]">{analysis.questionAnalysis.qualityAssessment}</p>
       </div>
     </div>
   );
@@ -559,10 +559,10 @@ function RapportTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-neutral-50 dark:bg-gray-700/50 rounded-lg">
+      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
         <div>
-          <h3 className="font-medium text-neutral-900 dark:text-white">Score de Rapport</h3>
-          <p className="text-sm text-neutral-500">Nível: {analysis.level}</p>
+          <h3 className="font-medium text-[#414749]">Score de Rapport</h3>
+          <p className="text-sm text-[#6B7A7D]">Nível: {analysis.level}</p>
         </div>
         <div className={`text-4xl font-bold ${getScoreColor(analysis.score)}`}>
           {analysis.score}%
@@ -571,27 +571,27 @@ function RapportTab({
 
       {/* Techniques Used */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3">Técnicas Utilizadas</h4>
+        <h4 className="font-medium text-[#414749] mb-3">Técnicas Utilizadas</h4>
         <div className="grid md:grid-cols-2 gap-3">
           {analysis.techniquesUsed.map((tech, index) => (
             <div
               key={index}
-              className={`p-3 rounded-lg border ${
+              className={`p-3 rounded-[14px] border ${
                 tech.wasUsed
-                  ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                  : 'bg-neutral-50 dark:bg-gray-700/50 border-neutral-200 dark:border-gray-700'
+                  ? 'bg-green-50 border-green-200'
+                  : 'bg-[#F0F8FA]/50 border-[#E0F7FB]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-medium text-neutral-900 dark:text-white">{tech.name}</span>
+                <span className="font-medium text-[#414749]">{tech.name}</span>
                 {tech.wasUsed ? (
                   <CheckCircle2 className="w-4 h-4 text-green-500" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-neutral-400" />
+                  <XCircle className="w-4 h-4 text-[#6B7A7D]" />
                 )}
               </div>
               {tech.example && (
-                <p className="text-xs text-neutral-500 mt-1 italic">"{tech.example}"</p>
+                <p className="text-xs text-[#6B7A7D] mt-1 italic">"{tech.example}"</p>
               )}
             </div>
           ))}
@@ -599,15 +599,15 @@ function RapportTab({
       </div>
 
       {/* Emotional Connection */}
-      <div className="bg-neutral-50 dark:bg-gray-700/50 rounded-lg p-4">
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+        <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <Heart className="w-4 h-4 text-pink-500" />
           Conexão Emocional: {analysis.emotionalConnection.achieved ? 'Alcançada' : 'Não alcançada'}
         </h4>
         {analysis.emotionalConnection.moments.length > 0 && (
           <div className="mb-3">
             <p className="text-sm font-medium text-green-600 mb-1">Momentos de conexão:</p>
-            <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+            <ul className="text-sm text-[#6B7A7D] space-y-1">
               {analysis.emotionalConnection.moments.map((m, i) => (
                 <li key={i}>• {m}</li>
               ))}
@@ -617,7 +617,7 @@ function RapportTab({
         {analysis.emotionalConnection.suggestions.length > 0 && (
           <div>
             <p className="text-sm font-medium text-blue-600 mb-1">Sugestões:</p>
-            <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+            <ul className="text-sm text-[#6B7A7D] space-y-1">
               {analysis.emotionalConnection.suggestions.map((s, i) => (
                 <li key={i}>• {s}</li>
               ))}
@@ -639,54 +639,54 @@ function NeedsTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-neutral-50 dark:bg-gray-700/50 rounded-lg">
-        <h3 className="font-medium text-neutral-900 dark:text-white">Score de Descoberta</h3>
+      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
+        <h3 className="font-medium text-[#414749]">Score de Descoberta</h3>
         <div className={`text-4xl font-bold ${getScoreColor(analysis.score)}`}>
           {analysis.score}%
         </div>
       </div>
 
       {/* SPIN Analysis */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-        <h4 className="font-medium text-blue-700 dark:text-blue-400 mb-3">Análise SPIN</h4>
-        <div className="grid grid-cols-4 gap-3 mb-3">
+      <div className="bg-blue-50 rounded-[14px] p-4">
+        <h4 className="font-medium text-blue-700 mb-3">Análise SPIN</h4>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
           <div className="text-center">
             <div className="text-2xl font-bold text-blue-600">{analysis.spinAnalysis.situationQuestions}</div>
-            <p className="text-xs text-neutral-500">Situação</p>
+            <p className="text-xs text-[#6B7A7D]">Situação</p>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-orange-600">{analysis.spinAnalysis.problemQuestions}</div>
-            <p className="text-xs text-neutral-500">Problema</p>
+            <p className="text-xs text-[#6B7A7D]">Problema</p>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-purple-600">{analysis.spinAnalysis.implicationQuestions}</div>
-            <p className="text-xs text-neutral-500">Implicação</p>
+            <p className="text-xs text-[#6B7A7D]">Implicação</p>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-green-600">{analysis.spinAnalysis.needPayoffQuestions}</div>
-            <p className="text-xs text-neutral-500">Necessidade</p>
+            <p className="text-xs text-[#6B7A7D]">Necessidade</p>
           </div>
         </div>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">{analysis.spinAnalysis.quality}</p>
+        <p className="text-sm text-[#6B7A7D]">{analysis.spinAnalysis.quality}</p>
       </div>
 
       {/* Identified Needs */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3">Necessidades Identificadas</h4>
+        <h4 className="font-medium text-[#414749] mb-3">Necessidades Identificadas</h4>
         <div className="space-y-2">
           {analysis.identifiedNeeds.map((need, index) => (
-            <div key={index} className="p-3 bg-neutral-50 dark:bg-gray-700/50 rounded-lg">
+            <div key={index} className="p-3 bg-[#F0F8FA]/50 rounded-[14px]">
               <div className="flex items-center justify-between">
-                <span className="font-medium text-neutral-900 dark:text-white">{need.need}</span>
+                <span className="font-medium text-[#414749]">{need.need}</span>
                 <span className={`px-2 py-0.5 text-xs rounded ${
                   need.importance === 'critical' ? 'bg-red-100 text-red-700' :
                   need.importance === 'important' ? 'bg-yellow-100 text-yellow-700' :
-                  'bg-gray-100 text-gray-700'
+                  'bg-[#E0F7FB] text-[#414749]'
                 }`}>
                   {need.importance}
                 </span>
               </div>
-              <p className="text-sm text-neutral-500 mt-1">
+              <p className="text-sm text-[#6B7A7D] mt-1">
                 {need.wasAddressed ? '✓ Endereçada' : '✗ Não endereçada'} - {need.addressingQuality}
               </p>
             </div>
@@ -698,7 +698,7 @@ function NeedsTab({
       <div className="grid md:grid-cols-2 gap-4">
         <div>
           <h4 className="font-medium text-green-600 mb-2">Dores Exploradas Profundamente</h4>
-          <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+          <ul className="text-sm text-[#6B7A7D] space-y-1">
             {analysis.painPoints.deeplyExplored.map((p, i) => (
               <li key={i} className="flex items-start gap-2">
                 <CheckCircle2 className="w-3 h-3 text-green-500 mt-1" />
@@ -709,7 +709,7 @@ function NeedsTab({
         </div>
         <div>
           <h4 className="font-medium text-red-600 mb-2">Dores Perdidas</h4>
-          <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+          <ul className="text-sm text-[#6B7A7D] space-y-1">
             {analysis.painPoints.missed.map((p, i) => (
               <li key={i} className="flex items-start gap-2">
                 <XCircle className="w-3 h-3 text-red-500 mt-1" />
@@ -733,8 +733,8 @@ function ObjectionsTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-neutral-50 dark:bg-gray-700/50 rounded-lg">
-        <h3 className="font-medium text-neutral-900 dark:text-white">Score de Objeções</h3>
+      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
+        <h3 className="font-medium text-[#414749]">Score de Objeções</h3>
         <div className={`text-4xl font-bold ${getScoreColor(analysis.score)}`}>
           {analysis.score}%
         </div>
@@ -742,14 +742,14 @@ function ObjectionsTab({
 
       {/* Objections Faced */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3">Objeções Enfrentadas</h4>
+        <h4 className="font-medium text-[#414749] mb-3">Objeções Enfrentadas</h4>
         <div className="space-y-3">
           {analysis.objectionsFaced.map((obj, index) => (
-            <div key={index} className="p-4 border border-neutral-200 dark:border-gray-700 rounded-lg">
+            <div key={index} className="p-4 border border-[#E0F7FB] rounded-[14px]">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <p className="font-medium text-neutral-900 dark:text-white">{obj.objection}</p>
-                  <span className="text-xs text-neutral-500">{obj.type}</span>
+                  <p className="font-medium text-[#414749]">{obj.objection}</p>
+                  <span className="text-xs text-[#6B7A7D]">{obj.type}</span>
                 </div>
                 <span className={`px-2 py-0.5 text-xs rounded ${
                   obj.outcome === 'overcome' ? 'bg-green-100 text-green-700' :
@@ -760,11 +760,11 @@ function ObjectionsTab({
                    obj.outcome === 'partially_overcome' ? 'Parcial' : 'Não superada'}
                 </span>
               </div>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-2">
+              <p className="text-sm text-[#6B7A7D] mb-2">
                 <span className="font-medium">Resposta:</span> {obj.response}
               </p>
               {obj.betterApproach && (
-                <p className="text-sm text-blue-600 dark:text-blue-400">
+                <p className="text-sm text-blue-600">
                   <span className="font-medium">Melhor abordagem:</span> {obj.betterApproach}
                 </p>
               )}
@@ -775,15 +775,15 @@ function ObjectionsTab({
 
       {/* Techniques */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3">Técnicas de Contorno</h4>
+        <h4 className="font-medium text-[#414749] mb-3">Técnicas de Contorno</h4>
         <div className="grid md:grid-cols-2 gap-3">
           {analysis.techniquesUsed.map((tech, index) => (
-            <div key={index} className="p-3 bg-neutral-50 dark:bg-gray-700/50 rounded-lg">
+            <div key={index} className="p-3 bg-[#F0F8FA]/50 rounded-[14px]">
               <div className="flex items-center justify-between">
                 <span className="font-medium">{tech.name}</span>
-                <span className="text-sm text-neutral-500">{tech.timesUsed}x</span>
+                <span className="text-sm text-[#6B7A7D]">{tech.timesUsed}x</span>
               </div>
-              <p className="text-xs text-neutral-500 mt-1">Efetividade: {tech.effectiveness}</p>
+              <p className="text-xs text-[#6B7A7D] mt-1">Efetividade: {tech.effectiveness}</p>
             </div>
           ))}
         </div>
@@ -804,10 +804,10 @@ function ClosingTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-neutral-50 dark:bg-gray-700/50 rounded-lg">
+      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
         <div>
-          <h3 className="font-medium text-neutral-900 dark:text-white">Score de Fechamento</h3>
-          <p className="text-sm text-neutral-500">Resultado: {analysis.outcome}</p>
+          <h3 className="font-medium text-[#414749]">Score de Fechamento</h3>
+          <p className="text-sm text-[#6B7A7D]">Resultado: {analysis.outcome}</p>
         </div>
         <div className={`text-4xl font-bold ${getScoreColor(analysis.score)}`}>
           {analysis.score}%
@@ -816,12 +816,12 @@ function ClosingTab({
 
       {/* Closing Attempts */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3">Tentativas de Fechamento</h4>
+        <h4 className="font-medium text-[#414749] mb-3">Tentativas de Fechamento</h4>
         <div className="space-y-3">
           {analysis.closingAttempts.map((attempt, index) => (
-            <div key={index} className="p-3 border border-neutral-200 dark:border-gray-700 rounded-lg">
+            <div key={index} className="p-3 border border-[#E0F7FB] rounded-[14px]">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-medium text-neutral-900 dark:text-white">{attempt.technique}</span>
+                <span className="font-medium text-[#414749]">{attempt.technique}</span>
                 <span className={`px-2 py-0.5 text-xs rounded ${
                   attempt.outcome === 'success' ? 'bg-green-100 text-green-700' :
                   attempt.outcome === 'objection' ? 'bg-yellow-100 text-yellow-700' :
@@ -830,7 +830,7 @@ function ClosingTab({
                   {attempt.outcome}
                 </span>
               </div>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400">{attempt.analysis}</p>
+              <p className="text-sm text-[#6B7A7D]">{attempt.analysis}</p>
             </div>
           ))}
         </div>
@@ -838,17 +838,17 @@ function ClosingTab({
 
       {/* Buying Signals */}
       <div className="grid md:grid-cols-2 gap-4">
-        <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
-          <h4 className="font-medium text-green-700 dark:text-green-400 mb-2">Sinais Identificados</h4>
-          <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+        <div className="bg-green-50 rounded-[14px] p-4">
+          <h4 className="font-medium text-green-700 mb-2">Sinais Identificados</h4>
+          <ul className="text-sm text-[#6B7A7D] space-y-1">
             {analysis.buyingSignals.identified.map((s, i) => (
               <li key={i}>• {s}</li>
             ))}
           </ul>
         </div>
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
-          <h4 className="font-medium text-red-700 dark:text-red-400 mb-2">Sinais Perdidos</h4>
-          <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+        <div className="bg-red-50 rounded-[14px] p-4">
+          <h4 className="font-medium text-red-700 mb-2">Sinais Perdidos</h4>
+          <ul className="text-sm text-[#6B7A7D] space-y-1">
             {analysis.buyingSignals.missed.map((s, i) => (
               <li key={i}>• {s}</li>
             ))}
@@ -857,9 +857,9 @@ function ClosingTab({
       </div>
 
       {/* Next Steps */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-        <h4 className="font-medium text-blue-700 dark:text-blue-400 mb-2">Próximos Passos</h4>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+      <div className="bg-blue-50 rounded-[14px] p-4">
+        <h4 className="font-medium text-blue-700 mb-2">Próximos Passos</h4>
+        <p className="text-sm text-[#6B7A7D]">
           {analysis.nextSteps.description}
         </p>
         <div className="flex gap-4 mt-2">
@@ -887,7 +887,7 @@ function OpportunitiesTab({
     switch (impact) {
       case 'high': case 'decisive': return 'bg-red-100 text-red-700';
       case 'medium': case 'significant': return 'bg-yellow-100 text-yellow-700';
-      default: return 'bg-gray-100 text-gray-700';
+      default: return 'bg-[#E0F7FB] text-[#414749]';
     }
   };
 
@@ -895,27 +895,27 @@ function OpportunitiesTab({
     <div className="space-y-6">
       {/* Missed Opportunities */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+        <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <AlertCircle className="w-5 h-5 text-orange-500" />
           Oportunidades Perdidas ({missedOpportunities.length})
         </h4>
         <div className="space-y-3">
           {missedOpportunities.map((opp, index) => (
-            <div key={index} className="p-4 border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+            <div key={index} className="p-4 border border-orange-200 dark:border-orange-800 bg-orange-50 rounded-[14px]">
               <div className="flex items-start justify-between mb-2">
                 <div>
                   <span className="text-xs text-orange-600 dark:text-orange-400">{opp.type} • {opp.moment}</span>
-                  <p className="font-medium text-neutral-900 dark:text-white mt-1">{opp.description}</p>
+                  <p className="font-medium text-[#414749] mt-1">{opp.description}</p>
                 </div>
                 <span className={`px-2 py-0.5 text-xs rounded ${getImpactColor(opp.impact)}`}>
                   {opp.impact}
                 </span>
               </div>
-              <p className="text-sm text-blue-600 dark:text-blue-400">
+              <p className="text-sm text-blue-600">
                 <span className="font-medium">Sugestão:</span> {opp.suggestion}
               </p>
               {opp.transcript && (
-                <p className="text-xs text-neutral-500 italic mt-2 bg-white/50 dark:bg-gray-900/50 p-2 rounded">
+                <p className="text-xs text-[#6B7A7D] italic mt-2 bg-white/50/50 p-2 rounded">
                   "{opp.transcript}"
                 </p>
               )}
@@ -926,30 +926,30 @@ function OpportunitiesTab({
 
       {/* Critical Moments */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+        <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <Zap className="w-5 h-5 text-purple-500" />
           Momentos Críticos ({criticalMoments.length})
         </h4>
         <div className="space-y-3">
           {criticalMoments.map((moment, index) => (
-            <div key={index} className="p-4 border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+            <div key={index} className="p-4 border border-purple-200 bg-purple-50 rounded-[14px]">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <span className="text-xs text-purple-600 dark:text-purple-400">{moment.type} • {moment.timestamp}</span>
-                  <p className="font-medium text-neutral-900 dark:text-white mt-1">{moment.description}</p>
+                  <span className="text-xs text-purple-600">{moment.type} • {moment.timestamp}</span>
+                  <p className="font-medium text-[#414749] mt-1">{moment.description}</p>
                 </div>
                 <span className={`px-2 py-0.5 text-xs rounded ${getImpactColor(moment.impact)}`}>
                   {moment.impact}
                 </span>
               </div>
               <div className="grid md:grid-cols-2 gap-3 mt-3">
-                <div className="bg-red-50 dark:bg-red-900/20 p-2 rounded">
+                <div className="bg-red-50 p-2 rounded">
                   <p className="text-xs font-medium text-red-600 mb-1">O que aconteceu:</p>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">{moment.whatHappened}</p>
+                  <p className="text-sm text-[#6B7A7D]">{moment.whatHappened}</p>
                 </div>
-                <div className="bg-green-50 dark:bg-green-900/20 p-2 rounded">
+                <div className="bg-green-50 p-2 rounded">
                   <p className="text-xs font-medium text-green-600 mb-1">O que deveria:</p>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">{moment.whatShouldHappen}</p>
+                  <p className="text-sm text-[#6B7A7D]">{moment.whatShouldHappen}</p>
                 </div>
               </div>
             </div>
@@ -970,19 +970,19 @@ function RecommendationsTab({
     <div className="space-y-6">
       {/* Immediate Actions */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+        <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <Zap className="w-5 h-5 text-red-500" />
           Ações Imediatas
         </h4>
         <div className="space-y-3">
           {recommendations.immediateActions.map((action, index) => (
-            <div key={index} className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+            <div key={index} className="p-4 bg-red-50 rounded-[14px] border border-red-200">
               <div className="flex items-center justify-between mb-2">
-                <h5 className="font-medium text-neutral-900 dark:text-white">{action.title}</h5>
+                <h5 className="font-medium text-[#414749]">{action.title}</h5>
                 <span className="text-xs text-red-600">{action.priority}</span>
               </div>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-2">{action.description}</p>
-              <ul className="text-sm text-neutral-500 space-y-1">
+              <p className="text-sm text-[#6B7A7D] mb-2">{action.description}</p>
+              <ul className="text-sm text-[#6B7A7D] space-y-1">
                 {action.actionSteps.map((step, i) => (
                   <li key={i}>• {step}</li>
                 ))}
@@ -994,22 +994,22 @@ function RecommendationsTab({
 
       {/* Scripts to Practice */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+        <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-blue-500" />
           Scripts para Praticar
         </h4>
         <div className="space-y-4">
           {recommendations.scriptPractice.map((script, index) => (
-            <div key={index} className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-              <h5 className="font-medium text-blue-700 dark:text-blue-400 mb-2">{script.situation}</h5>
+            <div key={index} className="p-4 bg-blue-50 rounded-[14px] border border-blue-200">
+              <h5 className="font-medium text-blue-700 mb-2">{script.situation}</h5>
               <div className="grid md:grid-cols-2 gap-4 mb-3">
                 <div>
                   <p className="text-xs font-medium text-red-600 mb-1">Abordagem atual:</p>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 italic">{script.currentApproach}</p>
+                  <p className="text-sm text-[#6B7A7D] italic">{script.currentApproach}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-green-600 mb-1">Script recomendado:</p>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">{script.recommendedScript}</p>
+                  <p className="text-sm text-[#6B7A7D]">{script.recommendedScript}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1026,15 +1026,15 @@ function RecommendationsTab({
 
       {/* Training Needs */}
       <div>
-        <h4 className="font-medium text-neutral-900 dark:text-white mb-3 flex items-center gap-2">
+        <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <Target className="w-5 h-5 text-purple-500" />
           Foco de Treinamento
         </h4>
         <div className="grid md:grid-cols-2 gap-3">
           {recommendations.trainingNeeds.map((need, index) => (
-            <div key={index} className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
-              <h5 className="font-medium text-purple-700 dark:text-purple-400">{need.title}</h5>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">{need.description}</p>
+            <div key={index} className="p-3 bg-purple-50 rounded-[14px] border border-purple-200">
+              <h5 className="font-medium text-purple-700">{need.title}</h5>
+              <p className="text-sm text-[#6B7A7D] mt-1">{need.description}</p>
             </div>
           ))}
         </div>
@@ -1042,9 +1042,9 @@ function RecommendationsTab({
 
       {/* Patterns */}
       <div className="grid md:grid-cols-2 gap-4">
-        <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
-          <h4 className="font-medium text-green-700 dark:text-green-400 mb-2">Padrões Positivos</h4>
-          <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+        <div className="bg-green-50 rounded-[14px] p-4">
+          <h4 className="font-medium text-green-700 mb-2">Padrões Positivos</h4>
+          <ul className="text-sm text-[#6B7A7D] space-y-1">
             {recommendations.patternsIdentified.positive.map((p, i) => (
               <li key={i} className="flex items-start gap-2">
                 <CheckCircle2 className="w-3 h-3 text-green-500 mt-1" />
@@ -1053,9 +1053,9 @@ function RecommendationsTab({
             ))}
           </ul>
         </div>
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
-          <h4 className="font-medium text-red-700 dark:text-red-400 mb-2">Padrões Negativos</h4>
-          <ul className="text-sm text-neutral-600 dark:text-neutral-400 space-y-1">
+        <div className="bg-red-50 rounded-[14px] p-4">
+          <h4 className="font-medium text-red-700 mb-2">Padrões Negativos</h4>
+          <ul className="text-sm text-[#6B7A7D] space-y-1">
             {recommendations.patternsIdentified.negative.map((p, i) => (
               <li key={i} className="flex items-start gap-2">
                 <XCircle className="w-3 h-3 text-red-500 mt-1" />

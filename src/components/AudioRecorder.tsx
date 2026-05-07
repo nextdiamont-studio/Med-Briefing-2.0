@@ -189,9 +189,9 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
   }, [audioUrl])
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8">
-        <h2 className="text-2xl font-bold text-neutral-900 mb-6">Gravar Consulta</h2>
+    <div className="fixed inset-0 bg-[#414749]/45 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-[24px] shadow-xl max-w-2xl w-full p-8">
+        <h2 className="text-2xl font-bold text-[#414749] mb-6">Gravar Consulta</h2>
 
         {/* Erro */}
         {error && (
@@ -263,10 +263,10 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
           </div>
 
           <div className="text-center">
-            <div className="text-5xl font-mono font-bold text-neutral-900 mb-2">
+            <div className="text-5xl font-mono font-bold text-[#414749] mb-2">
               {formatTime(recordingTime)}
             </div>
-            <div className="text-sm text-neutral-600">
+            <div className="text-sm text-[#6B7A7D]">
               {isRecording && !isPaused && 'Gravando...'}
               {isPaused && 'Pausado'}
               {!isRecording && audioBlob && 'Gravacao Concluida'}
@@ -276,16 +276,16 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
         </div>
 
         {/* Informacoes */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="bg-neutral-50 rounded-lg p-4">
-            <p className="text-xs text-neutral-600 mb-1">Tamanho Estimado</p>
-            <p className="text-lg font-semibold text-neutral-900">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div className="bg-[#F0F8FA] rounded-lg p-4">
+            <p className="text-xs text-[#6B7A7D] mb-1">Tamanho Estimado</p>
+            <p className="text-lg font-semibold text-[#414749]">
               {formatFileSize(audioBlob?.size || estimatedSize)}
             </p>
           </div>
-          <div className="bg-neutral-50 rounded-lg p-4">
-            <p className="text-xs text-neutral-600 mb-1">Duracao Maxima</p>
-            <p className="text-lg font-semibold text-neutral-900">{formatTime(MAX_DURATION)}</p>
+          <div className="bg-[#F0F8FA] rounded-lg p-4">
+            <p className="text-xs text-[#6B7A7D] mb-1">Duracao Maxima</p>
+            <p className="text-lg font-semibold text-[#414749]">{formatTime(MAX_DURATION)}</p>
           </div>
         </div>
 
@@ -293,12 +293,12 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
         {isUploading && (
           <div className="mb-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-neutral-700">Fazendo upload...</p>
-              <p className="text-sm font-medium text-neutral-700">{uploadProgress}%</p>
+              <p className="text-sm font-medium text-[#414749]">Fazendo upload...</p>
+              <p className="text-sm font-medium text-[#414749]">{uploadProgress}%</p>
             </div>
-            <div className="w-full bg-neutral-200 rounded-full h-2">
+            <div className="w-full bg-[#E0F7FB] rounded-full h-2">
               <div
-                className="bg-primary-600 h-2 rounded-full transition-all duration-300"
+                className="bg-[#1AB4D7] h-2 rounded-full transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               ></div>
             </div>
@@ -311,14 +311,14 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
             <>
               <button
                 onClick={startRecording}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors font-medium"
               >
                 <Mic className="w-5 h-5" />
                 Iniciar Gravacao
               </button>
               <button
                 onClick={onCancel}
-                className="px-6 py-3 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors"
+                className="px-6 py-3 border border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors"
               >
                 Cancelar
               </button>
@@ -368,7 +368,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
               <button
                 onClick={uploadAudio}
                 disabled={isUploading}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors font-medium disabled:opacity-50"
               >
                 {isUploading ? (
                   <>
@@ -385,7 +385,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
               <button
                 onClick={resetRecording}
                 disabled={isUploading}
-                className="px-6 py-3 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors disabled:opacity-50"
+                className="px-6 py-3 border border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors disabled:opacity-50"
               >
                 Regravar
               </button>
@@ -395,8 +395,8 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
 
         {/* Preview do audio */}
         {audioUrl && (
-          <div className="mt-6 p-4 bg-neutral-50 rounded-lg">
-            <p className="text-sm font-medium text-neutral-700 mb-2">Preview do Audio</p>
+          <div className="mt-6 p-4 bg-[#F0F8FA] rounded-lg">
+            <p className="text-sm font-medium text-[#414749] mb-2">Preview do Audio</p>
             <audio src={audioUrl} controls className="w-full" />
           </div>
         )}
@@ -427,7 +427,7 @@ export default function AudioRecorder({ onRecordingComplete, onCancel }: AudioRe
         )}
 
         {/* Avisos */}
-        <div className="mt-6 space-y-2 text-xs text-neutral-600">
+        <div className="mt-6 space-y-2 text-xs text-[#6B7A7D]">
           <p>Duracao minima recomendada: {formatTime(MIN_DURATION)}</p>
           <p>Duracao maxima: {formatTime(MAX_DURATION)}</p>
           <p>Formato: WAV (alta qualidade para transcricao)</p>

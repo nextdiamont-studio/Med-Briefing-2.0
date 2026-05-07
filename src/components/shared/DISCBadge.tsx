@@ -1,4 +1,5 @@
-// DISCBadge - Badge visual para perfil comportamental DISC
+// DISCBadge - Badge Pabau DISC color-coded
+
 import { Target, Star, Shield, BarChart3 } from 'lucide-react';
 
 type DISCProfile = 'Dominante' | 'Influente' | 'Estável' | 'Analítico';
@@ -13,63 +14,49 @@ interface DISCBadgeProps {
 const DISC_CONFIG: Record<DISCProfile, {
   label: string;
   shortLabel: string;
-  color: string;
-  bgColor: string;
-  borderColor: string;
+  fg: string;
+  bg: string;
   icon: typeof Target;
   description: string;
 }> = {
   Dominante: {
     label: 'Dominante',
     shortLabel: 'D',
-    color: 'text-red-700 dark:text-red-400',
-    bgColor: 'bg-red-100 dark:bg-red-900/30',
-    borderColor: 'border-red-200 dark:border-red-800',
+    fg: 'text-[#DC2626]',
+    bg: 'bg-[#FEE2E2]',
     icon: Target,
     description: 'Direto, focado em resultados, decisivo',
   },
   Influente: {
     label: 'Influente',
     shortLabel: 'I',
-    color: 'text-yellow-700 dark:text-yellow-400',
-    bgColor: 'bg-yellow-100 dark:bg-yellow-900/30',
-    borderColor: 'border-yellow-200 dark:border-yellow-800',
+    fg: 'text-[#D97706]',
+    bg: 'bg-[#FEF3C7]',
     icon: Star,
     description: 'Entusiasmado, social, expressivo',
   },
   Estável: {
     label: 'Estável',
     shortLabel: 'S',
-    color: 'text-green-700 dark:text-green-400',
-    bgColor: 'bg-green-100 dark:bg-green-900/30',
-    borderColor: 'border-green-200 dark:border-green-800',
+    fg: 'text-[#16A34A]',
+    bg: 'bg-[#DCFCE7]',
     icon: Shield,
     description: 'Paciente, leal, bom ouvinte',
   },
   Analítico: {
     label: 'Analítico',
     shortLabel: 'C',
-    color: 'text-blue-700 dark:text-blue-400',
-    bgColor: 'bg-blue-100 dark:bg-blue-900/30',
-    borderColor: 'border-blue-200 dark:border-blue-800',
+    fg: 'text-[#0D8FAD]',
+    bg: 'bg-[#E0F7FB]',
     icon: BarChart3,
     description: 'Detalhista, preciso, cauteloso',
   },
 };
 
 const SIZE_CLASSES = {
-  sm: {
-    container: 'px-2 py-0.5 text-xs',
-    icon: 'w-3 h-3',
-  },
-  md: {
-    container: 'px-2.5 py-1 text-sm',
-    icon: 'w-4 h-4',
-  },
-  lg: {
-    container: 'px-3 py-1.5 text-base',
-    icon: 'w-5 h-5',
-  },
+  sm: { container: 'px-2 py-0.5 text-[11px]', icon: 'w-3 h-3' },
+  md: { container: 'px-2.5 py-1 text-[12px]', icon: 'w-3.5 h-3.5' },
+  lg: { container: 'px-3.5 py-1.5 text-[14px]', icon: 'w-4 h-4' },
 };
 
 export function DISCBadge({
@@ -82,7 +69,7 @@ export function DISCBadge({
 
   if (!config) {
     return (
-      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400">
+      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0F8FA] text-[#6B7A7D]">
         {profile || 'N/A'}
       </span>
     );
@@ -93,27 +80,22 @@ export function DISCBadge({
 
   return (
     <span
-      className={`
-        inline-flex items-center gap-1.5 rounded-full font-medium
-        ${config.bgColor} ${config.color} ${sizeClasses.container}
-      `}
+      className={`inline-flex items-center gap-1.5 rounded-full font-semibold ${config.bg} ${config.fg} ${sizeClasses.container}`}
       title={config.description}
     >
-      {showIcon && <Icon className={sizeClasses.icon} />}
+      {showIcon && <Icon className={sizeClasses.icon} strokeWidth={2} />}
       {showLabel && <span>{config.label}</span>}
       {!showLabel && <span>{config.shortLabel}</span>}
     </span>
   );
 }
 
-// Export para uso em outros componentes
 export function getDISCConfig(profile: DISCProfile | string) {
   return DISC_CONFIG[profile as DISCProfile] || {
     label: profile,
     shortLabel: '?',
-    color: 'text-gray-700 dark:text-gray-400',
-    bgColor: 'bg-gray-100 dark:bg-gray-700',
-    borderColor: 'border-gray-200 dark:border-gray-600',
+    fg: 'text-[#6B7A7D]',
+    bg: 'bg-[#F0F8FA]',
     icon: BarChart3,
     description: '',
   };

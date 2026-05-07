@@ -68,10 +68,10 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
       {/* Header com botão de impressão */}
       <div className="mb-6 flex items-center justify-between print:hidden">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold text-[#414749]">
             Briefing Pré-Consulta - {briefing.pacienteNome}
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">
+          <p className="text-[#6B7A7D] mt-1">
             Perfil: {briefing.perfilComportamental}
           </p>
         </div>
@@ -79,7 +79,7 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
           {!viewOnly && (
             <>
               {autoSaved ? (
-                <div className="flex items-center gap-2 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg">
+                <div className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-[14px]">
                   <Check className="w-4 h-4" />
                   <span className="font-medium">Análise Salva Automaticamente</span>
                 </div>
@@ -87,9 +87,9 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
                 <button
                   onClick={handleSaveAnalysis}
                   disabled={isSaving || isSaved}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-[14px] font-medium transition-colors ${
                     isSaved
-                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
+                      ? 'bg-green-100 text-green-700 cursor-default'
                       : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
                   }`}
                 >
@@ -116,7 +116,7 @@ export function BriefingSpinViewer({ briefing, recordingId, autoSaved = false, v
           <button
             onClick={handleExportPDF}
             disabled={isExporting}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-[14px] transition-colors"
           >
             {isExporting ? (
               <>

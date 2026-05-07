@@ -16,29 +16,29 @@ const iconMap = {
 const colorMap = {
   rose: {
     bg: 'bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20',
-    border: 'border-primary-200 dark:border-primary-800',
-    borderSelected: 'border-primary-500 dark:border-primary-400',
-    icon: 'text-primary-600 dark:text-primary-400',
-    iconBg: 'bg-primary-100 dark:bg-primary-900/50',
-    badge: 'bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300',
-    ring: 'ring-primary-500',
+    border: 'border-[#E0F7FB] dark:border-primary-800',
+    borderSelected: 'border-[#1AB4D7] dark:border-[#1AB4D7]',
+    icon: 'text-[#1AB4D7] dark:text-[#1AB4D7]',
+    iconBg: 'bg-[#E0F7FB] dark:bg-primary-900/50',
+    badge: 'bg-[#E0F7FB] text-[#0D8FAD] dark:bg-primary-900/50 dark:text-primary-300',
+    ring: 'ring-[#1AB4D7]',
   },
   violet: {
     bg: 'bg-gradient-to-br from-secondary-50 to-secondary-100 dark:from-secondary-900/20 dark:to-secondary-800/20',
-    border: 'border-secondary-200 dark:border-secondary-700',
+    border: 'border-[#E0F7FB] dark:border-secondary-700',
     borderSelected: 'border-secondary-500 dark:border-secondary-400',
-    icon: 'text-secondary-600 dark:text-secondary-400',
-    iconBg: 'bg-secondary-100 dark:bg-secondary-900/50',
-    badge: 'bg-secondary-100 text-secondary-700 dark:bg-secondary-900/50 dark:text-secondary-300',
+    icon: 'text-[#22C55E] dark:text-secondary-400',
+    iconBg: 'bg-[#DCFCE7] dark:bg-secondary-900/50',
+    badge: 'bg-[#DCFCE7] text-[#16A34A] dark:bg-secondary-900/50 dark:text-secondary-300',
     ring: 'ring-secondary-500',
   },
   emerald: {
     bg: 'bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20',
-    border: 'border-primary-300 dark:border-primary-700',
-    borderSelected: 'border-primary-600 dark:border-primary-500',
-    icon: 'text-primary-700 dark:text-primary-400',
-    iconBg: 'bg-primary-100 dark:bg-primary-900/50',
-    badge: 'bg-primary-100 text-primary-800 dark:bg-primary-900/50 dark:text-primary-300',
+    border: 'border-[#E0F7FB] dark:border-primary-700',
+    borderSelected: 'border-[#1AB4D7] dark:border-[#1AB4D7]',
+    icon: 'text-[#0D8FAD] dark:text-[#1AB4D7]',
+    iconBg: 'bg-[#E0F7FB] dark:bg-primary-900/50',
+    badge: 'bg-[#E0F7FB] text-[#0D8FAD] dark:bg-primary-900/50 dark:text-primary-300',
     ring: 'ring-primary-600',
   },
 };
@@ -51,7 +51,7 @@ export function ScriptCard({ script, isSelected, onClick }: ScriptCardProps) {
     <button
       onClick={onClick}
       className={`
-        w-full text-left p-5 rounded-xl border-2 transition-all duration-300
+        w-full text-left p-5 rounded-[14px] border-2 transition-all duration-300
         ${colors.bg}
         ${isSelected ? colors.borderSelected : colors.border}
         ${isSelected ? `ring-2 ${colors.ring} ring-offset-2 dark:ring-offset-neutral-900` : ''}
@@ -60,21 +60,21 @@ export function ScriptCard({ script, isSelected, onClick }: ScriptCardProps) {
     >
       <div className="flex items-start gap-4">
         {/* Icon */}
-        <div className={`p-3 rounded-xl ${colors.iconBg}`}>
+        <div className={`p-3 rounded-[14px] ${colors.iconBg}`}>
           <Icon className={`w-6 h-6 ${colors.icon}`} />
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-bold text-neutral-900 dark:text-white truncate">
+            <h3 className="font-bold text-[#414749] truncate">
               {script.shortTitle}
             </h3>
             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${colors.badge}`}>
               {script.totalSteps} {script.totalSteps === 1 ? 'passo' : 'passos'}
             </span>
           </div>
-          <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2">
+          <p className="text-sm text-[#6B7A7D] line-clamp-2">
             {script.description}
           </p>
         </div>
@@ -83,7 +83,7 @@ export function ScriptCard({ script, isSelected, onClick }: ScriptCardProps) {
       {/* Selected indicator */}
       {isSelected && (
         <div className={`mt-3 pt-3 border-t ${colors.border}`}>
-          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs font-medium text-[#6B7A7D]">
             Visualizando script abaixo
           </p>
         </div>

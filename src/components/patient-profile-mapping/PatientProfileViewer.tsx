@@ -86,22 +86,22 @@ export function PatientProfileViewer({
   ];
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+    <div className="min-h-screen bg-[#F0F8FA]">
       {/* Header */}
-      <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700 sticky top-0 z-10">
+      <div className="bg-white border-b border-[#E0F7FB] sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             {/* Left */}
             <div className="flex items-center gap-4">
               <button
                 onClick={onBack}
-                className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
+                className="p-2 hover:bg-[#E0F7FB] rounded-[14px] transition-colors"
               >
-                <ArrowLeft className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
+                <ArrowLeft className="w-5 h-5 text-[#6B7A7D]" />
               </button>
 
               <div>
-                <h1 className="text-lg font-semibold text-neutral-900 dark:text-white">
+                <h1 className="text-lg font-semibold text-[#414749]">
                   {data.patientName}, {data.patientAge} anos
                 </h1>
                 <div className="flex items-center gap-2 mt-0.5">
@@ -111,7 +111,7 @@ export function PatientProfileViewer({
                     {discLabel.letter} - {discLabel.name}
                   </span>
                   {mapping.confidence_score && (
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-[#6B7A7D]">
                       {mapping.confidence_score}% confiança
                     </span>
                   )}
@@ -124,7 +124,7 @@ export function PatientProfileViewer({
               {onGenerateBriefing && (
                 <button
                   onClick={onGenerateBriefing}
-                  className="hidden sm:flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors"
+                  className="hidden sm:flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-[#1AB4D7] hover:bg-[#0D8FAD] rounded-[14px] transition-colors"
                 >
                   <FileText className="w-4 h-4" />
                   Gerar Briefing
@@ -134,9 +134,9 @@ export function PatientProfileViewer({
               <div className="relative">
                 <button
                   onClick={() => setShowMenu(!showMenu)}
-                  className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
+                  className="p-2 hover:bg-[#E0F7FB] rounded-[14px] transition-colors"
                 >
-                  <MoreVertical className="w-5 h-5 text-neutral-600 dark:text-neutral-400" />
+                  <MoreVertical className="w-5 h-5 text-[#6B7A7D]" />
                 </button>
 
                 {showMenu && (
@@ -145,14 +145,14 @@ export function PatientProfileViewer({
                       className="fixed inset-0 z-10"
                       onClick={() => setShowMenu(false)}
                     />
-                    <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-neutral-800 rounded-lg shadow-lg border border-neutral-200 dark:border-neutral-700 py-1 z-20">
+                    <div className="absolute right-0 mt-1 w-48 bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] py-1 z-20">
                       {onGenerateBriefing && (
                         <button
                           onClick={() => {
                             setShowMenu(false);
                             onGenerateBriefing();
                           }}
-                          className="sm:hidden w-full flex items-center gap-2 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                          className="sm:hidden w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#E0F7FB]"
                         >
                           <FileText className="w-4 h-4" />
                           Gerar Briefing
@@ -164,7 +164,7 @@ export function PatientProfileViewer({
                             setShowMenu(false);
                             onLinkPatient();
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#E0F7FB]"
                         >
                           <Link2 className="w-4 h-4" />
                           Vincular Paciente
@@ -175,7 +175,7 @@ export function PatientProfileViewer({
                           setShowMenu(false);
                           // TODO: Export PDF
                         }}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#E0F7FB]"
                       >
                         <Download className="w-4 h-4" />
                         Exportar PDF
@@ -212,9 +212,9 @@ export function PatientProfileViewer({
         />
 
         {/* Tabs */}
-        <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 overflow-hidden">
+        <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] overflow-hidden">
           {/* Tab Headers */}
-          <div className="border-b border-neutral-200 dark:border-neutral-700 overflow-x-auto">
+          <div className="border-b border-[#E0F7FB] overflow-x-auto">
             <div className="flex min-w-max">
               {tabs.map((tab) => (
                 <button
@@ -222,8 +222,8 @@ export function PatientProfileViewer({
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-primary-600 text-primary-600 dark:text-primary-400'
-                      : 'border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                      ? 'border-[#1AB4D7] text-[#1AB4D7] dark:text-[#1AB4D7]'
+                      : 'border-transparent text-[#6B7A7D] hover:text-[#414749]'
                   }`}
                 >
                   <tab.icon className="w-4 h-4" />
@@ -287,13 +287,13 @@ export function PatientProfileViewer({
         </div>
 
         {/* Quick Actions Footer */}
-        <div className="bg-white dark:bg-neutral-800 rounded-xl p-4 border border-neutral-200 dark:border-neutral-700">
+        <div className="bg-white rounded-[14px] p-4 border border-[#E0F7FB]">
           <div className="flex flex-wrap gap-2">
-            <span className="text-sm text-neutral-500 mr-2">Palavras-gatilho:</span>
+            <span className="text-sm text-[#6B7A7D] mr-2">Palavras-gatilho:</span>
             {data.resumoExecutivo.palavrasGatilho.map((palavra, index) => (
               <span
                 key={index}
-                className="px-2 py-1 text-xs font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded"
+                className="px-2 py-1 text-xs font-medium bg-[#E0F7FB] dark:bg-primary-900/30 text-[#0D8FAD] dark:text-primary-300 rounded"
               >
                 {palavra}
               </span>
@@ -302,7 +302,7 @@ export function PatientProfileViewer({
         </div>
 
         {/* Metadata Footer */}
-        <div className="text-center text-xs text-neutral-400">
+        <div className="text-center text-xs text-[#6B7A7D]">
           <p>
             Mapeamento gerado em{' '}
             {new Date(mapping.created_at).toLocaleDateString('pt-BR', {

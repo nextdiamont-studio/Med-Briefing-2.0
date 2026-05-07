@@ -19,34 +19,34 @@ export function StrategicQuestionsSection({
   const getTypeColor = (tipo: string) => {
     switch (tipo) {
       case 'situacao':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300';
+        return 'bg-blue-100 text-blue-800 dark:text-blue-300';
       case 'problema':
-        return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300';
+        return 'bg-orange-100 text-orange-800 dark:text-orange-300';
       case 'implicacao':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+        return 'bg-red-100 text-red-800';
       case 'necessidade':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+        return 'bg-green-100 text-green-800 dark:text-green-300';
       case 'compromisso':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300';
+        return 'bg-purple-100 text-purple-800 dark:text-purple-300';
       default:
-        return 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300';
+        return 'bg-[#E0F7FB] text-[#414749]';
     }
   };
 
   const getTypeBorder = (tipo: string) => {
     switch (tipo) {
       case 'situacao':
-        return 'border-blue-200 dark:border-blue-800';
+        return 'border-blue-200';
       case 'problema':
         return 'border-orange-200 dark:border-orange-800';
       case 'implicacao':
-        return 'border-red-200 dark:border-red-800';
+        return 'border-red-200';
       case 'necessidade':
-        return 'border-green-200 dark:border-green-800';
+        return 'border-green-200';
       case 'compromisso':
-        return 'border-purple-200 dark:border-purple-800';
+        return 'border-purple-200';
       default:
-        return 'border-neutral-200 dark:border-neutral-700';
+        return 'border-[#E0F7FB]';
     }
   };
 
@@ -62,12 +62,12 @@ export function StrategicQuestionsSection({
     <div className="space-y-4">
       {/* Header with Copy All button */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="text-sm text-[#6B7A7D]">
           {perguntas.length} perguntas estratégicas para usar na consulta com {patientName}
         </p>
         <button
           onClick={copyAllQuestions}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#1AB4D7] hover:bg-[#E0F7FB] dark:hover:bg-primary-900/20 rounded-[14px] transition-colors"
         >
           {copiedField === 'allQuestions' ? (
             <>
@@ -88,17 +88,17 @@ export function StrategicQuestionsSection({
         {perguntas.map((pergunta, index) => (
           <div
             key={index}
-            className={`border ${getTypeBorder(pergunta.tipoSPIN)} rounded-lg overflow-hidden`}
+            className={`border ${getTypeBorder(pergunta.tipoSPIN)} rounded-[14px] overflow-hidden`}
           >
             {/* Question Header */}
-            <div className="flex items-center gap-2 px-4 py-2 bg-neutral-50 dark:bg-neutral-800">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-neutral-200 dark:bg-neutral-700 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <div className="flex items-center gap-2 px-4 py-2 bg-[#F0F8FA]">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#E0F7FB] text-sm font-medium text-[#414749]">
                 {index + 1}
               </span>
               <span className={`px-2 py-0.5 rounded text-xs font-medium uppercase ${getTypeColor(pergunta.tipoSPIN)}`}>
                 {pergunta.tipoSPIN}
               </span>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400 ml-auto">
+              <span className="text-xs text-[#6B7A7D] ml-auto">
                 {pergunta.momento}
               </span>
             </div>
@@ -106,12 +106,12 @@ export function StrategicQuestionsSection({
             {/* Question Content */}
             <div className="p-4 relative group">
               <div className="flex items-start gap-3">
-                <MessageSquare className="w-5 h-5 text-neutral-400 flex-shrink-0 mt-0.5" />
+                <MessageSquare className="w-5 h-5 text-[#6B7A7D] flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="text-neutral-800 dark:text-neutral-200 font-medium">
+                  <p className="text-[#414749] font-medium">
                     "{pergunta.pergunta}"
                   </p>
-                  <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-2">
+                  <p className="text-sm text-[#6B7A7D] mt-2">
                     <span className="font-medium">Objetivo:</span> {pergunta.objetivo}
                   </p>
                 </div>
@@ -119,12 +119,12 @@ export function StrategicQuestionsSection({
 
               <button
                 onClick={() => copyToClipboard(pergunta.pergunta, `pergunta-${index}`)}
-                className="absolute top-2 right-2 p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#E0F7FB] opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 {copiedField === `pergunta-${index}` ? (
                   <Check className="w-4 h-4 text-green-600" />
                 ) : (
-                  <Copy className="w-4 h-4 text-neutral-400" />
+                  <Copy className="w-4 h-4 text-[#6B7A7D]" />
                 )}
               </button>
             </div>
@@ -133,8 +133,8 @@ export function StrategicQuestionsSection({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-700">
-        <span className="text-xs text-neutral-500">Tipos:</span>
+      <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E0F7FB]">
+        <span className="text-xs text-[#6B7A7D]">Tipos:</span>
         <span className={`px-2 py-0.5 rounded text-xs ${getTypeColor('situacao')}`}>Situação</span>
         <span className={`px-2 py-0.5 rounded text-xs ${getTypeColor('problema')}`}>Problema</span>
         <span className={`px-2 py-0.5 rounded text-xs ${getTypeColor('implicacao')}`}>Implicação</span>

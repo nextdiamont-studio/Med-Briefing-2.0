@@ -1,5 +1,4 @@
-// Analysis Upload Modal - UI Only (No backend logic)
-// CSV é processado como arquivo único (texto completo)
+// Analysis Upload Modal - Pabau
 
 import { useState } from 'react';
 import { X, Upload, FileText, TrendingDown, TrendingUp, Brain, Loader2, AlertCircle, ClipboardList, FileSpreadsheet } from 'lucide-react';
@@ -32,6 +31,12 @@ type Outcome = 'Venda Realizada' | 'Venda Perdida';
 type SecretaryType = 'report' | 'closing';
 type UploadStep = 'type' | 'source' | 'secretary-type' | 'performance-details' | 'briefing-details';
 
+const cardBase =
+  'w-full p-5 rounded-[14px] border-[1.5px] transition-colors text-left';
+
+const inputBase =
+  'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]';
+
 export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated, onSecretaryClosingGenerated }: AnalysisUploadModalProps) {
   const { user } = useAuth();
   const [step, setStep] = useState<UploadStep>('type');
@@ -39,24 +44,17 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   const [sourceType, setSourceType] = useState<SourceType | null>(null);
   const [secretaryType, setSecretaryType] = useState<SecretaryType | null>(null);
 
-  // Performance analysis fields
   const [patientName, setPatientName] = useState('');
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [ticketValue, setTicketValue] = useState('');
   const [transcript, setTranscript] = useState('');
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-
-  // Briefing fields
   const [patientAge, setPatientAge] = useState('');
 
-  // Loading and error states
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Flag para indicar se é CSV (apenas visual)
   const [isCSV, setIsCSV] = useState(false);
 
-  // Early return DEPOIS de todos os hooks
   if (!isOpen) return null;
 
   const resetModal = () => {
@@ -85,26 +83,14 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     setUploadedFile(file);
     setError(null);
-
     try {
-      // Verificar se é CSV (apenas para visual)
       const isCsvFile = isCSVFile(file);
       setIsCSV(isCsvFile);
-
-      if (isCsvFile) {
-        console.log('[Upload] Arquivo CSV detectado:', file.name);
-      }
-
-      // Extrair texto do arquivo (PDF, TXT ou CSV) - todos tratados igualmente
       const extractedText = await extractTextFromFile(file);
       setTranscript(extractedText);
-      console.log(`[Upload] Texto extraído de ${file.name}: ${extractedText.length} caracteres`);
-
     } catch (err) {
-      console.error('[Upload] Erro ao extrair texto do arquivo:', err);
       setError(err instanceof Error ? err.message : 'Erro ao processar arquivo');
       setUploadedFile(null);
       setTranscript('');
@@ -116,15 +102,9 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
     if (step === 'type' && analysisType) {
       setStep('source');
     } else if (step === 'source' && sourceType) {
-      if (analysisType === 'performance') {
-        setStep('performance-details');
-      } else if (analysisType === 'secretary') {
-        // Secretary vai para escolha de tipo (report ou closing)
-        setStep('secretary-type');
-      } else {
-        // Briefing vai direto para detalhes
-        setStep('briefing-details');
-      }
+      if (analysisType === 'performance') setStep('performance-details');
+      else if (analysisType === 'secretary') setStep('secretary-type');
+      else setStep('briefing-details');
     } else if (step === 'secretary-type' && secretaryType) {
       setStep('briefing-details');
     }
@@ -132,16 +112,13 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
 
   const handleSubmit = async () => {
     setError(null);
-
     if (!user) {
       setError('Você precisa estar autenticado para gerar análises');
       return;
     }
 
-    // Se for Briefing SPIN, gerar usando Gemini
     if (analysisType === 'briefing') {
       setIsGenerating(true);
-
       try {
         const briefing = await generateBriefingSpin({
           patientName,
@@ -149,164 +126,68 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           patientConcern: transcript || 'Informações do paciente',
           additionalInfo: undefined,
         });
-
-        // Auto-save: Salvar análise automaticamente
-        console.log('💾 Salvando Briefing SPIN automaticamente...');
         await saveAnalysis({
-          userId: user.id,
-          recordingId: null,
-          patientName: briefing.pacienteNome,
-          analysisType: 'briefing_spin',
-          analysisData: briefing,
+          userId: user.id, recordingId: null, patientName: briefing.pacienteNome,
+          analysisType: 'briefing_spin', analysisData: briefing,
         });
-        console.log('✅ Briefing SPIN salvo automaticamente');
-
-        // Chamar callback com o briefing gerado
-        if (onBriefingGenerated) {
-          onBriefingGenerated(briefing);
-        }
-
+        if (onBriefingGenerated) onBriefingGenerated(briefing);
         resetModal();
         onClose();
       } catch (err) {
-        console.error('Erro ao gerar briefing:', err);
         setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar briefing');
       } finally {
         setIsGenerating(false);
       }
     } else if (analysisType === 'performance') {
-      // Performance analysis - Chamada local ao Gemini
       setIsGenerating(true);
-
       try {
-        if (!outcome) {
-          throw new Error('Outcome não selecionado');
-        }
-
-        // Chamar serviço local
+        if (!outcome) throw new Error('Outcome não selecionado');
         const analysis = await analyzePerformance({
-          patientName,
-          outcome,
-          transcript,
-          ticketValue: ticketValue || undefined,
+          patientName, outcome, transcript, ticketValue: ticketValue || undefined,
         });
-
-        // Auto-save: Salvar análise automaticamente
-        console.log(`💾 Salvando análise Performance (${outcome}) automaticamente...`);
-
-        // Salvar no dashboard (para métricas)
-        await savePerformanceAnalysis(
-          user.id,
-          null,
-          patientName,
-          outcome,
-          analysis,
-          ticketValue || undefined
-        );
-
-        // Salvar no histórico de análises (para visualização)
+        await savePerformanceAnalysis(user.id, null, patientName, outcome, analysis, ticketValue || undefined);
         const savedAnalysisType: SavedAnalysisType =
-          outcome === 'Venda Realizada'
-            ? 'performance_venda_realizada'
-            : 'performance_venda_perdida';
-
+          outcome === 'Venda Realizada' ? 'performance_venda_realizada' : 'performance_venda_perdida';
         await saveAnalysis({
-          userId: user.id,
-          recordingId: null,
-          patientName,
-          analysisType: savedAnalysisType,
-          analysisData: analysis,
+          userId: user.id, recordingId: null, patientName,
+          analysisType: savedAnalysisType, analysisData: analysis,
         });
-        console.log(`✅ Análise Performance (${outcome}) salva automaticamente`);
-
-        // Chamar callback com a análise gerada
-        if (onPerformanceAnalysisGenerated) {
-          onPerformanceAnalysisGenerated(analysis, patientName, outcome, ticketValue || undefined);
-        }
-
+        if (onPerformanceAnalysisGenerated) onPerformanceAnalysisGenerated(analysis, patientName, outcome, ticketValue || undefined);
         resetModal();
         onClose();
       } catch (err) {
-        console.error('Erro ao gerar análise de performance:', err);
         setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar análise');
       } finally {
         setIsGenerating(false);
       }
     } else if (analysisType === 'secretary') {
       setIsGenerating(true);
-
       if (secretaryType === 'closing') {
-        // Secretary Closing - Fechamento para Secretária (Etapas 11-15)
-        console.log('[SecretaryClosing] ========================================');
-        console.log('[SecretaryClosing] Iniciando geração do fechamento...');
-        console.log('[SecretaryClosing] Nome do Paciente:', patientName);
-        console.log('[SecretaryClosing] Transcrição:', transcript ? `${transcript.length} caracteres` : 'VAZIA!');
-        console.log('[SecretaryClosing] ========================================');
-
         try {
-          const report = await generateSecretaryClosing({
-            patientName,
-            transcript,
-          });
-
-          // Auto-save: Salvar análise automaticamente
-          console.log('💾 Salvando Fechamento Secretária automaticamente...');
+          const report = await generateSecretaryClosing({ patientName, transcript });
           await saveAnalysis({
-            userId: user.id,
-            recordingId: null,
-            patientName: report.pacienteNome,
-            analysisType: 'secretary_closing',
-            analysisData: report,
+            userId: user.id, recordingId: null, patientName: report.pacienteNome,
+            analysisType: 'secretary_closing', analysisData: report,
           });
-          console.log('✅ Fechamento Secretária salvo automaticamente');
-
-          // Chamar callback com o relatório gerado
-          if (onSecretaryClosingGenerated) {
-            onSecretaryClosingGenerated(report);
-          }
-
+          if (onSecretaryClosingGenerated) onSecretaryClosingGenerated(report);
           resetModal();
           onClose();
         } catch (err) {
-          console.error('Erro ao gerar fechamento para secretária:', err);
           setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar fechamento');
         } finally {
           setIsGenerating(false);
         }
       } else {
-        // Secretary Report - Relatório para Secretária (análise direta)
-        console.log('[Secretary] ========================================');
-        console.log('[Secretary] Iniciando geração do relatório...');
-        console.log('[Secretary] Nome do Paciente:', patientName);
-        console.log('[Secretary] Transcrição:', transcript ? `${transcript.length} caracteres` : 'VAZIA!');
-        console.log('[Secretary] ========================================');
-
         try {
-          const report = await generateSecretaryReport({
-            patientName,
-            transcript,
-          });
-
-          // Auto-save: Salvar análise automaticamente
-          console.log('💾 Salvando Relatório Secretária automaticamente...');
+          const report = await generateSecretaryReport({ patientName, transcript });
           await saveAnalysis({
-            userId: user.id,
-            recordingId: null,
-            patientName: report.pacienteNome,
-            analysisType: 'secretary_report',
-            analysisData: report,
+            userId: user.id, recordingId: null, patientName: report.pacienteNome,
+            analysisType: 'secretary_report', analysisData: report,
           });
-          console.log('✅ Relatório Secretária salvo automaticamente');
-
-          // Chamar callback com o relatório gerado
-          if (onSecretaryReportGenerated) {
-            onSecretaryReportGenerated(report);
-          }
-
+          if (onSecretaryReportGenerated) onSecretaryReportGenerated(report);
           resetModal();
           onClose();
         } catch (err) {
-          console.error('Erro ao gerar relatório para secretária:', err);
           setError(err instanceof Error ? err.message : 'Erro desconhecido ao gerar relatório');
         } finally {
           setIsGenerating(false);
@@ -325,11 +206,10 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+    <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-[24px] shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="flex items-center justify-between p-6 border-b border-[#F0F8FA] flex-shrink-0">
+          <h2 className="text-[18px] font-bold text-[#414749]">
             {step === 'type' && 'Escolha o Tipo de Análise'}
             {step === 'source' && 'Como deseja fornecer os dados?'}
             {step === 'secretary-type' && 'Tipo de Relatório'}
@@ -339,60 +219,48 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           <button
             onClick={handleClose}
             disabled={isGenerating}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors disabled:opacity-50"
           >
-            <X className="w-6 h-6 text-gray-500 dark:text-gray-400" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-          {/* Error Display */}
+        <div className="p-6 overflow-y-auto flex-1">
           {error && (
-            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="mb-4 p-3.5 bg-[#FEE2E2] border-l-[3px] border-[#EF4444] rounded-[14px] flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-[#DC2626] flex-shrink-0 mt-0.5" strokeWidth={2} />
               <div className="flex-1">
-                <p className="text-sm font-medium text-red-800 dark:text-red-200">
-                  Erro ao gerar análise
-                </p>
-                <p className="text-sm text-red-600 dark:text-red-300 mt-1">
-                  {error}
-                </p>
+                <p className="text-[13px] font-semibold text-[#DC2626]">Erro ao gerar análise</p>
+                <p className="text-[12.5px] text-[#DC2626] mt-0.5">{error}</p>
               </div>
-              <button
-                onClick={() => setError(null)}
-                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
-              >
-                <X className="w-4 h-4" />
+              <button onClick={() => setError(null)} className="text-[#DC2626]">
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
 
-          {/* Step 1: Type Selection */}
           {step === 'type' && (
-            <div className="space-y-4">
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <div className="space-y-3.5">
+              <p className="text-[13.5px] text-[#6B7A7D] mb-4">
                 Selecione o tipo de análise que deseja realizar
               </p>
 
               <button
                 onClick={() => setAnalysisType('performance')}
-                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                className={`${cardBase} ${
                   analysisType === 'performance'
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-blue-300'
+                    ? 'border-[#1AB4D7] bg-[#E0F7FB]'
+                    : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
                 }`}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                    <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
                   </div>
-                  <div className="flex-1 text-left">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Análise de Performance
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Analise uma consulta já realizada para identificar pontos fortes, erros críticos e oportunidades de melhoria
+                  <div className="flex-1">
+                    <h3 className="text-[15px] font-bold text-[#414749] mb-1">Análise de Performance</h3>
+                    <p className="text-[12.5px] text-[#6B7A7D]">
+                      Identifique pontos fortes, erros críticos e oportunidades de melhoria
                     </p>
                   </div>
                 </div>
@@ -400,22 +268,20 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
 
               <button
                 onClick={() => setAnalysisType('briefing')}
-                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                className={`${cardBase} ${
                   analysisType === 'briefing'
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-950'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                    ? 'border-[#8B5CF6] bg-[#EDE9FE]'
+                    : 'border-[#E0F7FB] hover:border-[#8B5CF6] hover:bg-[#F0F8FA]'
                 }`}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
-                    <Brain className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 bg-[#EDE9FE] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <Brain className="w-5 h-5 text-[#8B5CF6]" strokeWidth={1.75} />
                   </div>
-                  <div className="flex-1 text-left">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Briefing Pré-Consulta (SPIN)
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Gere um guia estratégico antes da consulta com perfil comportamental, gatilhos emocionais e scripts personalizados
+                  <div className="flex-1">
+                    <h3 className="text-[15px] font-bold text-[#414749] mb-1">Briefing Pré-Consulta (SPIN)</h3>
+                    <p className="text-[12.5px] text-[#6B7A7D]">
+                      Guia estratégico com perfil comportamental e gatilhos
                     </p>
                   </div>
                 </div>
@@ -423,22 +289,20 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
 
               <button
                 onClick={() => setAnalysisType('secretary')}
-                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                className={`${cardBase} ${
                   analysisType === 'secretary'
-                    ? 'border-green-500 bg-green-50 dark:bg-green-950'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-green-300'
+                    ? 'border-[#22C55E] bg-[#DCFCE7]'
+                    : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
                 }`}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                    <ClipboardList className="w-6 h-6 text-green-600 dark:text-green-400" />
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <ClipboardList className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
                   </div>
-                  <div className="flex-1 text-left">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Relatório para Secretária
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Gere um resumo estratégico para a secretária usar no fechamento rápido de vendas após a consulta
+                  <div className="flex-1">
+                    <h3 className="text-[15px] font-bold text-[#414749] mb-1">Relatório para Secretária</h3>
+                    <p className="text-[12.5px] text-[#6B7A7D]">
+                      Resumo estratégico para fechamento rápido pós-consulta
                     </p>
                   </div>
                 </div>
@@ -446,78 +310,70 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
             </div>
           )}
 
-          {/* Step 2: Source Selection */}
           {step === 'source' && (
-            <div className="space-y-4">
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
-                Escolha como deseja fornecer os dados da {analysisType === 'performance' ? 'consulta' : analysisType === 'secretary' ? 'consulta (transcrição)' : 'pré-consulta'}
+            <div className="space-y-3.5">
+              <p className="text-[13.5px] text-[#6B7A7D] mb-4">
+                Escolha como deseja fornecer os dados
               </p>
 
               <button
                 onClick={() => setSourceType('upload')}
-                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                className={`${cardBase} ${
                   sourceType === 'upload'
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-blue-300'
+                    ? 'border-[#1AB4D7] bg-[#E0F7FB]'
+                    : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
                 }`}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-                    <Upload className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <Upload className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
                   </div>
-                  <div className="flex-1 text-left">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Upload de Arquivo
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Faça upload de um arquivo TXT, PDF ou CSV com {analysisType === 'briefing' ? 'as informações do paciente' : analysisType === 'secretary' ? 'a transcrição da consulta realizada' : 'a transcrição da consulta'}
+                  <div className="flex-1">
+                    <h3 className="text-[15px] font-bold text-[#414749] mb-1">Upload de Arquivo</h3>
+                    <p className="text-[12.5px] text-[#6B7A7D]">
+                      Faça upload de um arquivo TXT, PDF ou CSV
                     </p>
                   </div>
                 </div>
               </button>
 
               {sourceType === 'upload' && (
-                <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                  <label className="flex flex-col items-center gap-3 cursor-pointer">
+                <div className="mt-2 p-5 bg-[#F0F8FA] rounded-[14px]">
+                  <label className="flex flex-col items-center gap-3 cursor-pointer border-2 border-dashed border-[#1AB4D7]/40 hover:border-[#1AB4D7] rounded-[14px] py-6 px-4 bg-white transition-colors">
                     <input
                       type="file"
                       accept=".txt,.pdf,.csv"
                       onChange={handleFileUpload}
                       className="hidden"
                     />
-                    <div className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                      isCSV
-                        ? 'bg-green-100 dark:bg-green-900'
-                        : 'bg-blue-100 dark:bg-blue-900'
-                    }`}>
+                    <div
+                      className={`w-12 h-12 rounded-[14px] flex items-center justify-center ${
+                        isCSV ? 'bg-[#DCFCE7]' : 'bg-[#E0F7FB]'
+                      }`}
+                    >
                       {isCSV ? (
-                        <FileSpreadsheet className="w-8 h-8 text-green-600 dark:text-green-400" />
+                        <FileSpreadsheet className="w-6 h-6 text-[#22C55E]" strokeWidth={1.75} />
                       ) : (
-                        <Upload className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                        <Upload className="w-6 h-6 text-[#1AB4D7]" strokeWidth={1.75} />
                       )}
                     </div>
                     <div className="text-center">
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                      <p className="text-[13.5px] font-semibold text-[#414749]">
                         {uploadedFile ? uploadedFile.name : 'Clique para selecionar arquivo'}
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        TXT, PDF ou CSV (máx. 10MB)
+                      <p className="text-[11.5px] font-mono uppercase tracking-wider text-[#6B7A7D] mt-1">
+                        TXT · PDF · CSV — máx. 10MB
                       </p>
                     </div>
                   </label>
-                  {/* CSV Info Badge */}
                   {isCSV && uploadedFile && (
-                    <div className="mt-3 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                      <div className="flex items-center gap-2">
-                        <FileSpreadsheet className="w-5 h-5 text-green-600" />
-                        <div>
-                          <p className="text-sm font-medium text-green-800 dark:text-green-200">
-                            Arquivo CSV detectado
-                          </p>
-                          <p className="text-xs text-green-600 dark:text-green-400">
-                            O conteúdo completo será usado para análise
-                          </p>
-                        </div>
+                    <div className="mt-3 p-3 bg-[#DCFCE7] border-l-[3px] border-[#22C55E] rounded-[14px] flex items-center gap-2.5">
+                      <FileSpreadsheet className="w-4 h-4 text-[#16A34A]" strokeWidth={2} />
+                      <div>
+                        <p className="text-[12.5px] font-semibold text-[#16A34A]">CSV detectado</p>
+                        <p className="text-[11.5px] text-[#16A34A]">
+                          O conteúdo completo será usado para análise
+                        </p>
                       </div>
                     </div>
                   )}
@@ -526,31 +382,28 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
             </div>
           )}
 
-          {/* Step 3: Secretary Type Selection */}
           {step === 'secretary-type' && (
-            <div className="space-y-4">
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <div className="space-y-3.5">
+              <p className="text-[13.5px] text-[#6B7A7D] mb-4">
                 Escolha o tipo de relatório que deseja gerar
               </p>
 
               <button
                 onClick={() => setSecretaryType('report')}
-                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                className={`${cardBase} ${
                   secretaryType === 'report'
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-950'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                    ? 'border-[#22C55E] bg-[#DCFCE7]'
+                    : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
                 }`}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
-                    <ClipboardList className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <ClipboardList className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
                   </div>
-                  <div className="flex-1 text-left">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Relatório Secretária
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Resumo completo da consulta com perfil do paciente, objeções identificadas e pontos de atenção
+                  <div className="flex-1">
+                    <h3 className="text-[15px] font-bold text-[#414749] mb-1">Relatório Secretária</h3>
+                    <p className="text-[12.5px] text-[#6B7A7D]">
+                      Resumo completo com perfil, objeções e atenção
                     </p>
                   </div>
                 </div>
@@ -558,22 +411,20 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
 
               <button
                 onClick={() => setSecretaryType('closing')}
-                className={`w-full p-6 rounded-xl border-2 transition-all ${
+                className={`${cardBase} ${
                   secretaryType === 'closing'
-                    ? 'border-amber-500 bg-amber-50 dark:bg-amber-950'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-amber-300'
+                    ? 'border-[#F59E0B] bg-[#FEF3C7]'
+                    : 'border-[#E0F7FB] hover:border-[#F59E0B] hover:bg-[#F0F8FA]'
                 }`}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 bg-[#FEF3C7] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <TrendingUp className="w-5 h-5 text-[#F59E0B]" strokeWidth={1.75} />
                   </div>
-                  <div className="flex-1 text-left">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-                      Fechamento Secretária
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Análise das Etapas 11-15 (Negociação e Preços) com scripts prontos para fechamento de vendas
+                  <div className="flex-1">
+                    <h3 className="text-[15px] font-bold text-[#414749] mb-1">Fechamento Secretária</h3>
+                    <p className="text-[12.5px] text-[#6B7A7D]">
+                      Etapas 11-15 (Negociação) com scripts prontos
                     </p>
                   </div>
                 </div>
@@ -581,11 +432,10 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
             </div>
           )}
 
-          {/* Step 4: Performance Details */}
           {step === 'performance-details' && (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-[13.5px] font-medium text-[#414749] mb-1.5">
                   Nome do Paciente *
                 </label>
                 <input
@@ -593,63 +443,59 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
                   placeholder="Ex: Maria Silva"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                  className={inputBase}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <label className="block text-[13.5px] font-medium text-[#414749] mb-2">
                   Resultado da Consulta *
                 </label>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={() => setOutcome('Venda Realizada')}
-                    className={`p-4 rounded-xl border-2 transition-all ${
+                    className={`p-4 rounded-[14px] border-[1.5px] transition-colors ${
                       outcome === 'Venda Realizada'
-                        ? 'border-green-500 bg-green-50 dark:bg-green-950'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-green-300'
+                        ? 'border-[#22C55E] bg-[#DCFCE7]'
+                        : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
                     }`}
                   >
-                    <TrendingUp className="w-8 h-8 text-green-600 dark:text-green-400 mx-auto mb-2" />
-                    <p className="font-semibold text-gray-900 dark:text-white">Venda Realizada</p>
+                    <TrendingUp className="w-7 h-7 text-[#22C55E] mx-auto mb-1.5" strokeWidth={1.75} />
+                    <p className="font-semibold text-[#414749] text-[13px]">Venda Realizada</p>
                   </button>
 
                   <button
                     onClick={() => setOutcome('Venda Perdida')}
-                    className={`p-4 rounded-xl border-2 transition-all ${
+                    className={`p-4 rounded-[14px] border-[1.5px] transition-colors ${
                       outcome === 'Venda Perdida'
-                        ? 'border-red-500 bg-red-50 dark:bg-red-950'
-                        : 'border-gray-200 dark:border-gray-700 hover:border-red-300'
+                        ? 'border-[#EF4444] bg-[#FEE2E2]'
+                        : 'border-[#E0F7FB] hover:border-[#EF4444] hover:bg-[#F0F8FA]'
                     }`}
                   >
-                    <TrendingDown className="w-8 h-8 text-red-600 dark:text-red-400 mx-auto mb-2" />
-                    <p className="font-semibold text-gray-900 dark:text-white">Venda Perdida</p>
+                    <TrendingDown className="w-7 h-7 text-[#EF4444] mx-auto mb-1.5" strokeWidth={1.75} />
+                    <p className="font-semibold text-[#414749] text-[13px]">Venda Perdida</p>
                   </button>
                 </div>
               </div>
 
               {outcome && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {outcome === 'Venda Realizada'
-                      ? 'Valor do Ticket (Opcional)'
-                      : 'Valor Perdido (Opcional)'}
+                  <label className="block text-[13.5px] font-medium text-[#414749] mb-1.5">
+                    {outcome === 'Venda Realizada' ? 'Valor do Ticket (Opcional)' : 'Valor Perdido (Opcional)'}
                   </label>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                  <p className="text-[11.5px] text-[#6B7A7D] mb-2">
                     {outcome === 'Venda Realizada'
                       ? 'Valor faturado nesta venda'
                       : 'Valor que poderia ter sido faturado'}
                   </p>
                   <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
-                      R$
-                    </span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7A7D] text-[14px] font-mono">R$</span>
                     <input
                       type="text"
                       value={ticketValue}
                       onChange={(e) => setTicketValue(e.target.value)}
                       placeholder="0,00"
-                      className="w-full pl-12 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                      className={`${inputBase} pl-10`}
                     />
                   </div>
                 </div>
@@ -657,11 +503,10 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
             </div>
           )}
 
-          {/* Step 4: Briefing Details */}
           {step === 'briefing-details' && (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-[13.5px] font-medium text-[#414749] mb-1.5">
                   Nome do Paciente *
                 </label>
                 <input
@@ -669,13 +514,13 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
                   placeholder="Ex: Maria Silva"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                  className={inputBase}
                 />
               </div>
 
               {analysisType === 'briefing' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-[13.5px] font-medium text-[#414749] mb-1.5">
                     Idade (Opcional)
                   </label>
                   <input
@@ -683,57 +528,42 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                     value={patientAge}
                     onChange={(e) => setPatientAge(e.target.value)}
                     placeholder="Ex: 35"
-                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-900 dark:text-white"
+                    className={inputBase}
                   />
                 </div>
               )}
             </div>
           )}
-
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+        <div className="flex items-center justify-between p-6 border-t border-[#F0F8FA] bg-[#F0F8FA] flex-shrink-0">
           <button
             onClick={() => {
-              if (step === 'type') {
-                handleClose();
-              } else if (step === 'source') {
-                setStep('type');
-              } else if (step === 'secretary-type') {
-                setStep('source');
-              } else if (step === 'performance-details') {
-                setStep('source');
-              } else if (step === 'briefing-details') {
-                if (analysisType === 'secretary') {
-                  setStep('secretary-type');
-                } else {
-                  setStep('source');
-                }
+              if (step === 'type') handleClose();
+              else if (step === 'source') setStep('type');
+              else if (step === 'secretary-type') setStep('source');
+              else if (step === 'performance-details') setStep('source');
+              else if (step === 'briefing-details') {
+                if (analysisType === 'secretary') setStep('secretary-type');
+                else setStep('source');
               }
             }}
             disabled={isGenerating}
-            className="px-6 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors font-medium disabled:opacity-50"
+            className="px-5 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50"
           >
             {step === 'type' ? 'Cancelar' : 'Voltar'}
           </button>
 
           <button
             onClick={() => {
-              if (step === 'performance-details' || step === 'briefing-details') {
-                handleSubmit();
-              } else {
-                handleNext();
-              }
+              if (step === 'performance-details' || step === 'briefing-details') handleSubmit();
+              else handleNext();
             }}
             disabled={!canProceed() || isGenerating}
-            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-5 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {isGenerating && <Loader2 className="w-4 h-4 animate-spin" />}
-            {isGenerating
-              ? 'Gerando...'
-              : (step === 'performance-details' || step === 'briefing-details' ? 'Gerar Análise' : 'Próximo')
-            }
+            {isGenerating ? 'Gerando...' : (step === 'performance-details' || step === 'briefing-details' ? 'Gerar Análise' : 'Próximo')}
           </button>
         </div>
       </div>

@@ -14,21 +14,21 @@ interface KPICardProps {
 export function KPICard({ title, value, subtitle, trend, invertTrend = false, icon, iconColor, iconBg }: KPICardProps) {
   const getTrendIcon = () => {
     if (trend === undefined || trend === 0) {
-      return <Minus className="w-4 h-4 text-neutral-500" />;
+      return <Minus className="w-3.5 h-3.5 text-[#6B7A7D]" />;
     }
     const isPositive = trend > 0;
     const isGood = invertTrend ? !isPositive : isPositive;
     if (isPositive) {
-      return <TrendingUp className={`w-4 h-4 ${isGood ? 'text-green-600' : 'text-red-600'}`} />;
+      return <TrendingUp className={`w-3.5 h-3.5 ${isGood ? 'text-[#22C55E]' : 'text-[#EF4444]'}`} />;
     }
-    return <TrendingDown className={`w-4 h-4 ${isGood ? 'text-green-600' : 'text-red-600'}`} />;
+    return <TrendingDown className={`w-3.5 h-3.5 ${isGood ? 'text-[#22C55E]' : 'text-[#EF4444]'}`} />;
   };
 
   const getTrendColor = () => {
-    if (trend === undefined || trend === 0) return 'text-neutral-600';
+    if (trend === undefined || trend === 0) return 'text-[#6B7A7D]';
     const isPositive = trend > 0;
     const isGood = invertTrend ? !isPositive : isPositive;
-    return isGood ? 'text-green-600' : 'text-red-600';
+    return isGood ? 'text-[#22C55E]' : 'text-[#EF4444]';
   };
 
   const formatTrend = () => {
@@ -38,25 +38,31 @@ export function KPICard({ title, value, subtitle, trend, invertTrend = false, ic
   };
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6 hover:shadow-md transition-shadow">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className={`w-12 h-12 rounded-lg ${iconBg} flex items-center justify-center`}>
-          <div className={iconColor}>{icon}</div>
+    <div className="bg-white rounded-[14px] shadow-sm p-5 flex flex-col gap-3 transition-shadow duration-200 hover:shadow-md">
+      <div className="flex items-start justify-between">
+        <div
+          className={`w-11 h-11 rounded-[4px] ${iconBg} flex items-center justify-center flex-shrink-0`}
+        >
+          <div className={`${iconColor} flex items-center justify-center [&>svg]:w-[22px] [&>svg]:h-[22px]`}>
+            {icon}
+          </div>
         </div>
-        {trend !== undefined && (
-          <div className={`flex items-center gap-1 ${getTrendColor()} text-sm font-medium`}>
+        {trend !== undefined && trend !== 0 && (
+          <div className={`flex items-center gap-1 ${getTrendColor()} text-[12px] font-mono font-medium`}>
             {getTrendIcon()}
             <span>{formatTrend()}</span>
           </div>
         )}
       </div>
 
-      {/* Content */}
-      <div>
-        <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400 mb-1">{title}</p>
-        <p className="text-3xl font-bold text-neutral-900 dark:text-white mb-1">{value}</p>
-        {subtitle && <p className="text-xs text-neutral-500 dark:text-neutral-400">{subtitle}</p>}
+      <div className="flex flex-col gap-1">
+        <p className="text-[30px] font-bold text-[#414749] tabular-nums leading-none tracking-tight">
+          {value}
+        </p>
+        <p className="text-[13px] font-medium text-[#6B7A7D] mt-1">{title}</p>
+        {subtitle && (
+          <p className="text-[12px] text-[#6B7A7D] mt-0.5 line-clamp-1">{subtitle}</p>
+        )}
       </div>
     </div>
   );

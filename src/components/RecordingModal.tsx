@@ -299,22 +299,22 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-6">
+    <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+      <div className="bg-white rounded-[24px] shadow-xl max-w-2xl w-full p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-neutral-900">
+            <h2 className="text-2xl font-bold text-[#414749]">
               Nova Gravação
             </h2>
-            <p className="text-sm text-neutral-600 mt-1">
+            <p className="text-sm text-[#6B7A7D] mt-1">
               Grave uma consulta para transcrição automática
             </p>
           </div>
           <button
             onClick={onClose}
             disabled={isRecording || isProcessing}
-            className="text-neutral-400 hover:text-neutral-600 disabled:opacity-50"
+            className="text-[#6B7A7D] hover:text-[#6B7A7D] disabled:opacity-50"
           >
             <X className="w-6 h-6" />
           </button>
@@ -378,7 +378,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
                 <button
                   onClick={handleRetryUpload}
                   disabled={isProcessing}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   {isProcessing ? (
                     <>
@@ -443,18 +443,18 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
           {/* Name Input */}
           {!isRecording && !isProcessing && (
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">
+              <label className="block text-sm font-medium text-[#414749] mb-2">
                 Nome da Gravação <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 value={recordingName}
                 onChange={(e) => setRecordingName(e.target.value)}
-                className="w-full px-4 py-2.5 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-neutral-900 bg-white placeholder:text-neutral-400"
+                className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] text-[#414749] bg-white placeholder:text-[#6B7A7D]"
                 placeholder="Ex: Consulta Dr. João - 08/11/2025"
                 autoFocus
               />
-              <p className="text-xs text-neutral-500 mt-1">
+              <p className="text-xs text-[#6B7A7D] mt-1">
                 Digite um nome descritivo para identificar esta gravação
               </p>
             </div>
@@ -506,13 +506,13 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
           )}
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-neutral-200">
+          <div className="flex gap-3 pt-4 border-t border-[#E0F7FB]">
             {!isRecording && !isProcessing && (
               <>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 px-4 py-2.5 border-2 border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors font-medium"
+                  className="flex-1 px-4 py-2.5 border-2 border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors font-medium"
                 >
                   Cancelar
                 </button>
@@ -551,7 +551,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
                 {/* Botão Parar */}
                 <button
                   onClick={stopRecording}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-neutral-800 hover:bg-neutral-900 text-white rounded-lg transition-colors font-medium shadow-lg"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-neutral-800 hover:bg-[#414749] text-white rounded-lg transition-colors font-medium shadow-lg"
                 >
                   <Square className="w-5 h-5" />
                   Parar

@@ -1,33 +1,46 @@
 import { Outlet } from 'react-router-dom'
 import { useState } from 'react'
+import { Menu } from 'lucide-react'
 import Sidebar from './Sidebar'
-import Header from './Header'
 
 export default function Layout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
 
   return (
-    <div className="flex h-screen bg-neutral-50 dark:bg-neutral-900">
+    <div className="min-h-screen bg-[#F0F8FA]">
       {/* Mobile Sidebar Backdrop */}
       {isMobileSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar - Hidden on mobile, shown on desktop */}
-      <div className={`
-        fixed lg:static inset-y-0 left-0 z-50 lg:z-auto
-        transform ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        lg:translate-x-0 transition-transform duration-300 ease-in-out
-      `}>
+      {/* Sidebar — fixed em todos os breakpoints, trava na viewport */}
+      <div
+        className={`
+          fixed inset-y-0 left-0 z-50
+          transform ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+          lg:translate-x-0 transition-transform duration-200 ease-in-out
+        `}
+      >
         <Sidebar onCloseMobile={() => setIsMobileSidebarOpen(false)} />
       </div>
 
-      <div className="flex-1 flex flex-col overflow-hidden w-full">
-        <Header onMenuClick={() => setIsMobileSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      {/* Botão hamburguer flutuante — mobile-only, aparece quando sidebar fechada */}
+      {!isMobileSidebarOpen && (
+        <button
+          onClick={() => setIsMobileSidebarOpen(true)}
+          className="lg:hidden fixed top-4 left-4 z-30 p-2.5 bg-white border border-[#E0F7FB] text-[#414749] rounded-[14px] shadow-sm hover:bg-[#F0F8FA] transition-colors"
+          aria-label="Abrir menu"
+        >
+          <Menu className="w-5 h-5" strokeWidth={1.75} />
+        </button>
+      )}
+
+      {/* Main — sem header, conteúdo começa do topo em desktop */}
+      <div className="lg:ml-[260px] flex flex-col min-h-screen">
+        <main className="flex-1 px-4 pt-20 pb-5 sm:px-6 sm:pt-20 sm:pb-6 lg:px-8 lg:py-8 lg:pt-8">
           <Outlet />
         </main>
       </div>

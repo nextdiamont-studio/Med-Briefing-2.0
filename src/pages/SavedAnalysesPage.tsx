@@ -117,8 +117,8 @@ export default function SavedAnalysesPage() {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-primary-600 animate-spin mx-auto mb-4" />
-          <p className="text-neutral-600">Carregando análises...</p>
+          <Loader2 className="w-12 h-12 text-[#1AB4D7] animate-spin mx-auto mb-4" />
+          <p className="text-[#6B7A7D]">Carregando análises...</p>
         </div>
       </div>
     );
@@ -128,21 +128,21 @@ export default function SavedAnalysesPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-neutral-900">Análises Salvas</h1>
-        <p className="text-neutral-600 mt-1">
+        <h1 className="text-3xl font-bold text-[#414749]">Análises Salvas</h1>
+        <p className="text-[#6B7A7D] mt-1">
           Histórico completo de todas as suas análises
         </p>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="bg-white rounded-lg shadow p-4 border border-neutral-200">
+        <div className="bg-white rounded-lg shadow p-4 border border-[#E0F7FB]">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-neutral-600">Total</p>
-              <p className="text-2xl font-bold text-neutral-900">{analyses.length}</p>
+              <p className="text-sm text-[#6B7A7D]">Total</p>
+              <p className="text-2xl font-bold text-[#414749]">{analyses.length}</p>
             </div>
-            <FileText className="w-8 h-8 text-neutral-400" />
+            <FileText className="w-8 h-8 text-[#6B7A7D]" />
           </div>
         </div>
 
@@ -200,27 +200,27 @@ export default function SavedAnalysesPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-4 border border-neutral-200">
+      <div className="bg-white rounded-lg shadow p-4 border border-[#E0F7FB]">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search */}
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7A7D]" />
             <input
               type="text"
               placeholder="Buscar por nome do paciente..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
             />
           </div>
 
           {/* Type Filter */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-neutral-500" />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Filter className="w-5 h-5 text-[#6B7A7D] flex-shrink-0" />
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as AnalysisType | 'all')}
-              className="px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="flex-1 sm:flex-none px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] bg-white text-[#414749]"
             >
               <option value="all">Todos os tipos</option>
               <option value="briefing_spin">Briefing SPIN</option>
@@ -231,12 +231,12 @@ export default function SavedAnalysesPage() {
           </div>
 
           {/* Source Filter */}
-          <div className="flex items-center gap-2">
-            <UserSearch className="w-5 h-5 text-neutral-500" />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <UserSearch className="w-5 h-5 text-[#6B7A7D] flex-shrink-0" />
             <select
               value={filterSource}
               onChange={(e) => setFilterSource(e.target.value as SourceType | 'all')}
-              className="px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="flex-1 sm:flex-none px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] bg-white text-[#414749]"
             >
               <option value="all">Todas as origens</option>
               <option value="recording">Via Gravação</option>
@@ -248,13 +248,13 @@ export default function SavedAnalysesPage() {
 
       {/* Analyses List */}
       {filteredAnalyses.length === 0 ? (
-        <div className="bg-white rounded-lg shadow border border-neutral-200 p-12">
+        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-12">
           <div className="text-center">
-            <AlertCircle className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-neutral-900 mb-2">
+            <AlertCircle className="w-16 h-16 text-[#6B7A7D] mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-[#414749] mb-2">
               Nenhuma análise encontrada
             </h3>
-            <p className="text-neutral-600">
+            <p className="text-[#6B7A7D]">
               {searchTerm || filterType !== 'all'
                 ? 'Tente ajustar os filtros de busca'
                 : 'Faça sua primeira análise para começar'}
@@ -262,24 +262,24 @@ export default function SavedAnalysesPage() {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow border border-neutral-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-neutral-50 border-b border-neutral-200">
+        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] overflow-hidden">
+          <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
+            <table className="w-full min-w-[860px]">
+              <thead className="bg-[#F0F8FA] border-b border-[#E0F7FB]">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-[#6B7A7D] uppercase tracking-wider">
                     Paciente
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-[#6B7A7D] uppercase tracking-wider">
                     Tipo de Análise
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-[#6B7A7D] uppercase tracking-wider">
                     Origem
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-[#6B7A7D] uppercase tracking-wider">
                     Data
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-right text-xs font-medium text-[#6B7A7D] uppercase tracking-wider">
                     Ações
                   </th>
                 </tr>
@@ -290,11 +290,11 @@ export default function SavedAnalysesPage() {
                   const sourceColors = analysis.source_type ? getSourceTypeColor(analysis.source_type) : null;
                   const sourceLabel = analysis.source_type ? getSourceTypeLabel(analysis.source_type) : null;
                   return (
-                    <tr key={analysis.id} className="hover:bg-neutral-50 transition-colors">
+                    <tr key={analysis.id} className="hover:bg-[#F0F8FA] transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <FileText className="w-5 h-5 text-neutral-400 mr-3" />
-                          <div className="text-sm font-medium text-neutral-900">
+                          <FileText className="w-5 h-5 text-[#6B7A7D] mr-3" />
+                          <div className="text-sm font-medium text-[#414749]">
                             {analysis.patient_name}
                           </div>
                         </div>
@@ -317,11 +317,11 @@ export default function SavedAnalysesPage() {
                             {sourceLabel}
                           </span>
                         ) : (
-                          <span className="text-xs text-neutral-400">-</span>
+                          <span className="text-xs text-[#6B7A7D]">-</span>
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center text-sm text-neutral-600">
+                        <div className="flex items-center text-sm text-[#6B7A7D]">
                           <Calendar className="w-4 h-4 mr-2" />
                           {formatDate(analysis.created_at)}
                         </div>
@@ -360,14 +360,14 @@ export default function SavedAnalysesPage() {
 
       {/* Viewing Modal */}
       {viewingAnalysis && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
           <div className="w-full max-w-7xl my-8">
             <div className="bg-white rounded-xl shadow-2xl">
               {/* Close button */}
-              <div className="sticky top-0 bg-white border-b border-neutral-200 p-4 flex justify-end z-10 rounded-t-xl">
+              <div className="sticky top-0 bg-white border-b border-[#E0F7FB] p-4 flex justify-end z-10 rounded-t-xl">
                 <button
                   onClick={() => setViewingAnalysis(null)}
-                  className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
+                  className="px-4 py-2 text-[#6B7A7D] hover:bg-[#E0F7FB] rounded-lg transition-colors"
                 >
                   Fechar
                 </button>

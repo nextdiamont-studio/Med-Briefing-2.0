@@ -112,9 +112,9 @@ export default function AudioPlayer({
         // 2. Inicializar WaveSurfer com blob local (muito mais rapido)
         const wavesurfer = WaveSurfer.create({
           container: waveformRef.current!,
-          waveColor: '#D1D9E0',
-          progressColor: '#4ECDC4',
-          cursorColor: '#4ECDC4',
+          waveColor: '#E0F7FB',
+          progressColor: '#1AB4D7',
+          cursorColor: '#0D8FAD',
           barWidth: 2,
           barRadius: 3,
           cursorWidth: 2,
@@ -258,208 +258,174 @@ export default function AudioPlayer({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-8">
-        {/* Header */}
+    <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-[24px] shadow-xl max-w-4xl w-full p-7">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-neutral-900">Reproducao de Audio</h2>
-            <p className="text-sm text-neutral-600 mt-1">
-              Consulta: {new Date(consultationDate).toLocaleDateString('pt-BR', {
-                day: '2-digit',
-                month: 'long',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
+            <h2 className="text-[20px] font-bold text-[#414749]">Reprodução de Áudio</h2>
+            <p className="text-[13px] text-[#6B7A7D] mt-0.5 font-mono">
+              {new Date(consultationDate).toLocaleDateString('pt-BR', {
+                day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
               })}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {!isLoading && !error && (
               <button
                 onClick={handleDownload}
-                className="p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
-                title="Baixar audio"
+                className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+                title="Baixar áudio"
               >
-                <Download className="w-5 h-5" />
+                <Download className="w-[18px] h-[18px]" strokeWidth={1.75} />
               </button>
             )}
             <button
               onClick={handleClose}
-              className="p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
+              className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
-        {/* Error State */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <p className="text-sm text-red-800">{error}</p>
+          <div className="bg-[#FEE2E2] border-l-[3px] border-[#EF4444] rounded-[14px] p-3.5 mb-5 flex items-start gap-2.5">
+            <X className="w-4 h-4 text-[#DC2626] flex-shrink-0 mt-0.5" strokeWidth={2} />
+            <p className="text-[13px] text-[#DC2626]">{error}</p>
           </div>
         )}
 
-        {/* Loading State com progresso */}
         {isLoading && !error && (
           <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="w-10 h-10 animate-spin text-primary-600 mb-4" />
-
+            <Loader2 className="w-8 h-8 animate-spin text-[#1AB4D7] mb-4" strokeWidth={1.75} />
             {downloadPhase === 'downloading' && (
               <>
-                <p className="text-neutral-600 mb-3">
-                  Baixando audio do servidor...
-                  {fileSizeMB !== null && ` (${fileSizeMB} MB)`}
+                <p className="text-[13.5px] text-[#414749] mb-3">
+                  Baixando áudio do servidor
+                  {fileSizeMB !== null && <span className="font-mono ml-1 text-[#6B7A7D]">({fileSizeMB} MB)</span>}
                 </p>
-                {/* Barra de progresso */}
-                <div className="w-64 h-2 bg-neutral-200 rounded-full overflow-hidden mb-2">
+                <div className="w-64 h-2 bg-[#E0F7FB] rounded-full overflow-hidden mb-2">
                   <div
-                    className="h-full bg-primary-500 rounded-full transition-all duration-300"
+                    className="h-full bg-[#1AB4D7] rounded-full transition-all duration-300"
                     style={{ width: `${downloadProgress}%` }}
                   />
                 </div>
-                <p className="text-xs text-neutral-500">
-                  {downloadProgress}% concluido
+                <p className="text-[11.5px] font-mono text-[#6B7A7D] tabular-nums">
+                  {downloadProgress}% concluído
                 </p>
               </>
             )}
-
             {downloadPhase === 'decoding' && (
               <>
-                <p className="text-neutral-600">Decodificando waveform do audio...</p>
-                <p className="text-xs text-neutral-500 mt-2">
-                  Preparando visualizacao e controles
+                <p className="text-[13.5px] text-[#414749]">Decodificando waveform</p>
+                <p className="text-[11.5px] font-mono uppercase tracking-wider text-[#6B7A7D] mt-1">
+                  Preparando controles
                 </p>
               </>
             )}
           </div>
         )}
 
-        {/* Waveform - sempre renderizado (hidden quando loading) para o WaveSurfer ter o container */}
         <div style={{ display: isLoading || error ? 'none' : 'block' }}>
-          <div className="space-y-6">
-            {/* Waveform Visualization */}
-            <div className="bg-gradient-to-b from-neutral-50 to-white rounded-xl p-4 border border-neutral-200">
+          <div className="space-y-5">
+            <div className="bg-[#F0F8FA] rounded-[14px] p-4 border border-[#E0F7FB]">
               <div ref={waveformRef} className="w-full" />
-              <p className="text-xs text-neutral-500 text-center mt-3">
-                Clique ou arraste na forma de onda para navegar livremente | Zonas escuras = fala intensa | Zonas claras = silencio/pausas
+              <p className="text-[11.5px] font-mono text-[#6B7A7D] text-center mt-3">
+                Clique na onda para navegar
               </p>
             </div>
 
-            {/* Time Display */}
             <div className="flex items-center justify-between px-2">
               <div className="text-center">
-                <p className="text-xs text-neutral-500 mb-1">Tempo Atual</p>
-                <p className="text-2xl font-mono font-bold text-primary-600">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-1">Tempo Atual</p>
+                <p className="text-[24px] font-mono font-bold text-[#1AB4D7] tabular-nums">
                   {formatTime(currentTime)}
                 </p>
               </div>
               <div className="text-center px-4">
-                <div className="w-px h-12 bg-neutral-200 mx-auto" />
+                <div className="w-px h-12 bg-[#E0F7FB] mx-auto" />
               </div>
               <div className="text-center">
-                <p className="text-xs text-neutral-500 mb-1">Duracao Total</p>
-                <p className="text-2xl font-mono font-bold text-neutral-700">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-1">Duração Total</p>
+                <p className="text-[24px] font-mono font-bold text-[#414749] tabular-nums">
                   {formatTime(totalDuration)}
                 </p>
               </div>
             </div>
 
-            {/* Main Controls */}
             <div className="flex items-center justify-center gap-4 pt-2">
               <button
                 onClick={() => skip(-15)}
-                className="p-3 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-full transition-colors"
+                className="p-3 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-full transition-colors"
                 title="Retroceder 15s"
               >
-                <SkipBack className="w-6 h-6" />
+                <SkipBack className="w-6 h-6" strokeWidth={1.75} />
               </button>
 
               <button
                 onClick={togglePlay}
-                className="p-5 bg-primary-600 hover:bg-primary-700 text-white rounded-full transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
+                className="p-5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-full transition-colors shadow-md"
               >
-                {isPlaying ? (
-                  <Pause className="w-10 h-10" />
-                ) : (
-                  <Play className="w-10 h-10 ml-1" />
-                )}
+                {isPlaying ? <Pause className="w-9 h-9" strokeWidth={1.75} /> : <Play className="w-9 h-9 ml-1" strokeWidth={1.75} />}
               </button>
 
               <button
                 onClick={() => skip(15)}
-                className="p-3 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-full transition-colors"
-                title="Avancar 15s"
+                className="p-3 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-full transition-colors"
+                title="Avançar 15s"
               >
-                <SkipForward className="w-6 h-6" />
+                <SkipForward className="w-6 h-6" strokeWidth={1.75} />
               </button>
             </div>
 
-            {/* Secondary Controls */}
-            <div className="flex items-center justify-between pt-4 border-t border-neutral-200">
-              {/* Volume Control */}
-              <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between pt-4 border-t border-[#F0F8FA]">
+              <div className="flex items-center gap-2.5">
                 <button
                   onClick={toggleMute}
-                  className="p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
+                  className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
                 >
-                  {isMuted || volume === 0 ? (
-                    <VolumeX className="w-5 h-5" />
-                  ) : (
-                    <Volume2 className="w-5 h-5" />
-                  )}
+                  {isMuted || volume === 0 ? <VolumeX className="w-[18px] h-[18px]" strokeWidth={1.75} /> : <Volume2 className="w-[18px] h-[18px]" strokeWidth={1.75} />}
                 </button>
                 <input
                   type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
+                  min="0" max="1" step="0.01"
                   value={isMuted ? 0 : volume}
                   onChange={handleVolumeChange}
-                  className="w-32 h-2 bg-neutral-200 rounded-full appearance-none cursor-pointer"
+                  className="w-28 h-2 bg-[#E0F7FB] rounded-full appearance-none cursor-pointer"
                   style={{
-                    background: `linear-gradient(to right, #4f46e5 0%, #4f46e5 ${(isMuted ? 0 : volume) * 100}%, #e5e7eb ${(isMuted ? 0 : volume) * 100}%, #e5e7eb 100%)`
+                    background: `linear-gradient(to right, #1AB4D7 0%, #1AB4D7 ${(isMuted ? 0 : volume) * 100}%, #E0F7FB ${(isMuted ? 0 : volume) * 100}%, #E0F7FB 100%)`
                   }}
                 />
-                <span className="text-xs font-medium text-neutral-600 w-10">
+                <span className="text-[11px] font-mono font-medium text-[#6B7A7D] tabular-nums w-10">
                   {Math.round((isMuted ? 0 : volume) * 100)}%
                 </span>
               </div>
 
-              {/* Playback Speed */}
               <div className="relative">
                 <button
                   onClick={() => setShowSpeedMenu(!showSpeedMenu)}
-                  className="px-4 py-2 text-sm font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-lg transition-colors border border-neutral-300"
-                  title="Ajustar velocidade de reproducao"
+                  className="px-3.5 py-2 text-[12.5px] font-semibold text-[#414749] bg-[#F0F8FA] hover:bg-[#E0F7FB] rounded-[14px] transition-colors border border-[#E0F7FB]"
                 >
-                  Velocidade: {playbackRate}x
+                  <span className="font-mono">{playbackRate}x</span>
                 </button>
                 {showSpeedMenu && (
-                  <div className="absolute bottom-full right-0 mb-2 bg-white rounded-lg shadow-xl border border-neutral-200 py-1 min-w-[120px] z-10">
+                  <div className="absolute bottom-full right-0 mb-2 bg-white rounded-[14px] shadow-md border border-[#E0F7FB] py-1 min-w-[110px] z-10">
                     {PLAYBACK_RATES.map((rate) => (
                       <button
                         key={rate}
                         onClick={() => selectPlaybackRate(rate)}
-                        className={`w-full px-4 py-2 text-sm text-left transition-colors ${
+                        className={`w-full px-3.5 py-2 text-[12.5px] text-left transition-colors ${
                           rate === playbackRate
-                            ? 'bg-primary-50 text-primary-700 font-bold'
-                            : 'text-neutral-700 hover:bg-neutral-100'
+                            ? 'bg-[#E0F7FB] text-[#1AB4D7] font-bold'
+                            : 'text-[#414749] hover:bg-[#F0F8FA]'
                         }`}
                       >
-                        {rate}x {rate === 1 ? '(normal)' : rate < 1 ? '(lento)' : ''}
+                        <span className="font-mono">{rate}x</span>
                       </button>
                     ))}
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Info */}
-            <div className="text-xs text-neutral-500 text-center pt-2">
-              <p className="text-primary-600 font-medium">
-                Use a visualizacao de onda para identificar momentos importantes da consulta
-              </p>
             </div>
           </div>
         </div>

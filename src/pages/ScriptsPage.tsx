@@ -10,19 +10,19 @@ export default function ScriptsPage() {
   const selectedScript = scriptsData.find((s) => s.id === selectedScriptId) || scriptsData[0];
 
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
+    <div className="min-h-screen bg-[#F0F8FA]">
       {/* Header */}
-      <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700">
+      <div className="bg-white border-b border-[#E0F7FB]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl shadow-lg">
               <ScrollText className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-neutral-900 dark:text-white">
+              <h1 className="text-2xl font-bold text-[#414749]">
                 Scripts de Atendimento
               </h1>
-              <p className="text-neutral-600 dark:text-neutral-400 mt-1">
+              <p className="text-[#6B7A7D] mt-1">
                 Guias praticos para consultas de alta conversao
               </p>
             </div>
@@ -35,8 +35,8 @@ export default function ScriptsPage() {
         {/* Script Selection Cards */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <Sparkles className="w-5 h-5 text-primary-500" />
-            <h2 className="text-lg font-semibold text-neutral-800 dark:text-neutral-200">
+            <Sparkles className="w-5 h-5 text-[#1AB4D7]" />
+            <h2 className="text-lg font-semibold text-[#414749]">
               Selecione um Script
             </h2>
           </div>

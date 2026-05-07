@@ -221,14 +221,14 @@ export default function ProfileImageUpload({
   }
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 p-6">
+    <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-lg">
+        <div className="p-2 bg-[#E0F7FB] dark:bg-primary-900/30 text-[#1AB4D7] dark:text-[#1AB4D7] rounded-lg">
           <User className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">Foto de Perfil</h2>
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">Atualize sua foto de perfil</p>
+          <h2 className="text-lg font-semibold text-[#414749]">Foto de Perfil</h2>
+          <p className="text-sm text-[#6B7A7D]">Atualize sua foto de perfil</p>
         </div>
       </div>
 
@@ -236,12 +236,12 @@ export default function ProfileImageUpload({
         {/* Preview da Imagem */}
         <div className="flex justify-center">
           <div className="relative">
-            <div className="w-40 h-40 rounded-full overflow-hidden bg-neutral-100 dark:bg-neutral-700 border-4 border-neutral-200 dark:border-neutral-600">
+            <div className="w-40 h-40 rounded-full overflow-hidden bg-[#E0F7FB] border-4 border-[#E0F7FB]">
               {previewUrl ? (
                 <img src={previewUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <User className="w-20 h-20 text-neutral-400" />
+                  <User className="w-20 h-20 text-[#6B7A7D]" />
                 </div>
               )}
             </div>
@@ -260,7 +260,7 @@ export default function ProfileImageUpload({
         <div
           onDrop={handleDrop}
           onDragOver={handleDragOver}
-          className="border-2 border-dashed border-neutral-300 dark:border-neutral-600 rounded-lg p-8 text-center hover:border-primary-400 dark:hover:border-primary-500 transition-colors cursor-pointer"
+          className="border-2 border-dashed border-[#E0F7FB] rounded-lg p-8 text-center hover:border-[#1AB4D7] dark:hover:border-[#1AB4D7] transition-colors cursor-pointer"
           onClick={() => fileInputRef.current?.click()}
         >
           <input
@@ -270,23 +270,23 @@ export default function ProfileImageUpload({
             onChange={handleFileSelect}
             className="hidden"
           />
-          <Upload className="w-12 h-12 text-neutral-400 dark:text-neutral-500 mx-auto mb-4" />
-          <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+          <Upload className="w-12 h-12 text-[#6B7A7D] mx-auto mb-4" />
+          <p className="text-sm font-medium text-[#414749] mb-1">
             Clique para selecionar ou arraste uma imagem
           </p>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">JPG, PNG ou WEBP (máx. 100GB)</p>
+          <p className="text-xs text-[#6B7A7D]">JPG, PNG ou WEBP (máx. 100GB)</p>
         </div>
 
         {/* Barra de Progresso */}
         {isUploading && (
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Fazendo upload...</p>
-              <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{uploadProgress}%</p>
+              <p className="text-sm font-medium text-[#414749]">Fazendo upload...</p>
+              <p className="text-sm font-medium text-[#414749]">{uploadProgress}%</p>
             </div>
-            <div className="w-full bg-neutral-200 dark:bg-neutral-700 rounded-full h-2">
+            <div className="w-full bg-[#E0F7FB] rounded-full h-2">
               <div
-                className="bg-primary-600 dark:bg-primary-500 h-2 rounded-full transition-all duration-300"
+                className="bg-[#1AB4D7] dark:bg-[#E0F7FB]0 h-2 rounded-full transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               ></div>
             </div>
@@ -298,14 +298,14 @@ export default function ProfileImageUpload({
           <div className="flex gap-3">
             <button
               onClick={handleUpload}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors font-medium"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors font-medium"
             >
               <Check className="w-5 h-5" />
               Salvar Foto
             </button>
             <button
               onClick={handleCancel}
-              className="px-4 py-3 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors"
+              className="px-4 py-3 border border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors"
             >
               Cancelar
             </button>
@@ -313,7 +313,7 @@ export default function ProfileImageUpload({
         )}
 
         {/* Informações */}
-        <div className="text-xs text-neutral-600 dark:text-neutral-400 space-y-1">
+        <div className="text-xs text-[#6B7A7D] space-y-1">
           <p>✓ Formatos aceitos: JPG, PNG, WEBP</p>
           <p>✓ Tamanho máximo: 100GB</p>
           <p>✓ Redimensionamento automático para 200x200px</p>
