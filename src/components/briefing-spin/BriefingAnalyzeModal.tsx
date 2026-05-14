@@ -83,6 +83,7 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
         outcome: outcomeText,
         transcript: selectedRecording.transcription_text!,
         doctorName: profile?.full_name || 'Dr(a).',
+        doctorSpecialty: profile?.specialty ?? null,
         briefingData,
       });
 

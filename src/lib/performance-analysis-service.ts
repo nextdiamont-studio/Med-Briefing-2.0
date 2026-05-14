@@ -9,11 +9,15 @@ import {
   executeWithRetry,
   RetryConfig,
 } from './gemini-config';
+import { buildSpecialtyContextBlock, resolveSpecialty } from './specialty-context';
 
-const PERFORMANCE_ANALYSIS_PROMPT = `Você é um especialista em análise de consultas estéticas para medicina, com profundo conhecimento em vendas consultivas e perfis comportamentais DISC.
+const PERFORMANCE_ANALYSIS_PROMPT = `{{specialtyContextBlock}}
+
+Você é um especialista em análise de consultas da especialidade **{{specialtyLabel}}**, com profundo conhecimento em vendas consultivas e perfis comportamentais DISC, sempre adaptando recomendações ao contexto clínico desta especialidade.
 
 **CONTEXTO:**
 - Médico(a): {{doctorName}}
+- Especialidade: {{specialtyLabel}}
 - Paciente: {{patientName}}
 - Resultado: {{outcome}}
 - Transcrição completa da consulta anexada abaixo
@@ -1013,6 +1017,11 @@ interface AnalyzePerformanceRequest {
   transcript: string;
   ticketValue?: string;
   doctorName?: string;
+  /**
+   * Especialidade do médico (vinda de `profiles.specialty`). Quando ausente,
+   * cai em fallback "Medicina Estética" — comportamento legado preservado.
+   */
+  doctorSpecialty?: string | null;
 }
 
 // Prompt simplificado para re-tentativa em caso de truncamento
@@ -1169,12 +1178,40 @@ function tryCompleteJSON(text: string): string {
   return completed;
 }
 
+/**
+ * Função pura que monta o prompt de análise de performance.
+ * Substitui placeholders {{...}} no template PERFORMANCE_ANALYSIS_PROMPT.
+ * Exportada para permitir testes unitários determinísticos.
+ */
+export function buildPerformancePrompt(params: {
+  patientName: string;
+  outcome: 'Venda Realizada' | 'Venda Perdida';
+  transcript: string;
+  doctorName?: string;
+  doctorSpecialty?: string | null;
+}): string {
+  const { patientName, outcome, transcript, doctorName, doctorSpecialty } = params;
+
+  // Resolve especialidade do médico (fallback: estética — preserva comportamento legado)
+  const specialtyEntry = resolveSpecialty(doctorSpecialty);
+  const specialtyContextBlock = buildSpecialtyContextBlock(doctorSpecialty);
+
+  return PERFORMANCE_ANALYSIS_PROMPT
+    .replace('{{specialtyContextBlock}}', specialtyContextBlock)
+    .replace(/\{\{specialtyLabel\}\}/g, specialtyEntry.label)
+    .replace(/\{\{doctorName\}\}/g, doctorName || 'Profissional')
+    .replace('{{patientName}}', patientName)
+    .replace('{{outcome}}', outcome)
+    .replace('{{transcript}}', transcript);
+}
+
 export async function analyzePerformance({
   patientName,
   outcome,
   transcript,
   ticketValue,
   doctorName,
+  doctorSpecialty,
 }: AnalyzePerformanceRequest): Promise<PerformanceLostSaleAnalysis> {
   // Obter API Key do environment
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
@@ -1193,12 +1230,14 @@ export async function analyzePerformance({
     responseMimeType: 'application/json',
   };
 
-  // Preparar prompt base
-  const basePrompt = PERFORMANCE_ANALYSIS_PROMPT
-    .replace(/\{\{doctorName\}\}/g, doctorName || 'Profissional')
-    .replace('{{patientName}}', patientName)
-    .replace('{{outcome}}', outcome)
-    .replace('{{transcript}}', transcript);
+  // Preparar prompt base (delega para função pura testável)
+  const basePrompt = buildPerformancePrompt({
+    patientName,
+    outcome,
+    transcript,
+    doctorName,
+    doctorSpecialty,
+  });
 
   console.log('🚀 Iniciando análise de performance para:', patientName);
   console.log('📊 Outcome:', outcome);

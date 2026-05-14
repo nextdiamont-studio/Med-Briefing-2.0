@@ -111,7 +111,7 @@ export default function BriefingsPage() {
 }
 
 function CreateBriefingModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
     patientName: '',
@@ -132,6 +132,7 @@ function CreateBriefingModal({ onClose, onSuccess }: { onClose: () => void; onSu
           patientAge: parseInt(formData.patientAge),
           mainComplaint: formData.mainComplaint,
           additionalNotes: formData.additionalNotes,
+          doctorSpecialty: profile?.specialty ?? null,
         },
       })
 

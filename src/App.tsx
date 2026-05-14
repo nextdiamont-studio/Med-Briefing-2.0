@@ -14,25 +14,37 @@ import ProtocolPage from './pages/ProtocolPage'
 import RelacionamentoPage from './pages/RelacionamentoPage'
 import { AnalysesPage } from './pages/AnalysesPage'
 import Layout from './components/Layout'
+import AdminLayout from './components/admin/AdminLayout'
+import AdminRoute from './components/admin/AdminRoute'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
+import AdminCreateUserPage from './pages/admin/AdminCreateUserPage'
+import AdminUserDetailPage from './pages/admin/AdminUserDetailPage'
+import AdminAuditPage from './pages/admin/AdminAuditPage'
+import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import './index.css'
 
 const queryClient = new QueryClient()
 
-function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth()
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-neutral-50 dark:bg-neutral-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-neutral-600 dark:text-neutral-400">Carregando...</p>
-        </div>
+function LoadingScreen() {
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-neutral-50 dark:bg-neutral-900">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+        <p className="text-neutral-600 dark:text-neutral-400">Carregando...</p>
       </div>
-    )
-  }
+    </div>
+  )
+}
 
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" />
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading, isAdmin } = useAuth()
+
+  if (isLoading) return <LoadingScreen />
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  // admin não acessa área clínica → redireciona pro painel admin
+  if (isAdmin) return <Navigate to="/admin" replace />
+
+  return <>{children}</>
 }
 
 function App() {
@@ -48,6 +60,25 @@ function App() {
           >
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+
+              {/* Área administrativa — isolada */}
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminLayout />
+                  </AdminRoute>
+                }
+              >
+                <Route index element={<Navigate to="/admin/usuarios" replace />} />
+                <Route path="usuarios" element={<AdminUsersPage />} />
+                <Route path="usuarios/novo" element={<AdminCreateUserPage />} />
+                <Route path="usuarios/:id" element={<AdminUserDetailPage />} />
+                <Route path="auditoria" element={<AdminAuditPage />} />
+                <Route path="configuracoes" element={<AdminSettingsPage />} />
+              </Route>
+
+              {/* Área clínica — usuários comuns */}
               <Route
                 path="/"
                 element={
@@ -67,6 +98,8 @@ function App() {
                 <Route path="relacionamento" element={<RelacionamentoPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />
               </Route>
+
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
           </BrowserRouter>
         </QueryClientProvider>

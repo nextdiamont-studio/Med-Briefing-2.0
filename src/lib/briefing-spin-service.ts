@@ -13,6 +13,7 @@ import {
   parseJSONRobust,
   aggressiveCommaFix,
 } from './gemini-config';
+import { buildSpecialtyContextBlock, resolveSpecialty } from './specialty-context';
 
 // ====================================================
 // TIPOS
@@ -23,6 +24,11 @@ export interface BriefingSpinInput {
   patientAge?: number;
   patientConcern: string;
   additionalInfo?: string;
+  /**
+   * Especialidade do médico (vinda de `profiles.specialty`). Quando ausente,
+   * cai em fallback "Medicina Estética" — comportamento legado preservado.
+   */
+  doctorSpecialty?: string | null;
 }
 
 // ====================================================
@@ -508,13 +514,18 @@ export async function generateBriefingSpin(input: BriefingSpinInput): Promise<Br
 // CONSTRUÇÃO DO PROMPT
 // ====================================================
 
-function buildPrompt(input: BriefingSpinInput): string {
-  const { patientName, patientAge, patientConcern, additionalInfo } = input;
+export function buildPrompt(input: BriefingSpinInput): string {
+  const { patientName, patientAge, patientConcern, additionalInfo, doctorSpecialty } = input;
+
+  const specialtyEntry = resolveSpecialty(doctorSpecialty);
+  const specialtyContextBlock = buildSpecialtyContextBlock(doctorSpecialty);
 
   // GUERRILHA MED BRIEFING: Header anti-alucinação + prompt otimizado
   return `${ANTI_HALLUCINATION_HEADER}
 
-Você é um especialista em briefing pré-consulta para médicos estéticos usando a metodologia SPIN Selling.
+${specialtyContextBlock}
+
+Você é um especialista em briefing pré-consulta para médicos da especialidade **${specialtyEntry.label}**, usando a metodologia SPIN Selling adaptada ao contexto desta especialidade.
 
 **DADOS DO PACIENTE:**
 - Nome: ${patientName}

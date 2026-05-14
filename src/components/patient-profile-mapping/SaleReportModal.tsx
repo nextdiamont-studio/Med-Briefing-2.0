@@ -26,7 +26,7 @@ const inputBase = 'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E
 export function SaleReportModal({
   isOpen, onClose, adherenceAnalysis, patientMapping, recording, onReportGenerated,
 }: SaleReportModalProps) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [ticketValue, setTicketValue] = useState('');
   const [doctorName, setDoctorName] = useState('');
@@ -71,6 +71,7 @@ export function SaleReportModal({
         transcript: recording.transcription_text || '',
         ticketValue: ticketValue ? parseFloat(ticketValue) : undefined,
         doctorName: doctorName || undefined,
+        doctorSpecialty: profile?.specialty ?? null,
       });
 
       clearInterval(progressInterval);

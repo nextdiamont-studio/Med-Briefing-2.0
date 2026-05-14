@@ -8,7 +8,6 @@ export function useAuth() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    // Verificar sessão inicial
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
       if (session?.user) {
@@ -18,7 +17,6 @@ export function useAuth() {
       }
     })
 
-    // Escutar mudanças de autenticação
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
       if (session?.user) {
@@ -41,6 +39,18 @@ export function useAuth() {
         .maybeSingle()
 
       if (error) throw error
+
+      const profileRow = data as { is_active?: boolean } | null
+
+      // se conta foi desativada → forçar logout
+      if (profileRow && profileRow.is_active === false) {
+        await supabase.auth.signOut()
+        useAuthStore.getState().logout()
+        setIsLoading(false)
+        navigate('/login?reason=deactivated')
+        return
+      }
+
       setProfile(data)
     } catch (error) {
       console.error('Erro ao carregar perfil:', error)
@@ -78,6 +88,10 @@ export function useAuth() {
     navigate('/login')
   }
 
+  const role = profile?.role ?? 'user'
+  const isAdmin = role === 'admin' || role === 'super_admin'
+  const isSuperAdmin = role === 'super_admin'
+
   return {
     user,
     profile,
@@ -86,5 +100,8 @@ export function useAuth() {
     signUp,
     signOut,
     isAuthenticated: !!user,
+    role,
+    isAdmin,
+    isSuperAdmin,
   }
 }

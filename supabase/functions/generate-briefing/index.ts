@@ -1,3 +1,5 @@
+import { buildSpecialtyContextBlock, resolveSpecialty } from '../_shared/specialty-context.ts';
+
 Deno.serve(async (req) => {
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -11,7 +13,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { patientName, patientAge, mainComplaint, additionalNotes } = await req.json();
+    const { patientName, patientAge, mainComplaint, additionalNotes, doctorSpecialty } = await req.json();
 
     if (!patientName || !mainComplaint) {
       throw new Error('Nome do paciente e queixa principal são obrigatórios');
@@ -23,9 +25,15 @@ Deno.serve(async (req) => {
       throw new Error('GEMINI_API_KEY não configurada');
     }
 
+    // Resolve especialidade do médico (fallback: estética — preserva comportamento legado)
+    const specialtyEntry = resolveSpecialty(doctorSpecialty);
+    const specialtyContextBlock = buildSpecialtyContextBlock(doctorSpecialty);
+
     // Construir prompt estruturado
-    const prompt = `Você é um especialista em vendas consultivas para medicina estética.
-Seu papel é criar um briefing estratégico COMPLETO para preparar um médico para uma consulta.
+    const prompt = `${specialtyContextBlock}
+
+Você é um especialista em vendas consultivas para médicos da especialidade **${specialtyEntry.label}**.
+Seu papel é criar um briefing estratégico COMPLETO para preparar um médico desta especialidade para uma consulta.
 
 ## DADOS DO PACIENTE
 - Nome: ${patientName}

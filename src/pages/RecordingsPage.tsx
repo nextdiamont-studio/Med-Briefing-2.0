@@ -237,7 +237,8 @@ export default function RecordingsPage() {
         const result = await generateBriefingSpin({
           patientName: currentRecordingForAnalysis.name || 'Paciente',
           patientConcern: currentRecordingForAnalysis.transcription_text,
-          additionalInfo: `Gravação de ${new Date(currentRecordingForAnalysis.created_at).toLocaleDateString('pt-BR')}`
+          additionalInfo: `Gravação de ${new Date(currentRecordingForAnalysis.created_at).toLocaleDateString('pt-BR')}`,
+          doctorSpecialty: profile?.specialty ?? null,
         });
 
         // Auto-save Briefing SPIN analysis
@@ -268,7 +269,8 @@ export default function RecordingsPage() {
           outcome: outcomeText,
           transcript: currentRecordingForAnalysis.transcription_text,
           ticketValue: ticketValue || undefined,
-          doctorName
+          doctorName,
+          doctorSpecialty: profile?.specialty ?? null,
         });
 
         // Auto-save Performance analysis

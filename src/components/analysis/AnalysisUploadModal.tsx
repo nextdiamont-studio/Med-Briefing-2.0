@@ -38,7 +38,7 @@ const inputBase =
   'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]';
 
 export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated, onSecretaryClosingGenerated }: AnalysisUploadModalProps) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [step, setStep] = useState<UploadStep>('type');
   const [analysisType, setAnalysisType] = useState<AnalysisType | null>(null);
   const [sourceType, setSourceType] = useState<SourceType | null>(null);
@@ -125,6 +125,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           patientAge: patientAge ? parseInt(patientAge) : undefined,
           patientConcern: transcript || 'Informações do paciente',
           additionalInfo: undefined,
+          doctorSpecialty: profile?.specialty ?? null,
         });
         await saveAnalysis({
           userId: user.id, recordingId: null, patientName: briefing.pacienteNome,
@@ -143,7 +144,12 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
       try {
         if (!outcome) throw new Error('Outcome não selecionado');
         const analysis = await analyzePerformance({
-          patientName, outcome, transcript, ticketValue: ticketValue || undefined,
+          patientName,
+          outcome,
+          transcript,
+          ticketValue: ticketValue || undefined,
+          doctorName: profile?.full_name,
+          doctorSpecialty: profile?.specialty ?? null,
         });
         await savePerformanceAnalysis(user.id, null, patientName, outcome, analysis, ticketValue || undefined);
         const savedAnalysisType: SavedAnalysisType =

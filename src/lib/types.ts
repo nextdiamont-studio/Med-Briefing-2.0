@@ -37,6 +37,8 @@ export type Database = {
 }
 
 // Tipos das entidades
+export type UserRole = 'user' | 'admin' | 'super_admin'
+
 export interface Profile {
   id: string
   full_name: string
@@ -46,8 +48,36 @@ export interface Profile {
   clinic_name: string | null
   phone: string | null
   onboarding_completed: boolean
+  role: UserRole
+  is_active: boolean
+  deactivated_at: string | null
+  deactivated_by: string | null
+  created_by: string | null
+  last_password_reset_at: string | null
   created_at: string
   updated_at: string
+}
+
+export type AuditAction =
+  | 'create_user'
+  | 'update_profile'
+  | 'reset_password'
+  | 'deactivate_user'
+  | 'activate_user'
+  | 'promote_to_admin'
+  | 'demote_from_admin'
+
+export interface AdminAuditLog {
+  id: string
+  actor_id: string | null
+  actor_email: string
+  action: AuditAction
+  target_user_id: string | null
+  target_email: string | null
+  payload: Record<string, unknown>
+  ip_address: string | null
+  user_agent: string | null
+  created_at: string
 }
 
 export interface Patient {
