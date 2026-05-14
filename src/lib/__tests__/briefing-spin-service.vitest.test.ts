@@ -47,7 +47,8 @@ describe('buildPrompt — Adaptação por especialidade', () => {
     expect(prompt).toContain('Nutrologia');
     expect(prompt).toContain('metabólica');
     expect(prompt).toContain('plano terapêutico de médio/longo prazo');
-    expect(prompt).toMatch(/NÃO assuma que a consulta é estética/i);
+    expect(prompt).toMatch(/REGRA UNIVERSAL/i);
+    expect(prompt).toMatch(/vocabul[áa]rio/i);
   });
 
   it('B2.2 — Ginecologia injeta bloco de ginecologia', () => {
@@ -56,22 +57,22 @@ describe('buildPrompt — Adaptação por especialidade', () => {
     expect(prompt).toMatch(/TPM|menstruais|climatério/);
   });
 
-  it('B2.3 — Psiquiatria injeta aviso anti-venda-agressiva', () => {
+  it('B2.3 — Psiquiatria adapta tom para vínculo terapêutico', () => {
     const prompt = buildPrompt({ ...baseInput, doctorSpecialty: 'Psiquiatria' });
     expect(prompt).toContain('Psiquiatria');
-    expect(prompt).toMatch(/relação terapêutica/i);
+    expect(prompt).toMatch(/v[íi]nculo terap[êe]utico|alian[çc]a terap[êe]utica/i);
   });
 
-  it('B2.4 — Pediatria injeta aviso anti-venda-agressiva', () => {
+  it('B2.4 — Pediatria adapta tom para acolhimento dos pais', () => {
     const prompt = buildPrompt({ ...baseInput, doctorSpecialty: 'Pediatria' });
     expect(prompt).toContain('Pediatria');
     expect(prompt).toMatch(/pais buscam confiança/i);
   });
 
-  it('B2.5 — Especialidade não-reconhecida → "outra" (sem viés estético)', () => {
+  it('B2.5 — Especialidade não-reconhecida → "outra" afirma metodologia universal', () => {
     const prompt = buildPrompt({ ...baseInput, doctorSpecialty: 'Especialidade Inventada XYZ' });
     expect(prompt).toContain('Outra especialidade médica');
-    expect(prompt).toMatch(/NÃO assuma viés estético/i);
+    expect(prompt).toMatch(/REGRA UNIVERSAL/i);
   });
 
   it('B2.6 — sinônimo case-insensitive também funciona', () => {

@@ -77,11 +77,12 @@ describe('buildPerformancePrompt — Retrocompatibilidade (sem especialidade)', 
 });
 
 describe('buildPerformancePrompt — Adaptação por especialidade', () => {
-  it('P3.1 — Nutrologia: bloco anti-viés estético presente', () => {
+  it('P3.1 — Nutrologia: bloco afirma metodologia universal', () => {
     const prompt = buildPerformancePrompt({ ...baseInput, doctorSpecialty: 'Nutrologia' });
     expect(prompt).toContain('Nutrologia');
     expect(prompt).toContain('metabólica');
-    expect(prompt).toMatch(/NÃO assuma que a consulta é estética/i);
+    expect(prompt).toMatch(/REGRA UNIVERSAL/i);
+    expect(prompt).toMatch(/NÃO baixe a nota/i);
   });
 
   it('P3.2 — Ginecologia: terminologia ginecológica presente', () => {
@@ -96,10 +97,11 @@ describe('buildPerformancePrompt — Adaptação por especialidade', () => {
     expect(prompt).toMatch(/cardiovascular|hipertens/i);
   });
 
-  it('P3.4 — Especialidade desconhecida → "Outra especialidade médica" (anti-viés)', () => {
+  it('P3.4 — Especialidade desconhecida → "Outra especialidade médica" (metodologia universal)', () => {
     const prompt = buildPerformancePrompt({ ...baseInput, doctorSpecialty: 'Especialidade XYZ' });
     expect(prompt).toContain('Outra especialidade médica');
-    expect(prompt).toMatch(/NÃO assuma viés estético/i);
+    expect(prompt).toMatch(/REGRA UNIVERSAL/i);
+    expect(prompt).toMatch(/NÃO baixe a nota/i);
   });
 
   it('P3.5 — sinônimo case-insensitive', () => {

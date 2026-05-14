@@ -122,7 +122,7 @@ describe('Smoke — anti-viés estético em especialidades clínicas', () => {
       expect(prompt.toLowerCase()).toContain(entry.promptContext.domainName.toLowerCase());
     });
 
-    it(`I3.B — performance-analysis para ${entry.label} traz aviso anti-viés`, () => {
+    it(`I3.B — performance-analysis para ${entry.label} afirma metodologia universal`, () => {
       const prompt = buildPerformancePrompt({
         patientName: 'Test',
         outcome: 'Venda Perdida',
@@ -130,7 +130,10 @@ describe('Smoke — anti-viés estético em especialidades clínicas', () => {
         doctorSpecialty: entry.label,
       });
 
-      expect(prompt).toMatch(/NÃO assuma que a consulta é estética/i);
+      // A metodologia avaliada é universal — IA não deve penalizar táticas comerciais
+      // por causa da especialidade ser não-estética.
+      expect(prompt).toMatch(/REGRA UNIVERSAL/i);
+      expect(prompt).toMatch(/NÃO baixe a nota/i);
     });
   }
 });
@@ -153,9 +156,11 @@ describe('Smoke — consistência entre os dois services', () => {
     expect(briefing).toContain('Nutrologia');
     expect(performance).toContain('Nutrologia');
 
-    // Ambos incluem o mesmo aviso anti-viés
-    expect(briefing).toMatch(/NÃO assuma que a consulta é estética/i);
-    expect(performance).toMatch(/NÃO assuma que a consulta é estética/i);
+    // Ambos afirmam metodologia universal e instrução anti-punição
+    expect(briefing).toMatch(/REGRA UNIVERSAL/i);
+    expect(performance).toMatch(/REGRA UNIVERSAL/i);
+    expect(briefing).toMatch(/NÃO baixe a nota/i);
+    expect(performance).toMatch(/NÃO baixe a nota/i);
   });
 
   it('I4.2 — resolveSpecialty é a fonte única — mesma chave deve resolver pra mesma entry', () => {

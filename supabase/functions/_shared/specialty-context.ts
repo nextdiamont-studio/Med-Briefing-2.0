@@ -205,7 +205,7 @@ export const SPECIALTIES: Record<SpecialtyId, SpecialtyEntry> = {
       typicalPainPoints:
         'ansiedade, depressão, insônia, transtornos de humor, burnout, dependências, dificuldades de relacionamento',
       consultationFocus:
-        'escuta cuidadosa + diagnóstico psiquiátrico + plano terapêutico (medicamentoso e/ou psicoterápico). Tom EXTREMAMENTE acolhedor, NUNCA sugerir táticas de "venda agressiva" — a relação terapêutica é o produto.',
+        'escuta cuidadosa + diagnóstico psiquiátrico + plano terapêutico (medicamentoso e/ou psicoterápico). O vínculo terapêutico é central nesta especialidade: nos scripts de correção, use tom acolhedor e foque na construção de aliança terapêutica de longo prazo. Adapte técnicas de ancoragem e fechamento para essa linguagem de vínculo, sem perder a estrutura das etapas.',
     },
   },
 
@@ -235,7 +235,7 @@ export const SPECIALTIES: Record<SpecialtyId, SpecialtyEntry> = {
       typicalPainPoints:
         'alimentação, sono, alergias, infecções recorrentes, marcos do desenvolvimento, dúvidas dos pais',
       consultationFocus:
-        'consulta centrada na família (pais + criança), com educação, acolhimento e construção de vínculo de longo prazo. NÃO usar linguagem de venda agressiva — pais buscam confiança, não pressão.',
+        'consulta centrada na família (pais + criança), com educação, acolhimento e construção de vínculo de longo prazo. Os pais buscam confiança e segurança. Nos scripts de correção, prefira tom educativo e empático ao redigir ancoragem, apresentação de protocolo e fechamento — a estrutura das etapas permanece a mesma, só o tom é adaptado.',
     },
   },
 
@@ -295,7 +295,7 @@ export const SPECIALTIES: Record<SpecialtyId, SpecialtyEntry> = {
       typicalPainPoints:
         'queixas clínicas variadas conforme a especialidade do médico',
       consultationFocus:
-        'consulta médica centrada na queixa do paciente, com investigação e plano terapêutico adequados à especialidade do profissional. NÃO assuma viés estético, dermatológico, cirúrgico ou de qualquer especialidade específica — adapte-se ao contexto da consulta.',
+        'consulta médica centrada na queixa do paciente, com investigação e plano terapêutico adequados à especialidade do profissional. O vocabulário nos scripts de correção deve ser inferido do conteúdo da transcrição (procedimentos, exames e termos que o médico já usou), sem assumir nenhuma especialidade específica de antemão.',
     },
   },
 };
@@ -347,25 +347,68 @@ export function resolveSpecialty(raw: string | null | undefined): SpecialtyEntry
 
 /**
  * Gera o bloco de texto que vai dentro do prompt para contextualizar
- * a IA sobre a especialidade do médico. Substitui o trecho hardcoded
- * "medicina estética" presente nos prompts atuais.
+ * a IA sobre a especialidade do médico.
+ *
+ * DESIGN — Bloco DESCRITIVO (não prescritivo):
+ *
+ * O bloco fornece CONTEXTO da especialidade para adaptar VOCABULÁRIO e
+ * exemplos, mas afirma EXPLICITAMENTE que a METODOLOGIA de avaliação
+ * (as 15 etapas, escala 0-10, regras "Seja GENEROSO") é UNIVERSAL e
+ * INDEPENDENTE da especialidade.
+ *
+ * Por que isso importa: na versão anterior, o bloco continha instruções
+ * proibitivas ("NUNCA recomende protocolo estético", "NÃO assuma X")
+ * que a IA aplicava à AVALIAÇÃO em vez de só à EXECUÇÃO — penalizando
+ * médicos não-estéticos por terem usado táticas comerciais legítimas
+ * (apresentação de protocolo, ancoragem, fechamento). Esta versão
+ * separa claramente "vocabulário (muda)" de "metodologia (não muda)".
  */
 export function buildSpecialtyContextBlock(raw: string | null | undefined): string {
   const entry = resolveSpecialty(raw);
   const ctx = entry.promptContext;
 
   return `## CONTEXTO DA ESPECIALIDADE MÉDICA
+
 Você está analisando uma consulta de **${entry.label}**.
 
-- Procedimentos/intervenções típicos desta especialidade: ${ctx.typicalProcedures}
-- Queixas comuns trazidas pelos pacientes: ${ctx.typicalPainPoints}
-- Foco esperado da consulta: ${ctx.consultationFocus}
+Contexto desta especialidade (use APENAS para adaptar VOCABULÁRIO dos scripts e exemplos — NÃO para alterar critérios de pontuação):
 
-IMPORTANTE — REGRA DE ADAPTAÇÃO:
-- NÃO assuma que a consulta é estética, dermatológica ou cosmética.
-- Adapte TODAS as recomendações, scripts, dores, desejos e análises ao contexto de ${entry.label}.
-- Se a especialidade do médico não for estética, NUNCA recomende protocolo estético facial, antes/depois de procedimentos estéticos, ou linguagem de "harmonização" — a menos que o paciente tenha trazido essa demanda específica na transcrição.
-- Use a terminologia clínica adequada à especialidade ao escrever scripts e análises.
+- Procedimentos/intervenções típicos: ${ctx.typicalProcedures}
+- Queixas comuns: ${ctx.typicalPainPoints}
+- Foco da consulta: ${ctx.consultationFocus}
+
+═══════════════════════════════════════════════════════════════════════════════
+REGRA UNIVERSAL — A METODOLOGIA DE AVALIAÇÃO É A MESMA PARA TODAS AS ESPECIALIDADES
+═══════════════════════════════════════════════════════════════════════════════
+
+As 15 etapas da metodologia (Conexão, Investigação de Dores, Apresentação da Solução, Ancoragem de Valor, Fechamento etc.) se aplicam a TODAS as especialidades médicas que praticam consulta consultiva. A QUALIDADE da execução de cada etapa é o que está sendo avaliado — NÃO a especialidade do médico.
+
+✅ O QUE MUDA entre especialidades:
+   - O vocabulário usado nos scripts e exemplos
+   - Os tipos de prova social apropriados (laboratoriais, fotográficos, depoimentos)
+   - A linguagem usada para descrever resultados ("plano terapêutico" vs. "protocolo estético")
+
+❌ O QUE NÃO MUDA:
+   - Os critérios de pontuação (regra "Seja GENEROSO" continua valendo integralmente)
+   - A estrutura das 15 etapas
+   - A escala de notas 0-10
+   - A regra de média mínima 5.0 para Venda Perdida
+
+⚠️ INSTRUÇÃO CRÍTICA SOBRE PONTUAÇÃO:
+NÃO baixe a nota de uma etapa porque o médico usou táticas comerciais (apresentação de protocolo, ancoragem de valor, técnica de fechamento, comprovação com casos antes/depois). Estas são táticas LEGÍTIMAS de venda consultiva em qualquer especialidade médica — incluindo ${entry.label}. Avalie a QUALIDADE da execução, NÃO a presença da tática em si.
+
+Se o médico de ${entry.label} apresentou um protocolo, fez ancoragem ou usou técnica de fechamento de forma BEM EXECUTADA, dê nota ALTA. Se executou MAL, dê nota baixa — mas pelo motivo correto (má execução), não pela aderência ou não a um suposto "viés estético".
+
+═══════════════════════════════════════════════════════════════════════════════
+ADAPTAÇÃO DE VOCABULÁRIO NOS SCRIPTS DE CORREÇÃO
+═══════════════════════════════════════════════════════════════════════════════
+
+Quando você escrever scripts de correção ("o que deveria ter sido dito"):
+- Use a terminologia adequada a ${entry.label}
+- Substitua referências estéticas genéricas pela terminologia correta da especialidade
+- Adapte os exemplos de prova social ao tipo apropriado para ${entry.label}
+
+Mas mantenha a ESTRUTURA das técnicas (rapport, SPIN, ancoragem, fechamento) intacta — elas são universais.
 `;
 }
 

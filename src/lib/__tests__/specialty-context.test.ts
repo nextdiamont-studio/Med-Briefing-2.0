@@ -72,8 +72,9 @@ describe('buildSpecialtyContextBlock', () => {
     // Não pode mencionar procedimentos estéticos típicos como característica da especialidade
     expect(block.toLowerCase()).not.toContain('toxina botulínica');
     expect(block.toLowerCase()).not.toContain('preenchimento');
-    // Deve conter o aviso explícito anti-viés
-    expect(block).toMatch(/NÃO assuma que a consulta é estética/i);
+    // Deve afirmar metodologia universal (substitui antigo "NÃO assuma...")
+    expect(block).toMatch(/REGRA UNIVERSAL/i);
+    expect(block).toMatch(/vocabul[áa]rio/i);
   });
 
   it('T1.10 — bloco para estetica contém terminologia estética', () => {
@@ -82,14 +83,15 @@ describe('buildSpecialtyContextBlock', () => {
     expect(block.toLowerCase()).toContain('toxina botulínica');
   });
 
-  it('T1.bonus3 — bloco para psiquiatria adverte contra venda agressiva', () => {
+  it('T1.bonus3 — bloco para psiquiatria orienta tom de vínculo terapêutico', () => {
     const block = buildSpecialtyContextBlock('Psiquiatria');
-    expect(block).toMatch(/relação terapêutica/i);
+    expect(block).toMatch(/v[íi]nculo terap[êe]utico|alian[çc]a terap[êe]utica/i);
   });
 
-  it('T1.bonus4 — bloco para "outra" instrui IA a não assumir nenhum viés', () => {
+  it('T1.bonus4 — bloco para "outra" afirma metodologia universal sem viés', () => {
     const block = buildSpecialtyContextBlock('Astrologia Médica');
-    expect(block).toMatch(/NÃO assuma viés estético/i);
+    expect(block).toMatch(/REGRA UNIVERSAL/i);
+    expect(block).toContain('Outra especialidade médica');
   });
 });
 
@@ -131,5 +133,69 @@ describe('getSpecialtyDomainName', () => {
     expect(getSpecialtyDomainName('Dermatologia')).toBe('dermatologia clínica e estética');
     expect(getSpecialtyDomainName('')).toBe('medicina estética');
     expect(getSpecialtyDomainName('xyz')).toBe('medicina (especialidade geral)');
+  });
+});
+
+/**
+ * Testes anti-regressão — garantem que o bloco NUNCA volte a conter
+ * instruções proibitivas que façam a IA penalizar táticas comerciais
+ * legítimas em consultas de especialidades não-estéticas.
+ *
+ * Esta suite blinda contra o bug reportado em 2026-05-14 em que médicos
+ * nutrologistas (e médicos com `specialty` que não casava com sinônimos
+ * de `estetica`) recebiam notas sistematicamente mais baixas.
+ */
+describe('Anti-regressão — bloco descritivo, não punitivo', () => {
+  const testSpecialties = [
+    'Nutrologia',
+    'Ginecologia',
+    'Endocrinologia',
+    'Cardiologia',
+    'Psiquiatria',
+    'Especialidade XYZ desconhecida',
+    '',
+    null,
+  ] as const;
+
+  it('F1.1 — bloco NÃO contém instruções proibitivas globais sobre táticas comerciais', () => {
+    for (const spec of testSpecialties) {
+      const block = buildSpecialtyContextBlock(spec);
+      expect(block).not.toMatch(/NUNCA recomende protocolo/i);
+      expect(block).not.toMatch(/NUNCA recomende antes\/depois/i);
+      expect(block).not.toMatch(/NUNCA use linguagem de harmoniza/i);
+    }
+  });
+
+  it('F1.2 — bloco NÃO contém a frase "NÃO assuma que a consulta é estética"', () => {
+    for (const spec of testSpecialties) {
+      const block = buildSpecialtyContextBlock(spec);
+      expect(block).not.toMatch(/NÃO assuma que a consulta é estética/i);
+      expect(block).not.toMatch(/NÃO assuma viés estético/i);
+    }
+  });
+
+  it('F1.3 — bloco AFIRMA explicitamente que metodologia é universal', () => {
+    for (const spec of testSpecialties) {
+      const block = buildSpecialtyContextBlock(spec);
+      expect(block).toMatch(/REGRA UNIVERSAL/i);
+      expect(block).toMatch(/15 etapas/);
+    }
+  });
+
+  it('F1.4 — bloco AFIRMA que adaptação é só de VOCABULÁRIO, não de pontuação', () => {
+    for (const spec of testSpecialties) {
+      const block = buildSpecialtyContextBlock(spec);
+      expect(block).toMatch(/vocabul[áa]rio/i);
+      expect(block).toMatch(/(NÃO para alterar crit[ée]rios de pontuação|crit[ée]rios de pontuação)/i);
+    }
+  });
+
+  it('F1.5 — bloco INSTRUI explicitamente "NÃO baixe a nota" por uso de tática comercial', () => {
+    for (const spec of testSpecialties) {
+      const block = buildSpecialtyContextBlock(spec);
+      expect(block).toMatch(/NÃO baixe a nota/i);
+      // E menciona explicitamente que táticas como ancoragem/fechamento são legítimas
+      expect(block).toMatch(/legítima/i);
+    }
   });
 });
