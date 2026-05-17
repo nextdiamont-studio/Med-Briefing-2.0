@@ -21,6 +21,70 @@ yarn.lock
 .env.local
 .env.production
 .env.*.local
+.env.test
+.env.development
+.env.staging
+.env.*
+!.env.example
+
+# Tokens, segredos e credenciais (catch-all defensivo)
+acesstoken.md
+accesstoken.md
+*token.md
+*tokens.md
+*.token
+*.secret
+*credentials*
+*.pem
+*.p12
+*.pfx
+*.key
+*.keystore
+.netrc
+
+# Dados de teste sensíveis (LGPD — pacientes reais)
+Arquivos Teste/
+Arquivos teste/
+arquivos-teste/
+arquivos teste/
+
+# Áudios e mídias geradas em dev/teste
+*.webm
+*.ogg
+*.opus
+*.m4a
+*.wav
+*.mp3
+!public/silence.mp3
+
+# Screenshots ad-hoc no root (capturas Windows pt-BR)
+/Captura de tela *.png
+/captura*.png
+/Screenshot*.png
+/screenshot*.png
+/image.png
+/logo-completo.png
+
+# Playwright / testes E2E (portabilidade entre devs)
+playwright-report/
+test-results/
+e2e/.tmp/
+e2e-results/
+
+# Backups e dumps de banco
+*.dump
+*.sql.gz
+*.bak.sql
+*.bak
+
+# OS Windows extras
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editor extras
+*.swp
+*.swo
 
 # Editor directories and files
 .vscode/*

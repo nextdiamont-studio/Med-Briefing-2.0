@@ -89,18 +89,43 @@ function loadRecordingsFromStorage(): SavedRecording[] {
   }
 }
 
+/**
+ * Sanitiza gravações removendo audioBase64 (que NUNCA deve ir para localStorage).
+ * Áudio fica em IndexedDB (audio-chunk-storage) ou no Supabase Storage.
+ */
+function sanitizeForStorage(recordings: SavedRecording[]): SavedRecording[] {
+  return recordings.map(r => {
+    if (r.audioBase64) {
+      const { audioBase64, ...rest } = r;
+      return rest;
+    }
+    return r;
+  });
+}
+
 function saveRecordingsToStorage(recordings: SavedRecording[]): void {
+  // CORREÇÃO BUG #1: audioBase64 nunca persiste em localStorage.
+  // Uma gravação de 30min em Base64 ~= 30MB e estoura a quota de 5-10MB,
+  // causando perda da gravação recém-feita.
+  const safe = sanitizeForStorage(recordings);
+
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(recordings));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
   } catch (error) {
     console.error('[useAnalysisManager] Error saving to storage:', error);
-    // Se o localStorage estiver cheio, remove gravacoes mais antigas ja sincronizadas
     if (error instanceof DOMException && error.name === 'QuotaExceededError') {
-      console.warn('[useAnalysisManager] Storage quota exceeded, removing synced recordings');
-      const unsyncedOrRecent = recordings
-        .filter(r => r.syncStatus !== 'synced' || Date.now() - new Date(r.createdAt).getTime() < 86400000)
-        .slice(-20);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(unsyncedOrRecent));
+      console.warn('[useAnalysisManager] Storage quota exceeded, mantendo as 50 mais recentes');
+      // CORREÇÃO BUG #1b: ordena por data DESC e mantém as 50 MAIS RECENTES.
+      // O slice(-20) anterior pegava as 20 MAIS ANTIGAS, descartando a recém-criada.
+      const sortedByDate = [...safe].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+      const mostRecent = sortedByDate.slice(0, 50);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mostRecent));
+      } catch (retryError) {
+        console.error('[useAnalysisManager] Falha mesmo após corte:', retryError);
+      }
     }
   }
 }
@@ -163,8 +188,9 @@ export function useAnalysisManager() {
           .eq('user_id', user.id)
           .order('created_at', { ascending: false });
 
-        if (!error && supabaseRecordings) {
-          // Mescla gravacoes: locais nao sincronizadas + supabase
+        // CORREÇÃO FE-BUG #5: só mescla se a query teve sucesso E retornou algo.
+        // Antes: lista vazia (offline transitório) descartava locais sincronizadas.
+        if (!error && supabaseRecordings && supabaseRecordings.length > 0) {
           const mergedRecordings = mergeRecordings(localRecordings, supabaseRecordings);
 
           setState(prev => ({
@@ -173,8 +199,9 @@ export function useAnalysisManager() {
             isLoading: false,
           }));
 
-          // Atualiza storage local com dados mesclados
           saveRecordingsToStorage(mergedRecordings);
+        } else if (error) {
+          console.warn('[useAnalysisManager] Supabase falhou, mantendo locais:', error.message);
         }
       } catch (error) {
         console.error('[useAnalysisManager] Error loading from Supabase:', error);

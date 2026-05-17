@@ -1,0 +1,534 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head><script>(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Med Briefing — Pabau Design System</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --brand:#1AB4D7; --brand-d:#0D8FAD; --gray:#414749; --muted:#6B7A7D;
+  --white:#FFFFFF; --bg:#F0F8FA; --border:#E0F7FB;
+  --success:#22C55E; --error:#EF4444; --warn:#F59E0B; --purple:#8B5CF6;
+  --bg-success:#DCFCE7; --bg-error:#FEE2E2; --bg-warn:#FEF3C7; --bg-info:#E0F7FB;
+  --shadow-xs:0 1px 2px rgba(65,71,73,.05);
+  --shadow-sm:0 1px 3px rgba(65,71,73,.1),0 1px 2px rgba(65,71,73,.06);
+  --shadow-md:0 4px 6px rgba(65,71,73,.07),0 2px 4px rgba(65,71,73,.06);
+  --shadow-xl:0 20px 25px rgba(65,71,73,.1),0 10px 10px rgba(65,71,73,.04);
+  --r-sm:4px; --r:14px; --r-lg:24px; --r-full:9999px;
+  --font:'Satoshi',system-ui,sans-serif; --mono:'DM Mono',ui-monospace,monospace;
+  --dur:200ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--gray);line-height:1.5;font-size:16px}
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10;overflow-y:auto}
+.sidebar-logo{padding:22px 20px 12px;font-size:17px;font-weight:700;color:var(--gray);display:flex;align-items:center;gap:10px}
+.sidebar-nav{padding:6px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);color:var(--muted);font-size:13.5px;font-weight:500;cursor:pointer;transition:all var(--dur);border:none;background:none;width:100%;text-align:left;margin-bottom:2px}
+.nav-item:hover{background:rgba(26,180,215,.08);color:var(--gray)}
+.nav-item.active{background:var(--bg-info);color:var(--brand);border-left:3px solid var(--brand);padding-left:9px;font-weight:600}
+.nav-item i{width:18px;height:18px;flex-shrink:0}
+.sidebar-user{padding:14px;border-top:1px solid var(--border);margin-top:auto}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:var(--r-full);background:var(--brand);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-meta{font-size:10px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.main-wrap{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.top-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:9;box-shadow:var(--shadow-xs)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-full);padding:7px 16px;font-size:13px;color:var(--muted);width:260px;cursor:text}
+.page{padding:28px 32px;display:none}
+.page.active{display:block}
+.page-header{margin-bottom:24px}
+.page-title{font-size:26px;font-weight:700;color:var(--gray);letter-spacing:-.02em;margin-bottom:3px}
+.page-sub{font-size:14px;color:var(--muted)}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-family:var(--font);font-size:13.5px;font-weight:600;cursor:pointer;border:none;transition:all var(--dur);white-space:nowrap;line-height:1}
+.btn-p{background:var(--brand);color:white}.btn-p:hover{background:var(--brand-d)}
+.btn-s{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}.btn-s:hover{background:var(--bg-info)}
+.btn-g{background:transparent;color:var(--muted);border:none}.btn-g:hover{color:var(--gray);background:var(--bg)}
+.btn-d{background:var(--error);color:white}.btn-d:hover{opacity:.85}
+.btn-pu{background:var(--purple);color:white}.btn-pu:hover{opacity:.85}
+.btn-sm{padding:5px 11px;font-size:12.5px}
+.btn-full{width:100%;justify-content:center}
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow-sm)}
+.card-out{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border)}
+.card-fill{background:var(--bg);border-radius:var(--r);border:1px solid var(--border)}
+.cp{padding:20px}
+.sg{display:grid;gap:14px;margin-bottom:20px}
+.sc{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:18px;display:flex;flex-direction:column;gap:10px}
+.si{width:36px;height:36px;border-radius:var(--r-sm);background:var(--bg-info);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si i{width:18px;height:18px}
+.sv{font-size:26px;font-weight:700;color:var(--gray);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.sl{font-size:12px;color:var(--muted);font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:var(--r-full);font-size:11.5px;font-weight:600}
+.badge i{width:11px;height:11px;stroke-width:2}
+.bd{background:var(--bg);color:var(--muted)}.bi{background:var(--bg-info);color:var(--brand-d)}
+.bs{background:var(--bg-success);color:#16A34A}.be{background:var(--bg-error);color:#DC2626}
+.bw{background:var(--bg-warn);color:#D97706}.bpu{background:#EDE9FE;color:#7C3AED}
+.bb{background:var(--brand);color:white}.bsq{border-radius:var(--r-sm)}
+.ig{display:flex;flex-direction:column;gap:5px}
+.il{font-size:13.5px;font-weight:500;color:var(--gray)}
+.input{width:100%;padding:9px 13px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--white);font-family:var(--font);font-size:14px;color:var(--gray);box-shadow:var(--shadow-xs);outline:none;transition:border-color var(--dur)}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,180,215,.12)}
+.input:disabled{background:var(--bg);color:var(--muted)}
+.iw{position:relative}.iw .input{padding-left:36px}
+.iw i{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted)}
+.tw{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:11px 14px;background:var(--bg);border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--gray);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFEFF}
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:18px}
+.tab{padding:9px 18px;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;font-family:var(--font);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all var(--dur)}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.alert{padding:11px 14px;border-radius:var(--r);font-size:13px;border-left:3px solid;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px}
+.alert i{width:15px;height:15px;flex-shrink:0;margin-top:1px}
+.a-info{background:var(--bg-info);border-color:var(--brand);color:var(--brand-d)}
+.a-success{background:var(--bg-success);border-color:var(--success);color:#16A34A}
+.a-warn{background:var(--bg-warn);border-color:var(--warn);color:#D97706}
+.a-error{background:var(--bg-error);border-color:var(--error);color:#DC2626}
+.tgl{position:relative;display:inline-block;width:42px;height:22px;cursor:pointer;flex-shrink:0}
+.tgl input{opacity:0;width:0;height:0;position:absolute}
+.tgl-track{position:absolute;top:0;left:0;right:0;bottom:0;background:#D1D5DB;border-radius:var(--r-full);transition:var(--dur)}
+.tgl input:checked+.tgl-track{background:var(--brand)}
+.tgl-thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;background:white;border-radius:50%;transition:var(--dur);box-shadow:var(--shadow-xs)}
+.tgl input:checked~.tgl-thumb{left:22px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.open{display:flex}
+.modal{background:var(--white);border-radius:var(--r-lg);box-shadow:var(--shadow-xl);width:100%;max-width:480px;padding:30px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mt{font-size:17px;font-weight:700}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.flex{display:flex}.aic{align-items:center}.jsb{justify-content:space-between}
+.g1{gap:6px}.g2u{gap:10px}.g3u{gap:14px}
+.mt1{margin-top:6px}.mt2{margin-top:12px}.mt3{margin-top:18px}.mt4{margin-top:24px}
+.mb1{margin-bottom:6px}.mb2{margin-bottom:12px}.mb3{margin-bottom:18px}.mb4{margin-bottom:24px}
+.ts{font-size:13px}.txs{font-size:11.5px}.tm{color:var(--muted)}.mono{font-family:var(--mono)}.fw6{font-weight:600}.fw7{font-weight:700}
+.ic{width:38px;height:38px;border-radius:var(--r-full);background:var(--bg-info);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ic i{width:18px;height:18px;color:var(--brand)}
+.chart{background:var(--bg);border-radius:var(--r);padding:14px;display:flex;align-items:flex-end;gap:5px;height:120px}
+.bar{flex:1;border-radius:3px 3px 0 0;background:var(--brand);opacity:.6;transition:opacity var(--dur);cursor:default}
+.bar:hover{opacity:1}
+.si-card{padding:13px 15px;border-radius:var(--r);border:1.5px solid var(--border);cursor:pointer;transition:all var(--dur);margin-bottom:8px}
+.si-card:hover{border-color:var(--brand);background:var(--bg-info)}
+.si-card.sel{border-color:var(--brand);border-width:2px;background:var(--bg-info);box-shadow:var(--shadow-md)}
+.si-title{font-size:13.5px;font-weight:600}
+.si-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.login-wrap{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--white);border-radius:var(--r-lg);box-shadow:var(--shadow-xl);padding:38px;width:100%;max-width:410px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .logo-box{width:52px;height:52px;background:var(--bg-info);border-radius:var(--r);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+.login-logo .logo-box i{width:26px;height:26px;color:var(--brand)}
+.login-logo h1{font-size:20px;font-weight:700}
+.login-logo p{font-size:13px;color:var(--muted)}
+.login-footer{text-align:center;margin-top:20px;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.ch:hover{box-shadow:var(--shadow-md)}.ch{transition:box-shadow var(--dur)}
+</style>
+</head>
+<body>
+
+<div id="s-login" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-box"><i data-lucide="stethoscope"></i></div>
+      <h1>Med Briefing</h1>
+      <p>Inteligência em consultas médicas</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="ig"><label class="il">E-mail</label>
+        <div class="iw"><i data-lucide="mail"></i><input class="input" type="email" placeholder="seu@email.com"></div>
+      </div>
+      <div class="ig"><label class="il">Senha</label>
+        <div class="iw"><i data-lucide="lock"></i><input class="input" type="password" placeholder="••••••••"></div>
+      </div>
+      <button class="btn btn-p btn-full" style="margin-top:8px" onclick="go('dashboard')">
+        <i data-lucide="log-in"></i> Entrar na plataforma
+      </button>
+      <p class="ts tm" style="text-align:center">Não tem conta? <a href="#" style="color:var(--brand);text-decoration:none" onclick="return false">Criar conta grátis</a></p>
+    </div>
+    <div class="login-footer">Sistema Seguro · Criptografia Médica · LGPD</div>
+  </div>
+</div>
+
+<div id="s-app" class="app-layout" style="display:none">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <i data-lucide="stethoscope" style="width:20px;height:20px;color:var(--brand);stroke-width:1.75;flex-shrink:0"></i>
+      Med Briefing
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item" data-s="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+      <button class="nav-item" data-s="briefings"><i data-lucide="file-text"></i>Briefings</button>
+      <button class="nav-item" data-s="analises"><i data-lucide="bar-chart-2"></i>Análises</button>
+      <button class="nav-item" data-s="gravacoes"><i data-lucide="mic"></i>Gravações</button>
+      <button class="nav-item" data-s="protocolo"><i data-lucide="clipboard-list"></i>Protocolo</button>
+      <button class="nav-item" data-s="salvas"><i data-lucide="bookmark"></i>Análises Salvas</button>
+      <button class="nav-item" data-s="scripts"><i data-lucide="scroll-text"></i>Scripts</button>
+      <button class="nav-item" data-s="perfil"><i data-lucide="brain"></i>Mapeamento</button>
+      <button class="nav-item" data-s="settings"><i data-lucide="settings"></i>Configurações</button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-row">
+        <div class="avatar">DR</div>
+        <div class="user-info">
+          <div class="user-name">Dr. Rafael Costa</div>
+          <div class="user-meta">Médico · Pro</div>
+        </div>
+        <button class="btn btn-g btn-sm" onclick="go('login')" title="Sair"><i data-lucide="log-out" style="width:15px;height:15px"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <div class="top-bar">
+      <div class="search-box">
+        <i data-lucide="search" style="width:14px;height:14px;color:var(--muted)"></i>
+        Buscar pacientes, briefings...
+      </div>
+      <div class="flex aic g2u">
+        <button class="btn btn-g btn-sm"><i data-lucide="bell" style="width:16px;height:16px"></i></button>
+        <div class="avatar">DR</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="p-dashboard" class="page">
+      <div class="ph-row">
+        <div class="page-header" style="margin-bottom:0"><div class="page-title">Dashboard</div><div class="page-sub">Visão geral · Maio 2026</div></div>
+        <select class="input" style="width:170px;margin-top:4px"><option>Últimos 30 dias</option><option>Últimos 7 dias</option><option>Este mês</option></select>
+      </div>
+      <div class="sg" style="grid-template-columns:repeat(5,1fr)">
+        <div class="sc"><div class="si" style="background:var(--bg-info)"><i data-lucide="users" style="color:var(--brand)"></i></div><div class="sv">142</div><div class="sl">Total Consultas</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-success)"><i data-lucide="trending-up" style="color:var(--success)"></i></div><div class="sv">89</div><div class="sl">Vendas Realizadas</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-error)"><i data-lucide="trending-down" style="color:var(--error)"></i></div><div class="sv">53</div><div class="sl">Vendas Perdidas</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-info)"><i data-lucide="percent" style="color:var(--brand-d)"></i></div><div class="sv">62.7%</div><div class="sl">Taxa de Conversão</div></div>
+        <div class="sc"><div class="si" style="background:#EDE9FE"><i data-lucide="star" style="color:var(--purple)"></i></div><div class="sv">8.4</div><div class="sl">Score Médio</div></div>
+      </div>
+      <div class="g2 mb3">
+        <div class="card cp"><div class="flex aic jsb mb2"><span class="fw6" style="font-size:14px">Consultas por dia</span><span class="badge bi">Maio 2026</span></div><div class="chart"><div class="bar" style="height:60%"></div><div class="bar" style="height:80%"></div><div class="bar" style="height:45%"></div><div class="bar" style="height:90%"></div><div class="bar" style="height:70%"></div><div class="bar" style="height:55%"></div><div class="bar" style="height:100%"></div><div class="bar" style="height:65%"></div><div class="bar" style="height:78%"></div><div class="bar" style="height:85%"></div><div class="bar" style="height:50%"></div><div class="bar" style="height:92%"></div></div></div>
+        <div class="card cp"><div class="flex aic jsb mb2"><span class="fw6" style="font-size:14px">Top Erros Identificados</span><span class="badge bw">3 críticos</span></div><div class="alert a-warn"><i data-lucide="alert-triangle"></i>Falta de pergunta de fechamento — 23 casos</div><div class="alert a-warn"><i data-lucide="alert-triangle"></i>Objeção de preço não rebatida — 18 casos</div><div class="alert a-error"><i data-lucide="x-circle"></i>Diagnóstico sem solução apresentada — 12 casos</div><div class="alert a-info" style="margin:0"><i data-lucide="info"></i>Script não seguido completamente — 8 casos</div></div>
+      </div>
+      <div class="sg" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sc"><div class="si" style="background:var(--bg-error)"><i data-lucide="alert-triangle" style="color:var(--error)"></i></div><div class="sv">R$ 48.200</div><div class="sl">Receita Desperdiçada</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-warn)"><i data-lucide="receipt" style="color:var(--warn)"></i></div><div class="sv">R$ 1.840</div><div class="sl">Ticket Médio Perdido</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-success)"><i data-lucide="dollar-sign" style="color:var(--success)"></i></div><div class="sv">R$ 163.800</div><div class="sl">Receita Gerada</div></div>
+      </div>
+      <div class="alert a-info mt3" style="margin-top:16px"><i data-lucide="lightbulb"></i><span><strong>Dica:</strong> Pacientes com score acima de 9 convertem 3× mais. Foque nas consultas com score 6–8 para treinar seu time.</span></div>
+    </div>
+
+    <!-- BRIEFINGS -->
+    <div id="p-briefings" class="page">
+      <div class="ph-row"><div class="page-header" style="margin-bottom:0"><div class="page-title">Briefings</div><div class="page-sub">Fichas de anamnese dos pacientes</div></div><button class="btn btn-p"><i data-lucide="plus"></i>Novo Briefing</button></div>
+      <div class="g3" id="briefings-grid"></div>
+    </div>
+
+    <!-- ANÁLISES -->
+    <div id="p-analises" class="page">
+      <div class="page-header"><div class="page-title">Análises</div><div class="page-sub">Análises de consultas processadas por IA</div></div>
+      <div class="sg" style="grid-template-columns:repeat(3,1fr)" id="analises-stats"></div>
+      <div class="flex aic g3u mb3" style="margin-bottom:14px"><div class="iw" style="flex:1"><i data-lucide="search"></i><input class="input" placeholder="Buscar por paciente..."></div><select class="input" style="width:170px"><option>Todos os tipos</option><option>SPIN</option><option>Secretária</option><option>Fechamento</option></select></div>
+      <div class="tw"><table id="analises-table"><thead><tr><th>Paciente</th><th>Tipo</th><th>Score</th><th>Valor</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- GRAVAÇÕES -->
+    <div id="p-gravacoes" class="page">
+      <div class="ph-row"><div class="page-header" style="margin-bottom:0"><div class="page-title">Gravações</div><div class="page-sub">Áudios de consultas para transcrição</div></div><div class="flex g2u"><button class="btn btn-s"><i data-lucide="upload"></i>Subir Áudio</button><button class="btn btn-p"><i data-lucide="plus"></i>Nova Gravação</button></div></div>
+      <div class="iw mb3" style="margin-bottom:14px"><i data-lucide="search"></i><input class="input" placeholder="Buscar gravações..."></div>
+      <div class="g3" id="gravacoes-grid"></div>
+    </div>
+
+    <!-- PROTOCOLO -->
+    <div id="p-protocolo" class="page">
+      <div class="ph-row"><div class="page-header" style="margin-bottom:0"><div class="page-title">Protocolo</div><div class="page-sub">Protocolos de atendimento personalizados</div></div><button class="btn btn-p" onclick="document.getElementById('ov-proto').classList.add('open');lucide.createIcons()"><i data-lucide="plus"></i>Novo Protocolo</button></div>
+      <div class="sg" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sc"><div class="si" style="background:var(--bg-info)"><i data-lucide="clipboard-list" style="color:var(--brand)"></i></div><div class="sv">24</div><div class="sl">Total de Protocolos</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-warn)"><i data-lucide="file-edit" style="color:var(--warn)"></i></div><div class="sv">7</div><div class="sl">Rascunhos</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-success)"><i data-lucide="check-circle-2" style="color:var(--success)"></i></div><div class="sv">17</div><div class="sl">Finalizados</div></div>
+      </div>
+      <div class="flex aic g3u mb3" style="margin-bottom:14px"><div class="iw" style="flex:1"><i data-lucide="search"></i><input class="input" placeholder="Buscar protocolo..."></div><select class="input" style="width:160px"><option>Todos os modos</option><option>Flash</option><option>Control</option></select></div>
+      <div class="tw"><table><thead><tr><th>Nome</th><th>Modo</th><th>Status</th><th>Atualizado</th><th>Ações</th></tr></thead><tbody>
+        <tr><td class="fw6">Consulta Estética Facial</td><td><span class="badge bi bsq"><i data-lucide="file-edit"></i>Control</span></td><td><span class="badge bs">Finalizado</span></td><td class="mono txs tm">03/05/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-s btn-sm">Editar</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Rinoplastia — Primeira Consulta</td><td><span class="badge bw bsq"><i data-lucide="zap"></i>Flash</span></td><td><span class="badge bw">Rascunho</span></td><td class="mono txs tm">01/05/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-s btn-sm">Editar</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Botox Preventivo</td><td><span class="badge bi bsq"><i data-lucide="file-edit"></i>Control</span></td><td><span class="badge bs">Finalizado</span></td><td class="mono txs tm">28/04/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-s btn-sm">Editar</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Harmonização Facial Completa</td><td><span class="badge bw bsq"><i data-lucide="zap"></i>Flash</span></td><td><span class="badge bs">Finalizado</span></td><td class="mono txs tm">25/04/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-s btn-sm">Editar</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Blefaroplastia Superior</td><td><span class="badge bi bsq"><i data-lucide="file-edit"></i>Control</span></td><td><span class="badge bw">Rascunho</span></td><td class="mono txs tm">22/04/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-s btn-sm">Editar</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+      </tbody></table></div>
+    </div>
+
+    <!-- ANÁLISES SALVAS -->
+    <div id="p-salvas" class="page">
+      <div class="page-header"><div class="page-title">Análises Salvas</div><div class="page-sub">Histórico de análises armazenadas</div></div>
+      <div class="sg" style="grid-template-columns:repeat(5,1fr)">
+        <div class="sc"><div class="si" style="background:var(--bg-info)"><i data-lucide="archive" style="color:var(--brand)"></i></div><div class="sv">312</div><div class="sl">Total Salvas</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-info)"><i data-lucide="brain" style="color:var(--brand-d)"></i></div><div class="sv">201</div><div class="sl">Via SPIN</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-success)"><i data-lucide="check" style="color:var(--success)"></i></div><div class="sv">89</div><div class="sl">Realizadas</div></div>
+        <div class="sc"><div class="si" style="background:var(--bg-error)"><i data-lucide="x" style="color:var(--error)"></i></div><div class="sv">111</div><div class="sl">Perdidas</div></div>
+        <div class="sc"><div class="si" style="background:#EDE9FE"><i data-lucide="user-search" style="color:var(--purple)"></i></div><div class="sv">52</div><div class="sl">Via Mapeamento</div></div>
+      </div>
+      <div class="flex aic g3u mb3" style="margin-bottom:14px"><div class="iw" style="flex:1"><i data-lucide="search"></i><input class="input" placeholder="Buscar análise..."></div><select class="input" style="width:150px"><option>Tipo: Todos</option><option>SPIN</option><option>Fechamento</option></select><select class="input" style="width:170px"><option>Origem: Todas</option><option>Manual</option><option>Via Mapeamento</option></select></div>
+      <div class="tw"><table><thead><tr><th>Paciente</th><th>Tipo</th><th>Score</th><th>Origem</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>
+        <tr><td class="fw6">Amanda Pereira</td><td><span class="badge bi bsq">SPIN</span></td><td><span style="font-variant-numeric:tabular-nums;font-weight:700;color:var(--success)">9.2</span></td><td><span class="badge bpu bsq"><i data-lucide="user-search"></i>Mapeamento</span></td><td><span class="badge bs">Realizada</span></td><td class="mono txs tm">04/05/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Bruno Machado</td><td><span class="badge bw bsq">Fechamento</span></td><td><span style="font-variant-numeric:tabular-nums;font-weight:700;color:var(--warn)">6.1</span></td><td><span class="badge bd bsq">Manual</span></td><td><span class="badge be">Perdida</span></td><td class="mono txs tm">03/05/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Carla Souza</td><td><span class="badge bi bsq">SPIN</span></td><td><span style="font-variant-numeric:tabular-nums;font-weight:700;color:var(--success)">8.8</span></td><td><span class="badge bd bsq">Manual</span></td><td><span class="badge bs">Realizada</span></td><td class="mono txs tm">02/05/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Diego Alves</td><td><span class="badge bi bsq">SPIN</span></td><td><span style="font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand)">7.7</span></td><td><span class="badge bpu bsq"><i data-lucide="user-search"></i>Mapeamento</span></td><td><span class="badge bs">Realizada</span></td><td class="mono txs tm">01/05/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+        <tr><td class="fw6">Elena Martins</td><td><span class="badge bw bsq">Fechamento</span></td><td><span style="font-variant-numeric:tabular-nums;font-weight:700;color:var(--error)">5.2</span></td><td><span class="badge bd bsq">Manual</span></td><td><span class="badge be">Perdida</span></td><td class="mono txs tm">30/04/2026</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>
+      </tbody></table></div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <div id="p-scripts" class="page">
+      <div class="page-header"><div class="page-title">Scripts</div><div class="page-sub">Roteiros de atendimento para suas consultas</div></div>
+      <div class="g2">
+        <div><div class="flex aic g1 mb2" style="margin-bottom:10px"><i data-lucide="sparkles" style="width:16px;height:16px;color:var(--brand)"></i><span class="fw6 ts">Selecione um Script</span></div><div id="scripts-list"></div></div>
+        <div>
+          <div id="sv-empty" class="card-fill" style="padding:48px 20px;text-align:center;border-radius:var(--r)"><i data-lucide="scroll-text" style="width:28px;height:28px;color:var(--muted);display:block;margin:0 auto 10px"></i><p class="ts tm">Selecione um script ao lado para visualizar</p></div>
+          <div id="sv-card" class="card cp" style="display:none"><div class="flex aic jsb mb2"><h3 id="sv-title" class="fw7" style="font-size:16px">—</h3><span class="badge bs">Ativo</span></div><div id="sv-content" class="ts tm" style="line-height:1.75"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAPEAMENTO -->
+    <div id="p-perfil" class="page">
+      <div class="ph-row"><div class="page-header" style="margin-bottom:0"><div class="page-title">Mapeamento de Perfil</div><div class="page-sub">Perfis comportamentais DISC dos pacientes</div></div><button class="btn btn-pu"><i data-lucide="plus"></i>Novo Mapeamento</button></div>
+      <div class="tabs"><button class="tab active" onclick="switchTab(this)">Todos</button><button class="tab" onclick="switchTab(this)">Dominante (D)</button><button class="tab" onclick="switchTab(this)">Influente (I)</button><button class="tab" onclick="switchTab(this)">Estável / C</button></div>
+      <div class="g3" id="perfis-grid"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="p-settings" class="page">
+      <div class="page-header"><div class="page-title">Configurações</div><div class="page-sub">Gerencie seu perfil e preferências</div></div>
+      <div class="g3">
+        <div class="card-out cp" style="text-align:center">
+          <div style="width:72px;height:72px;border-radius:50%;background:var(--brand);color:white;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin:0 auto 14px">DR</div>
+          <div class="fw6 mb1">Foto do Perfil</div>
+          <div style="border:2px dashed var(--brand);border-radius:var(--r);padding:18px;background:var(--bg-info);cursor:pointer;margin-bottom:8px"><i data-lucide="upload-cloud" style="width:22px;height:22px;color:var(--brand);display:block;margin:0 auto 6px"></i><p class="ts tm">Arraste ou clique para upload</p></div>
+          <p class="txs tm">PNG, JPG — máx. 5MB</p>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)"><div class="mono txs tm mb1">PLANO ATUAL</div><span class="badge bb">Pro</span><p class="txs tm mt1" style="margin-top:6px">Próxima cobrança: 06/06/2026</p></div>
+        </div>
+        <div class="card cp">
+          <div class="flex aic g2u mb3" style="margin-bottom:16px"><div class="ic"><i data-lucide="user"></i></div><span class="fw6">Informações Pessoais</span></div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="ig"><label class="il">Nome completo</label><input class="input" value="Dr. Rafael Costa"></div>
+            <div class="ig"><label class="il">E-mail</label><input class="input" value="rafael@clinica.med" disabled></div>
+            <div class="ig"><label class="il">CRM</label><input class="input" value="SP-123456"></div>
+            <div class="ig"><label class="il">Especialidade</label><input class="input" value="Cirurgia Plástica"></div>
+            <div class="ig"><label class="il">Telefone</label><input class="input" value="(11) 99999-0000"></div>
+          </div>
+          <button class="btn btn-p btn-full mt3" style="margin-top:16px"><i data-lucide="save"></i>Salvar alterações</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:13px">
+          <div class="card-fill cp" style="border-radius:var(--r)">
+            <div class="flex aic g2u mb2" style="margin-bottom:12px"><i data-lucide="bell" style="width:16px;height:16px;color:var(--brand)"></i><span class="fw6 ts">Notificações</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="flex aic jsb"><span class="ts">E-mail de análises prontas</span><label class="tgl"><input type="checkbox" checked><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+              <div class="flex aic jsb"><span class="ts">Push de gravações transcritas</span><label class="tgl"><input type="checkbox"><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+              <div class="flex aic jsb"><span class="ts">Relatórios semanais</span><label class="tgl"><input type="checkbox" checked><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+              <div class="flex aic jsb"><span class="ts">Alertas de score baixo</span><label class="tgl"><input type="checkbox" checked><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+            </div>
+          </div>
+          <div class="card-fill cp" style="border-radius:var(--r)">
+            <div class="flex aic g2u mb2" style="margin-bottom:12px"><i data-lucide="palette" style="width:16px;height:16px;color:var(--brand)"></i><span class="fw6 ts">Aparência</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="ig"><label class="il ts">Tema</label><select class="input"><option>Claro (padrão)</option><option>Escuro</option><option>Sistema</option></select></div>
+              <div class="ig"><label class="il ts">Idioma</label><select class="input"><option>Português (BR)</option><option>English</option></select></div>
+            </div>
+          </div>
+          <button class="btn btn-s btn-full"><i data-lucide="save"></i>Salvar Preferências</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal Protocolo -->
+<div id="ov-proto" class="ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="mh"><span class="mt">Selecionar Modo do Protocolo</span><button class="btn btn-g btn-sm" onclick="document.getElementById('ov-proto').classList.remove('open')"><i data-lucide="x" style="width:16px;height:16px"></i></button></div>
+    <p class="ts tm mb3" style="margin-bottom:16px">Escolha como deseja estruturar o novo protocolo de atendimento.</p>
+    <div class="g2">
+      <div class="card-out cp" style="cursor:pointer;transition:all var(--dur)" onclick="selectMode(this,'flash')" id="mode-flash">
+        <div class="flex aic g2u mb2"><div style="width:36px;height:36px;border-radius:var(--r-sm);background:var(--bg-warn);display:flex;align-items:center;justify-content:center"><i data-lucide="zap" style="width:18px;height:18px;color:var(--warn)"></i></div><span class="fw6">Flash</span></div>
+        <p class="ts tm">Consulta rápida. Perguntas diretas, diagnóstico ágil, fechamento imediato.</p>
+      </div>
+      <div class="card-out cp" style="cursor:pointer;transition:all var(--dur)" onclick="selectMode(this,'control')" id="mode-control">
+        <div class="flex aic g2u mb2"><div style="width:36px;height:36px;border-radius:var(--r-sm);background:var(--bg-info);display:flex;align-items:center;justify-content:center"><i data-lucide="file-edit" style="width:18px;height:18px;color:var(--brand)"></i></div><span class="fw6">Control</span></div>
+        <p class="ts tm">Consulta completa. Anamnese aprofundada, SPIN completo, fechamento planejado.</p>
+      </div>
+    </div>
+    <button class="btn btn-p btn-full mt3" style="margin-top:16px;width:100%;justify-content:center" onclick="document.getElementById('ov-proto').classList.remove('open')"><i data-lucide="check"></i>Criar Protocolo</button>
+  </div>
+</div>
+
+<script>
+const BRIEFINGS=[
+  {name:'Amanda Pereira',age:34,date:'04/05/2026',used:true,queixa:'Deseja realizar rinoplastia por questões estéticas e funcionais desde a adolescência.'},
+  {name:'Bruno Machado',age:28,date:'03/05/2026',used:false,queixa:'Interessado em harmonização facial completa e aplicação de botox preventivo.'},
+  {name:'Carla Souza',age:41,date:'02/05/2026',used:true,queixa:'Botox preventivo e preenchimento labial com ácido hialurônico.'},
+  {name:'Diego Alves',age:52,date:'01/05/2026',used:false,queixa:'Blefaroplastia superior e inferior para rejuvenescimento periocular.'},
+  {name:'Elena Martins',age:29,date:'30/04/2026',used:true,queixa:'Mentoplastia e redução de papada com lipoenxertia facial.'},
+  {name:'Fábio Nunes',age:37,date:'28/04/2026',used:true,queixa:'Lipoaspiração de abdome e flancos, procedimento com técnica VASER.'},
+];
+const ANALISES=[
+  {name:'Amanda Pereira',tipo:'SPIN',score:9.2,valor:'R$ 4.200',status:'Realizada',date:'04/05/2026'},
+  {name:'Bruno Machado',tipo:'Fechamento',score:6.1,valor:'R$ 2.800',status:'Perdida',date:'03/05/2026'},
+  {name:'Carla Souza',tipo:'Secretária',score:8.4,valor:'R$ 1.500',status:'Realizada',date:'02/05/2026'},
+  {name:'Diego Alves',tipo:'SPIN',score:7.7,valor:'R$ 8.900',status:'Realizada',date:'01/05/2026'},
+  {name:'Elena Martins',tipo:'Fechamento',score:5.2,valor:'R$ 3.100',status:'Perdida',date:'30/04/2026'},
+];
+const GRAVACOES=[
+  {name:'Amanda Pereira',dur:'14min 32s',date:'04/05/2026',status:'transcrito',preview:'Paciente relata insatisfação com aparência do nariz desde a adolescência. Deseja resultado natural.'},
+  {name:'Bruno Machado',dur:'22min 10s',date:'03/05/2026',status:'transcrevendo',preview:'Processando transcrição...'},
+  {name:'Carla Souza',dur:'8min 45s',date:'02/05/2026',status:'salvo',preview:'Gravação aguardando transcrição por IA.'},
+  {name:'Diego Alves',dur:'31min 18s',date:'01/05/2026',status:'falhou',preview:'Erro na transcrição. Arquivo pode estar corrompido.'},
+  {name:'Elena Martins',dur:'19min 07s',date:'30/04/2026',status:'transcrito',preview:'Paciente tem dúvidas sobre recuperação pós-cirúrgica e tempo de resultado visível.'},
+  {name:'Fábio Nunes',dur:'11min 55s',date:'28/04/2026',status:'transcrito',preview:'Interessado em lipoaspiração, pergunta sobre técnica VASER e diferenças de cânulas.'},
+];
+const SCRIPTS=[
+  {title:'Consulta de Rinoplastia',desc:'Script completo para primeira consulta — estética e funcional.',content:'<p class="mb2"><strong>1. Abertura</strong></p><p class="mb2">Seja bem-vindo(a)! Sou o Dr. Rafael. Como posso te ajudar hoje?</p><p class="mb2"><strong>2. Levantamento de Necessidades (SPIN)</strong></p><p class="mb2">Quais suas principais queixas com o nariz? Há quanto tempo pensa nisso? Isso impacta sua respiração ou autoestima?</p><p class="mb2"><strong>3. Solução</strong></p><p class="mb2">A rinoplastia pode resolver o aspecto estético e funcional. Vou explicar o procedimento passo a passo...</p><p><strong>4. Fechamento</strong></p><p>Você se vê realizando esse procedimento nos próximos 3 meses? Posso verificar a agenda agora mesmo.'},
+  {title:'Harmonização Facial',desc:'Botox, preenchimento e bioestimuladores — roteiro completo.',content:'<p class="mb2"><strong>1. Diagnóstico Visual</strong></p><p class="mb2">Vou analisar sua face em repouso e em movimento para mapear áreas prioritárias.</p><p class="mb2"><strong>2. Proposta Personalizada</strong></p><p class="mb2">Identifico 3 focos: glabela, zigomático e mento. O conjunto gera harmonia sem perder naturalidade.</p><p><strong>3. Objeções</strong></p><p>Sobre parecer artificial: nosso protocolo usa volumes mínimos com resultado máximo. Posso mostrar fotos de casos similares.'},
+  {title:'Blefaroplastia',desc:'Pálpebra superior e/ou inferior — anamnese e fechamento.',content:'<p class="mb2"><strong>1. Identificação</strong></p><p class="mb2">O que te incomoda mais: pálpebra pesada, bolsões inferiores, ou ambos?</p><p class="mb2"><strong>2. Expectativas</strong></p><p class="mb2">Qual resultado você imagina? Mostro fotos de resultados reais em casos similares ao seu.</p><p><strong>3. Processo</strong></p><p>Cirurgia ambulatorial, anestesia local com sedação, retorno às atividades em 7 dias.'},
+  {title:'Script Secretária — Agendamento',desc:'Triagem, qualificação e confirmação de primeira consulta.',content:'<p class="mb2"><strong>Recepção</strong></p><p class="mb2">Clínica Dr. Rafael, boa tarde! Em que posso ajudar?</p><p class="mb2"><strong>Qualificação</strong></p><p class="mb2">Qual procedimento você tem interesse? Já realizou consulta de cirurgia plástica antes?</p><p><strong>Confirmação</strong></p><p>Tenho horário quinta às 10h ou sexta às 14h. Qual prefere? Envio confirmação por WhatsApp agora.'},
+];
+const PERFIS=[
+  {name:'Amanda Pereira',disc:'D',conf:94,date:'04/05/2026'},
+  {name:'Bruno Machado',disc:'C',conf:87,date:'03/05/2026'},
+  {name:'Carla Souza',disc:'I',conf:91,date:'02/05/2026'},
+  {name:'Diego Alves',disc:'S',conf:78,date:'01/05/2026'},
+  {name:'Elena Martins',disc:'D',conf:85,date:'30/04/2026'},
+  {name:'Fábio Nunes',disc:'I',conf:92,date:'28/04/2026'},
+];
+const DISC_DESC={D:'Dominante — direto, decidido, orientado a resultados. Prefere objetividade e vai ao ponto.',I:'Influente — comunicativo, entusiasta e persuasivo. Valoriza reconhecimento e conexão.',S:'Estável — paciente, leal e bom ouvinte. Prefere segurança e harmonia no processo.',C:'Consciencioso — analítico, preciso e meticuloso. Exige dados, provas e detalhes técnicos.'};
+const DISC_COLOR={D:'var(--error)',I:'var(--warn)',S:'var(--success)',C:'var(--brand)'};
+
+function scoreColor(n){return n>=8.5?'var(--success)':n>=7?'var(--brand)':n>=5.5?'var(--warn)':'var(--error)'}
+function statusBadge(s){
+  const m={transcrito:'bs',transcrevendo:'bi',salvo:'bd',falhou:'be',Realizada:'bs',Perdida:'be'};
+  const l={transcrito:'Transcrito',transcrevendo:'Transcrevendo...',salvo:'Salvo',falhou:'Falhou',Realizada:'Realizada',Perdida:'Perdida'};
+  return `<span class="badge ${m[s]||'bd'}">${l[s]||s}</span>`;
+}
+function buildBriefings(){
+  document.getElementById('briefings-grid').innerHTML=BRIEFINGS.map(b=>`
+    <div class="card cp ch">
+      <div class="flex aic g2u mb2" style="gap:10px;margin-bottom:10px">
+        <div class="ic"><i data-lucide="file-text"></i></div>
+        <div style="flex:1;min-width:0"><div class="fw6" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.name}</div><div class="txs tm mono">${b.age} anos · ${b.date}</div></div>
+        ${b.used?'<span class="badge bs">Utilizado</span>':'<span class="badge bd">Novo</span>'}
+      </div>
+      <p class="ts tm" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;margin-bottom:12px">${b.queixa}</p>
+      <div class="flex g1"><button class="btn btn-p btn-sm" style="flex:1;justify-content:center"><i data-lucide="eye"></i>Abrir</button><button class="btn btn-g btn-sm"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></div>
+    </div>`).join('');
+}
+function buildAnalises(){
+  const stats=[
+    {label:'Total',value:ANALISES.length,icon:'bar-chart-2',c:'var(--brand)',bg:'var(--bg-info)'},
+    {label:'Via SPIN',value:2,icon:'brain',c:'var(--brand-d)',bg:'var(--bg-info)'},
+    {label:'Realizadas',value:3,icon:'check-circle',c:'var(--success)',bg:'var(--bg-success)'},
+    {label:'Perdidas',value:2,icon:'x-circle',c:'var(--error)',bg:'var(--bg-error)'},
+    {label:'Secretária',value:1,icon:'user',c:'var(--purple)',bg:'#EDE9FE'},
+    {label:'Fechamento',value:2,icon:'target',c:'var(--warn)',bg:'var(--bg-warn)'},
+  ];
+  document.getElementById('analises-stats').innerHTML=stats.map(s=>`
+    <div class="sc" style="padding:14px;gap:8px"><div class="si" style="background:${s.bg};width:32px;height:32px"><i data-lucide="${s.icon}" style="color:${s.c};width:16px;height:16px"></i></div><div class="sv" style="font-size:20px">${s.value}</div><div class="sl">${s.label}</div></div>`).join('');
+  document.querySelector('#analises-table tbody').innerHTML=ANALISES.map(a=>`
+    <tr><td class="fw6">${a.name}</td><td><span class="badge bi bsq">${a.tipo}</span></td><td><span style="font-variant-numeric:tabular-nums;font-weight:700;color:${scoreColor(a.score)}">${a.score}</span></td><td>${a.valor}</td><td>${statusBadge(a.status)}</td><td class="mono txs tm">${a.date}</td><td><div class="flex g1"><button class="btn btn-p btn-sm">Ver</button><button class="btn btn-d btn-sm">Excluir</button></div></td></tr>`).join('');
+}
+function buildGravacoes(){
+  document.getElementById('gravacoes-grid').innerHTML=GRAVACOES.map(g=>`
+    <div class="card ch">
+      <div style="height:52px;background:linear-gradient(135deg,var(--brand),var(--brand-d));display:flex;align-items:center;padding:0 16px;gap:10px">
+        <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i data-lucide="mic" style="width:16px;height:16px;color:white;stroke-width:1.75"></i></div>
+        <span class="fw6" style="color:white;font-size:13.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</span>
+        ${statusBadge(g.status)}
+      </div>
+      <div class="cp" style="padding:14px">
+        <div class="flex aic g2u ts tm mb2" style="gap:10px;margin-bottom:8px;font-size:12px">
+          <span class="flex aic g1"><i data-lucide="clock" style="width:13px;height:13px"></i>${g.dur}</span>
+          <span class="flex aic g1"><i data-lucide="calendar" style="width:13px;height:13px"></i>${g.date}</span>
+        </div>
+        <div style="background:var(--bg);border-radius:var(--r-sm);padding:9px;font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;margin-bottom:10px">${g.preview}</div>
+        ${g.status==='transcrito'?`<div class="flex g1"><button class="btn btn-s btn-sm" style="flex:1;justify-content:center"><i data-lucide="play"></i>Ouvir</button><button class="btn btn-p btn-sm" style="flex:1;justify-content:center;background:var(--success)"><i data-lucide="eye"></i>Ver Análise</button></div>`:''}
+        ${g.status==='salvo'?`<button class="btn btn-p btn-sm btn-full"><i data-lucide="wand-2"></i>Transcrever com IA</button>`:''}
+        ${g.status==='transcrevendo'?`<div class="badge bi" style="width:100%;justify-content:center;padding:8px 0;border-radius:var(--r-sm)"><i data-lucide="loader-2"></i>Transcrevendo...</div>`:''}
+        ${g.status==='falhou'?`<button class="btn btn-sm btn-full" style="border:1.5px solid var(--warn);color:var(--warn);background:transparent;justify-content:center"><i data-lucide="refresh-cw"></i>Tentar novamente</button>`:''}
+      </div>
+    </div>`).join('');
+}
+function buildScripts(){
+  document.getElementById('scripts-list').innerHTML=SCRIPTS.map((s,i)=>`
+    <div class="si-card" onclick="pickScript(${i})"><div class="si-title">${s.title}</div><div class="si-desc">${s.desc}</div></div>`).join('');
+}
+function pickScript(i){
+  document.querySelectorAll('.si-card').forEach((el,j)=>el.classList.toggle('sel',i===j));
+  document.getElementById('sv-empty').style.display='none';
+  document.getElementById('sv-card').style.display='block';
+  document.getElementById('sv-title').textContent=SCRIPTS[i].title;
+  document.getElementById('sv-content').innerHTML=SCRIPTS[i].content;
+  lucide.createIcons();
+}
+function buildPerfis(){
+  document.getElementById('perfis-grid').innerHTML=PERFIS.map(p=>`
+    <div class="card-out cp ch">
+      <div class="flex aic g2u mb2" style="gap:10px;margin-bottom:10px">
+        <div style="width:38px;height:38px;border-radius:50%;background:${DISC_COLOR[p.disc]};display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:white;flex-shrink:0">${p.disc}</div>
+        <div style="flex:1;min-width:0"><div class="fw6 ts" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div><div class="txs mono" style="color:${DISC_COLOR[p.disc]}">Conf. ${p.conf}% · ${p.date}</div></div>
+      </div>
+      <p class="txs tm" style="line-height:1.6;margin-bottom:12px">${DISC_DESC[p.disc]}</p>
+      <div class="flex g1"><button class="btn btn-pu btn-sm" style="flex:1;justify-content:center;font-size:12px"><i data-lucide="eye"></i>Ver Perfil</button><button class="btn btn-d btn-sm" style="font-size:12px"><i data-lucide="trash-2" style="width:12px;height:12px"></i></button></div>
+    </div>`).join('');
+}
+function switchTab(el){el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function selectMode(el,mode){
+  ['mode-flash','mode-control'].forEach(id=>{const e=document.getElementById(id);e.style.borderColor='var(--border)';e.style.borderWidth='1.5px';});
+  el.style.borderColor=mode==='flash'?'var(--warn)':'var(--brand)';el.style.borderWidth='2px';
+}
+function go(screen){
+  const login=document.getElementById('s-login');
+  const app=document.getElementById('s-app');
+  if(screen==='login'){login.style.display='flex';app.style.display='none';lucide.createIcons();return;}
+  login.style.display='none';app.style.display='flex';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('p-'+screen);
+  if(pg)pg.classList.add('active');
+  const nb=document.querySelector(`[data-s="${screen}"]`);
+  if(nb)nb.classList.add('active');
+  lucide.createIcons();
+}
+document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>go(btn.dataset.s)));
+buildBriefings();buildAnalises();buildGravacoes();buildScripts();buildPerfis();
+go('login');
+</script>
+</body>
+</html>

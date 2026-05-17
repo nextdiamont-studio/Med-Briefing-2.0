@@ -406,3 +406,88 @@ export function getTranscriptionDownloadUrl(filePath: string): string {
 
   return data.publicUrl;
 }
+
+// ====================================================
+// CHUNKS DE GRAVAÇÃO — Upload em streaming durante gravação longa
+// ====================================================
+
+const RECORDINGS_CHUNKS_BUCKET = 'recordings-chunks';
+
+export interface UploadChunkResult {
+  path: string;
+  size: number;
+}
+
+/**
+ * Faz upload de um chunk individual de áudio para o bucket de chunks temporários.
+ * Path: <userId>/<sessionId>/chunk_<NNNNN>.<ext>
+ * Usado pela fila de upload streaming do useScalableRecorder.
+ */
+export async function uploadChunk(
+  userId: string,
+  sessionId: string,
+  chunkIndex: number,
+  blob: Blob,
+  mimeType: string
+): Promise<UploadChunkResult> {
+  if (!userId) throw new Error('userId obrigatório');
+  if (!sessionId) throw new Error('sessionId obrigatório');
+  if (chunkIndex < 0) throw new Error('chunkIndex inválido');
+  if (!blob || blob.size === 0) throw new Error('blob vazio');
+
+  const normalizedMime = normalizeAudioMimeType(mimeType);
+  const ext = normalizedMime.includes('mp4') ? 'mp4'
+    : normalizedMime.includes('ogg') ? 'ogg'
+    : normalizedMime.includes('wav') ? 'wav'
+    : 'webm';
+
+  const paddedIndex = String(chunkIndex).padStart(5, '0');
+  const path = `${userId}/${sessionId}/chunk_${paddedIndex}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from(RECORDINGS_CHUNKS_BUCKET)
+    .upload(path, blob, {
+      contentType: normalizedMime,
+      upsert: true,
+      cacheControl: '3600',
+    });
+
+  if (error) {
+    throw new Error(`Upload chunk falhou: ${error.message}`);
+  }
+
+  return { path, size: blob.size };
+}
+
+/**
+ * Lista chunks de uma sessão (usado pela edge function finalize-recording
+ * e pelo hook de recovery).
+ */
+export async function listSessionChunks(
+  userId: string,
+  sessionId: string
+): Promise<Array<{ name: string; size?: number }>> {
+  const { data, error } = await supabase.storage
+    .from(RECORDINGS_CHUNKS_BUCKET)
+    .list(`${userId}/${sessionId}`, {
+      sortBy: { column: 'name', order: 'asc' },
+    });
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Remove todos os chunks de uma sessão (cleanup após finalize ou descarte manual).
+ */
+export async function removeSessionChunks(
+  userId: string,
+  sessionId: string
+): Promise<void> {
+  const chunks = await listSessionChunks(userId, sessionId);
+  if (chunks.length === 0) return;
+  const paths = chunks.map(c => `${userId}/${sessionId}/${c.name}`);
+  const { error } = await supabase.storage
+    .from(RECORDINGS_CHUNKS_BUCKET)
+    .remove(paths);
+  if (error) throw error;
+}

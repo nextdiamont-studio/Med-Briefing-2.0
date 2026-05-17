@@ -49,7 +49,20 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     },
     onFlush: (chunkIndex, totalDuration) => {
       console.log(`[RecordingModal] Flush #${chunkIndex} concluido (${totalDuration}s total)`);
-    }
+    },
+    // STREAMING UPLOAD: chunks vão para Supabase em paralelo à gravação.
+    // userId opcional — sem ele, mantém comportamento legado (IndexedDB only).
+    userId: user?.id,
+    patientName: recordingName,
+    // Flush a cada 60s (default original é 10min — para gravações de horas
+    // queremos backup remoto mais frequente para recovery em caso de crash).
+    flushIntervalSeconds: 60,
+    onChunkUploaded: (chunkIndex) => {
+      console.log(`[RecordingModal] Chunk ${chunkIndex} upload OK`);
+    },
+    onChunkUploadFailed: (chunkIndex, err) => {
+      console.warn(`[RecordingModal] Chunk ${chunkIndex} upload falhou (continua local):`, err.message);
+    },
   });
 
   // Ref para manter o WakeLock ativo (evita que a tela desligue)
@@ -167,6 +180,18 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
         // PROTEÇÃO: Salva o blob no estado e em IndexedDB antes de tentar upload
         setAudioBlob(result.blob);
 
+        // STREAMING PATH: se o useScalableRecorder já fez finalize-recording
+        // (gerou .ogg via edge function), pula o upload legado e fecha.
+        if (result.finalRecordingId) {
+          console.log(`[RecordingModal] Streaming + finalize OK — recordingId=${result.finalRecordingId}, path=${result.finalAudioPath}`);
+          setIsProcessing(false);
+          setUploadFailed(false);
+          onSuccess();
+          onClose();
+          return;
+        }
+
+        // Fallback legado: upload do blob inteiro via uploadRecording
         try {
           const pendingId = await audioChunkStorage.savePendingUpload(
             `rec_${Date.now()}`,

@@ -329,6 +329,22 @@ class AudioChunkStorage {
   }
 
   /**
+   * Lista sessões que NÃO foram finalizadas (status='recording').
+   * Usado pelo hook de recovery para detectar gravações interrompidas.
+   */
+  async getRecordingSessions(): Promise<RecordingSession[]> {
+    await this.init();
+    return new Promise((resolve, reject) => {
+      const tx = this.db!.transaction(['sessions'], 'readonly');
+      const store = tx.objectStore('sessions');
+      const idx = store.index('status');
+      const req = idx.getAll(IDBKeyRange.only('recording'));
+      req.onsuccess = () => resolve((req.result as RecordingSession[]) || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  /**
    * Retorna espaço usado pelo banco (estimativa)
    */
   async getStorageEstimate(): Promise<{ used: number; available: number }> {

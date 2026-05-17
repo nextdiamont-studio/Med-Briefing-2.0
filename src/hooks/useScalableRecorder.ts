@@ -39,6 +39,9 @@ import {
   FLUSH_INTERVAL_SECONDS,
   type StoredChunk
 } from '../lib/audio-chunk-storage';
+import { AudioUploadQueue } from '../lib/audio-upload-queue';
+import { uploadChunk } from '../lib/storage-service';
+import { finalizeRecording } from '../lib/finalize-recording-service';
 import { useBackgroundRecording } from './useBackgroundRecording';
 
 // ============================================================================
@@ -48,6 +51,11 @@ import { useBackgroundRecording } from './useBackgroundRecording';
 interface RecordingResult {
   blob: Blob;
   duration: number;
+  /** Preenchido quando streaming + finalize-recording foram executados com sucesso.
+   *  Indica ao caller que o upload já foi feito server-side e não precisa repetir. */
+  finalRecordingId?: string;
+  /** Path do arquivo .ogg final no Storage (quando finalRecordingId presente). */
+  finalAudioPath?: string;
 }
 
 interface UseScalableRecorderOptions {
@@ -57,6 +65,25 @@ interface UseScalableRecorderOptions {
   onFlush?: (chunkIndex: number, totalDuration: number) => void;
   /** Intervalo de flush em segundos (padrão: 600 = 10 min) */
   flushIntervalSeconds?: number;
+  /**
+   * Se fornecido, ativa upload em streaming durante a gravação.
+   * Cada flush para o IndexedDB também enfileira upload para Supabase Storage.
+   * Sem userId, comportamento legado (IndexedDB only). 100% compatível.
+   */
+  userId?: string;
+  /** Concorrência da fila de upload (default 2). */
+  uploadConcurrency?: number;
+  /** Callback após upload bem-sucedido de um chunk. */
+  onChunkUploaded?: (chunkIndex: number) => void;
+  /** Callback após falha permanente de upload de um chunk. */
+  onChunkUploadFailed?: (chunkIndex: number, error: Error) => void;
+  /** Nome do paciente para o registro final (usado pelo finalize-recording). */
+  patientName?: string;
+  /**
+   * Se true E userId presente, chama edge function `finalize-recording` no stop
+   * para concatenar chunks em .ogg Opus padronizado. Default: true quando userId presente.
+   */
+  finalizeOnStop?: boolean;
 }
 
 interface UseScalableRecorderReturn {
@@ -88,6 +115,8 @@ interface UseScalableRecorderReturn {
   savedChunks: number;
   /** Alias para compatibilidade */
   recordingTime: number;
+  /** Chunks com upload streaming pendente na fila (0 se streaming inativo) */
+  pendingUploads: number;
 }
 
 // ============================================================================
@@ -244,7 +273,13 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
   const {
     onError,
     onFlush,
-    flushIntervalSeconds = FLUSH_INTERVAL_SECONDS
+    flushIntervalSeconds = FLUSH_INTERVAL_SECONDS,
+    userId,
+    uploadConcurrency = 2,
+    onChunkUploaded,
+    onChunkUploadFailed,
+    patientName,
+    finalizeOnStop = true,
   } = options;
 
   // Estados
@@ -255,6 +290,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [savedChunks, setSavedChunks] = useState(0);
+  const [pendingUploads, setPendingUploads] = useState(0);
 
   // Hook de proteção para background (iOS/Safari)
   const {
@@ -284,6 +320,15 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
   const chunkIndexRef = useRef<number>(0);
   const sessionIdRef = useRef<string | null>(null);
   const mimeTypeRef = useRef<string>('');
+  // Refs adicionais para corrigir race conditions e closure stale
+  const isPausedRef = useRef<boolean>(false);
+  const isFlushingRef = useRef<boolean>(false);
+  const wakeLockRef = useRef<any>(null);
+  const uploadQueueRef = useRef<AudioUploadQueue | null>(null);
+  const userIdRef = useRef<string | undefined>(userId);
+  const patientNameRef = useRef<string | undefined>(patientName);
+  useEffect(() => { userIdRef.current = userId; }, [userId]);
+  useEffect(() => { patientNameRef.current = patientName; }, [patientName]);
 
   // Cleanup ao desmontar
   useEffect(() => {
@@ -294,56 +339,78 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
 
   /**
    * Faz flush dos chunks acumulados para IndexedDB
+   *
+   * CORREÇÕES APLICADAS:
+   * - BUG #2 (race): captura snapshot dos chunks e zera o ref ANTES do await,
+   *   para não perder chunks que cheguem via ondataavailable durante o saveChunk
+   * - BUG #3 (lock): isFlushingRef impede duas execuções concorrentes que poderiam
+   *   gerar mesmo chunkIndex e sobrescrever um ao outro no IndexedDB
    */
   const flushChunksToStorage = useCallback(async () => {
-    if (chunksRef.current.length === 0) {
-      console.log('[ScalableRecorder] Nenhum chunk para flush');
+    if (isFlushingRef.current) {
+      console.log('[ScalableRecorder] Flush já em andamento, ignorando concorrência');
       return;
     }
-
+    if (chunksRef.current.length === 0) {
+      return;
+    }
     if (!sessionIdRef.current) {
       console.error('[ScalableRecorder] Sessão não iniciada');
       return;
     }
 
+    isFlushingRef.current = true;
     setIsProcessing(true);
+
+    // SNAPSHOT + ZERO ANTES DO AWAIT (corrige race condition)
+    const chunksToSave = chunksRef.current;
+    chunksRef.current = [];
+    const reservedChunkIndex = chunkIndexRef.current;
+    chunkIndexRef.current += 1;
 
     try {
       const currentTime = Date.now();
       const mimeType = mimeTypeRef.current || 'audio/webm';
 
-      // Consolida chunks em um super chunk
-      const superChunk = new Blob(chunksRef.current, { type: mimeType });
+      const superChunk = new Blob(chunksToSave, { type: mimeType });
 
-      console.log(`[ScalableRecorder] Flush: ${chunksRef.current.length} chunks = ${(superChunk.size / 1024).toFixed(1)}KB`);
+      console.log(`[ScalableRecorder] Flush #${reservedChunkIndex}: ${chunksToSave.length} chunks = ${(superChunk.size / 1024).toFixed(1)}KB`);
 
-      // Salva no IndexedDB
       await audioChunkStorage.saveChunk(
         sessionIdRef.current,
-        chunkIndexRef.current,
+        reservedChunkIndex,
         superChunk,
         mimeType,
         lastFlushTimeRef.current,
         currentTime
       );
 
-      // Atualiza referências
-      chunkIndexRef.current += 1;
       lastFlushTimeRef.current = currentTime;
-      setSavedChunks(chunkIndexRef.current);
+      setSavedChunks(reservedChunkIndex + 1);
 
-      // IMPORTANTE: Limpa chunks da memória
-      chunksRef.current = [];
+      // STREAMING UPLOAD: se houver userId, enfileira upload em paralelo
+      if (userIdRef.current && uploadQueueRef.current && sessionIdRef.current) {
+        uploadQueueRef.current.enqueue({
+          sessionId: sessionIdRef.current,
+          chunkIndex: reservedChunkIndex,
+          blob: superChunk,
+          mimeType,
+        });
+        setPendingUploads(uploadQueueRef.current.pending);
+      }
 
-      // Callback
-      onFlush?.(chunkIndexRef.current, duration);
+      onFlush?.(reservedChunkIndex + 1, duration);
 
-      console.log(`[ScalableRecorder] Flush ${chunkIndexRef.current} concluído. Memória liberada.`);
+      console.log(`[ScalableRecorder] Flush #${reservedChunkIndex} concluído.`);
 
     } catch (err) {
       console.error('[ScalableRecorder] Erro no flush:', err);
-      // Não limpa chunks se falhar - tenta novamente no próximo intervalo
+      // Rollback: devolve os chunks ao buffer e reverte chunkIndex
+      // (chunks que chegaram durante o await ficam DEPOIS dos antigos preservando ordem)
+      chunksRef.current = [...chunksToSave, ...chunksRef.current];
+      chunkIndexRef.current = reservedChunkIndex;
     } finally {
+      isFlushingRef.current = false;
       setIsProcessing(false);
     }
   }, [duration, onFlush]);
@@ -379,6 +446,20 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
     }
+
+    // Libera Wake Lock (mantém tela acesa durante gravação)
+    if (wakeLockRef.current) {
+      try {
+        wakeLockRef.current.release?.().catch(() => {});
+      } catch (e) {
+        // Ignora
+      }
+      wakeLockRef.current = null;
+    }
+
+    // Reset flags
+    isPausedRef.current = false;
+    isFlushingRef.current = false;
 
     // Limpa chunks da memória
     chunksRef.current = [];
@@ -428,6 +509,33 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       setSessionId(newSessionId);
       await audioChunkStorage.createSession(newSessionId, mimeType);
 
+      // 3b. Inicializa fila de upload streaming SE userId presente
+      if (userIdRef.current) {
+        const uid = userIdRef.current;
+        uploadQueueRef.current = new AudioUploadQueue(
+          async (job) => {
+            await uploadChunk(uid, job.sessionId, job.chunkIndex, job.blob, job.mimeType);
+          },
+          {
+            concurrency: uploadConcurrency,
+            maxRetries: 3,
+            retryBaseDelayMs: 2000,
+            onUploadComplete: (job) => {
+              setPendingUploads(uploadQueueRef.current?.pending ?? 0);
+              onChunkUploaded?.(job.chunkIndex);
+            },
+            onUploadFailed: (job, err) => {
+              setPendingUploads(uploadQueueRef.current?.pending ?? 0);
+              console.warn(`[ScalableRecorder] Upload chunk ${job.chunkIndex} falhou definitivamente:`, err.message);
+              onChunkUploadFailed?.(job.chunkIndex, err);
+            },
+          }
+        );
+        setPendingUploads(0);
+      } else {
+        uploadQueueRef.current = null;
+      }
+
       // 4. Reseta contadores
       chunksRef.current = [];
       chunkIndexRef.current = 0;
@@ -454,18 +562,20 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       // 7. Inicia timer de duração
       startTimeRef.current = Date.now();
       pausedDurationRef.current = 0;
+      isPausedRef.current = false;
       setDuration(0);
 
+      // CORREÇÃO: usa isPausedRef em vez de isPaused (evita closure stale)
       durationIntervalRef.current = setInterval(() => {
-        if (!isPaused) {
+        if (!isPausedRef.current) {
           const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000) - pausedDurationRef.current;
           setDuration(elapsed);
         }
       }, 1000);
 
-      // 8. Inicia timer de flush periódico
+      // 8. Inicia timer de flush periódico (corrigido para usar ref)
       flushIntervalRef.current = setInterval(() => {
-        if (!isPaused) {
+        if (!isPausedRef.current) {
           flushChunksToStorage();
         }
       }, flushIntervalSeconds * 1000);
@@ -473,7 +583,18 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       setIsRecording(true);
       setIsPaused(false);
 
-      // Inicia proteções de background (crítico para iOS)
+      // 9. Wake Lock — mantém tela acesa durante gravação no notebook/Android
+      // Não substitui useBackgroundRecording (que continua intocado para iOS)
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLockRef.current = await (navigator as any).wakeLock.request('screen');
+          console.log('[ScalableRecorder] Wake Lock ativo');
+        } catch (e) {
+          // Wake Lock não disponível ou negado — não é crítico
+        }
+      }
+
+      // Inicia proteções de background (crítico para iOS) — INTOCADO
       await startBackgroundProtection();
 
       // Log informações
@@ -501,10 +622,20 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
 
   /**
    * Para a gravação e processa o áudio final
+   *
+   * CORREÇÕES APLICADAS:
+   * - Para o flushInterval ANTES de chamar o flush final (evita 2 flushes paralelos)
+   * - Aguarda flush em andamento antes de chamar o final (lock cooperativo)
    */
   const stopRecording = useCallback(async (): Promise<RecordingResult | null> => {
     if (!isRecording || !mediaRecorderRef.current) {
       return null;
+    }
+
+    // Para o timer de flush ANTES de qualquer outra coisa
+    if (flushIntervalRef.current) {
+      clearInterval(flushIntervalRef.current);
+      flushIntervalRef.current = null;
     }
 
     setIsProcessing(true);
@@ -519,6 +650,12 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           const mimeType = mimeTypeRef.current || 'audio/webm';
 
           console.log('[ScalableRecorder] Parando gravação...');
+
+          // Aguarda flush em andamento terminar (lock cooperativo, max 5s)
+          const flushWaitStart = Date.now();
+          while (isFlushingRef.current && Date.now() - flushWaitStart < 5000) {
+            await new Promise(r => setTimeout(r, 100));
+          }
 
           // 1. Flush dos chunks restantes na memória
           if (chunksRef.current.length > 0) {
@@ -550,6 +687,33 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
 
           console.log(`[ScalableRecorder] Áudio final: ${(finalWebm.size / 1024 / 1024).toFixed(2)}MB, ${finalDuration}s`);
 
+          // 4b. STREAMING: aguarda fila de upload esvaziar antes de continuar
+          let finalRecordingId: string | undefined;
+          let finalAudioPath: string | undefined;
+
+          if (uploadQueueRef.current) {
+            console.log(`[ScalableRecorder] Aguardando fila de upload: ${uploadQueueRef.current.pending} pendentes`);
+            await uploadQueueRef.current.drain(60_000);
+            setPendingUploads(uploadQueueRef.current.pending);
+
+            // 4c. FINALIZE: chama edge function para concatenar chunks em .ogg Opus
+            if (finalizeOnStop && userIdRef.current && currentSessionId) {
+              console.log('[ScalableRecorder] Chamando finalize-recording...');
+              const result = await finalizeRecording({
+                sessionId: currentSessionId,
+                patientName: patientNameRef.current,
+                duration: finalDuration,
+              });
+              if (result.success) {
+                finalRecordingId = result.recordingId;
+                finalAudioPath = result.audioPath;
+                console.log(`[ScalableRecorder] Finalize OK — recordingId=${finalRecordingId}, path=${finalAudioPath}`);
+              } else {
+                console.warn(`[ScalableRecorder] Finalize falhou (caller pode usar fallback legado): ${result.error}`, result.detail);
+              }
+            }
+          }
+
           // 5. Marca sessão como processada
           await audioChunkStorage.markSessionProcessed(currentSessionId!);
 
@@ -569,6 +733,8 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           resolve({
             blob: finalWebm,
             duration: finalDuration,
+            finalRecordingId,
+            finalAudioPath,
           });
 
         } catch (err) {
@@ -599,6 +765,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
 
     if (mediaRecorderRef.current.state === 'recording') {
       mediaRecorderRef.current.pause();
+      isPausedRef.current = true;
       setIsPaused(true);
       console.log('[ScalableRecorder] Gravação pausada');
     }
@@ -614,6 +781,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
 
     if (mediaRecorderRef.current.state === 'paused') {
       mediaRecorderRef.current.resume();
+      isPausedRef.current = false;
       setIsPaused(false);
       console.log('[ScalableRecorder] Gravação retomada');
     }
@@ -663,6 +831,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     sessionId,
     savedChunks,
     recordingTime: duration,
+    pendingUploads,
   };
 }
 
