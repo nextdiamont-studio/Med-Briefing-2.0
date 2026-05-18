@@ -11,6 +11,8 @@ import {
   Heart,
   Bell,
   LogOut,
+  Users,
+  DollarSign,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -24,15 +26,21 @@ import {
 } from './relacionamento/utils'
 import type { Patient } from './relacionamento/types'
 
-// Seção CLÍNICA — ordem fiel à referência visual
+// Seção CLÍNICA — consultório, atendimento e análise
 const clinicNavigation = [
   { name: 'Dashboard', href: '/dashboard', icon: BarChart2 },
   { name: 'Mapeamento de Perfil', href: '/mapeamento-perfil', icon: UserSearch },
   { name: 'Análises', href: '/analises', icon: Brain },
   { name: 'Gravações', href: '/gravacoes', icon: Mic },
-  { name: 'Protocolo', href: '/protocolo', icon: ClipboardList },
-  { name: 'Relacionamento', href: '/relacionamento', icon: Heart },
   { name: 'Scripts', href: '/scripts', icon: ScrollText },
+]
+
+// Seção GESTÃO — CRM, financeiro, relacionamento, protocolo
+const managementNavigation = [
+  { name: 'Pacientes (CRM)', href: '/pacientes', icon: Users },
+  { name: 'Relacionamento', href: '/relacionamento', icon: Heart },
+  { name: 'Protocolo', href: '/protocolo', icon: ClipboardList },
+  { name: 'Financeiro', href: '/financeiro', icon: DollarSign },
 ]
 
 interface SidebarProps {
@@ -186,9 +194,9 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
   }
 
   return (
-    <aside className="w-[260px] bg-[#F0F8FA] border-r border-[#E0F7FB] flex flex-col h-screen">
+    <aside className="w-[260px] glass glass--subtle glass--tint border-0 border-r border-[#E0F7FB]/40 flex flex-col h-screen !rounded-none">
       {/* Logo */}
-      <div className="relative px-4 pt-5 pb-4 flex items-center justify-between border-b border-[#E0F7FB]">
+      <div className="relative px-4 pt-5 pb-4 flex items-center justify-between border-b border-[#E0F7FB]/50">
         <div className="flex items-center min-w-0 overflow-hidden">
           <img
             src="/logo-completo.png"
@@ -199,7 +207,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         {onCloseMobile && (
           <button
             onClick={onCloseMobile}
-            className="lg:hidden p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-white rounded-[14px] transition-colors flex-shrink-0"
+            className="lg:hidden p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-white/60 rounded-[14px] transition-colors flex-shrink-0"
             aria-label="Fechar menu"
           >
             <X className="w-5 h-5" />
@@ -207,8 +215,11 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         )}
       </div>
 
-      {/* Navegação principal */}
-      <nav className="flex-1 px-3 py-4 overflow-y-auto">
+      {/* Navegação principal — duas seções */}
+      <nav className="flex-1 px-3 py-3 overflow-y-auto">
+        <h3 className="px-3.5 pt-2 pb-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D]">
+          Clínica
+        </h3>
         {clinicNavigation.map((item) => (
           <NavLink
             key={item.name}
@@ -218,6 +229,28 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           >
             <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={1.75} />
             <span className="truncate">{item.name}</span>
+          </NavLink>
+        ))}
+
+        <div className="my-3 mx-3.5 h-px bg-[#E0F7FB]/60" />
+
+        <h3 className="px-3.5 pt-1 pb-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D]">
+          Gestão
+        </h3>
+        {managementNavigation.map((item) => (
+          <NavLink
+            key={item.name}
+            to={item.href}
+            onClick={onCloseMobile}
+            className={navItemClass}
+          >
+            <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={1.75} />
+            <span className="truncate">{item.name}</span>
+            {item.name === 'Relacionamento' && alertCount > 0 && (
+              <span className="ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#EF4444] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
+                {alertCount > 9 ? '9+' : alertCount}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>

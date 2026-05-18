@@ -12,6 +12,17 @@ import ScriptsPage from './pages/ScriptsPage'
 import ProfileMappingPage from './pages/ProfileMappingPage'
 import ProtocolPage from './pages/ProtocolPage'
 import RelacionamentoPage from './pages/RelacionamentoPage'
+import PacientesPage from './pages/PacientesPage'
+import FinanceiroPage from './pages/FinanceiroPage'
+import PainelPacientePage from './pages/PainelPacientePage'
+import {
+  VisaoGeralPage,
+  MapeamentoPage,
+  SPINPage,
+  ProtocoloPage as PainelProtocoloPage,
+  ProcedimentosPage,
+  PainelFinanceiroPage,
+} from './pages/painel-paciente/PainelSubPages'
 import { AnalysesPage } from './pages/AnalysesPage'
 import Layout from './components/Layout'
 import AdminLayout from './components/admin/AdminLayout'
@@ -96,6 +107,16 @@ function App() {
                 <Route path="scripts" element={<ScriptsPage />} />
                 <Route path="protocolo" element={<ProtocolPage />} />
                 <Route path="relacionamento" element={<RelacionamentoPage />} />
+                <Route path="pacientes" element={<PacientesPage />} />
+                <Route path="pacientes/:id" element={<PainelPacientePage />}>
+                  <Route index element={<VisaoGeralPage />} />
+                  <Route path="mapeamento" element={<MapeamentoPage />} />
+                  <Route path="spin" element={<SPINPage />} />
+                  <Route path="protocolo" element={<PainelProtocoloPage />} />
+                  <Route path="procedimentos" element={<ProcedimentosPage />} />
+                  <Route path="financeiro" element={<PainelFinanceiroPage />} />
+                </Route>
+                <Route path="financeiro" element={<FinanceiroPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />
               </Route>
 

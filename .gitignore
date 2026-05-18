@@ -32,6 +32,8 @@ acesstoken.md
 accesstoken.md
 *token.md
 *tokens.md
+tokensupabase.md
+tokensupabase*.md
 *.token
 *.secret
 *credentials*
@@ -76,6 +78,9 @@ e2e-results/
 *.sql.gz
 *.bak.sql
 *.bak
+
+# Supabase CLI temp files (locais, não devem ser versionados)
+supabase/.temp/
 
 # OS Windows extras
 Thumbs.db

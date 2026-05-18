@@ -1,13 +1,20 @@
 import { Outlet } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu } from 'lucide-react'
 import Sidebar from './Sidebar'
 
 export default function Layout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
 
+  useEffect(() => {
+    document.body.classList.add('app-glass-bg')
+    return () => {
+      document.body.classList.remove('app-glass-bg')
+    }
+  }, [])
+
   return (
-    <div className="min-h-screen bg-[#F0F8FA]">
+    <div className="min-h-screen">
       {/* Mobile Sidebar Backdrop */}
       {isMobileSidebarOpen && (
         <div
