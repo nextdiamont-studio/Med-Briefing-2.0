@@ -15,7 +15,7 @@ import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   fetchPatients, createPatient, updatePatient, archivePatient,
-  fetchTransactions, createTransaction, removeTransaction,
+  fetchTransactions, createTransactionsBulk, removeTransaction, updateTransaction,
   fetchProcedures, createProcedure, removeProcedure,
   fetchReportLinks, syncReportLinks,
   fetchReports, fetchReportFullData,
@@ -82,8 +82,13 @@ export function useTransactionsStorage(): [MockTransaction[], Setter<MockTransac
     queryFn: fetchTransactions,
     staleTime: STALE_MS,
     refetchInterval: REFETCH_MS,
+    retry: 1,
   })
 
+  // Setter pessimista: NÃO atualiza cache local antes do banco confirmar.
+  // - INSERT/DELETE no Supabase primeiro
+  // - Só depois invalida a query (refetch traz dados reais do banco)
+  // - Em caso de erro, alerta visível e mantém cache antigo
   const setter: Setter<MockTransaction[]> = useCallback((value) => {
     const next = typeof value === 'function'
       ? (value as (prev: MockTransaction[]) => MockTransaction[])(data)
@@ -91,15 +96,30 @@ export function useTransactionsStorage(): [MockTransaction[], Setter<MockTransac
 
     const added = next.filter(n => !data.find(t => t.id === n.id))
     const removed = data.filter(t => !next.find(n => n.id === t.id))
+    const updated = next.filter(n => {
+      const old = data.find(t => t.id === n.id)
+      return old && JSON.stringify(old) !== JSON.stringify(n)
+    })
 
-    qc.setQueryData(['gestao', 'transactions'], next)
+    if (added.length === 0 && removed.length === 0 && updated.length === 0) return
 
-    Promise.all([
-      ...added.map(t => createTransaction(t)),
-      ...removed.map(t => removeTransaction(t.id)),
-    ])
-      .catch(err => console.error('[storage:transactions] sync error', err))
-      .finally(() => qc.invalidateQueries({ queryKey: ['gestao', 'transactions'] }))
+    const work: Promise<unknown>[] = []
+    if (added.length > 0) work.push(createTransactionsBulk(added))
+    for (const r of removed) work.push(removeTransaction(r.id))
+    for (const u of updated) work.push(updateTransaction(u))
+
+    Promise.all(work)
+      .then(() => qc.invalidateQueries({ queryKey: ['gestao', 'transactions'] }))
+      .catch(err => {
+        console.error('[storage:transactions] sync error', err)
+        const msg = err?.message || err?.error_description || 'Erro desconhecido ao salvar no banco'
+        const code = err?.code ? ` (${err.code})` : ''
+        if (typeof window !== 'undefined') {
+          window.alert(`Falha ao salvar movimentação financeira${code}:\n\n${msg}`)
+        }
+        // garante que a UI mostre o estado real do banco (sem o que falhou)
+        qc.invalidateQueries({ queryKey: ['gestao', 'transactions'] })
+      })
   }, [data, qc])
 
   return [data, setter]

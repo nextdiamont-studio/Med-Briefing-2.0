@@ -168,6 +168,9 @@ function rowToTransaction(row: any): MockTransaction {
     installments: row.installments ?? 1,
     recurring: !!row.recurring_rule,
     notes: row.notes ?? undefined,
+    parentId: row.parent_id ?? undefined,
+    installmentNumber: row.installment_number ?? undefined,
+    isEntrada: row.is_entrada ?? undefined,
   }
 }
 
@@ -186,12 +189,66 @@ export async function fetchTransactions(): Promise<MockTransaction[]> {
   }))
 }
 
+function txToInsertRow(tx: MockTransaction, userId: string) {
+  return {
+    user_id: userId,
+    patient_id: tx.patientId ?? null,
+    kind: tx.kind,
+    amount_cents: reaisToCents(tx.amount),
+    description: tx.description,
+    category_name: tx.category,
+    category_color: tx.categoryColor,
+    payment_method: tx.paymentMethod,
+    status: tx.status ?? 'paid',
+    due_date: tx.dueDate,
+    paid_at: tx.paidAt ?? null,
+    installments: tx.installments ?? 1,
+    // parent_id não é enviado: a FK exige que aponte para uma linha existente,
+    // mas geramos o ID localmente apenas para agrupamento visual.
+    // Identificação de parcelas é feita por installment_number + installments + is_entrada.
+    installment_number: tx.installmentNumber ?? null,
+    is_entrada: tx.isEntrada ?? false,
+    recurring_rule: tx.recurring ? { freq: 'monthly', interval: 1 } : null,
+    notes: tx.notes ?? null,
+  }
+}
+
 export async function createTransaction(tx: MockTransaction): Promise<MockTransaction> {
   const userId = await getUserId()
   const { data, error } = await supabase
     .from('finance_transactions')
-    .insert({
-      user_id: userId,
+    .insert(txToInsertRow(tx, userId) as any)
+    .select()
+    .single()
+
+  if (error) throw error
+  return rowToTransaction(data)
+}
+
+// Bulk insert — 1 HTTP request, 1 DB transaction.
+// Usado em parcelamento para evitar inconsistência parcial.
+export async function createTransactionsBulk(txs: MockTransaction[]): Promise<MockTransaction[]> {
+  if (txs.length === 0) return []
+  const userId = await getUserId()
+  const rows = txs.map(t => txToInsertRow(t, userId))
+  const { data, error } = await supabase
+    .from('finance_transactions')
+    .insert(rows as any)
+    .select()
+
+  if (error) throw error
+  return (data ?? []).map(rowToTransaction)
+}
+
+export async function removeTransaction(id: string): Promise<void> {
+  const { error } = await supabase.from('finance_transactions').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function updateTransaction(tx: MockTransaction): Promise<MockTransaction> {
+  const { data, error } = await supabase
+    .from('finance_transactions')
+    .update({
       patient_id: tx.patientId ?? null,
       kind: tx.kind,
       amount_cents: reaisToCents(tx.amount),
@@ -202,20 +259,14 @@ export async function createTransaction(tx: MockTransaction): Promise<MockTransa
       status: tx.status ?? 'paid',
       due_date: tx.dueDate,
       paid_at: tx.paidAt ?? null,
-      installments: tx.installments ?? 1,
-      recurring_rule: tx.recurring ? { freq: 'monthly', interval: 1 } : null,
       notes: tx.notes ?? null,
     } as any)
+    .eq('id', tx.id)
     .select()
     .single()
 
   if (error) throw error
   return rowToTransaction(data)
-}
-
-export async function removeTransaction(id: string): Promise<void> {
-  const { error } = await supabase.from('finance_transactions').delete().eq('id', id)
-  if (error) throw error
 }
 
 // ============================================================================

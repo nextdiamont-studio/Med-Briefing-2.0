@@ -3,12 +3,15 @@
 // Cada sub-rota /pacientes/:id/* renderiza um destes componentes via Outlet.
 // ============================================================================
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import {
   ArrowRight, Plus, X, FileText, Stethoscope, Activity, Calendar,
   ArrowUpRight, ArrowDownRight, Clock, CheckCircle2, AlertCircle, Heart,
   TrendingUp, DollarSign, ClipboardList, UserSearch, Brain,
+  Bell, ChevronDown, Pencil, Trash2,
 } from 'lucide-react'
+import { useFinanceAlerts } from '../../hooks/useFinanceAlerts'
+import { EditTransactionModal } from '../../components/shared/EditTransactionModal'
 import { Link } from 'react-router-dom'
 import { usePainelContext, LinkedReportSection } from '../PainelPacientePage'
 import {
@@ -508,8 +511,20 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
 // 7. FINANCEIRO
 // ============================================================================
 export function PainelFinanceiroPage() {
-  const { patient, transactions, onAddTransaction } = usePainelContext()
+  const { patient, transactions, onAddTransaction, onRemoveTransaction, onUpdateTransaction } = usePainelContext()
   const [showAdd, setShowAdd] = useState(false)
+  const [editing, setEditing] = useState<MockTransaction | null>(null)
+
+  const handleEdit = (tx: MockTransaction) => setEditing(tx)
+  const handleDelete = (tx: MockTransaction) => {
+    if (window.confirm(`Excluir "${tx.description}"?\n\nEsta ação não pode ser desfeita.`)) {
+      onRemoveTransaction(tx.id)
+    }
+  }
+  const handleSaveEdit = (updated: MockTransaction) => {
+    onUpdateTransaction(updated)
+    setEditing(null)
+  }
 
   // `transactions` já vem filtrado por paciente pelo PainelPacientePage
   // e sincronizado em tempo real com o storage global (/financeiro vê o mesmo).
@@ -541,6 +556,8 @@ export function PainelFinanceiroPage() {
         </button>
       </div>
 
+      <PainelFinanceAlertBanner transactions={transactions} />
+
       {transactions.length === 0 ? (
         <div className="glass p-8 text-center">
           <DollarSign className="w-10 h-10 text-[#6B7A7D] mx-auto mb-2" strokeWidth={1.5} />
@@ -551,9 +568,9 @@ export function PainelFinanceiroPage() {
         </div>
       ) : (
         <div className="space-y-2">
-          {transactions
+          {[...transactions]
             .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
-            .map(t => <TransactionRow key={t.id} tx={t} />)}
+            .map(t => <TransactionRow key={t.id} tx={t} onEdit={handleEdit} onDelete={handleDelete} />)}
         </div>
       )}
 
@@ -562,7 +579,16 @@ export function PainelFinanceiroPage() {
           patientId={patient.id}
           patientName={patient.name}
           onClose={() => setShowAdd(false)}
-          onSave={(tx) => { onAddTransaction(tx); setShowAdd(false) }}
+          onSave={(txs) => { onAddTransaction(txs); setShowAdd(false) }}
+        />
+      )}
+
+      {editing && (
+        <EditTransactionModal
+          transaction={editing}
+          onClose={() => setEditing(null)}
+          onSave={handleSaveEdit}
+          lockPatient
         />
       )}
     </div>
@@ -570,13 +596,19 @@ export function PainelFinanceiroPage() {
 }
 
 // ============================================================================
-// Modal: Lançar movimento vinculado ao paciente
+// Modal: Lançar movimento vinculado ao paciente (com parcelamento)
 // ============================================================================
+const PAINEL_QUICK_INSTALLMENTS = [1, 2, 3, 6, 12, 18]
+
+const PAINEL_METHOD_LABEL: Record<MockTransaction['paymentMethod'], string> = {
+  cash: 'Dinheiro', pix: 'Pix', debit: 'Débito', credit: 'Crédito', boleto: 'Boleto', transfer: 'Transferência',
+}
+
 function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
   patientId: string
   patientName: string
   onClose: () => void
-  onSave: (tx: MockTransaction) => void
+  onSave: (txs: MockTransaction[]) => void
 }) {
   const [kind, setKind] = useState<'income' | 'expense'>('income')
   const [amount, setAmount] = useState('')
@@ -585,36 +617,135 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
   const [method, setMethod] = useState<MockTransaction['paymentMethod']>('pix')
 
+  // Parcelamento
+  const [installments, setInstallments] = useState(1)
+  const [hasEntrada, setHasEntrada] = useState(false)
+  const [entradaAmount, setEntradaAmount] = useState('')
+  const [entradaDate, setEntradaDate] = useState(new Date().toISOString().slice(0, 10))
+  const [firstInstallmentDate, setFirstInstallmentDate] = useState(() => {
+    const d = new Date()
+    d.setMonth(d.getMonth() + 1)
+    return d.toISOString().slice(0, 10)
+  })
+
   const categories = kind === 'income' ? MOCK_FINANCE_CATEGORIES.income : MOCK_FINANCE_CATEGORIES.expense
   const selectedCategory = categories.find(c => c.name === category) || categories[0]
 
-  const METHOD_LABEL: Record<MockTransaction['paymentMethod'], string> = {
-    cash: 'Dinheiro', pix: 'Pix', debit: 'Débito', credit: 'Crédito', boleto: 'Boleto', transfer: 'Transferência',
-  }
+  useEffect(() => {
+    if (installments === 1) { setHasEntrada(false); setEntradaAmount('') }
+  }, [installments])
+
+  const previewItems = useMemo(() => {
+    if (installments <= 1 || !amount) return []
+    const total = parseFloat(amount) || 0
+    if (total <= 0) return []
+    const entVal = hasEntrada ? (parseFloat(entradaAmount) || 0) : 0
+    const restante = total - entVal
+    const perParcela = restante > 0 ? Math.round((restante / installments) * 100) / 100 : 0
+    const lastParcela = restante > 0 ? Math.round((restante - perParcela * (installments - 1)) * 100) / 100 : 0
+
+    const items: { label: string; amount: number; date: string }[] = []
+    if (hasEntrada && entVal > 0 && entradaDate) {
+      items.push({ label: 'Entrada', amount: entVal, date: entradaDate })
+    }
+    const maxShow = 3
+    for (let i = 0; i < Math.min(installments, maxShow); i++) {
+      const d = new Date(`${firstInstallmentDate}T12:00:00`)
+      d.setMonth(d.getMonth() + i)
+      items.push({
+        label: `${i + 1}/${installments}`,
+        amount: i === installments - 1 ? lastParcela : perParcela,
+        date: d.toISOString().slice(0, 10),
+      })
+    }
+    if (installments > maxShow) {
+      const d = new Date(`${firstInstallmentDate}T12:00:00`)
+      d.setMonth(d.getMonth() + installments - 1)
+      items.push({ label: `${installments}/${installments}`, amount: lastParcela, date: d.toISOString().slice(0, 10) })
+    }
+    return items
+  }, [installments, amount, hasEntrada, entradaAmount, entradaDate, firstInstallmentDate])
+
+  const validationError = useMemo(() => {
+    const total = parseFloat(amount) || 0
+    if (!amount || total <= 0) return null
+    if (installments < 1 || installments > 36) return 'Parcelas: entre 1 e 36'
+    if (installments > 1 && hasEntrada) {
+      const ent = parseFloat(entradaAmount) || 0
+      if (ent <= 0) return 'Informe o valor da entrada'
+      if (ent >= total) return 'Entrada deve ser menor que o valor total'
+    }
+    return null
+  }, [installments, amount, hasEntrada, entradaAmount])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    onSave({
-      id: `t-painel-${Date.now()}`,
-      kind,
-      amount: parseFloat(amount) || 0,
-      description: description || (kind === 'income' ? 'Receita' : 'Despesa'),
-      category,
-      categoryColor: selectedCategory.color,
-      paymentMethod: method,
-      status: 'paid',
-      dueDate: date,
-      paidAt: new Date().toISOString(),
-      patientId,
-      patientName,
-    })
+    if (validationError) return
+    const total = parseFloat(amount) || 0
+    const desc = description || (kind === 'income' ? 'Receita' : 'Despesa')
+
+    if (installments === 1) {
+      onSave([{
+        id: `t-painel-${Date.now()}`,
+        kind, amount: total, description: desc,
+        category, categoryColor: selectedCategory.color,
+        paymentMethod: method, status: 'paid',
+        dueDate: date, paidAt: new Date().toISOString(),
+        patientId, patientName, installments: 1,
+      }])
+      return
+    }
+
+    const entVal = hasEntrada ? (parseFloat(entradaAmount) || 0) : 0
+    const restante = total - entVal
+    const perParcela = restante > 0 ? Math.round((restante / installments) * 100) / 100 : 0
+    const lastParcela = restante > 0 ? Math.round((restante - perParcela * (installments - 1)) * 100) / 100 : 0
+
+    const ts = Date.now()
+    const parentId = crypto.randomUUID()
+    const txs: MockTransaction[] = []
+
+    if (hasEntrada && entVal > 0) {
+      txs.push({
+        id: `${parentId}-entrada`,
+        kind, amount: entVal,
+        description: `${desc} — Entrada`,
+        category, categoryColor: selectedCategory.color,
+        paymentMethod: method, status: 'scheduled',
+        dueDate: entradaDate,
+        patientId, patientName,
+        installments, parentId, isEntrada: true,
+      })
+    }
+
+    for (let i = 0; i < installments; i++) {
+      const d = new Date(`${firstInstallmentDate}T12:00:00`)
+      d.setMonth(d.getMonth() + i)
+      txs.push({
+        id: `${parentId}-p${i + 1}-${ts + i}`,
+        kind,
+        amount: i === installments - 1 ? lastParcela : perParcela,
+        description: `${desc} — Parcela ${i + 1}/${installments}`,
+        category, categoryColor: selectedCategory.color,
+        paymentMethod: method, status: 'scheduled',
+        dueDate: d.toISOString().slice(0, 10),
+        patientId, patientName,
+        installments, installmentNumber: i + 1, parentId,
+      })
+    }
+
+    onSave(txs)
   }
 
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog">
       <div className="absolute inset-0 bg-[#414749]/40 backdrop-blur-md" onClick={onClose} />
-      <form onSubmit={handleSubmit} className="relative w-full max-w-md glass glass--strong p-6">
+      <form
+        onSubmit={handleSubmit}
+        className="relative w-full max-w-md glass glass--strong"
+      >
+      <div className="p-6 max-h-[88vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5">
           <div>
             <h2 className="text-[18px] font-bold text-[#414749]">Lançar movimento</h2>
@@ -625,144 +756,327 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
           </button>
         </div>
 
+        {/* Kind toggle */}
         <div className="flex gap-1 p-1 bg-white/40 rounded-[12px] mb-5">
-          <button
-            type="button"
+          <button type="button"
             onClick={() => { setKind('income'); setCategory(MOCK_FINANCE_CATEGORIES.income[0].name) }}
-            className={`flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all ${
-              kind === 'income' ? 'bg-[#10B981] text-white shadow-sm' : 'text-[#6B7A7D]'
-            }`}
-          >
-            Entrada
-          </button>
-          <button
-            type="button"
+            className={`flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all ${kind === 'income' ? 'bg-[#10B981] text-white shadow-sm' : 'text-[#6B7A7D]'}`}
+          >Entrada</button>
+          <button type="button"
             onClick={() => { setKind('expense'); setCategory(MOCK_FINANCE_CATEGORIES.expense[0].name) }}
-            className={`flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all ${
-              kind === 'expense' ? 'bg-[#EF4444] text-white shadow-sm' : 'text-[#6B7A7D]'
-            }`}
-          >
-            Saída
-          </button>
+            className={`flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all ${kind === 'expense' ? 'bg-[#EF4444] text-white shadow-sm' : 'text-[#6B7A7D]'}`}
+          >Saída</button>
         </div>
 
         <div className="space-y-4">
+          {/* Valor */}
           <label className="block">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Valor (R$)</span>
-            <input
-              type="number"
-              step="0.01"
-              required
-              value={amount}
-              onChange={e => setAmount(e.target.value)}
-              placeholder="0,00"
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">
+              {installments > 1 ? 'Valor total (R$)' : 'Valor (R$)'}
+            </span>
+            <input type="number" step="0.01" required value={amount}
+              onChange={e => setAmount(e.target.value)} placeholder="0,00"
               className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 tabular-nums"
               autoFocus
             />
           </label>
 
+          {/* Categoria + Data */}
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Categoria</span>
-              <select
-                value={category}
-                onChange={e => setCategory(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
-              >
+              <select value={category} onChange={e => setCategory(e.target.value)}
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40">
                 {categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
               </select>
             </label>
             <label className="block">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Data</span>
-              <input
-                type="date"
-                value={date}
-                onChange={e => setDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
-              />
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">
+                {installments > 1 ? 'Data ref.' : 'Data'}
+              </span>
+              <input type="date" value={date} onChange={e => setDate(e.target.value)}
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40" />
             </label>
           </div>
 
+          {/* Descrição */}
           <label className="block">
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Descrição</span>
-            <input
-              type="text"
-              value={description}
-              onChange={e => setDescription(e.target.value)}
+            <input type="text" value={description} onChange={e => setDescription(e.target.value)}
               placeholder="Ex: Consulta cardiológica"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
-            />
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40" />
           </label>
 
+          {/* Método */}
           <div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Método</span>
             <div className="mt-1 grid grid-cols-3 gap-1.5">
-              {(Object.keys(METHOD_LABEL) as Array<MockTransaction['paymentMethod']>).map(m => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setMethod(m)}
-                  className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${
-                    method === m ? 'bg-[#1AB4D7] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'
-                  }`}
-                >
-                  {METHOD_LABEL[m]}
+              {(Object.keys(PAINEL_METHOD_LABEL) as Array<MockTransaction['paymentMethod']>).map(m => (
+                <button key={m} type="button" onClick={() => setMethod(m)}
+                  className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${method === m ? 'bg-[#1AB4D7] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'}`}>
+                  {PAINEL_METHOD_LABEL[m]}
                 </button>
               ))}
             </div>
           </div>
+
+          {/* ─── PARCELAMENTO ─── */}
+          <div className="pt-1">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Parcelamento</span>
+              {installments > 1 && <span className="text-[10px] font-mono text-[#8B5CF6] font-bold">{installments}x</span>}
+            </div>
+            <div className="flex gap-1.5 flex-wrap">
+              {PAINEL_QUICK_INSTALLMENTS.map(n => (
+                <button key={n} type="button" onClick={() => setInstallments(n)}
+                  className={`px-3 py-1.5 rounded-[10px] text-[12px] font-semibold transition-all ${
+                    installments === n ? 'bg-[#8B5CF6] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'
+                  }`}>
+                  {n}x
+                </button>
+              ))}
+              <input type="number" min={1} max={36} value={installments}
+                onChange={e => setInstallments(Math.max(1, Math.min(36, parseInt(e.target.value) || 1)))}
+                className="w-14 px-2 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] text-center text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/40 font-semibold"
+                title="Personalizar" />
+            </div>
+          </div>
+
+          {/* ─── ENTRADA + DATAS (só quando > 1x) ─── */}
+          {installments > 1 && (
+            <div className="bg-[#8B5CF6]/5 border border-[#8B5CF6]/20 rounded-[14px] p-4 space-y-3">
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" checked={hasEntrada} onChange={e => setHasEntrada(e.target.checked)}
+                  className="w-4 h-4 accent-[#8B5CF6]" />
+                <span className="text-[13px] font-semibold text-[#414749]">Cobrar entrada?</span>
+              </label>
+
+              {hasEntrada && (
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Valor entrada (R$)</span>
+                    <input type="number" step="0.01" min="0.01" value={entradaAmount}
+                      onChange={e => setEntradaAmount(e.target.value)} placeholder="0,00"
+                      className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[14px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/40 tabular-nums" />
+                  </label>
+                  <label className="block">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Data da entrada</span>
+                    <input type="date" value={entradaDate} onChange={e => setEntradaDate(e.target.value)}
+                      className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/40" />
+                  </label>
+                </div>
+              )}
+
+              <label className="block">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Data da 1ª parcela</span>
+                <input type="date" value={firstInstallmentDate} onChange={e => setFirstInstallmentDate(e.target.value)}
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/40" />
+              </label>
+
+              {previewItems.length > 0 && (
+                <div className="bg-white/50 rounded-[10px] p-3 space-y-1.5">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-2">Resumo</p>
+                  {previewItems.map((item) => (
+                    <div key={item.label} className="flex items-center justify-between text-[12px]">
+                      <span className={`font-semibold ${item.label === 'Entrada' ? 'text-[#8B5CF6]' : 'text-[#414749]'}`}>
+                        {item.label === 'Entrada' ? '↓ Entrada' : `· Parcela ${item.label}`}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[#6B7A7D] font-mono text-[11px]">
+                          {item.date ? new Date(`${item.date}T12:00:00`).toLocaleDateString('pt-BR') : '—'}
+                        </span>
+                        <span className="font-bold text-[#414749] tabular-nums">
+                          R$ {item.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                  {installments > 3 && (
+                    <p className="text-[11px] text-[#6B7A7D] text-center pt-1">
+                      + {installments - 3} parcela{installments - 3 !== 1 ? 's' : ''} intermediária{installments - 3 !== 1 ? 's' : ''}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {validationError && (
+                <p className="text-[12px] text-[#EF4444] font-semibold">{validationError}</p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex gap-2 mt-6">
           <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-[#6B7A7D] hover:bg-white/60 transition-colors">
             Cancelar
           </button>
-          <button type="submit" className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow">
-            Salvar lançamento
+          <button type="submit" disabled={!!validationError}
+            className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow disabled:opacity-50 disabled:cursor-not-allowed">
+            {installments > 1
+              ? `Salvar ${installments + (hasEntrada ? 1 : 0)} lançamentos`
+              : 'Salvar lançamento'}
           </button>
         </div>
+      </div>
       </form>
       </div>
     </ModalPortal>
   )
 }
 
-function TransactionRow({ tx }: { tx: MockTransaction }) {
+const TX_STATUS_META: Record<MockTransaction['status'], { label: string; color: string; icon: React.ComponentType<any> }> = {
+  paid:      { label: 'Pago',      color: '#10B981', icon: CheckCircle2 },
+  scheduled: { label: 'Agendado',  color: '#F59E0B', icon: Clock },
+  overdue:   { label: 'Atrasado',  color: '#EF4444', icon: AlertCircle },
+  canceled:  { label: 'Cancelado', color: '#6B7A7D', icon: X },
+}
+
+function TransactionRow({ tx, onEdit, onDelete }: {
+  tx: MockTransaction
+  onEdit?: (tx: MockTransaction) => void
+  onDelete?: (tx: MockTransaction) => void
+}) {
   const { liftProps } = useLiftOnClick()
-  const STATUS_META: Record<MockTransaction['status'], { label: string; color: string; icon: React.ComponentType<any> }> = {
-    paid:      { label: 'Pago',     color: '#10B981', icon: CheckCircle2 },
-    scheduled: { label: 'Agendado', color: '#F59E0B', icon: Clock },
-    overdue:   { label: 'Atrasado', color: '#EF4444', icon: AlertCircle },
-    canceled:  { label: 'Cancelado',color: '#6B7A7D', icon: X },
-  }
-  const StatusIcon = STATUS_META[tx.status].icon
+  const StatusIcon = TX_STATUS_META[tx.status].icon
+
+  const badge: { type: 'entrada' | 'parcela'; label: string } | null = (() => {
+    if (tx.isEntrada) return { type: 'entrada', label: 'Entrada' }
+    if (tx.installmentNumber && tx.installments && tx.installments > 1) {
+      return { type: 'parcela', label: `${tx.installmentNumber}/${tx.installments}` }
+    }
+    const m = tx.description.match(/—\s*Parcela\s+(\d+)\/(\d+)$/)
+    if (m) return { type: 'parcela', label: `${m[1]}/${m[2]}` }
+    if (/—\s*Entrada$/.test(tx.description)) return { type: 'entrada', label: 'Entrada' }
+    return null
+  })()
 
   return (
-    <div {...liftProps} className="lift-target glass p-3.5 flex items-center gap-3">
-      <div
-        className="w-10 h-10 rounded-[10px] flex items-center justify-center flex-shrink-0"
-        style={{ background: `${tx.categoryColor}1A`, color: tx.categoryColor }}
-      >
-        {tx.kind === 'income' ? <ArrowUpRight className="w-5 h-5" /> : <ArrowDownRight className="w-5 h-5" />}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-semibold text-[#414749] truncate">{tx.description}</p>
-        <p className="text-[11px] text-[#6B7A7D]">
-          {new Date(tx.dueDate).toLocaleDateString('pt-BR')} · {tx.category}
-        </p>
-      </div>
-      <div className="text-right flex-shrink-0">
-        <p className={`text-[14px] font-bold tabular-nums ${tx.kind === 'income' ? 'text-[#10B981]' : 'text-[#EF4444]'}`}>
-          {tx.kind === 'income' ? '+' : '−'}R$ {tx.amount.toLocaleString('pt-BR')}
-        </p>
-        <span
-          className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider font-semibold mt-0.5"
-          style={{ color: STATUS_META[tx.status].color }}
+    <div className="flex items-stretch gap-2">
+      {/* Card principal — com animação de lift */}
+      <div {...liftProps} className="lift-target glass p-3.5 flex-1 min-w-0 flex items-center gap-3">
+        <div
+          className="w-10 h-10 rounded-[10px] flex items-center justify-center flex-shrink-0"
+          style={{ background: `${tx.categoryColor}1A`, color: tx.categoryColor }}
         >
-          <StatusIcon className="w-3 h-3" />
-          {STATUS_META[tx.status].label}
-        </span>
+          {tx.kind === 'income' ? <ArrowUpRight className="w-5 h-5" /> : <ArrowDownRight className="w-5 h-5" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[13px] font-semibold text-[#414749] truncate">{tx.description}</p>
+          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+            <span className="text-[11px] text-[#6B7A7D]">
+              {new Date(tx.dueDate + 'T12:00:00').toLocaleDateString('pt-BR')} · {tx.category}
+            </span>
+            {badge && (
+              <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
+                badge.type === 'entrada' ? 'bg-[#8B5CF6]/10 text-[#8B5CF6]' : 'bg-[#1AB4D7]/10 text-[#1AB4D7]'
+              }`}>
+                {badge.label}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="text-right flex-shrink-0">
+          <p className={`text-[14px] font-bold tabular-nums ${tx.kind === 'income' ? 'text-[#10B981]' : 'text-[#EF4444]'}`}>
+            {tx.kind === 'income' ? '+' : '−'}R$ {tx.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+          </p>
+          <span
+            className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider font-semibold mt-0.5"
+            style={{ color: TX_STATUS_META[tx.status].color }}
+          >
+            <StatusIcon className="w-3 h-3" />
+            {TX_STATUS_META[tx.status].label}
+          </span>
+        </div>
       </div>
+
+      {/* Card de ações — estático, sem animação */}
+      {(onEdit || onDelete) && (
+        <div className="glass flex items-center gap-0.5 px-1.5 flex-shrink-0">
+          {onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit(tx)}
+              className="p-2 hover:bg-white/70 rounded-[8px] transition-colors"
+              title="Editar"
+            >
+              <Pencil className="w-3.5 h-3.5 text-[#6B7A7D]" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(tx)}
+              className="p-2 hover:bg-[#EF4444]/10 rounded-[8px] transition-colors group"
+              title="Excluir"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-[#6B7A7D] group-hover:text-[#EF4444]" />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ============================================================================
+// Banner de alertas financeiros (vencidos e próximos 7 dias)
+// ============================================================================
+function PainelFinanceAlertBanner({ transactions }: { transactions: MockTransaction[] }) {
+  const { alerts, overdueCount, upcomingCount } = useFinanceAlerts(transactions)
+  const [expanded, setExpanded] = useState(false)
+
+  if (overdueCount === 0 && upcomingCount === 0) return null
+  const isUrgent = overdueCount > 0
+
+  return (
+    <div className={`rounded-[14px] overflow-hidden border ${
+      isUrgent ? 'border-[#EF4444]/30 bg-[#EF4444]/5' : 'border-[#F59E0B]/30 bg-[#F59E0B]/5'
+    }`}>
+      <button type="button" onClick={() => setExpanded(e => !e)}
+        className="w-full flex items-center justify-between px-4 py-3 text-left">
+        <div className="flex items-center gap-2.5">
+          <Bell className="w-4 h-4 flex-shrink-0" style={{ color: isUrgent ? '#EF4444' : '#F59E0B' }} />
+          <span className="text-[13px] font-semibold text-[#414749]">
+            {overdueCount > 0 && (
+              <span className="text-[#EF4444]">{overdueCount} vencido{overdueCount > 1 ? 's' : ''}</span>
+            )}
+            {overdueCount > 0 && upcomingCount > 0 && <span className="text-[#6B7A7D]"> · </span>}
+            {upcomingCount > 0 && (
+              <span className="text-[#F59E0B]">{upcomingCount} venc{upcomingCount > 1 ? 'em' : 'e'} em 30 dias</span>
+            )}
+          </span>
+        </div>
+        <ChevronDown className={`w-4 h-4 text-[#6B7A7D] transition-transform flex-shrink-0 ${expanded ? 'rotate-180' : ''}`} />
+      </button>
+
+      {expanded && (
+        <div className="border-t border-black/5 divide-y divide-black/5">
+          {alerts.slice(0, 5).map((alert) => (
+            <div key={alert.tx.id} className="flex items-center justify-between px-4 py-2.5 gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  style={{ background: alert.kind === 'overdue' ? '#EF4444' : '#F59E0B' }} />
+                <p className="text-[12px] text-[#414749] truncate">{alert.tx.description}</p>
+              </div>
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <span className={`text-[11px] font-mono font-semibold tabular-nums ${
+                  alert.kind === 'overdue' ? 'text-[#EF4444]' : 'text-[#F59E0B]'
+                }`}>
+                  {alert.kind === 'overdue'
+                    ? `${Math.abs(alert.daysUntil)}d atrasado`
+                    : alert.daysUntil === 0 ? 'hoje' : `em ${alert.daysUntil}d`}
+                </span>
+                <span className="text-[12px] font-bold text-[#414749] tabular-nums">
+                  R$ {alert.tx.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+          ))}
+          {alerts.length > 5 && (
+            <p className="text-[11px] text-[#6B7A7D] text-center py-2">+ {alerts.length - 5} mais</p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

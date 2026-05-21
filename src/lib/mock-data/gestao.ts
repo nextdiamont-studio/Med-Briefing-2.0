@@ -52,6 +52,9 @@ export interface MockTransaction {
   installments?: number
   recurring?: boolean
   notes?: string
+  parentId?: string
+  installmentNumber?: number
+  isEntrada?: boolean
 }
 
 // ----------------------------------------------------------------------------

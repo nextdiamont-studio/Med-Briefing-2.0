@@ -69,8 +69,9 @@ export interface PainelContext {
   onUnlinkReport: (id: string) => void
   onAddProcedure: (p: MockProcedure) => void
   onRemoveProcedure: (id: string) => void
-  onAddTransaction: (tx: MockTransaction) => void
+  onAddTransaction: (txs: MockTransaction[]) => void
   onRemoveTransaction: (id: string) => void
+  onUpdateTransaction: (tx: MockTransaction) => void
 }
 
 export function usePainelContext() {
@@ -369,8 +370,12 @@ export default function PainelPacientePage() {
     setProcedures(prev => prev.filter(p => p.id !== procedureId))
   }
 
-  const handleAddTransaction = (tx: MockTransaction) => {
-    setTransactions(prev => [tx, ...prev])
+  const handleAddTransaction = (txs: MockTransaction[]) => {
+    setTransactions(prev => [...txs, ...prev])
+  }
+
+  const handleUpdateTransaction = (tx: MockTransaction) => {
+    setTransactions(prev => prev.map(t => t.id === tx.id ? tx : t))
   }
 
   const handleRemoveTransaction = (txId: string) => {
@@ -389,6 +394,7 @@ export default function PainelPacientePage() {
     onRemoveProcedure: handleRemoveProcedure,
     onAddTransaction: handleAddTransaction,
     onRemoveTransaction: handleRemoveTransaction,
+    onUpdateTransaction: handleUpdateTransaction,
   }
 
   // Contagens para o modal de reconfiguração

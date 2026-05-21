@@ -25,6 +25,9 @@ import {
   formatDayCount,
 } from './relacionamento/utils'
 import type { Patient } from './relacionamento/types'
+import { useTransactionsStorage } from '../lib/supabase/gestao-storage'
+import { useFinanceAlerts } from '../hooks/useFinanceAlerts'
+import { AlertCircle, Clock } from 'lucide-react'
 
 // Seção CLÍNICA — consultório, atendimento e análise
 const clinicNavigation = [
@@ -135,7 +138,23 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
     )
   }, [patients])
 
-  const alertCount = alerts.length
+  // Alertas financeiros — vencidos + vencendo em 30 dias
+  const [transactions] = useTransactionsStorage()
+  const { alerts: financeAlerts } = useFinanceAlerts(transactions)
+
+  const alertCount = alerts.length + financeAlerts.length
+
+  // Filtro do popover: tudo, relacionamento ou financeiro
+  const [notifTab, setNotifTab] = useState<'all' | 'relacionamento' | 'financeiro'>('all')
+
+  const handleFinanceAlertClick = () => {
+    setNotifOpen(false)
+    if (onCloseMobile) onCloseMobile()
+    navigate('/financeiro')
+  }
+
+  const showRelacionamento = notifTab === 'all' || notifTab === 'relacionamento'
+  const showFinanceiro = notifTab === 'all' || notifTab === 'financeiro'
 
   // Fechar popover de notificações ao clicar fora
   useEffect(() => {
@@ -246,9 +265,14 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           >
             <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={1.75} />
             <span className="truncate">{item.name}</span>
-            {item.name === 'Relacionamento' && alertCount > 0 && (
+            {item.name === 'Relacionamento' && alerts.length > 0 && (
               <span className="ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#EF4444] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
-                {alertCount > 9 ? '9+' : alertCount}
+                {alerts.length > 9 ? '9+' : alerts.length}
+              </span>
+            )}
+            {item.name === 'Financeiro' && financeAlerts.length > 0 && (
+              <span className="ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#EF4444] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
+                {financeAlerts.length > 9 ? '9+' : financeAlerts.length}
               </span>
             )}
           </NavLink>
@@ -303,7 +327,46 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                 </span>
               </div>
 
-              {alerts.length === 0 ? (
+              {/* Abas de filtro */}
+              {(alerts.length > 0 || financeAlerts.length > 0) && (
+                <div className="flex gap-1 p-1.5 bg-[#FAFEFF] border-b border-[#F0F8FA]">
+                  <button
+                    type="button"
+                    onClick={() => setNotifTab('all')}
+                    className={`flex-1 py-1.5 rounded-[8px] text-[10.5px] font-mono uppercase tracking-wider font-semibold transition-colors ${
+                      notifTab === 'all'
+                        ? 'bg-white text-[#414749] shadow-sm'
+                        : 'text-[#6B7A7D] hover:bg-white/60'
+                    }`}
+                  >
+                    Tudo · {alertCount}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNotifTab('relacionamento')}
+                    className={`flex-1 py-1.5 rounded-[8px] text-[10.5px] font-mono uppercase tracking-wider font-semibold transition-colors ${
+                      notifTab === 'relacionamento'
+                        ? 'bg-white text-[#414749] shadow-sm'
+                        : 'text-[#6B7A7D] hover:bg-white/60'
+                    }`}
+                  >
+                    Relac · {alerts.length}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNotifTab('financeiro')}
+                    className={`flex-1 py-1.5 rounded-[8px] text-[10.5px] font-mono uppercase tracking-wider font-semibold transition-colors ${
+                      notifTab === 'financeiro'
+                        ? 'bg-white text-[#414749] shadow-sm'
+                        : 'text-[#6B7A7D] hover:bg-white/60'
+                    }`}
+                  >
+                    Finan · {financeAlerts.length}
+                  </button>
+                </div>
+              )}
+
+              {alerts.length === 0 && financeAlerts.length === 0 ? (
                 <div className="text-center py-6 px-4">
                   <Bell className="w-7 h-7 text-[#6B7A7D] mx-auto mb-2" strokeWidth={1.5} />
                   <p className="text-[12.5px] text-[#6B7A7D]">Nenhuma notificação</p>
@@ -311,55 +374,149 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                     Tudo em dia
                   </p>
                 </div>
+              ) : (notifTab === 'relacionamento' && alerts.length === 0) ? (
+                <div className="text-center py-6 px-4">
+                  <Bell className="w-7 h-7 text-[#6B7A7D] mx-auto mb-2" strokeWidth={1.5} />
+                  <p className="text-[12.5px] text-[#6B7A7D]">Sem alertas de relacionamento</p>
+                </div>
+              ) : (notifTab === 'financeiro' && financeAlerts.length === 0) ? (
+                <div className="text-center py-6 px-4">
+                  <Bell className="w-7 h-7 text-[#6B7A7D] mx-auto mb-2" strokeWidth={1.5} />
+                  <p className="text-[12.5px] text-[#6B7A7D]">Sem alertas financeiros</p>
+                </div>
               ) : (
-                <>
-                  <div className="max-h-[320px] overflow-y-auto divide-y divide-[#F0F8FA]">
-                    {alerts.slice(0, 8).map((alert, idx) => {
-                      const visual = URGENCY_VISUAL[alert.urgency]
-                      const meta = DATE_TYPE_META[alert.date.type]
-                      const TypeIcon = meta.icon
-                      return (
-                        <button
-                          key={`${alert.patient.id}-${alert.date.id}-${idx}`}
-                          onClick={handleAlertClick}
-                          className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#FAFEFF] transition-colors text-left"
-                          style={{ borderLeftColor: visual.border }}
-                        >
-                          <div
-                            className="w-7 h-7 rounded-[4px] flex items-center justify-center flex-shrink-0"
-                            style={{ background: visual.bg }}
-                          >
-                            <TypeIcon
-                              className="w-3.5 h-3.5"
-                              strokeWidth={1.75}
-                              style={{ color: visual.fg }}
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[12.5px] font-semibold text-[#414749] truncate">
-                              {alert.patient.name}
-                            </p>
-                            <p className="text-[11px] text-[#6B7A7D] truncate">
-                              {alert.date.label}
-                            </p>
-                            <p
-                              className="text-[10px] font-mono uppercase tracking-wider mt-0.5"
-                              style={{ color: visual.fg }}
+                <div className="max-h-[400px] overflow-y-auto">
+                  {/* ─── RELACIONAMENTO ─── */}
+                  {showRelacionamento && alerts.length > 0 && (
+                    <>
+                      {notifTab === 'all' && (
+                        <div className="px-4 py-1.5 bg-[#FAFEFF] border-b border-[#F0F8FA]">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
+                            Relacionamento · {alerts.length}
+                          </p>
+                        </div>
+                      )}
+                      <div className="divide-y divide-[#F0F8FA]">
+                        {alerts.slice(0, 6).map((alert, idx) => {
+                          const visual = URGENCY_VISUAL[alert.urgency]
+                          const meta = DATE_TYPE_META[alert.date.type]
+                          const TypeIcon = meta.icon
+                          return (
+                            <button
+                              key={`${alert.patient.id}-${alert.date.id}-${idx}`}
+                              onClick={handleAlertClick}
+                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#FAFEFF] transition-colors text-left"
+                              style={{ borderLeftColor: visual.border }}
                             >
-                              {formatDayCount(alert.daysUntil)}
-                            </p>
-                          </div>
-                        </button>
-                      )
-                    })}
+                              <div
+                                className="w-7 h-7 rounded-[4px] flex items-center justify-center flex-shrink-0"
+                                style={{ background: visual.bg }}
+                              >
+                                <TypeIcon
+                                  className="w-3.5 h-3.5"
+                                  strokeWidth={1.75}
+                                  style={{ color: visual.fg }}
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[12.5px] font-semibold text-[#414749] truncate">
+                                  {alert.patient.name}
+                                </p>
+                                <p className="text-[11px] text-[#6B7A7D] truncate">
+                                  {alert.date.label}
+                                </p>
+                                <p
+                                  className="text-[10px] font-mono uppercase tracking-wider mt-0.5"
+                                  style={{ color: visual.fg }}
+                                >
+                                  {formatDayCount(alert.daysUntil)}
+                                </p>
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {/* ─── FINANCEIRO ─── */}
+                  {showFinanceiro && financeAlerts.length > 0 && (
+                    <>
+                      {notifTab === 'all' && (
+                        <div className="px-4 py-1.5 bg-[#FAFEFF] border-y border-[#F0F8FA]">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
+                            Financeiro · {financeAlerts.length}
+                          </p>
+                        </div>
+                      )}
+                      <div className="divide-y divide-[#F0F8FA]">
+                        {financeAlerts.slice(0, 6).map((fa) => {
+                          const isOverdue = fa.kind === 'overdue'
+                          const fg = isOverdue ? '#DC2626' : '#D97706'
+                          const bg = isOverdue ? '#FEE2E2' : '#FEF3C7'
+                          const border = isOverdue ? '#EF4444' : '#F59E0B'
+                          const Icon = isOverdue ? AlertCircle : Clock
+                          const dayLabel = isOverdue
+                            ? `${Math.abs(fa.daysUntil)}d atrasado`
+                            : fa.daysUntil === 0 ? 'hoje' : `em ${fa.daysUntil}d`
+                          return (
+                            <button
+                              key={fa.tx.id}
+                              onClick={handleFinanceAlertClick}
+                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#FAFEFF] transition-colors text-left"
+                              style={{ borderLeftColor: border }}
+                            >
+                              <div
+                                className="w-7 h-7 rounded-[4px] flex items-center justify-center flex-shrink-0"
+                                style={{ background: bg }}
+                              >
+                                <Icon
+                                  className="w-3.5 h-3.5"
+                                  strokeWidth={1.75}
+                                  style={{ color: fg }}
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[12.5px] font-semibold text-[#414749] truncate">
+                                  {fa.tx.description}
+                                </p>
+                                <p className="text-[11px] text-[#6B7A7D] truncate">
+                                  {fa.tx.patientName ?? fa.tx.category} · R$ {fa.tx.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                                </p>
+                                <p
+                                  className="text-[10px] font-mono uppercase tracking-wider mt-0.5"
+                                  style={{ color: fg }}
+                                >
+                                  {dayLabel}
+                                </p>
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Footer — links contextuais (segue a aba ativa) */}
+                  <div className="border-t border-[#F0F8FA] flex">
+                    {showRelacionamento && alerts.length > 0 && (
+                      <button
+                        onClick={handleAlertClick}
+                        className="flex-1 px-3 py-2.5 text-[10px] font-mono uppercase tracking-wider text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors font-semibold"
+                      >
+                        Ver Relacionamento →
+                      </button>
+                    )}
+                    {showFinanceiro && financeAlerts.length > 0 && (
+                      <button
+                        onClick={handleFinanceAlertClick}
+                        className={`flex-1 px-3 py-2.5 text-[10px] font-mono uppercase tracking-wider text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors font-semibold ${showRelacionamento && alerts.length > 0 ? 'border-l border-[#F0F8FA]' : ''}`}
+                      >
+                        Ver Financeiro →
+                      </button>
+                    )}
                   </div>
-                  <button
-                    onClick={handleAlertClick}
-                    className="w-full px-4 py-2.5 text-[11px] font-mono uppercase tracking-wider text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors border-t border-[#F0F8FA] font-semibold"
-                  >
-                    Ver todas no Relacionamento →
-                  </button>
-                </>
+                </div>
               )}
             </div>
           )}
