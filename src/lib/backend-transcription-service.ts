@@ -12,7 +12,7 @@
 
 // URL do backend - Render em produção
 const BACKEND_URL = import.meta.env.VITE_TRANSCRIPTION_BACKEND_URL
-  || 'https://back-end-med.onrender.com';
+  || 'https://api-audio-2-0.onrender.com';
 
 // ============================================
 // TIPOS
