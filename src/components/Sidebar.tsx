@@ -147,6 +147,22 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
   // Filtro do popover: tudo, relacionamento ou financeiro
   const [notifTab, setNotifTab] = useState<'all' | 'relacionamento' | 'financeiro'>('all')
 
+  // Detecta mobile (< 1024px) ou PWA (display-mode: standalone)
+  const [isMobileOrPWA, setIsMobileOrPWA] = useState(false)
+
+  useEffect(() => {
+    const check = () => {
+      const isMobile = window.matchMedia('(max-width: 1023px)').matches
+      const isPWA =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as any).standalone === true
+      setIsMobileOrPWA(isMobile || isPWA)
+    }
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
+
   const handleFinanceAlertClick = () => {
     setNotifOpen(false)
     if (onCloseMobile) onCloseMobile()
@@ -239,7 +255,10 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         <h3 className="px-3.5 pt-2 pb-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D]">
           Clínica
         </h3>
-        {clinicNavigation.map((item) => (
+        {(isMobileOrPWA
+          ? clinicNavigation.filter(i => i.href === '/dashboard' || i.href === '/gravacoes')
+          : clinicNavigation
+        ).map((item) => (
           <NavLink
             key={item.name}
             to={item.href}
@@ -251,35 +270,40 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           </NavLink>
         ))}
 
-        <div className="my-3 mx-3.5 h-px bg-[#E0F7FB]/60" />
+        {!isMobileOrPWA && (
+          <>
+            <div className="my-3 mx-3.5 h-px bg-[#E0F7FB]/60" />
 
-        <h3 className="px-3.5 pt-1 pb-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D]">
-          Gestão
-        </h3>
-        {managementNavigation.map((item) => (
-          <NavLink
-            key={item.name}
-            to={item.href}
-            onClick={onCloseMobile}
-            className={navItemClass}
-          >
-            <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={1.75} />
-            <span className="truncate">{item.name}</span>
-            {item.name === 'Relacionamento' && alerts.length > 0 && (
-              <span className="ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#EF4444] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
-                {alerts.length > 9 ? '9+' : alerts.length}
-              </span>
-            )}
-            {item.name === 'Financeiro' && financeAlerts.length > 0 && (
-              <span className="ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#EF4444] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
-                {financeAlerts.length > 9 ? '9+' : financeAlerts.length}
-              </span>
-            )}
-          </NavLink>
-        ))}
+            <h3 className="px-3.5 pt-1 pb-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D]">
+              Gestão
+            </h3>
+            {managementNavigation.map((item) => (
+              <NavLink
+                key={item.name}
+                to={item.href}
+                onClick={onCloseMobile}
+                className={navItemClass}
+              >
+                <item.icon className="w-5 h-5 flex-shrink-0" strokeWidth={1.75} />
+                <span className="truncate">{item.name}</span>
+                {item.name === 'Relacionamento' && alerts.length > 0 && (
+                  <span className="ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#EF4444] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
+                    {alerts.length > 9 ? '9+' : alerts.length}
+                  </span>
+                )}
+                {item.name === 'Financeiro' && financeAlerts.length > 0 && (
+                  <span className="ml-auto min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#EF4444] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums leading-none">
+                    {financeAlerts.length > 9 ? '9+' : financeAlerts.length}
+                  </span>
+                )}
+              </NavLink>
+            ))}
+          </>
+        )}
       </nav>
 
-      {/* Configurações + Notificações */}
+      {/* Configurações + Notificações — apenas desktop */}
+      {!isMobileOrPWA && (
       <div className="px-3 py-3 border-t border-[#E0F7FB]">
         <NavLink
           to="/configuracoes"
@@ -522,6 +546,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           )}
         </div>
       </div>
+      )}
 
       {/* Footer com perfil do usuário */}
       <div className="p-4 border-t border-[#E0F7FB]">
