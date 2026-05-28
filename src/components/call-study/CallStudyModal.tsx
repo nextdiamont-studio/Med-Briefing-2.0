@@ -114,26 +114,26 @@ export function CallStudyModal({
   if (!isOpen) return null;
 
   const stepBadge = (active: boolean, done: boolean) => {
-    if (active) return 'bg-[#E0F7FB] text-[#0D8FAD]';
+    if (active) return 'bg-[#DCFCE7] text-[#16A34A]';
     if (done) return 'bg-[#DCFCE7] text-[#16A34A]';
-    return 'bg-[#F0F8FA] text-[#6B7A7D]';
+    return 'bg-[#F0FDF4] text-[#6B7A7D]';
   };
 
   return (
     <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-[24px] shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="p-5 border-b border-[#F0F8FA] flex-shrink-0">
+        <div className="p-5 border-b border-[#F0FDF4] flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
+              <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
               </div>
               <div>
                 <h2 className="text-[18px] font-bold text-[#414749]">Estudo de Call</h2>
                 <p className="text-[12.5px] text-[#6B7A7D]">{patientName ? `Paciente: ${patientName}` : 'Analise em profundidade'}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors">
+            <button onClick={onClose} className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors">
               <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
@@ -167,7 +167,7 @@ export function CallStudyModal({
 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-10">
-              <Loader2 className="w-8 h-8 text-[#1AB4D7] animate-spin mb-3" strokeWidth={1.75} />
+              <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin mb-3" strokeWidth={1.75} />
               <p className="text-[13.5px] text-[#6B7A7D]">Carregando...</p>
             </div>
           ) : step === 'select-outcome' ? (
@@ -179,7 +179,7 @@ export function CallStudyModal({
                   className={`p-5 rounded-[14px] border-[1.5px] transition-colors text-center ${
                     selectedOutcome === 'won'
                       ? 'border-[#22C55E] bg-[#DCFCE7]'
-                      : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
+                      : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                   }`}
                 >
                   <Trophy className="w-10 h-10 text-[#22C55E] mx-auto mb-2" strokeWidth={1.75} />
@@ -191,7 +191,7 @@ export function CallStudyModal({
                   className={`p-5 rounded-[14px] border-[1.5px] transition-colors text-center ${
                     selectedOutcome === 'lost'
                       ? 'border-[#EF4444] bg-[#FEE2E2]'
-                      : 'border-[#E0F7FB] hover:border-[#EF4444] hover:bg-[#F0F8FA]'
+                      : 'border-[#DCFCE7] hover:border-[#EF4444] hover:bg-[#F0FDF4]'
                   }`}
                 >
                   <XCircle className="w-10 h-10 text-[#EF4444] mx-auto mb-2" strokeWidth={1.75} />
@@ -205,7 +205,7 @@ export function CallStudyModal({
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[14px] font-semibold text-[#414749]">Selecione o Briefing</h3>
                 {!defaultOutcome && (
-                  <button onClick={handleBack} className="text-[12.5px] text-[#1AB4D7] hover:text-[#0D8FAD] font-medium">Voltar</button>
+                  <button onClick={handleBack} className="text-[12.5px] text-[#22C55E] hover:text-[#16A34A] font-medium">Voltar</button>
                 )}
               </div>
 
@@ -232,13 +232,13 @@ export function CallStudyModal({
                       onClick={() => handleSelectBriefing(b)}
                       className={`w-full p-3.5 text-left rounded-[14px] border-[1.5px] transition-colors ${
                         selectedBriefing?.id === b.id
-                          ? 'border-[#1AB4D7] bg-[#E0F7FB]'
-                          : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
+                          ? 'border-[#22C55E] bg-[#DCFCE7]'
+                          : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <FileText className="w-4 h-4 text-[#1AB4D7]" strokeWidth={1.75} />
+                          <FileText className="w-4 h-4 text-[#22C55E]" strokeWidth={1.75} />
                           <div>
                             <p className="font-semibold text-[#414749] text-[13.5px]">{b.patient_name || 'Briefing sem nome'}</p>
                             <p className="text-[11.5px] font-mono text-[#6B7A7D] flex items-center gap-1 mt-0.5">
@@ -246,7 +246,7 @@ export function CallStudyModal({
                             </p>
                           </div>
                         </div>
-                        {selectedBriefing?.id === b.id && <CheckCircle2 className="w-4 h-4 text-[#1AB4D7]" strokeWidth={2} />}
+                        {selectedBriefing?.id === b.id && <CheckCircle2 className="w-4 h-4 text-[#22C55E]" strokeWidth={2} />}
                       </div>
                     </button>
                   ))}
@@ -257,7 +257,7 @@ export function CallStudyModal({
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[14px] font-semibold text-[#414749]">Selecione a Gravação</h3>
-                <button onClick={handleBack} className="text-[12.5px] text-[#1AB4D7] hover:text-[#0D8FAD] font-medium">Voltar</button>
+                <button onClick={handleBack} className="text-[12.5px] text-[#22C55E] hover:text-[#16A34A] font-medium">Voltar</button>
               </div>
 
               <div className="flex gap-2 mb-3">
@@ -269,7 +269,7 @@ export function CallStudyModal({
                   </div>
                 )}
                 {selectedBriefing && (
-                  <div className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#E0F7FB] text-[#0D8FAD]">
+                  <div className="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#DCFCE7] text-[#16A34A]">
                     {selectedBriefing.patient_name?.toUpperCase()}
                   </div>
                 )}
@@ -289,10 +289,10 @@ export function CallStudyModal({
                       disabled={!r.transcription_text}
                       className={`w-full p-3.5 text-left rounded-[14px] border-[1.5px] transition-colors ${
                         !r.transcription_text
-                          ? 'opacity-50 cursor-not-allowed border-[#E0F7FB]'
+                          ? 'opacity-50 cursor-not-allowed border-[#DCFCE7]'
                           : selectedRecording?.id === r.id
-                          ? 'border-[#1AB4D7] bg-[#E0F7FB]'
-                          : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
+                          ? 'border-[#22C55E] bg-[#DCFCE7]'
+                          : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -307,7 +307,7 @@ export function CallStudyModal({
                             </p>
                           </div>
                         </div>
-                        {selectedRecording?.id === r.id && <CheckCircle2 className="w-4 h-4 text-[#1AB4D7]" strokeWidth={2} />}
+                        {selectedRecording?.id === r.id && <CheckCircle2 className="w-4 h-4 text-[#22C55E]" strokeWidth={2} />}
                       </div>
                     </button>
                   ))}
@@ -316,8 +316,8 @@ export function CallStudyModal({
             </div>
           ) : step === 'analyzing' ? (
             <div className="flex flex-col items-center justify-center py-10">
-              <div className="w-16 h-16 bg-[#E0F7FB] rounded-[14px] flex items-center justify-center mb-4">
-                <Loader2 className="w-8 h-8 text-[#1AB4D7] animate-spin" strokeWidth={1.75} />
+              <div className="w-16 h-16 bg-[#DCFCE7] rounded-[14px] flex items-center justify-center mb-4">
+                <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin" strokeWidth={1.75} />
               </div>
               <p className="text-[16px] font-bold text-[#414749]">Estudando a Call...</p>
               <p className="text-[13px] text-[#6B7A7D] mt-1.5 text-center">Analisando em profundidade.</p>
@@ -333,17 +333,17 @@ export function CallStudyModal({
           )}
         </div>
 
-        <div className="p-5 border-t border-[#F0F8FA] flex justify-end gap-3 flex-shrink-0">
+        <div className="p-5 border-t border-[#F0FDF4] flex justify-end gap-3 flex-shrink-0">
           <button
             onClick={onClose}
-            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13px]"
+            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13px]"
           >
             {step === 'complete' ? 'Fechar' : 'Cancelar'}
           </button>
           {step === 'select-recording' && selectedRecording && (
             <button
               onClick={handleStartAnalysis}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13px]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[13px]"
             >
               <BookOpen className="w-4 h-4" strokeWidth={2} />
               Estudar Call

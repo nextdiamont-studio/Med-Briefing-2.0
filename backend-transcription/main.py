@@ -31,6 +31,9 @@ from transcription import TranscriptionService
 
 load_dotenv()
 
+transcription_service = TranscriptionService()
+print("[Config] AssemblyAI: ATIVO (universal-2 | diarization nativa)")
+
 # ============================================
 # CONFIGURAÇÃO
 # ============================================
@@ -62,8 +65,6 @@ app.add_middleware(
 # Armazenamento em memória dos jobs
 jobs: Dict[str, dict] = {}
 
-# Serviço de transcrição
-transcription_service = TranscriptionService()
 
 # ============================================
 # MODELOS
@@ -93,6 +94,7 @@ class StatusResponse(BaseModel):
     chunks_processed: Optional[int] = None
     total_chunks: Optional[int] = None
     recording_id: Optional[str] = None
+    engine_used: Optional[str] = None
 
 # ============================================
 # FUNÇÕES AUXILIARES
@@ -137,39 +139,31 @@ async def process_transcription(job_id: str, audio_url: str, recording_id: str, 
 
     try:
         jobs[job_id]["status"] = "processing"
-        jobs[job_id]["message"] = "Baixando áudio do Supabase..."
-        jobs[job_id]["progress"] = 5
-
-        # 1. Baixar áudio da URL
-        audio_data, ext = await download_audio_from_url(audio_url)
-
-        jobs[job_id]["message"] = "Áudio baixado, iniciando transcrição..."
+        jobs[job_id]["message"] = "Transcrevendo com AssemblyAI..."
         jobs[job_id]["progress"] = 10
 
-        # 2. Callback para atualizar progresso
-        def on_progress(current_chunk: int, total_chunks: int, message: str):
-            progress = 10 + int((current_chunk / total_chunks) * 85)
+        def on_progress(current: int, total: int, message: str):
+            progress = 10 + int((current / max(total, 1)) * 85)
             jobs[job_id]["progress"] = min(progress, 95)
             jobs[job_id]["message"] = message
-            jobs[job_id]["chunks_processed"] = current_chunk
-            jobs[job_id]["total_chunks"] = total_chunks
+            jobs[job_id]["chunks_processed"] = current
+            jobs[job_id]["total_chunks"] = total
 
-        # 3. Executar transcrição COMPLETA
         result = await transcription_service.transcribe_audio(
-            audio_data=audio_data,
-            filename=f"audio_{recording_id}{ext}",
+            audio_url=audio_url,
             duration_seconds=duration_seconds,
-            on_progress=on_progress
+            on_progress=on_progress,
         )
+        jobs[job_id]["engine_used"] = "assemblyai"
 
-        # 4. Sucesso!
+        # Sucesso
         jobs[job_id]["status"] = "completed"
         jobs[job_id]["progress"] = 100
-        jobs[job_id]["message"] = "Transcrição COMPLETA concluída!"
+        jobs[job_id]["message"] = "Transcricao COMPLETA concluida!"
         jobs[job_id]["transcription"] = result
         jobs[job_id]["completed_at"] = datetime.now().isoformat()
 
-        print(f"[Job {job_id}] CONCLUÍDO: {len(result)} caracteres")
+        print(f"[Job {job_id}] CONCLUIDO via gemini: {len(result)} chars")
 
     except Exception as e:
         print(f"[Job {job_id}] ERRO: {str(e)}")
@@ -191,7 +185,7 @@ async def health_check():
         "status": "healthy",
         "service": "med-briefing-transcription",
         "version": "3.0.0",
-        "model": "gemini-2.5-flash",
+        "model": "assemblyai-universal-2",
         "timestamp": datetime.now().isoformat(),
         "jobs_in_memory": len(jobs)
     }
@@ -222,6 +216,7 @@ async def start_transcription(
         "completed_at": None,
         "chunks_processed": 0,
         "total_chunks": 0,
+        "engine_used": None,
         "recording_id": request.recording_id,
         "patient_name": request.patient_name,
         "audio_url": request.audio_url[:100] + "..."
@@ -262,7 +257,8 @@ async def get_status(job_id: str):
         completed_at=job["completed_at"],
         chunks_processed=job.get("chunks_processed"),
         total_chunks=job.get("total_chunks"),
-        recording_id=job.get("recording_id")
+        recording_id=job.get("recording_id"),
+        engine_used=job.get("engine_used"),
     )
 
 @app.delete("/job/{job_id}")
@@ -289,6 +285,38 @@ async def list_jobs():
             for j in jobs.values()
         ]
     }
+
+# ============================================
+# KEEP-ALIVE (evita sleep no Render free tier)
+# ============================================
+
+async def _keep_alive_loop():
+    """Pinga /health a cada 60s para manter o servidor ativo no Render."""
+    self_url = os.getenv("RENDER_EXTERNAL_URL")
+    if not self_url:
+        return  # Nao estamos no Render — nao faz nada localmente
+
+    await asyncio.sleep(30)  # Aguarda o servidor subir completamente
+    print(f"[KeepAlive] Iniciado — pingando {self_url}/health a cada 60s")
+
+    while True:
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{self_url}/health",
+                    timeout=aiohttp.ClientTimeout(total=10)
+                ) as resp:
+                    print(f"[KeepAlive] Ping OK ({resp.status})")
+        except Exception as e:
+            print(f"[KeepAlive] Ping falhou: {e}")
+
+        await asyncio.sleep(60)
+
+
+@app.on_event("startup")
+async def startup_event():
+    asyncio.create_task(_keep_alive_loop())
+
 
 # ============================================
 # MAIN

@@ -119,7 +119,7 @@ export function UploadRecordingModal({ onClose, onSuccess }: UploadRecordingModa
           <button
             onClick={onClose}
             disabled={isUploading}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors disabled:opacity-50"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -142,7 +142,7 @@ export function UploadRecordingModal({ onClose, onSuccess }: UploadRecordingModa
               value={recordingName}
               onChange={(e) => setRecordingName(e.target.value)}
               disabled={isUploading}
-              className="w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12] disabled:opacity-50"
+              className="w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12] disabled:opacity-50"
               placeholder="Ex: Consulta Dr. João - 08/11/2025"
             />
           </div>
@@ -159,10 +159,10 @@ export function UploadRecordingModal({ onClose, onSuccess }: UploadRecordingModa
               onClick={() => !isUploading && fileInputRef.current?.click()}
               className={`relative border-2 border-dashed rounded-[14px] p-7 text-center cursor-pointer transition-colors ${
                 isDragging
-                  ? 'border-[#1AB4D7] bg-[#E0F7FB]'
+                  ? 'border-[#22C55E] bg-[#DCFCE7]'
                   : selectedFile
                     ? 'border-[#22C55E] bg-[#DCFCE7]'
-                    : 'border-[#1AB4D7]/40 hover:border-[#1AB4D7] bg-[#F0F8FA] hover:bg-[#E0F7FB]'
+                    : 'border-[#22C55E]/40 hover:border-[#22C55E] bg-[#F0FDF4] hover:bg-[#DCFCE7]'
               } ${isUploading ? 'pointer-events-none opacity-60' : ''}`}
             >
               <input
@@ -194,8 +194,8 @@ export function UploadRecordingModal({ onClose, onSuccess }: UploadRecordingModa
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  <div className="w-14 h-14 mx-auto bg-[#E0F7FB] rounded-[14px] flex items-center justify-center">
-                    <Upload className="w-7 h-7 text-[#1AB4D7]" strokeWidth={1.75} />
+                  <div className="w-14 h-14 mx-auto bg-[#DCFCE7] rounded-[14px] flex items-center justify-center">
+                    <Upload className="w-7 h-7 text-[#22C55E]" strokeWidth={1.75} />
                   </div>
                   <div>
                     <p className="font-semibold text-[#414749] text-[14px]">
@@ -219,8 +219,8 @@ export function UploadRecordingModal({ onClose, onSuccess }: UploadRecordingModa
                 </span>
                 <span className="text-[#414749] font-mono font-semibold tabular-nums">{uploadProgress}%</span>
               </div>
-              <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
-                <div className="h-full bg-[#1AB4D7] transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
+              <div className="h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
+                <div className="h-full bg-[#22C55E] transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
               </div>
               {uploadProgress === 100 && (
                 <p className="text-[12px] text-[#22C55E] flex items-center gap-1 font-semibold">
@@ -231,24 +231,24 @@ export function UploadRecordingModal({ onClose, onSuccess }: UploadRecordingModa
             </div>
           )}
 
-          <div className="bg-[#E0F7FB] border-l-[3px] border-[#1AB4D7] rounded-[14px] p-3.5">
-            <p className="text-[12.5px] text-[#0D8FAD]">
+          <div className="bg-[#DCFCE7] border-l-[3px] border-[#22C55E] rounded-[14px] p-3.5">
+            <p className="text-[12.5px] text-[#16A34A]">
               <strong className="font-semibold">Dica:</strong> Após o upload, você poderá transcrever o áudio com IA e gerar análises.
             </p>
           </div>
 
-          <div className="flex gap-3 pt-3 border-t border-[#F0F8FA]">
+          <div className="flex gap-3 pt-3 border-t border-[#F0FDF4]">
             <button
               onClick={onClose}
               disabled={isUploading}
-              className="flex-1 px-4 py-2.5 border-[1.5px] border-[#E0F7FB] text-[#6B7A7D] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 border-[1.5px] border-[#DCFCE7] text-[#6B7A7D] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50"
             >
               Cancelar
             </button>
             <button
               onClick={handleUpload}
               disabled={!selectedFile || !recordingName.trim() || isUploading}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isUploading ? (
                 <><Loader2 className="w-4 h-4 animate-spin" />Enviando...</>

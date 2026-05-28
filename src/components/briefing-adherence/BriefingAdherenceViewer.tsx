@@ -75,7 +75,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
       case 'not_executed':
         return 'bg-red-100 text-red-700';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
@@ -101,7 +101,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
       case 'missed':
         return 'bg-red-100 text-red-700';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
@@ -118,7 +118,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
   return (
     <div className="space-y-6">
       {/* Header com Score Geral */}
-      <div className="bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] p-6">
+      <div className="bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold text-[#414749] flex items-center gap-3">
@@ -149,12 +149,12 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
 
         {/* Scores Secundários */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-          <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4 text-center">
+          <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4 text-center">
             <div className={`text-2xl font-bold ${getScoreColor(analysis.informationUsageScore)}`}>
               {analysis.informationUsageScore}%
             </div>
             <p className="text-xs text-[#6B7A7D] mt-1">Uso de Informações</p>
-            <div className="w-full bg-[#E0F7FB] dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
+            <div className="w-full bg-[#DCFCE7] dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
               <div
                 className={`h-2.5 rounded-full transition-all duration-1000 ease-out ${getScoreBg(analysis.informationUsageScore)}`}
                 style={{ width: animated ? `${analysis.informationUsageScore}%` : '0%' }}
@@ -162,12 +162,12 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
             </div>
           </div>
 
-          <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4 text-center">
+          <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4 text-center">
             <div className={`text-2xl font-bold ${getScoreColor(analysis.scriptAdherenceScore)}`}>
               {analysis.scriptAdherenceScore}%
             </div>
             <p className="text-xs text-[#6B7A7D] mt-1">Aderência ao Script</p>
-            <div className="w-full bg-[#E0F7FB] dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
+            <div className="w-full bg-[#DCFCE7] dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
               <div
                 className={`h-2.5 rounded-full transition-all duration-1000 ease-out ${getScoreBg(analysis.scriptAdherenceScore)}`}
                 style={{ width: animated ? `${analysis.scriptAdherenceScore}%` : '0%', transitionDelay: '200ms' }}
@@ -175,12 +175,12 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
             </div>
           </div>
 
-          <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4 text-center">
+          <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4 text-center">
             <div className={`text-2xl font-bold ${getScoreColor(analysis.phaseCompletionScore)}`}>
               {analysis.phaseCompletionScore}%
             </div>
             <p className="text-xs text-[#6B7A7D] mt-1">Conclusão de Fases</p>
-            <div className="w-full bg-[#E0F7FB] dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
+            <div className="w-full bg-[#DCFCE7] dark:bg-gray-600 rounded-full h-2.5 mt-2 overflow-hidden">
               <div
                 className={`h-2.5 rounded-full transition-all duration-1000 ease-out ${getScoreBg(analysis.phaseCompletionScore)}`}
                 style={{ width: animated ? `${analysis.phaseCompletionScore}%` : '0%', transitionDelay: '400ms' }}
@@ -191,7 +191,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
       </div>
 
       {/* Tabs de Navegação */}
-      <div className="flex gap-2 border-b border-[#E0F7FB] pb-2 overflow-x-auto scrollbar-hide">
+      <div className="flex gap-2 border-b border-[#DCFCE7] pb-2 overflow-x-auto scrollbar-hide">
         {[
           { id: 'summary', label: 'Resumo', icon: FileText },
           { id: 'phases', label: 'Fases', icon: Target },
@@ -204,7 +204,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
             className={`flex items-center gap-2 px-4 py-2 rounded-[14px] text-sm font-medium transition-colors flex-shrink-0 whitespace-nowrap ${
               activeTab === tab.id
                 ? 'bg-purple-100 text-purple-700'
-                : 'text-[#6B7A7D] hover:bg-[#E0F7FB]'
+                : 'text-[#6B7A7D] hover:bg-[#DCFCE7]'
             }`}
           >
             <tab.icon className="w-4 h-4" />
@@ -217,7 +217,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
       {activeTab === 'summary' && (
         <div className="space-y-6">
           {/* Estatísticas do Resumo */}
-          <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+          <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
             <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <Award className="w-5 h-5 text-amber-500" />
               Resumo Executivo
@@ -244,7 +244,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
               </div>
             </div>
 
-            <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4 mb-6">
+            <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4 mb-6">
               <p className="text-[#414749]">
                 {analysis.executiveSummary.overallAssessment}
               </p>
@@ -309,7 +309,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
       {activeTab === 'information' && (
         <div className="space-y-6">
           {/* Informações Usadas */}
-          <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+          <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
             <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-green-500" />
               Informações Utilizadas ({analysis.informationUsage.usedFromBriefing.length})
@@ -327,7 +327,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
           </div>
 
           {/* Informações Não Usadas */}
-          <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+          <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
             <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <XCircle className="w-5 h-5 text-red-500" />
               Informações Não Utilizadas ({analysis.informationUsage.missedFromBriefing.length})
@@ -346,7 +346,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
 
           {/* Palavras-Gatilho */}
           {analysis.informationUsage.triggerWordsUsage.length > 0 && (
-            <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+            <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
               <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
                 <Zap className="w-5 h-5 text-amber-500" />
                 Palavras-Gatilho
@@ -373,7 +373,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
 
           {/* Tratamento de Objeções */}
           {analysis.informationUsage.objectionHandling.length > 0 && (
-            <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+            <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
               <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
                 Tratamento de Objeções
@@ -382,7 +382,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
                 {analysis.informationUsage.objectionHandling.map((objection, index) => (
                   <div
                     key={index}
-                    className="bg-[#F0F8FA]/50 rounded-[14px] p-4"
+                    className="bg-[#F0FDF4]/50 rounded-[14px] p-4"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
@@ -418,7 +418,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
 
           {/* Novas Informações */}
           {analysis.informationUsage.addedDuringConsultation.length > 0 && (
-            <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+            <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
               <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
                 <AlertCircle className="w-5 h-5 text-blue-500" />
                 Informações Adicionadas Durante Consulta
@@ -439,7 +439,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
       {activeTab === 'recommendations' && (
         <div className="grid md:grid-cols-2 gap-6">
           {/* Próxima Consulta */}
-          <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+          <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
             <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-purple-500" />
               Para Próxima Consulta
@@ -457,7 +457,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
           </div>
 
           {/* Foco de Treinamento */}
-          <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+          <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
             <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-blue-500" />
               Foco de Treinamento
@@ -475,7 +475,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
           </div>
 
           {/* Melhorias no Processo */}
-          <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+          <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
             <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <Settings className="w-5 h-5 text-orange-500" />
               Melhorias no Processo
@@ -493,7 +493,7 @@ export function BriefingAdherenceViewer({ analysis, patientName }: BriefingAdher
           </div>
 
           {/* Pontos Fortes */}
-          <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] p-6">
+          <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] p-6">
             <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
               <ThumbsUp className="w-5 h-5 text-green-500" />
               Pontos Fortes a Manter
@@ -540,10 +540,10 @@ function PhaseCard({
   getAdaptationLabel,
 }: PhaseCardProps) {
   return (
-    <div className="bg-white rounded-[14px] shadow border border-[#E0F7FB] overflow-hidden">
+    <div className="bg-white rounded-[14px] shadow border border-[#DCFCE7] overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-center justify-between hover:bg-[#F0F8FA]/50 transition-colors"
+        className="w-full p-4 flex items-center justify-between hover:bg-[#F0FDF4]/50 transition-colors"
       >
         <div className="flex items-center gap-4">
           <div className={`w-10 h-10 rounded-[14px] ${getScoreBg(phase.adherenceScore)} bg-opacity-20 flex items-center justify-center`}>
@@ -576,7 +576,7 @@ function PhaseCard({
       </button>
 
       {isExpanded && (
-        <div className="border-t border-[#E0F7FB] p-4 space-y-4">
+        <div className="border-t border-[#DCFCE7] p-4 space-y-4">
           {/* Ações Planejadas */}
           <div>
             <h5 className="text-sm font-medium text-[#414749] mb-2">
@@ -586,7 +586,7 @@ function PhaseCard({
               {phase.plannedActions.map((action, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-3 p-3 bg-[#F0F8FA]/50 rounded-[14px]"
+                  className="flex items-start gap-3 p-3 bg-[#F0FDF4]/50 rounded-[14px]"
                 >
                   {action.wasExecuted ? (
                     <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -622,7 +622,7 @@ function PhaseCard({
 
           {/* Comparação de Script */}
           {phase.scriptComparison && (
-            <div className="border-t border-[#E0F7FB] pt-4">
+            <div className="border-t border-[#DCFCE7] pt-4">
               <div className="flex items-center justify-between mb-3">
                 <h5 className="text-sm font-medium text-[#414749]">
                   Comparação de Script
@@ -666,7 +666,7 @@ function PhaseCard({
 
           {/* Avaliação da Fase */}
           {phase.phaseAssessment && (
-            <div className="border-t border-[#E0F7FB] pt-4">
+            <div className="border-t border-[#DCFCE7] pt-4">
               <p className="text-sm text-[#414749]">
                 {phase.phaseAssessment}
               </p>
@@ -705,7 +705,7 @@ function InformationCard({ item, type }: InformationCardProps) {
       case 'valor': return 'bg-green-100 text-green-700';
       case 'medo': return 'bg-purple-100 text-purple-700';
       case 'motivacao': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-      default: return 'bg-[#E0F7FB] text-[#414749]';
+      default: return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
@@ -713,7 +713,7 @@ function InformationCard({ item, type }: InformationCardProps) {
     switch (importance) {
       case 'critical': return 'bg-red-100 text-red-700';
       case 'important': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-      default: return 'bg-[#E0F7FB] text-[#414749]';
+      default: return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 

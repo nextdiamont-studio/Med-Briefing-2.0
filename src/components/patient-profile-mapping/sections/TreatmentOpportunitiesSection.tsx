@@ -19,10 +19,10 @@ export function TreatmentOpportunitiesSection({
       case 'principal':
         return {
           label: 'Principal',
-          bg: 'bg-[#E0F7FB] dark:bg-primary-900/30',
-          text: 'text-[#0D8FAD] dark:text-primary-200',
-          border: 'border-[#E0F7FB] dark:border-primary-700',
-          badge: 'bg-[#1AB4D7] text-white',
+          bg: 'bg-[#DCFCE7] dark:bg-primary-900/30',
+          text: 'text-[#16A34A] dark:text-primary-200',
+          border: 'border-[#DCFCE7] dark:border-primary-700',
+          badge: 'bg-[#22C55E] text-white',
         };
       case 'complementar':
         return {
@@ -35,18 +35,18 @@ export function TreatmentOpportunitiesSection({
       case 'futuro':
         return {
           label: 'Futuro',
-          bg: 'bg-[#F0F8FA]',
+          bg: 'bg-[#F0FDF4]',
           text: 'text-[#414749]',
-          border: 'border-[#E0F7FB]',
-          badge: 'bg-[#F0F8FA]0 text-white',
+          border: 'border-[#DCFCE7]',
+          badge: 'bg-[#F0FDF4]0 text-white',
         };
       default:
         return {
           label: prioridade,
-          bg: 'bg-[#F0F8FA]',
+          bg: 'bg-[#F0FDF4]',
           text: 'text-[#414749]',
-          border: 'border-[#E0F7FB]',
-          badge: 'bg-[#F0F8FA]0 text-white',
+          border: 'border-[#DCFCE7]',
+          badge: 'bg-[#F0FDF4]0 text-white',
         };
     }
   };
@@ -65,7 +65,7 @@ export function TreatmentOpportunitiesSection({
         className={`border ${config.border} ${config.bg} rounded-[14px] overflow-hidden`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E0F7FB]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#DCFCE7]">
           <div className="flex items-center gap-3">
             <Sparkles className={`w-5 h-5 ${config.text}`} />
             <h4 className={`font-medium ${config.text}`}>
@@ -104,7 +104,7 @@ export function TreatmentOpportunitiesSection({
                 {oportunidade.problemasRelacionados.map((problema, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#E0F7FB] rounded text-xs text-[#414749]"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#DCFCE7] rounded text-xs text-[#414749]"
                   >
                     <Tag className="w-3 h-3" />
                     {problema}
@@ -128,7 +128,7 @@ export function TreatmentOpportunitiesSection({
               const text = `${oportunidade.protocolo}\n\nMotivação: ${oportunidade.motivacao}\n\nValor: ${oportunidade.valorEstimado || 'A definir'}\n\nMomento: ${oportunidade.momentoAbordagem}`;
               copyToClipboard(text, `oportunidade-${oportunidade.prioridade}-${index}`);
             }}
-            className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#E0F7FB] opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#DCFCE7] opacity-0 group-hover:opacity-100 transition-opacity"
           >
             {copiedField === `oportunidade-${oportunidade.prioridade}-${index}` ? (
               <Check className="w-4 h-4 text-green-600" />
@@ -146,7 +146,7 @@ export function TreatmentOpportunitiesSection({
       {/* Principais */}
       {principais.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-[#0D8FAD] dark:text-primary-300 uppercase mb-3">
+          <h3 className="text-sm font-medium text-[#16A34A] dark:text-primary-300 uppercase mb-3">
             Tratamentos Principais
           </h3>
           <div className="space-y-3">

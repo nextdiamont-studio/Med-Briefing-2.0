@@ -47,7 +47,7 @@ export function BriefingSpinResumoExecutivoEditable({
   };
 
   return (
-    <div className="bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] overflow-hidden mb-6">
+    <div className="bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] overflow-hidden mb-6">
       {/* Header com nome e plano de consulta personalizado */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-6">
         <div className="flex items-start justify-between">
@@ -119,7 +119,7 @@ export function BriefingSpinResumoExecutivoEditable({
         </div>
 
         {/* Resumo Executivo (situação emocional) */}
-        <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-5 rounded-[14px] border border-[#E0F7FB]">
+        <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-5 rounded-[14px] border border-[#DCFCE7]">
           <h3 className="text-xs font-bold text-[#6B7A7D] uppercase mb-3 tracking-wide">
             📊 RESUMO EXECUTIVO
           </h3>

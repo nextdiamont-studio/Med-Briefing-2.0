@@ -24,9 +24,9 @@ export function AnalisePerfilComportamental({ data }: AnalisePerfilComportamenta
     } else if (data.perfilIdentificado.includes('Estável')) {
       return 'text-green-600 bg-green-100 border-green-300';
     } else if (data.perfilIdentificado.includes('Analítico') || data.perfilIdentificado.includes('Conforme')) {
-      return 'text-[#1AB4D7] dark:text-[#1AB4D7] bg-[#E0F7FB] dark:bg-primary-900/30 border-[#E0F7FB] dark:border-primary-700';
+      return 'text-[#22C55E] dark:text-[#22C55E] bg-[#DCFCE7] dark:bg-primary-900/30 border-[#DCFCE7] dark:border-primary-700';
     }
-    return 'text-[#6B7A7D] bg-[#E0F7FB]/30 border-[#E0F7FB]';
+    return 'text-[#6B7A7D] bg-[#DCFCE7]/30 border-[#DCFCE7]';
   };
 
   const colorClasses = getPerfilColor();
@@ -58,7 +58,7 @@ export function AnalisePerfilComportamental({ data }: AnalisePerfilComportamenta
         <h3 className="text-sm font-bold text-[#414749] uppercase mb-3">
           Análise de Adaptação:
         </h3>
-        <div className="bg-[#F0F8FA] rounded-[14px] p-4 border border-[#E0F7FB]">
+        <div className="bg-[#F0FDF4] rounded-[14px] p-4 border border-[#DCFCE7]">
           <p className="text-[#414749] leading-relaxed whitespace-pre-line">
             {data.analiseAdaptacao}
           </p>
@@ -70,7 +70,7 @@ export function AnalisePerfilComportamental({ data }: AnalisePerfilComportamenta
         <h3 className="text-sm font-bold text-[#414749] uppercase mb-3">
           Recomendações:
         </h3>
-        <div className="bg-[#E0F7FB] dark:bg-primary-900/20 rounded-[14px] p-4 border-l-4 border-[#1AB4D7]">
+        <div className="bg-[#DCFCE7] dark:bg-primary-900/20 rounded-[14px] p-4 border-l-4 border-[#22C55E]">
           <p className="text-[#414749] leading-relaxed whitespace-pre-line">
             {data.recomendacoes}
           </p>

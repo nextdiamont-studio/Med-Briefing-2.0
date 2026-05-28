@@ -49,11 +49,11 @@ export function StageAnalysisEditable({
   };
 
   return (
-    <div className="bg-white rounded-[14px] shadow-lg overflow-hidden mb-4 border border-[#E0F7FB]">
+    <div className="bg-white rounded-[14px] shadow-lg overflow-hidden mb-4 border border-[#DCFCE7]">
       {/* Header - Always visible */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full p-5 flex items-center justify-between hover:bg-[#F0F8FA] transition-colors"
+        className="w-full p-5 flex items-center justify-between hover:bg-[#F0FDF4] transition-colors"
       >
         <div className="flex items-center gap-4">
           <span className="text-2xl font-bold text-[#6B7A7D] dark:text-[#6B7A7D]">
@@ -107,7 +107,7 @@ export function StageAnalysisEditable({
 
       {/* Expanded Content */}
       {isExpanded && (
-        <div className="p-6 border-t border-[#E0F7FB] space-y-6">
+        <div className="p-6 border-t border-[#DCFCE7] space-y-6">
           {/* O que deu certo */}
           {data.whatWentRight.length > 0 && (
             <div className="bg-green-50 rounded-[14px] p-4">
@@ -217,9 +217,9 @@ export function StageAnalysisEditable({
 
           {/* Diferença Crucial */}
           {data.crucialDifference && (
-            <div className="bg-[#E0F7FB] dark:bg-primary-900/20 border border-[#E0F7FB] dark:border-primary-800 rounded-[14px] p-4">
+            <div className="bg-[#DCFCE7] dark:bg-primary-900/20 border border-[#DCFCE7] dark:border-primary-800 rounded-[14px] p-4">
               <div className="flex items-start gap-3">
-                <Zap className="w-5 h-5 text-[#1AB4D7] dark:text-[#1AB4D7] flex-shrink-0 mt-0.5" />
+                <Zap className="w-5 h-5 text-[#22C55E] dark:text-[#22C55E] flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <h4 className="text-sm font-bold text-primary-900 dark:text-primary-100 mb-2 uppercase">
                     Diferença Crucial:
@@ -231,10 +231,10 @@ export function StageAnalysisEditable({
                       fieldType="textarea"
                       onSave={onFieldChange}
                       showLabel={false}
-                      className="text-sm text-[#0D8FAD] dark:text-primary-200 font-medium"
+                      className="text-sm text-[#16A34A] dark:text-primary-200 font-medium"
                     />
                   ) : (
-                    <p className="text-sm text-[#0D8FAD] dark:text-primary-200 leading-relaxed font-medium">
+                    <p className="text-sm text-[#16A34A] dark:text-primary-200 leading-relaxed font-medium">
                       {data.crucialDifference}
                     </p>
                   )}

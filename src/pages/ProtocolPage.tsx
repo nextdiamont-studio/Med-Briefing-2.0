@@ -150,7 +150,7 @@ export default function ProtocolPage() {
   if (view === 'mode-select') {
     return (
       <div className="fixed inset-0 bg-[#414749]/45 flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-[24px] shadow-xl max-w-lg w-full p-6 relative">
+        <div className="stat-card rounded-[24px] max-w-lg w-full p-6 relative">
           <button
             onClick={() => setView('list')}
             className="absolute top-4 right-4 text-[#6B7A7D] hover:text-[#6B7A7D] transition-colors"
@@ -169,7 +169,7 @@ export default function ProtocolPage() {
             {/* Flash Mode */}
             <button
               onClick={() => handleSelectMode('flash')}
-              className="group relative flex flex-col items-start p-5 rounded-xl border-2 border-[#E0F7FB] hover:border-amber-400 dark:hover:border-amber-500 transition-all hover:shadow-lg text-left"
+              className="group relative flex flex-col items-start p-5 rounded-xl border-2 border-[#DCFCE7] hover:border-amber-400 dark:hover:border-amber-500 transition-all hover:shadow-lg text-left"
             >
               <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-3">
                 <Zap className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -188,7 +188,7 @@ export default function ProtocolPage() {
             {/* Control Mode */}
             <button
               onClick={() => handleSelectMode('control')}
-              className="group relative flex flex-col items-start p-5 rounded-xl border-2 border-[#E0F7FB] hover:border-blue-400 dark:hover:border-blue-500 transition-all hover:shadow-lg text-left"
+              className="group relative flex flex-col items-start p-5 rounded-xl border-2 border-[#DCFCE7] hover:border-blue-400 dark:hover:border-blue-500 transition-all hover:shadow-lg text-left"
             >
               <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mb-3">
                 <FileEdit className="w-5 h-5 text-blue-600" />
@@ -252,7 +252,7 @@ export default function ProtocolPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#414749] flex items-center gap-3">
-              <ClipboardList className="w-7 h-7 sm:w-8 sm:h-8 text-[#1AB4D7]" />
+              <ClipboardList className="w-7 h-7 sm:w-8 sm:h-8 text-[#22C55E]" />
               Protocolo
             </h1>
             <p className="text-sm sm:text-base text-[#6B7A7D] mt-1">
@@ -261,7 +261,7 @@ export default function ProtocolPage() {
           </div>
           <button
             onClick={handleNewProtocol}
-            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-semibold rounded-lg transition-colors w-full sm:w-auto text-sm sm:text-base"
+            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold rounded-lg transition-colors w-full sm:w-auto text-sm sm:text-base"
           >
             <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
             Novo Protocolo
@@ -271,7 +271,7 @@ export default function ProtocolPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-lg shadow-sm p-4 border border-[#E0F7FB]">
+        <div className="stat-card">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-[#6B7A7D]">Total</p>
@@ -280,7 +280,7 @@ export default function ProtocolPage() {
             <ClipboardList className="w-8 h-8 text-[#6B7A7D]" />
           </div>
         </div>
-        <div className="bg-yellow-50 rounded-lg shadow-sm p-4 border border-yellow-200">
+        <div className="stat-card">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-yellow-700">Rascunhos</p>
@@ -289,7 +289,7 @@ export default function ProtocolPage() {
             <Clock className="w-8 h-8 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-green-50 rounded-lg shadow-sm p-4 border border-green-200">
+        <div className="stat-card">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-green-700">Finalizados</p>
@@ -301,7 +301,7 @@ export default function ProtocolPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm p-4 border border-[#E0F7FB] mb-6">
+      <div className="stat-card mb-6">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7A7D]" />
@@ -310,7 +310,7 @@ export default function ProtocolPage() {
               placeholder="Buscar por nome do paciente..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] bg-white text-[#414749]"
+              className="w-full pl-10 pr-4 py-2 border border-[#DCFCE7] dark:border-[#414749] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] bg-white dark:bg-[#1B2820] dark:text-[#DCFCE7] text-[#414749]"
             />
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -318,7 +318,7 @@ export default function ProtocolPage() {
             <select
               value={filterStatus}
               onChange={e => setFilterStatus(e.target.value as ProtocolStatus | 'all')}
-              className="flex-1 sm:flex-none px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] bg-white text-[#414749]"
+              className="flex-1 sm:flex-none px-4 py-2 border border-[#DCFCE7] dark:border-[#414749] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] bg-white dark:bg-[#1B2820] dark:text-[#DCFCE7] text-[#414749]"
             >
               <option value="all">Todos os status</option>
               <option value="rascunho">Rascunho</option>
@@ -332,12 +332,12 @@ export default function ProtocolPage() {
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <Loader2 className="w-12 h-12 text-[#1AB4D7] animate-spin mx-auto mb-4" />
+            <Loader2 className="w-12 h-12 text-[#22C55E] animate-spin mx-auto mb-4" />
             <p className="text-[#6B7A7D]">Carregando protocolos...</p>
           </div>
         </div>
       ) : filteredProtocols.length === 0 ? (
-        <div className="bg-white rounded-lg shadow-sm border border-[#E0F7FB] p-12">
+        <div className="stat-card p-12">
           <div className="text-center">
             <AlertCircle className="w-16 h-16 text-[#6B7A7D] mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-[#414749] mb-2">
@@ -350,17 +350,17 @@ export default function ProtocolPage() {
             </p>
             <button
               onClick={handleNewProtocol}
-              className="px-6 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-semibold rounded-lg transition-colors"
+              className="px-6 py-3 bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold rounded-lg transition-colors"
             >
               Criar Protocolo
             </button>
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow-sm border border-[#E0F7FB] overflow-hidden">
+        <div className="stat-card overflow-hidden rounded-lg">
           <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
             <table className="w-full min-w-[720px]">
-              <thead className="bg-[#F0F8FA] border-b border-[#E0F7FB]">
+              <thead className="bg-[#F0FDF4] border-b border-[#DCFCE7]">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-[#6B7A7D] uppercase tracking-wider">
                     Paciente
@@ -379,16 +379,16 @@ export default function ProtocolPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
+              <tbody className="divide-y divide-[#DCFCE7] dark:divide-[#414749]">
                 {filteredProtocols.map(protocol => {
                   const data = protocol.analysis_data as ProtocolData;
                   const isFinalized = data.status === 'finalizado';
                   const isControl = data.mode === 'control';
                   return (
-                    <tr key={protocol.id} className="hover:bg-[#F0F8FA]/50 transition-colors">
+                    <tr key={protocol.id} className="hover:bg-[#F0FDF4]/50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <ClipboardList className="w-5 h-5 text-[#1AB4D7] mr-3" />
+                          <ClipboardList className="w-5 h-5 text-[#22C55E] mr-3" />
                           <div>
                             <div className="text-sm font-medium text-[#414749]">
                               {protocol.patient_name}
@@ -442,7 +442,7 @@ export default function ProtocolPage() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleView(protocol)}
-                            className="flex items-center gap-1 px-3 py-1.5 text-[#1AB4D7] dark:text-[#1AB4D7] hover:bg-[#E0F7FB] dark:hover:bg-primary-900/20 rounded-lg transition-colors text-sm"
+                            className="flex items-center gap-1 px-3 py-1.5 text-[#22C55E] dark:text-[#22C55E] hover:bg-[#DCFCE7] dark:hover:bg-primary-900/20 rounded-lg transition-colors text-sm"
                           >
                             <Eye className="w-4 h-4" />
                             Ver

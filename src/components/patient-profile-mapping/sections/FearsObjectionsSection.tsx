@@ -27,7 +27,7 @@ export function FearsObjectionsSection({
       case 'baixa':
         return 'bg-green-100 text-green-800 dark:text-green-300';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
@@ -56,14 +56,14 @@ export function FearsObjectionsSection({
       case 'prioridade':
         return 'bg-orange-100 text-orange-800 dark:text-orange-300';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
   return (
     <div className="space-y-4">
       {/* Tabs */}
-      <div className="flex border-b border-[#E0F7FB]">
+      <div className="flex border-b border-[#DCFCE7]">
         <button
           onClick={() => setActiveTab('medos')}
           className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${

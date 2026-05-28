@@ -112,7 +112,7 @@ export default function SettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1AB4D7]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#22C55E]"></div>
       </div>
     )
   }
@@ -134,9 +134,9 @@ export default function SettingsPage() {
         </div>
 
         {/* Informações Pessoais */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+        <div className="lg:col-span-2 stat-card rounded-xl p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-[#E0F7FB] dark:bg-primary-900/30 text-[#1AB4D7] dark:text-[#1AB4D7] rounded-lg">
+            <div className="p-2 bg-[#DCFCE7] dark:bg-primary-900/30 text-[#22C55E] dark:text-[#22C55E] rounded-lg">
               <User className="w-5 h-5" />
             </div>
             <div>
@@ -153,7 +153,7 @@ export default function SettingsPage() {
                   type="text"
                   value={profileData.full_name || ''}
                   onChange={(e) => setProfileData({ ...profileData, full_name: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
+                  className="w-full px-4 py-2.5 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E]"
                   placeholder="Seu nome completo"
                 />
               </div>
@@ -163,7 +163,7 @@ export default function SettingsPage() {
                 <input
                   type="email"
                   value={profileData.email || ''}
-                  className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg bg-[#F0F8FA] text-[#6B7A7D]"
+                  className="w-full px-4 py-2.5 border border-[#DCFCE7] rounded-lg bg-[#F0FDF4] text-[#6B7A7D]"
                   disabled
                   title="Email não pode ser alterado"
                 />
@@ -177,7 +177,7 @@ export default function SettingsPage() {
                     type="text"
                     value={profileData.specialty || ''}
                     onChange={(e) => setProfileData({ ...profileData, specialty: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
+                    className="w-full px-4 py-2.5 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E]"
                     placeholder="Ex: Medicina Estética"
                   />
                 </div>
@@ -188,7 +188,7 @@ export default function SettingsPage() {
                     type="tel"
                     value={profileData.phone || ''}
                     onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
+                    className="w-full px-4 py-2.5 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E]"
                     placeholder="(00) 00000-0000"
                   />
                 </div>
@@ -200,7 +200,7 @@ export default function SettingsPage() {
                   type="text"
                   value={profileData.clinic_name || ''}
                   onChange={(e) => setProfileData({ ...profileData, clinic_name: e.target.value })}
-                  className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
+                  className="w-full px-4 py-2.5 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E]"
                   placeholder="Nome da sua clínica"
                 />
               </div>
@@ -208,7 +208,7 @@ export default function SettingsPage() {
               <button
                 onClick={handleSaveProfile}
                 disabled={isSaving}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors disabled:opacity-50 font-medium shadow-lg "
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-colors disabled:opacity-50 font-medium shadow-lg "
               >
                 <Save className="w-5 h-5" />
                 {isSaving ? 'Salvando...' : 'Salvar Informações'}
@@ -220,7 +220,7 @@ export default function SettingsPage() {
         {/* Preferências */}
         <div className="lg:col-span-1 space-y-6">
           {/* Notificações */}
-          <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+          <div className="stat-card rounded-xl p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-2 bg-aesthetic-100 dark:bg-aesthetic-900/30 text-aesthetic-600 dark:text-aesthetic-400 rounded-lg">
                 <Bell className="w-5 h-5" />
@@ -247,7 +247,7 @@ export default function SettingsPage() {
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-[#E0F7FB] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#E0F7FB] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1AB4D7]"></div>
+                    <div className="w-11 h-6 bg-[#DCFCE7] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#DCFCE7] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#22C55E]"></div>
                   </label>
                 </div>
 
@@ -263,7 +263,7 @@ export default function SettingsPage() {
                       onChange={(e) => setSettings({ ...settings, weekly_reports: e.target.checked })}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-[#E0F7FB] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#E0F7FB] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1AB4D7]"></div>
+                    <div className="w-11 h-6 bg-[#DCFCE7] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#DCFCE7] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#22C55E]"></div>
                   </label>
                 </div>
               </div>
@@ -271,7 +271,7 @@ export default function SettingsPage() {
           </div>
 
           {/* Aparência */}
-          <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+          <div className="stat-card rounded-xl p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-2 bg-success-50 dark:bg-success-900/30 text-success-600 dark:text-success-400 rounded-lg">
                 <Palette className="w-5 h-5" />
@@ -292,7 +292,7 @@ export default function SettingsPage() {
                     setSettings({ ...settings, theme: newTheme })
                   }
                 }}
-                className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
+                className="w-full px-4 py-2.5 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E]"
               >
                 <option value="light">Claro</option>
                 <option value="dark">Escuro</option>
@@ -304,7 +304,7 @@ export default function SettingsPage() {
           <button
             onClick={handleSaveSettings}
             disabled={isSaving}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors disabled:opacity-50 font-medium shadow-lg "
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-colors disabled:opacity-50 font-medium shadow-lg "
           >
             <Save className="w-5 h-5" />
             {isSaving ? 'Salvando...' : 'Salvar Preferências'}

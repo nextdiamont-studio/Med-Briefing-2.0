@@ -33,7 +33,7 @@ const SECTION_META: Record<PanelSection, { label: string; description: string; i
     label: 'Briefings SPIN',
     description: 'Briefings de consulta gerados nas análises',
     icon: Brain,
-    color: '#1AB4D7',
+    color: '#22C55E',
   },
   protocolo: {
     label: 'Protocolos',
@@ -45,7 +45,7 @@ const SECTION_META: Record<PanelSection, { label: string; description: string; i
     label: 'Histórico de Procedimentos',
     description: 'Timeline de consultas e procedimentos realizados',
     icon: Activity,
-    color: '#1AB4D7',
+    color: '#22C55E',
   },
   financeiro: {
     label: 'Movimentações Financeiras',
@@ -132,7 +132,7 @@ export function PreparePanelModal({
           <div className="flex items-center gap-2 mt-3">
             <button
               onClick={selectAll}
-              className="text-[11px] font-mono uppercase tracking-wider font-semibold text-[#1AB4D7] hover:text-[#0D8FAD] px-2 py-1 hover:bg-white/60 rounded-[8px] transition-colors"
+              className="text-[11px] font-mono uppercase tracking-wider font-semibold text-[#22C55E] hover:text-[#16A34A] px-2 py-1 hover:bg-white/60 rounded-[8px] transition-colors"
             >
               Selecionar tudo
             </button>
@@ -213,7 +213,7 @@ export function PreparePanelModal({
             </button>
             <button
               onClick={handleConfirm}
-              className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow flex items-center gap-2"
+              className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow flex items-center gap-2"
             >
               {mode === 'open' ? <>Abrir painel <ArrowRight className="w-3.5 h-3.5" /></> : 'Aplicar'}
             </button>

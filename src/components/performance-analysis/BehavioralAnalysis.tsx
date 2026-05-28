@@ -32,7 +32,7 @@ export function BehavioralAnalysis({ data }: BehavioralAnalysisProps) {
         </div>
 
         {/* Descrição do Paciente */}
-        <div className="bg-[#F0F8FA] rounded-[14px] p-4">
+        <div className="bg-[#F0FDF4] rounded-[14px] p-4">
           <p className="text-[#414749] leading-relaxed italic whitespace-pre-wrap">
             "{data.patientDescription}"
           </p>

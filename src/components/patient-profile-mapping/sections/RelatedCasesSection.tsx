@@ -24,19 +24,19 @@ export function RelatedCasesSection({
         {casos.map((caso, index) => (
           <div
             key={index}
-            className="border border-[#E0F7FB] rounded-[14px] overflow-hidden hover:border-[#E0F7FB] dark:hover:border-primary-700 transition-colors"
+            className="border border-[#DCFCE7] rounded-[14px] overflow-hidden hover:border-[#DCFCE7] dark:hover:border-primary-700 transition-colors"
           >
             {/* Case Header */}
             <div className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-primary-50 to-transparent dark:from-primary-900/20">
-              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#E0F7FB] dark:bg-primary-900/30">
-                <User className="w-5 h-5 text-[#1AB4D7] dark:text-[#1AB4D7]" />
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#DCFCE7] dark:bg-primary-900/30">
+                <User className="w-5 h-5 text-[#22C55E] dark:text-[#22C55E]" />
               </div>
               <div className="flex-1">
                 <h4 className="font-medium text-[#414749]">
                   {caso.titulo}
                 </h4>
                 {caso.investimento && (
-                  <p className="text-sm text-[#1AB4D7] dark:text-[#1AB4D7] font-medium">
+                  <p className="text-sm text-[#22C55E] dark:text-[#22C55E] font-medium">
                     {caso.investimento}
                   </p>
                 )}
@@ -80,11 +80,11 @@ export function RelatedCasesSection({
               </div>
 
               {/* Por que é Relevante */}
-              <div className="bg-[#E0F7FB] dark:bg-primary-900/20 rounded-[14px] p-3">
-                <h5 className="text-xs font-medium text-[#1AB4D7] dark:text-[#1AB4D7] uppercase mb-1">
+              <div className="bg-[#DCFCE7] dark:bg-primary-900/20 rounded-[14px] p-3">
+                <h5 className="text-xs font-medium text-[#22C55E] dark:text-[#22C55E] uppercase mb-1">
                   Por que é relevante para este paciente
                 </h5>
-                <p className="text-sm text-[#0D8FAD] dark:text-primary-200">
+                <p className="text-sm text-[#16A34A] dark:text-primary-200">
                   {caso.porqueRelevante}
                 </p>
               </div>
@@ -95,7 +95,7 @@ export function RelatedCasesSection({
                   const fullCase = `${caso.titulo}\n\nSituação Inicial: ${caso.situacaoInicial}\n\nProtocolo: ${caso.protocoloRealizado}\n\nResultado: ${caso.resultadoAlcancado}\n\nRelevância: ${caso.porqueRelevante}`;
                   copyToClipboard(fullCase, `caso-${index}`);
                 }}
-                className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#E0F7FB] opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#DCFCE7] opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 {copiedField === `caso-${index}` ? (
                   <Check className="w-4 h-4 text-green-600" />

@@ -18,7 +18,7 @@ function labelForAction(action: string): string {
 
 const actionColors: Record<string, string> = {
   create_user: '#22C55E',
-  update_profile: '#1AB4D7',
+  update_profile: '#22C55E',
   reset_password: '#F59E0B',
   deactivate_user: '#EF4444',
   activate_user: '#22C55E',
@@ -47,8 +47,8 @@ export default function AdminAuditPage() {
   return (
     <div className="max-w-[920px] mx-auto">
       <div className="flex items-center gap-3 mb-5">
-        <div className="w-11 h-11 rounded-full bg-[#E0F7FB] flex items-center justify-center">
-          <FileText className="w-5 h-5 text-[#1AB4D7]" />
+        <div className="w-11 h-11 rounded-full bg-[#DCFCE7] flex items-center justify-center">
+          <FileText className="w-5 h-5 text-[#22C55E]" />
         </div>
         <div>
           <h1 className="text-[20px] font-bold text-[#414749]">Auditoria</h1>
@@ -64,7 +64,7 @@ export default function AdminAuditPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-[18px] border border-[#E0F7FB] overflow-hidden">
+      <div className="bg-white rounded-[18px] border border-[#DCFCE7] overflow-hidden">
         {loading ? (
           <div className="text-center py-12 text-[13px] text-[#6B7A7D]">Carregando…</div>
         ) : logs.length === 0 ? (
@@ -72,9 +72,9 @@ export default function AdminAuditPage() {
             Nenhum evento registrado ainda.
           </div>
         ) : (
-          <ul className="divide-y divide-[#E0F7FB]">
+          <ul className="divide-y divide-[#DCFCE7]">
             {logs.map((l) => (
-              <li key={l.id} className="px-4 py-3 hover:bg-[#FAFEFF] transition-colors">
+              <li key={l.id} className="px-4 py-3 hover:bg-[#F7FFF9] transition-colors">
                 <div className="flex items-start gap-3">
                   <span
                     className="mt-1.5 w-2 h-2 rounded-full flex-shrink-0"

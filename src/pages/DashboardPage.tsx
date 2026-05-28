@@ -59,7 +59,7 @@ export default function DashboardPage() {
     return (
       <div className="flex items-center justify-center h-full min-h-[60vh]">
         <div className="text-center">
-          <Loader2 className="w-10 h-10 text-[#1AB4D7] animate-spin mx-auto mb-4" strokeWidth={1.75} />
+          <Loader2 className="w-10 h-10 text-[#22C55E] animate-spin mx-auto mb-4" strokeWidth={1.75} />
           <p className="text-[14px] text-[#6B7A7D]">Carregando métricas...</p>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default function DashboardPage() {
           onChange={(e) =>
             setFilters({ ...filters, period: e.target.value as DashboardFilters['period'] })
           }
-          className="w-full sm:w-[200px] px-4 py-3 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14.5px] text-[#414749] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+          className="w-full sm:w-[200px] px-4 py-3 rounded-[14px] border-[1.5px] border-[#DCFCE7] dark:border-[#414749] bg-white dark:bg-[#1B2820] dark:text-[#DCFCE7] text-[14.5px] text-[#414749] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]"
         >
           <option value="last7days">Últimos 7 dias</option>
           <option value="last30days">Últimos 30 dias</option>
@@ -120,8 +120,8 @@ export default function DashboardPage() {
           subtitle={`${kpis.totalWins} realizadas + ${kpis.totalLosses} perdidas`}
           trend={kpis.trendVsPreviousPeriod.totalAnalyses}
           icon={<Users strokeWidth={1.75} />}
-          iconColor="text-[#1AB4D7]"
-          iconBg="bg-[#E0F7FB]"
+          iconColor="text-[#22C55E]"
+          iconBg="bg-[#DCFCE7]"
         />
         <KPICard
           title="Vendas Realizadas"
@@ -147,8 +147,8 @@ export default function DashboardPage() {
           subtitle={`${kpis.totalWins} de ${kpis.totalAnalyses} convertidas`}
           trend={kpis.trendVsPreviousPeriod.conversionRate}
           icon={<Percent strokeWidth={1.75} />}
-          iconColor="text-[#0D8FAD]"
-          iconBg="bg-[#E0F7FB]"
+          iconColor="text-[#16A34A]"
+          iconBg="bg-[#DCFCE7]"
         />
         <KPICard
           title="Score Médio"
@@ -178,8 +178,8 @@ export default function DashboardPage() {
           subtitle="Valor médio por venda realizada"
           trend={0}
           icon={<Receipt strokeWidth={1.75} />}
-          iconColor="text-[#1AB4D7]"
-          iconBg="bg-[#E0F7FB]"
+          iconColor="text-[#22C55E]"
+          iconBg="bg-[#DCFCE7]"
         />
       </div>
 
@@ -234,7 +234,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Alert info — Pabau a-info */}
-      <div className="bg-[#E0F7FB] border-l-[3px] border-[#1AB4D7] rounded-[14px] p-[14px] flex items-start gap-2 text-[#0D8FAD]">
+      <div className="bg-[#DCFCE7] border-l-[3px] border-[#22C55E] rounded-[14px] p-[14px] flex items-start gap-2 text-[#16A34A]">
         <Lightbulb className="w-[15px] h-[15px] flex-shrink-0 mt-0.5" strokeWidth={1.75} />
         <p className="text-[13px] leading-relaxed">
           <strong className="font-semibold">Dica:</strong> Use os filtros acima para analisar

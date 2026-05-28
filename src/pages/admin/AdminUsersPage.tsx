@@ -67,7 +67,7 @@ export default function AdminUsersPage() {
         </div>
         <button
           onClick={() => navigate('/admin/usuarios/novo')}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[12px] bg-[#1AB4D7] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[12px] bg-[#22C55E] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors shadow-sm"
         >
           <Plus className="w-4 h-4" />
           Novo Usuário
@@ -90,7 +90,7 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Filtros */}
-      <div className="bg-white rounded-[14px] border border-[#E0F7FB] px-4 py-3 mb-4 flex items-center gap-3 flex-wrap">
+      <div className="bg-white rounded-[14px] border border-[#DCFCE7] px-4 py-3 mb-4 flex items-center gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7A7D]" />
           <input
@@ -98,7 +98,7 @@ export default function AdminUsersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nome ou e-mail…"
-            className="w-full pl-9 pr-3 py-2 rounded-[10px] border border-[#E0F7FB] bg-white text-[13.5px] text-[#414749] outline-none focus:border-[#1AB4D7]"
+            className="w-full pl-9 pr-3 py-2 rounded-[10px] border border-[#DCFCE7] bg-white text-[13.5px] text-[#414749] outline-none focus:border-[#22C55E]"
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -108,8 +108,8 @@ export default function AdminUsersPage() {
               onClick={() => setStatus(s)}
               className={
                 status === s
-                  ? 'px-3 py-1.5 rounded-[10px] bg-[#1AB4D7] text-white text-[12px] font-semibold'
-                  : 'px-3 py-1.5 rounded-[10px] text-[#6B7A7D] hover:bg-[#F0F8FA] text-[12px] font-medium'
+                  ? 'px-3 py-1.5 rounded-[10px] bg-[#22C55E] text-white text-[12px] font-semibold'
+                  : 'px-3 py-1.5 rounded-[10px] text-[#6B7A7D] hover:bg-[#F0FDF4] text-[12px] font-medium'
               }
             >
               {s === 'all' ? 'Todos' : s === 'active' ? 'Ativos' : 'Desativados'}
@@ -125,7 +125,7 @@ export default function AdminUsersPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-[18px] border border-[#E0F7FB] py-12 text-center text-[13px] text-[#6B7A7D]">
+        <div className="bg-white rounded-[18px] border border-[#DCFCE7] py-12 text-center text-[13px] text-[#6B7A7D]">
           Carregando usuários…
         </div>
       ) : (
@@ -173,8 +173,8 @@ function StatsCard({
   icon: React.ReactNode
 }) {
   return (
-    <div className="bg-white rounded-[14px] border border-[#E0F7FB] px-4 py-3 flex items-center gap-3">
-      <div className="w-10 h-10 rounded-full bg-[#F0F8FA] flex items-center justify-center text-[#1AB4D7] flex-shrink-0">
+    <div className="bg-white rounded-[14px] border border-[#DCFCE7] px-4 py-3 flex items-center gap-3">
+      <div className="w-10 h-10 rounded-full bg-[#F0FDF4] flex items-center justify-center text-[#22C55E] flex-shrink-0">
         {icon}
       </div>
       <div>

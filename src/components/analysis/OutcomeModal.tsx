@@ -52,7 +52,7 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
   return (
     <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-[24px] shadow-xl max-w-xl w-full">
-        <div className="flex items-center justify-between p-6 border-b border-[#F0F8FA]">
+        <div className="flex items-center justify-between p-6 border-b border-[#F0FDF4]">
           <div>
             <h2 className="text-[18px] font-bold text-[#414749]">
               {step === 'outcome' ? 'Resultado da Consulta' : 'Valor da Consulta'}
@@ -65,7 +65,7 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
           </div>
           <button
             onClick={handleClose}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -75,7 +75,7 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
           <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button
               onClick={() => handleOutcomeClick('lost')}
-              className="bg-white border-[1.5px] border-[#E0F7FB] hover:border-[#EF4444] hover:bg-[#FEE2E2] rounded-[14px] p-5 transition-colors text-left"
+              className="bg-white border-[1.5px] border-[#DCFCE7] hover:border-[#EF4444] hover:bg-[#FEE2E2] rounded-[14px] p-5 transition-colors text-left"
             >
               <div className="w-10 h-10 bg-[#FEE2E2] rounded-[4px] flex items-center justify-center mb-3">
                 <TrendingDown className="w-5 h-5 text-[#EF4444]" strokeWidth={1.75} />
@@ -88,7 +88,7 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
 
             <button
               onClick={() => handleOutcomeClick('won')}
-              className="bg-white border-[1.5px] border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#DCFCE7] rounded-[14px] p-5 transition-colors text-left"
+              className="bg-white border-[1.5px] border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#DCFCE7] rounded-[14px] p-5 transition-colors text-left"
             >
               <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center mb-3">
                 <TrendingUp className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
@@ -122,7 +122,7 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
                   value={ticketValue}
                   onChange={(e) => setTicketValue(formatCurrency(e.target.value))}
                   placeholder="0,00"
-                  className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]"
                   autoFocus
                 />
               </div>
@@ -136,7 +136,7 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
             <div className="flex gap-3 pt-2">
               <button
                 onClick={handleBack}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 border-[1.5px] border-[#E0F7FB] text-[#6B7A7D] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13.5px]"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 border-[1.5px] border-[#DCFCE7] text-[#6B7A7D] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13.5px]"
               >
                 <ArrowLeft className="w-4 h-4" strokeWidth={2} />
                 Voltar
@@ -149,7 +149,7 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
                     ? isWon
                       ? 'bg-[#22C55E] hover:bg-[#16A34A] text-white'
                       : 'bg-[#EF4444] hover:bg-[#DC2626] text-white'
-                    : 'bg-[#F0F8FA] text-[#6B7A7D] cursor-not-allowed'
+                    : 'bg-[#F0FDF4] text-[#6B7A7D] cursor-not-allowed'
                 }`}
               >
                 Analisar
@@ -160,10 +160,10 @@ export function OutcomeModal({ isOpen, onClose, onSelect }: OutcomeModalProps) {
         )}
 
         {step === 'outcome' && (
-          <div className="border-t border-[#F0F8FA] p-6">
+          <div className="border-t border-[#F0FDF4] p-6">
             <button
               onClick={handleClose}
-              className="w-full px-4 py-2.5 border-[1.5px] border-[#E0F7FB] text-[#6B7A7D] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13.5px]"
+              className="w-full px-4 py-2.5 border-[1.5px] border-[#DCFCE7] text-[#6B7A7D] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13.5px]"
             >
               Cancelar
             </button>

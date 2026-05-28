@@ -114,7 +114,7 @@ export function AdherenceAudioSelectModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#414749]/45 backdrop-blur-sm">
       <div className="bg-white rounded-[24px] shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between p-5 border-b border-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-between p-5 border-b border-[#F0FDF4] flex-shrink-0">
           <div>
             <h2 className="text-[16px] font-bold text-[#414749] flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-[#8B5CF6]" strokeWidth={1.75} />
@@ -129,7 +129,7 @@ export function AdherenceAudioSelectModal({
           <button
             onClick={handleClose}
             disabled={modalState === 'analyzing'}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors disabled:opacity-50"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -189,7 +189,7 @@ export function AdherenceAudioSelectModal({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar gravação..."
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#8B5CF6] focus:ring-[3px] focus:ring-[#8B5CF6]/[0.12]"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#8B5CF6] focus:ring-[3px] focus:ring-[#8B5CF6]/[0.12]"
                 />
               </div>
 
@@ -218,7 +218,7 @@ export function AdherenceAudioSelectModal({
                   {filteredRecordings.map((recording) => (
                     <div
                       key={recording.id}
-                      className="border-[1.5px] border-[#E0F7FB] rounded-[14px] p-3.5 hover:border-[#8B5CF6] hover:bg-[#F0F8FA] transition-colors cursor-pointer"
+                      className="border-[1.5px] border-[#DCFCE7] rounded-[14px] p-3.5 hover:border-[#8B5CF6] hover:bg-[#F0FDF4] transition-colors cursor-pointer"
                       onClick={() => handleAnalyze(recording)}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -256,11 +256,11 @@ export function AdherenceAudioSelectModal({
           )}
         </div>
 
-        <div className="flex justify-end gap-3 p-5 border-t border-[#F0F8FA] flex-shrink-0">
+        <div className="flex justify-end gap-3 p-5 border-t border-[#F0FDF4] flex-shrink-0">
           <button
             onClick={handleClose}
             disabled={modalState === 'analyzing'}
-            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13px] disabled:opacity-50"
+            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13px] disabled:opacity-50"
           >
             {modalState === 'success' ? 'Fechar' : 'Cancelar'}
           </button>

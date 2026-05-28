@@ -38,7 +38,7 @@ export default function Layout() {
       {!isMobileSidebarOpen && (
         <button
           onClick={() => setIsMobileSidebarOpen(true)}
-          className="lg:hidden fixed top-4 left-4 z-30 p-2.5 bg-white border border-[#E0F7FB] text-[#414749] rounded-[14px] shadow-sm hover:bg-[#F0F8FA] transition-colors"
+          className="lg:hidden fixed top-4 left-4 z-30 p-2.5 bg-white border border-[#DCFCE7] text-[#414749] rounded-[14px] shadow-sm hover:bg-[#F0FDF4] transition-colors"
           aria-label="Abrir menu"
         >
           <Menu className="w-5 h-5" strokeWidth={1.75} />

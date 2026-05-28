@@ -170,8 +170,8 @@ export default function AudioUploadTest() {
         className={`
           border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all
           ${selectedFile
-            ? 'border-[#1AB4D7] bg-[#E0F7FB]'
-            : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
+            ? 'border-[#22C55E] bg-[#DCFCE7]'
+            : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
           }
         `}
       >
@@ -185,7 +185,7 @@ export default function AudioUploadTest() {
 
         {selectedFile ? (
           <div className="space-y-3">
-            <FileAudio className="w-16 h-16 text-[#1AB4D7] mx-auto" />
+            <FileAudio className="w-16 h-16 text-[#22C55E] mx-auto" />
             <div>
               <p className="font-semibold text-[#414749] text-lg">
                 {selectedFile.name}
@@ -290,7 +290,7 @@ export default function AudioUploadTest() {
         {selectedFile && uploadStatus.status !== 'uploading' && (
           <button
             onClick={resetUpload}
-            className="flex-1 px-4 py-3 border-2 border-[#E0F7FB] text-[#414749] rounded-xl hover:bg-[#F0F8FA] transition-colors font-medium"
+            className="flex-1 px-4 py-3 border-2 border-[#DCFCE7] text-[#414749] rounded-xl hover:bg-[#F0FDF4] transition-colors font-medium"
           >
             Limpar
           </button>
@@ -301,8 +301,8 @@ export default function AudioUploadTest() {
           className={`
             flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium transition-colors
             ${!selectedFile || uploadStatus.status === 'uploading'
-              ? 'bg-[#E0F7FB] text-[#6B7A7D] cursor-not-allowed'
-              : 'bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white shadow-lg '
+              ? 'bg-[#DCFCE7] text-[#6B7A7D] cursor-not-allowed'
+              : 'bg-[#22C55E] hover:bg-[#16A34A] text-white shadow-lg '
             }
           `}
         >

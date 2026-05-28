@@ -33,7 +33,7 @@ export function CriticalStagesAlert({ data }: CriticalStagesAlertProps) {
         {data.map((stage) => (
           <div
             key={stage.stageNumber}
-            className="flex items-center justify-between bg-white rounded-lg p-3 border border-amber-200 dark:border-amber-800"
+            className="flex items-center justify-between stat-card rounded-lg p-3 border-amber-200 dark:!border-amber-800/40"
           >
             <div className="flex-1">
               <p className="text-sm font-medium text-[#414749]">
@@ -48,7 +48,7 @@ export function CriticalStagesAlert({ data }: CriticalStagesAlertProps) {
           </div>
         ))}
       </div>
-      <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+      <div className="stat-card rounded-lg p-3 !border-blue-200 dark:!border-blue-900/40">
         <p className="text-xs text-blue-800 dark:text-blue-300 flex items-start gap-2">
           <Lightbulb className="w-4 h-4 flex-shrink-0 mt-0.5" />
           <span>

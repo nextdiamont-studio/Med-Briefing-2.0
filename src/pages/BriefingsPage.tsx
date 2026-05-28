@@ -36,7 +36,7 @@ export default function BriefingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1AB4D7]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#22C55E]"></div>
       </div>
     )
   }
@@ -50,7 +50,7 @@ export default function BriefingsPage() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-colors"
         >
           <Plus className="w-5 h-5" />
           Novo Briefing
@@ -58,7 +58,7 @@ export default function BriefingsPage() {
       </div>
 
       {briefings.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-12 text-center">
+        <div className="bg-white rounded-xl shadow-sm border border-[#DCFCE7] p-12 text-center">
           <FileText className="w-16 h-16 text-[#6B7A7D] mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-[#414749] mb-2">Nenhum briefing criado</h2>
           <p className="text-[#6B7A7D] mb-6">
@@ -66,7 +66,7 @@ export default function BriefingsPage() {
           </p>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-6 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors"
+            className="px-6 py-3 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-colors"
           >
             Criar Primeiro Briefing
           </button>
@@ -76,10 +76,10 @@ export default function BriefingsPage() {
           {briefings.map((briefing) => (
             <div
               key={briefing.id}
-              className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6 hover:border-[#E0F7FB] hover:shadow-md transition-all cursor-pointer"
+              className="bg-white rounded-xl shadow-sm border border-[#DCFCE7] p-6 hover:border-[#DCFCE7] hover:shadow-md transition-all cursor-pointer"
             >
               <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-[#E0F7FB] text-[#1AB4D7] rounded-lg">
+                <div className="p-3 bg-[#DCFCE7] text-[#22C55E] rounded-lg">
                   <FileText className="w-6 h-6" />
                 </div>
                 {briefing.used_in_consultation && (
@@ -172,7 +172,7 @@ function CreateBriefingModal({ onClose, onSuccess }: { onClose: () => void; onSu
               type="text"
               value={formData.patientName}
               onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
-              className="w-full px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
+              className="w-full px-4 py-2 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E]"
               required
             />
           </div>
@@ -183,7 +183,7 @@ function CreateBriefingModal({ onClose, onSuccess }: { onClose: () => void; onSu
               type="number"
               value={formData.patientAge}
               onChange={(e) => setFormData({ ...formData, patientAge: e.target.value })}
-              className="w-full px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7]"
+              className="w-full px-4 py-2 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E]"
               required
             />
           </div>
@@ -193,7 +193,7 @@ function CreateBriefingModal({ onClose, onSuccess }: { onClose: () => void; onSu
             <textarea
               value={formData.mainComplaint}
               onChange={(e) => setFormData({ ...formData, mainComplaint: e.target.value })}
-              className="w-full px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] h-24 resize-none"
+              className="w-full px-4 py-2 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] h-24 resize-none"
               required
             />
           </div>
@@ -203,7 +203,7 @@ function CreateBriefingModal({ onClose, onSuccess }: { onClose: () => void; onSu
             <textarea
               value={formData.additionalNotes}
               onChange={(e) => setFormData({ ...formData, additionalNotes: e.target.value })}
-              className="w-full px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] h-20 resize-none"
+              className="w-full px-4 py-2 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] h-20 resize-none"
             />
           </div>
 
@@ -211,14 +211,14 @@ function CreateBriefingModal({ onClose, onSuccess }: { onClose: () => void; onSu
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors"
+              className="flex-1 px-4 py-2 border border-[#DCFCE7] text-[#414749] rounded-lg hover:bg-[#F0FDF4] transition-colors"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 px-4 py-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-colors disabled:opacity-50"
             >
               {isLoading ? 'Gerando...' : 'Gerar com IA'}
             </button>

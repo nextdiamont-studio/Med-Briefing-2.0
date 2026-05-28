@@ -46,8 +46,8 @@ const DISC_CONFIG: Record<DISCProfile, {
   Analítico: {
     label: 'Analítico',
     shortLabel: 'C',
-    fg: 'text-[#0D8FAD]',
-    bg: 'bg-[#E0F7FB]',
+    fg: 'text-[#16A34A]',
+    bg: 'bg-[#DCFCE7]',
     icon: BarChart3,
     description: 'Detalhista, preciso, cauteloso',
   },
@@ -69,7 +69,7 @@ export function DISCBadge({
 
   if (!config) {
     return (
-      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0F8FA] text-[#6B7A7D]">
+      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0FDF4] text-[#6B7A7D]">
         {profile || 'N/A'}
       </span>
     );
@@ -95,7 +95,7 @@ export function getDISCConfig(profile: DISCProfile | string) {
     label: profile,
     shortLabel: '?',
     fg: 'text-[#6B7A7D]',
-    bg: 'bg-[#F0F8FA]',
+    bg: 'bg-[#F0FDF4]',
     icon: BarChart3,
     description: '',
   };

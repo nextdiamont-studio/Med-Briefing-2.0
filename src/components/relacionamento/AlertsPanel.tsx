@@ -39,7 +39,7 @@ export function AlertsPanel({ alerts, onDismiss }: AlertsPanelProps) {
 
   return (
     <div className="bg-white rounded-[14px] shadow-sm overflow-hidden">
-      <div className="px-5 py-3 border-b border-[#F0F8FA] flex items-center justify-between">
+      <div className="px-5 py-3 border-b border-[#F0FDF4] flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-[4px] bg-[#FEF3C7] flex items-center justify-center">
             <Bell className="w-4 h-4 text-[#F59E0B]" strokeWidth={1.75} />
@@ -51,7 +51,7 @@ export function AlertsPanel({ alerts, onDismiss }: AlertsPanelProps) {
         </span>
       </div>
 
-      <div className="divide-y divide-[#F0F8FA]">
+      <div className="divide-y divide-[#F0FDF4]">
         {visible.map((alert, idx) => {
           const visual = URGENCY_VISUAL[alert.urgency]
           const meta = DATE_TYPE_META[alert.date.type]
@@ -61,7 +61,7 @@ export function AlertsPanel({ alerts, onDismiss }: AlertsPanelProps) {
           return (
             <div
               key={`${alert.patient.id}-${alert.date.id}-${idx}`}
-              className="px-5 py-3 flex items-center gap-3 border-l-[3px] hover:bg-[#FAFEFF] transition-colors"
+              className="px-5 py-3 flex items-center gap-3 border-l-[3px] hover:bg-[#F7FFF9] transition-colors"
               style={{ borderLeftColor: visual.border }}
             >
               <div
@@ -91,7 +91,7 @@ export function AlertsPanel({ alerts, onDismiss }: AlertsPanelProps) {
                 {phone && (
                   <a
                     href={`tel:${phone}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#E0F7FB] hover:bg-[#B3E5F2] text-[#0D8FAD] rounded-[14px] transition-colors text-[11.5px] font-semibold"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#DCFCE7] hover:bg-[#B3E5F2] text-[#16A34A] rounded-[14px] transition-colors text-[11.5px] font-semibold"
                     title="Ligar"
                   >
                     <Phone className="w-3 h-3" strokeWidth={2} />
@@ -115,7 +115,7 @@ export function AlertsPanel({ alerts, onDismiss }: AlertsPanelProps) {
       {hasMore && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="w-full px-5 py-2.5 text-[12px] font-mono uppercase tracking-wider text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors border-t border-[#F0F8FA] flex items-center justify-center gap-1.5"
+          className="w-full px-5 py-2.5 text-[12px] font-mono uppercase tracking-wider text-[#22C55E] hover:bg-[#F0FDF4] transition-colors border-t border-[#F0FDF4] flex items-center justify-center gap-1.5"
         >
           {expanded ? (
             <>

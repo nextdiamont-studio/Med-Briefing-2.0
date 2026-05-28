@@ -8,7 +8,7 @@ interface TopErrorsListProps {
 export function TopErrorsList({ data }: TopErrorsListProps) {
   if (data.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+      <div className="stat-card rounded-xl p-6">
         <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
           <AlertCircle className="w-5 h-5 text-red-500" />
           Top Erros Mais Frequentes
@@ -21,7 +21,7 @@ export function TopErrorsList({ data }: TopErrorsListProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+    <div className="stat-card rounded-xl p-6">
       <h3 className="text-lg font-semibold text-[#414749] mb-4 flex items-center gap-2">
         <AlertCircle className="w-5 h-5 text-red-500" />
         Top {Math.min(data.length, 10)} Erros Mais Frequentes
@@ -35,7 +35,7 @@ export function TopErrorsList({ data }: TopErrorsListProps) {
             <div className="flex-1 min-w-0">
               <p className="text-sm text-[#414749] line-clamp-2">{error.error}</p>
               <div className="mt-1 flex items-center gap-2">
-                <div className="flex-1 h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
+                <div className="flex-1 h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
                   <div
                     className="h-full bg-red-500 dark:bg-red-600 rounded-full"
                     style={{ width: `${error.percentage}%` }}

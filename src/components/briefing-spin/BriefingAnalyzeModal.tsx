@@ -130,7 +130,7 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
   return (
     <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-[24px] shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="p-5 border-b border-[#F0F8FA] bg-[#F0F8FA] flex-shrink-0">
+        <div className="p-5 border-b border-[#F0FDF4] bg-[#F0FDF4] flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-[18px] font-bold text-[#414749]">Analisar Consulta</h2>
@@ -152,8 +152,8 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
           {step === 'select-audio' && (
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center">
-                  <FileAudio className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
+                <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center">
+                  <FileAudio className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#414749] text-[14.5px]">Selecione uma Gravação</h3>
@@ -163,10 +163,10 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
 
               {isLoading ? (
                 <div className="flex items-center justify-center py-10">
-                  <Loader2 className="w-7 h-7 text-[#1AB4D7] animate-spin" strokeWidth={1.75} />
+                  <Loader2 className="w-7 h-7 text-[#22C55E] animate-spin" strokeWidth={1.75} />
                 </div>
               ) : recordings.length === 0 ? (
-                <div className="text-center py-10 bg-[#F0F8FA] rounded-[14px]">
+                <div className="text-center py-10 bg-[#F0FDF4] rounded-[14px]">
                   <Mic className="w-10 h-10 text-[#6B7A7D] mx-auto mb-3" strokeWidth={1.5} />
                   <p className="text-[#414749] font-semibold text-[14px]">Nenhuma gravação encontrada</p>
                   <p className="text-[12.5px] text-[#6B7A7D] mt-1">Grave e transcreva uma consulta primeiro</p>
@@ -177,11 +177,11 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
                     <button
                       key={recording.id}
                       onClick={() => handleSelectRecording(recording)}
-                      className="w-full p-3.5 bg-white hover:bg-[#E0F7FB] border-[1.5px] border-[#E0F7FB] hover:border-[#1AB4D7] rounded-[14px] text-left transition-colors group"
+                      className="w-full p-3.5 bg-white hover:bg-[#DCFCE7] border-[1.5px] border-[#DCFCE7] hover:border-[#22C55E] rounded-[14px] text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center flex-shrink-0">
-                          <Mic className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
+                        <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                          <Mic className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-semibold text-[#414749] text-[13.5px] truncate">{recording.name}</h4>
@@ -205,8 +205,8 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
           {step === 'select-outcome' && selectedRecording && (
             <div>
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
+                <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#414749] text-[14.5px]">Qual foi o resultado?</h3>
@@ -217,7 +217,7 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <button
                   onClick={() => handleSelectOutcome('won')}
-                  className="p-5 bg-white hover:bg-[#DCFCE7] border-[1.5px] border-[#E0F7FB] hover:border-[#22C55E] rounded-[14px] text-center transition-colors"
+                  className="p-5 bg-white hover:bg-[#DCFCE7] border-[1.5px] border-[#DCFCE7] hover:border-[#22C55E] rounded-[14px] text-center transition-colors"
                 >
                   <div className="w-12 h-12 bg-[#DCFCE7] rounded-[14px] flex items-center justify-center mx-auto mb-3">
                     <TrendingUp className="w-6 h-6 text-[#22C55E]" strokeWidth={1.75} />
@@ -228,7 +228,7 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
 
                 <button
                   onClick={() => handleSelectOutcome('lost')}
-                  className="p-5 bg-white hover:bg-[#FEE2E2] border-[1.5px] border-[#E0F7FB] hover:border-[#EF4444] rounded-[14px] text-center transition-colors"
+                  className="p-5 bg-white hover:bg-[#FEE2E2] border-[1.5px] border-[#DCFCE7] hover:border-[#EF4444] rounded-[14px] text-center transition-colors"
                 >
                   <div className="w-12 h-12 bg-[#FEE2E2] rounded-[14px] flex items-center justify-center mx-auto mb-3">
                     <TrendingDown className="w-6 h-6 text-[#EF4444]" strokeWidth={1.75} />
@@ -249,13 +249,13 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
 
           {step === 'analyzing' && (
             <div className="text-center py-12">
-              <div className="w-16 h-16 bg-[#E0F7FB] rounded-[14px] flex items-center justify-center mx-auto mb-5">
-                <Loader2 className="w-8 h-8 text-[#1AB4D7] animate-spin" strokeWidth={1.75} />
+              <div className="w-16 h-16 bg-[#DCFCE7] rounded-[14px] flex items-center justify-center mx-auto mb-5">
+                <Loader2 className="w-8 h-8 text-[#22C55E] animate-spin" strokeWidth={1.75} />
               </div>
               <h3 className="text-[18px] font-bold text-[#414749] mb-1.5">Gerando Análise com IA</h3>
               <p className="text-[13.5px] text-[#6B7A7D] mb-4">{analysisProgress}</p>
-              <div className="max-w-xs mx-auto h-1.5 bg-[#E0F7FB] rounded-full overflow-hidden">
-                <div className="h-full bg-[#1AB4D7] animate-pulse" style={{ width: '70%' }}></div>
+              <div className="max-w-xs mx-auto h-1.5 bg-[#DCFCE7] rounded-full overflow-hidden">
+                <div className="h-full bg-[#22C55E] animate-pulse" style={{ width: '70%' }}></div>
               </div>
               <p className="text-[11.5px] font-mono uppercase tracking-wider text-[#6B7A7D] mt-3">
                 Isso pode levar alguns segundos
@@ -272,7 +272,7 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
               <p className="text-[13.5px] text-[#6B7A7D] mb-5">A análise foi gerada e salva com sucesso.</p>
               <button
                 onClick={onClose}
-                className="px-5 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] font-semibold text-[13.5px] transition-colors"
+                className="px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] font-semibold text-[13.5px] transition-colors"
               >
                 Ver Resultado
               </button>
@@ -297,8 +297,8 @@ export function BriefingAnalyzeModal({ briefing, onClose, onAnalysisComplete }: 
         </div>
 
         {step === 'select-audio' && recordings.length > 0 && (
-          <div className="px-6 py-3.5 bg-[#E0F7FB] border-t border-[#E0F7FB] flex-shrink-0">
-            <p className="text-[12.5px] text-[#0D8FAD] text-center">
+          <div className="px-6 py-3.5 bg-[#DCFCE7] border-t border-[#DCFCE7] flex-shrink-0">
+            <p className="text-[12.5px] text-[#16A34A] text-center">
               A análise incluirá o <strong className="font-semibold">Relatório de Aderência</strong> baseado no Briefing SPIN
             </p>
           </div>

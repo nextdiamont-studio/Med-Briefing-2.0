@@ -29,7 +29,7 @@ export function StrategicQuestionsSection({
       case 'compromisso':
         return 'bg-purple-100 text-purple-800 dark:text-purple-300';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
@@ -46,7 +46,7 @@ export function StrategicQuestionsSection({
       case 'compromisso':
         return 'border-purple-200';
       default:
-        return 'border-[#E0F7FB]';
+        return 'border-[#DCFCE7]';
     }
   };
 
@@ -67,7 +67,7 @@ export function StrategicQuestionsSection({
         </p>
         <button
           onClick={copyAllQuestions}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#1AB4D7] hover:bg-[#E0F7FB] dark:hover:bg-primary-900/20 rounded-[14px] transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#22C55E] hover:bg-[#DCFCE7] dark:hover:bg-primary-900/20 rounded-[14px] transition-colors"
         >
           {copiedField === 'allQuestions' ? (
             <>
@@ -91,8 +91,8 @@ export function StrategicQuestionsSection({
             className={`border ${getTypeBorder(pergunta.tipoSPIN)} rounded-[14px] overflow-hidden`}
           >
             {/* Question Header */}
-            <div className="flex items-center gap-2 px-4 py-2 bg-[#F0F8FA]">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#E0F7FB] text-sm font-medium text-[#414749]">
+            <div className="flex items-center gap-2 px-4 py-2 bg-[#F0FDF4]">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#DCFCE7] text-sm font-medium text-[#414749]">
                 {index + 1}
               </span>
               <span className={`px-2 py-0.5 rounded text-xs font-medium uppercase ${getTypeColor(pergunta.tipoSPIN)}`}>
@@ -119,7 +119,7 @@ export function StrategicQuestionsSection({
 
               <button
                 onClick={() => copyToClipboard(pergunta.pergunta, `pergunta-${index}`)}
-                className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#E0F7FB] opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-2 right-2 p-1.5 rounded hover:bg-[#DCFCE7] opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 {copiedField === `pergunta-${index}` ? (
                   <Check className="w-4 h-4 text-green-600" />
@@ -133,7 +133,7 @@ export function StrategicQuestionsSection({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E0F7FB]">
+      <div className="flex flex-wrap gap-2 pt-2 border-t border-[#DCFCE7]">
         <span className="text-xs text-[#6B7A7D]">Tipos:</span>
         <span className={`px-2 py-0.5 rounded text-xs ${getTypeColor('situacao')}`}>Situação</span>
         <span className={`px-2 py-0.5 rounded text-xs ${getTypeColor('problema')}`}>Problema</span>

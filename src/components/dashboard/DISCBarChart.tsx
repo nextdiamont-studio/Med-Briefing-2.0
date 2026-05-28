@@ -19,14 +19,14 @@ const DISC_COLORS: Record<string, string> = {
   Dominante: '#EF4444',
   Influente: '#F59E0B',
   Estável: '#22C55E',
-  Conforme: '#1AB4D7',
-  Analítico: '#1AB4D7',
+  Conforme: '#22C55E',
+  Analítico: '#22C55E',
 };
 
 export function DISCBarChart({ data }: DISCBarChartProps) {
   if (data.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+      <div className="stat-card rounded-xl p-6">
         <h3 className="text-lg font-semibold text-[#414749] mb-4">
           Distribuição de Perfis DISC
         </h3>
@@ -38,13 +38,13 @@ export function DISCBarChart({ data }: DISCBarChartProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+    <div className="stat-card rounded-xl p-6">
       <h3 className="text-lg font-semibold text-[#414749] mb-4">
         Distribuição de Perfis DISC
       </h3>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E0F7FB" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#DCFCE7" />
           <XAxis
             dataKey="profile"
             stroke="#6B7A7D"
@@ -58,7 +58,7 @@ export function DISCBarChart({ data }: DISCBarChartProps) {
           <Tooltip
             contentStyle={{
               backgroundColor: 'white',
-              border: '1px solid #E0F7FB',
+              border: '1px solid #DCFCE7',
               borderRadius: '14px',
               boxShadow: '0 4px 6px rgba(65,71,73,0.07)',
             }}

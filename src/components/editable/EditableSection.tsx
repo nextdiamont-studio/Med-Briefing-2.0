@@ -92,10 +92,10 @@ export function EditableSection({
 
   return (
     <div className={`bg-white rounded-[14px] shadow-sm overflow-hidden ${className}`}>
-      <div className={`px-5 py-4 border-b border-[#F0F8FA] flex items-center justify-between ${headerClassName}`}>
+      <div className={`px-5 py-4 border-b border-[#F0FDF4] flex items-center justify-between ${headerClassName}`}>
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="w-9 h-9 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center text-[#1AB4D7]">
+            <div className="w-9 h-9 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center text-[#22C55E]">
               {icon}
             </div>
           )}
@@ -120,7 +120,7 @@ export function EditableSection({
                 <button
                   onClick={handleCancel}
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-[#E0F7FB] hover:bg-[#F0F8FA] disabled:opacity-50 text-[#6B7A7D] text-[12.5px] font-medium rounded-[14px] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-[#DCFCE7] hover:bg-[#F0FDF4] disabled:opacity-50 text-[#6B7A7D] text-[12.5px] font-medium rounded-[14px] transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />Cancelar
                 </button>
@@ -128,7 +128,7 @@ export function EditableSection({
             ) : (
               <button
                 onClick={() => setIsEditMode(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-transparent border-[1.5px] border-[#1AB4D7] hover:bg-[#E0F7FB] text-[#1AB4D7] text-[12.5px] font-semibold rounded-[14px] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-transparent border-[1.5px] border-[#22C55E] hover:bg-[#DCFCE7] text-[#22C55E] text-[12.5px] font-semibold rounded-[14px] transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5" />Editar
               </button>

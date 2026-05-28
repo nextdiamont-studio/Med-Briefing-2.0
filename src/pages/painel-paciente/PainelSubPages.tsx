@@ -80,7 +80,7 @@ export function VisaoGeralPage() {
       kind: 'procedure' as const,
       title: p.type,
       detail: `${p.description}${p.amount ? ` · R$ ${p.amount.toLocaleString('pt-BR')}` : ''}`,
-      color: '#1AB4D7',
+      color: '#22C55E',
       icon: Activity,
     })),
     ...(showFinanceiro ? transactions.filter(t => t.status === 'paid') : []).map(t => ({
@@ -100,7 +100,7 @@ export function VisaoGeralPage() {
       {/* Timeline unificada */}
       <section>
         <h2 className="text-[16px] font-bold text-[#414749] mb-3 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#1AB4D7]" />
+          <Activity className="w-4 h-4 text-[#22C55E]" />
           Últimos acontecimentos
         </h2>
         {events.length === 0 ? (
@@ -109,7 +109,7 @@ export function VisaoGeralPage() {
           </div>
         ) : (
           <div className="glass glass--strong p-5">
-            <ol className="relative border-l-2 border-[#E0F7FB] ml-3 space-y-4">
+            <ol className="relative border-l-2 border-[#DCFCE7] ml-3 space-y-4">
               {events.slice(0, 10).map((e, i) => (
                 <li key={i} className="ml-5">
                   <span
@@ -175,7 +175,7 @@ export function VisaoGeralPage() {
                       {new Date(r.createdAt).toLocaleDateString('pt-BR')}
                     </p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#1AB4D7] flex-shrink-0 mt-2" />
+                  <ArrowRight className="w-4 h-4 text-[#22C55E] flex-shrink-0 mt-2" />
                 </Link>
               )
             })}
@@ -192,7 +192,7 @@ export function VisaoGeralPage() {
           </h2>
           <div className="glass glass--strong p-5 grid grid-cols-2 md:grid-cols-4 gap-3">
             <Mini label="LTV" value={`R$ ${patient.ltv.toLocaleString('pt-BR')}`} color="#10B981" />
-            <Mini label="Pagamentos" value={String(patient.paymentsCount)} color="#1AB4D7" />
+            <Mini label="Pagamentos" value={String(patient.paymentsCount)} color="#22C55E" />
             <Mini label="Procedim. Total" value={`R$ ${totalProceduresValue.toLocaleString('pt-BR')}`} color="#F59E0B" />
             <Mini label="Pendente" value={`R$ ${patient.pendingAmount}`} color={patient.pendingAmount > 0 ? '#EF4444' : '#6B7A7D'} />
           </div>
@@ -301,7 +301,7 @@ export function ProcedimentosPage() {
     <div className="space-y-5">
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-3">
-        <Mini label="Total de procedimentos" value={String(procedures.length)} color="#1AB4D7" />
+        <Mini label="Total de procedimentos" value={String(procedures.length)} color="#22C55E" />
         <Mini label="Total cobrado" value={`R$ ${totalValue.toLocaleString('pt-BR')}`} color="#10B981" />
         <Mini label="Ticket médio" value={`R$ ${avgTicket.toLocaleString('pt-BR')}`} color="#F59E0B" />
       </div>
@@ -313,11 +313,11 @@ export function ProcedimentosPage() {
           value={filterType}
           onChange={e => setFilterType(e.target.value)}
           placeholder="Filtrar por tipo de procedimento..."
-          className="flex-1 min-w-[200px] px-3 py-2 bg-white/70 border border-white/50 rounded-[10px] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+          className="flex-1 min-w-[200px] px-3 py-2 bg-white/70 border border-white/50 rounded-[10px] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
         />
         <button
           onClick={() => setShowAdd(true)}
-          className="px-3.5 py-2 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[12px] text-[12.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
+          className="px-3.5 py-2 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[12.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
         >
           <Plus className="w-3.5 h-3.5" /> Adicionar
         </button>
@@ -352,7 +352,7 @@ function ProcedureCard({ procedure, onRemove }: { procedure: MockProcedure; onRe
   return (
     <article {...liftProps} className="lift-target glass glass--strong p-4">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-[12px] bg-[#1AB4D7]/15 text-[#0D8FAD] flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-[12px] bg-[#22C55E]/15 text-[#16A34A] flex items-center justify-center flex-shrink-0">
           <Activity className="w-5 h-5" strokeWidth={1.75} />
         </div>
         <div className="flex-1 min-w-0">
@@ -441,7 +441,7 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
                 required
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </label>
             <label className="block">
@@ -452,7 +452,7 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
                 value={amount}
                 onChange={e => setAmount(e.target.value)}
                 placeholder="0,00"
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </label>
           </div>
@@ -465,7 +465,7 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
               value={type}
               onChange={e => setType(e.target.value)}
               placeholder="Ex: Consulta, Botox, Cateterismo..."
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </label>
 
@@ -477,7 +477,7 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
               onChange={e => setDescription(e.target.value)}
               placeholder="O que foi feito, observações relevantes..."
               rows={3}
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 resize-none"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 resize-none"
             />
           </label>
 
@@ -488,7 +488,7 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
               value={outcome}
               onChange={e => setOutcome(e.target.value)}
               placeholder="Ex: Sem intercorrências"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </label>
         </div>
@@ -497,7 +497,7 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
           <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-[#6B7A7D] hover:bg-white/60 transition-colors">
             Cancelar
           </button>
-          <button type="submit" className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow">
+          <button type="submit" className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow">
             Salvar procedimento
           </button>
         </div>
@@ -536,7 +536,7 @@ export function PainelFinanceiroPage() {
     <div className="space-y-5">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Mini label="Total recebido" value={`R$ ${totalIncome.toLocaleString('pt-BR')}`} color="#10B981" />
-        <Mini label="# Pagamentos" value={String(transactions.filter(t => t.status === 'paid').length)} color="#1AB4D7" />
+        <Mini label="# Pagamentos" value={String(transactions.filter(t => t.status === 'paid').length)} color="#22C55E" />
         <Mini label="Despesas" value={`R$ ${totalExpense.toLocaleString('pt-BR')}`} color="#EF4444" />
         <Mini label="Pendente" value={`R$ ${pending.toLocaleString('pt-BR')}`} color={pending > 0 ? '#F59E0B' : '#6B7A7D'} />
       </div>
@@ -550,7 +550,7 @@ export function PainelFinanceiroPage() {
         </h2>
         <button
           onClick={() => setShowAdd(true)}
-          className="px-3.5 py-2 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[12px] text-[12.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
+          className="px-3.5 py-2 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[12.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
         >
           <Plus className="w-3.5 h-3.5" /> Lançar movimento
         </button>
@@ -776,7 +776,7 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
             </span>
             <input type="number" step="0.01" required value={amount}
               onChange={e => setAmount(e.target.value)} placeholder="0,00"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 tabular-nums"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 tabular-nums"
               autoFocus
             />
           </label>
@@ -786,7 +786,7 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
             <label className="block">
               <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Categoria</span>
               <select value={category} onChange={e => setCategory(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40">
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40">
                 {categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
               </select>
             </label>
@@ -795,7 +795,7 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
                 {installments > 1 ? 'Data ref.' : 'Data'}
               </span>
               <input type="date" value={date} onChange={e => setDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40" />
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40" />
             </label>
           </div>
 
@@ -804,7 +804,7 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Descrição</span>
             <input type="text" value={description} onChange={e => setDescription(e.target.value)}
               placeholder="Ex: Consulta cardiológica"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40" />
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40" />
           </label>
 
           {/* Método */}
@@ -813,7 +813,7 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
             <div className="mt-1 grid grid-cols-3 gap-1.5">
               {(Object.keys(PAINEL_METHOD_LABEL) as Array<MockTransaction['paymentMethod']>).map(m => (
                 <button key={m} type="button" onClick={() => setMethod(m)}
-                  className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${method === m ? 'bg-[#1AB4D7] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'}`}>
+                  className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${method === m ? 'bg-[#22C55E] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'}`}>
                   {PAINEL_METHOD_LABEL[m]}
                 </button>
               ))}
@@ -911,7 +911,7 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
             Cancelar
           </button>
           <button type="submit" disabled={!!validationError}
-            className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow disabled:opacity-50 disabled:cursor-not-allowed">
+            className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow disabled:opacity-50 disabled:cursor-not-allowed">
             {installments > 1
               ? `Salvar ${installments + (hasEntrada ? 1 : 0)} lançamentos`
               : 'Salvar lançamento'}
@@ -968,7 +968,7 @@ function TransactionRow({ tx, onEdit, onDelete }: {
             </span>
             {badge && (
               <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
-                badge.type === 'entrada' ? 'bg-[#8B5CF6]/10 text-[#8B5CF6]' : 'bg-[#1AB4D7]/10 text-[#1AB4D7]'
+                badge.type === 'entrada' ? 'bg-[#8B5CF6]/10 text-[#8B5CF6]' : 'bg-[#22C55E]/10 text-[#22C55E]'
               }`}>
                 {badge.label}
               </span>

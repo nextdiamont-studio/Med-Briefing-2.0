@@ -16,7 +16,7 @@ export function BriefingSpinResumoExecutivo({
   perfilComportamental,
 }: BriefingSpinResumoExecutivoProps) {
   return (
-    <div className="bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] overflow-hidden mb-6">
+    <div className="bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] overflow-hidden mb-6">
       {/* Header com nome e plano de consulta personalizado */}
       <div className="bg-gradient-to-r from-primary-500 to-primary-600 p-6">
         <div className="flex items-start justify-between">
@@ -42,7 +42,7 @@ export function BriefingSpinResumoExecutivo({
         </div>
 
         {/* Resumo Executivo (situação emocional) */}
-        <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-5 rounded-[14px] border border-[#E0F7FB]">
+        <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-5 rounded-[14px] border border-[#DCFCE7]">
           <h3 className="text-xs font-bold text-[#6B7A7D] uppercase mb-3 tracking-wide">
             📊 RESUMO EXECUTIVO
           </h3>
@@ -52,8 +52,8 @@ export function BriefingSpinResumoExecutivo({
         </div>
 
         {/* Perfil Comportamental Detalhado */}
-        <div className="bg-[#E0F7FB] dark:bg-primary-900/30 p-5 rounded-[14px] border border-[#E0F7FB] dark:border-primary-800">
-          <h3 className="text-xs font-bold text-[#0D8FAD] dark:text-[#1AB4D7] uppercase mb-3 tracking-wide flex items-center gap-2">
+        <div className="bg-[#DCFCE7] dark:bg-primary-900/30 p-5 rounded-[14px] border border-[#DCFCE7] dark:border-primary-800">
+          <h3 className="text-xs font-bold text-[#16A34A] dark:text-[#22C55E] uppercase mb-3 tracking-wide flex items-center gap-2">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
             </svg>
@@ -65,8 +65,8 @@ export function BriefingSpinResumoExecutivo({
         </div>
 
         {/* Buscar Desejos (com faturamento) */}
-        <div className="bg-[#E0F7FB] dark:bg-primary-900/30 p-5 rounded-[14px] border border-[#E0F7FB] dark:border-primary-700">
-          <h3 className="text-xs font-bold text-[#0D8FAD] dark:text-primary-300 uppercase mb-3 tracking-wide flex items-center gap-2">
+        <div className="bg-[#DCFCE7] dark:bg-primary-900/30 p-5 rounded-[14px] border border-[#DCFCE7] dark:border-primary-700">
+          <h3 className="text-xs font-bold text-[#16A34A] dark:text-primary-300 uppercase mb-3 tracking-wide flex items-center gap-2">
             <DollarSign className="w-4 h-4" />
             NECESSIDADE DE PORTE
           </h3>
@@ -76,7 +76,7 @@ export function BriefingSpinResumoExecutivo({
         </div>
 
         {/* Motivação Social e Estratégica */}
-        <div className="bg-[#DCFCE7] dark:bg-secondary-900/30 p-5 rounded-[14px] border border-[#E0F7FB] dark:border-secondary-700">
+        <div className="bg-[#DCFCE7] dark:bg-secondary-900/30 p-5 rounded-[14px] border border-[#DCFCE7] dark:border-secondary-700">
           <h3 className="text-xs font-bold text-[#16A34A] dark:text-secondary-400 uppercase mb-3 tracking-wide">
             💡 IMPLICAÇÃO EMOCIONAL
           </h3>
@@ -108,9 +108,9 @@ export function BriefingSpinResumoExecutivo({
           </div>
 
           {/* Coluna Direita: Objetivos da Consulta */}
-          <div className="bg-[#E0F7FB] dark:bg-primary-900/30 p-5 rounded-[14px] border border-[#E0F7FB] dark:border-primary-700">
+          <div className="bg-[#DCFCE7] dark:bg-primary-900/30 p-5 rounded-[14px] border border-[#DCFCE7] dark:border-primary-700">
             <div className="flex items-center gap-2 mb-4">
-              <Target className="w-5 h-5 text-[#0D8FAD] dark:text-[#1AB4D7]" />
+              <Target className="w-5 h-5 text-[#16A34A] dark:text-[#22C55E]" />
               <h3 className="text-sm font-bold text-primary-900 dark:text-primary-100 uppercase tracking-wide">
                 ✅ OBJETIVO DESTA CONSULTA:
               </h3>
@@ -121,7 +121,7 @@ export function BriefingSpinResumoExecutivo({
                   key={index}
                   className="flex items-start gap-2 text-sm text-[#414749]"
                 >
-                  <span className="font-bold text-[#1AB4D7] dark:text-[#1AB4D7] flex-shrink-0">
+                  <span className="font-bold text-[#22C55E] dark:text-[#22C55E] flex-shrink-0">
                     {objetivo.match(/^[①②③④⑤⑥⑦⑧⑨⑩]/)?.[0] || '•'}
                   </span>
                   <span className="flex-1">{objetivo.replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/, '')}</span>

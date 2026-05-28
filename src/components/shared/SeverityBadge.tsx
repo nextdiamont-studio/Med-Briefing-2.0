@@ -43,7 +43,7 @@ export function SeverityBadge({
 
   if (!config) {
     return (
-      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0F8FA] text-[#6B7A7D]">
+      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#F0FDF4] text-[#6B7A7D]">
         {level || 'N/A'}
       </span>
     );
@@ -71,7 +71,7 @@ export function SeverityBadge({
 export function getSeverityColor(level: string): string {
   const normalizedLevel = level?.toLowerCase();
   const config = SEVERITY_CONFIG[normalizedLevel];
-  return config ? `${config.bg} ${config.fg}` : 'bg-[#F0F8FA] text-[#6B7A7D]';
+  return config ? `${config.bg} ${config.fg}` : 'bg-[#F0FDF4] text-[#6B7A7D]';
 }
 
 export default SeverityBadge;

@@ -38,7 +38,7 @@ function SupplyCard({ supply, onMove }: { supply: MockSupply; onMove: (kind: 'in
   return (
     <article {...liftProps} className="lift-target glass glass--strong p-4 mb-3">
       <div className="flex items-start gap-3">
-        <div className="w-12 h-12 rounded-[12px] bg-gradient-to-br from-[#1AB4D7]/20 to-[#1AB4D7]/5 text-[#0D8FAD] flex items-center justify-center flex-shrink-0">
+        <div className="w-12 h-12 rounded-[12px] bg-gradient-to-br from-[#22C55E]/20 to-[#22C55E]/5 text-[#16A34A] flex items-center justify-center flex-shrink-0">
           <Package className="w-6 h-6" />
         </div>
         <div className="flex-1 min-w-0">
@@ -141,7 +141,7 @@ function MoveModal({ supply, kind, onClose, onSave }: {
               required
               value={qty}
               onChange={e => setQty(e.target.value)}
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 tabular-nums"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 tabular-nums"
               autoFocus
             />
           </label>
@@ -155,7 +155,7 @@ function MoveModal({ supply, kind, onClose, onSave }: {
                   step="0.01"
                   value={cost}
                   onChange={e => setCost(e.target.value)}
-                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 tabular-nums"
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 tabular-nums"
                 />
               </label>
               <label className="block">
@@ -164,7 +164,7 @@ function MoveModal({ supply, kind, onClose, onSave }: {
                   type="text"
                   value={supplier}
                   onChange={e => setSupplier(e.target.value)}
-                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
                 />
               </label>
               <p className="text-[11px] text-[#6B7A7D] italic">
@@ -179,7 +179,7 @@ function MoveModal({ supply, kind, onClose, onSave }: {
               <select
                 value={patientId}
                 onChange={e => setPatientId(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               >
                 <option value="">— Sem vínculo —</option>
                 {MOCK_PATIENTS.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -255,7 +255,7 @@ export default function InsumosPage() {
             {supplies.length} itens · {lowCount > 0 ? <span className="text-[#F59E0B] font-semibold">{lowCount} com estoque baixo</span> : <span>tudo em dia</span>}
           </p>
         </div>
-        <button className="px-4 py-2.5 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow">
+        <button className="px-4 py-2.5 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow">
           <Plus className="w-4 h-4" /> Cadastrar Insumo
         </button>
       </header>
@@ -269,13 +269,13 @@ export default function InsumosPage() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Buscar por nome, marca, categoria..."
-                className="w-full pl-10 pr-4 py-2 bg-white/70 border border-white/50 rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="w-full pl-10 pr-4 py-2 bg-white/70 border border-white/50 rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </div>
             <select
               value={filter}
               onChange={e => setFilter(e.target.value as any)}
-              className="px-3 py-2 bg-white/70 border border-white/50 rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="px-3 py-2 bg-white/70 border border-white/50 rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             >
               <option value="all">Todos</option>
               <option value="low">Estoque baixo</option>

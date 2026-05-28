@@ -99,7 +99,7 @@ export function PatientCard({ patient, onView, onEdit, onDelete }: PatientCardPr
 
       {/* Header com avatar */}
       <div className="flex items-start gap-3 mb-4">
-        <div className="w-12 h-12 rounded-full bg-[#1AB4D7] text-white flex items-center justify-center text-[14px] font-bold flex-shrink-0 overflow-hidden">
+        <div className="w-12 h-12 rounded-full bg-[#22C55E] text-white flex items-center justify-center text-[14px] font-bold flex-shrink-0 overflow-hidden">
           {patient.avatar ? (
             <img src={patient.avatar} alt={patient.name} className="w-full h-full object-cover" />
           ) : (
@@ -122,20 +122,20 @@ export function PatientCard({ patient, onView, onEdit, onDelete }: PatientCardPr
               e.stopPropagation()
               setMenuOpen(!menuOpen)
             }}
-            className="p-1.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+            className="p-1.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
             aria-label="Mais ações"
           >
             <MoreVertical className="w-4 h-4" strokeWidth={2} />
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 z-10 bg-white border border-[#E0F7FB] rounded-[14px] shadow-md py-1 min-w-[140px]">
+            <div className="absolute right-0 top-full mt-1 z-10 bg-white border border-[#DCFCE7] rounded-[14px] shadow-md py-1 min-w-[140px]">
               <button
                 onClick={(e) => {
                   e.stopPropagation()
                   setMenuOpen(false)
                   onEdit()
                 }}
-                className="w-full px-3.5 py-2 text-left text-[12.5px] text-[#414749] hover:bg-[#F0F8FA] transition-colors"
+                className="w-full px-3.5 py-2 text-left text-[12.5px] text-[#414749] hover:bg-[#F0FDF4] transition-colors"
               >
                 Editar
               </button>
@@ -224,7 +224,7 @@ export function PatientCard({ patient, onView, onEdit, onDelete }: PatientCardPr
       {/* Botão principal */}
       <button
         onClick={onView}
-        className="w-full inline-flex items-center justify-center px-4 py-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[12.5px]"
+        className="w-full inline-flex items-center justify-center px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[12.5px]"
       >
         Ver detalhes
       </button>

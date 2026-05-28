@@ -38,7 +38,7 @@ export function KPICard({ title, value, subtitle, trend, invertTrend = false, ic
   };
 
   return (
-    <div className="bg-white rounded-[14px] shadow-sm p-5 flex flex-col gap-3 transition-shadow duration-200 hover:shadow-md">
+    <div className="kpi-card flex flex-col gap-3">
       <div className="flex items-start justify-between">
         <div
           className={`w-11 h-11 rounded-[4px] ${iconBg} flex items-center justify-center flex-shrink-0`}

@@ -57,9 +57,9 @@ export function CsvBatchProgress({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-[#E0F7FB] overflow-hidden">
+    <div className="bg-white rounded-xl border border-[#DCFCE7] overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-[#E0F7FB] bg-[#F0F8FA]">
+      <div className="p-4 border-b border-[#DCFCE7] bg-[#F0FDF4]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
@@ -95,7 +95,7 @@ export function CsvBatchProgress({
           <span className="text-[#6B7A7D]">Progresso</span>
           <span className="font-medium text-[#414749]">{progressPercent}%</span>
         </div>
-        <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
+        <div className="h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
           <div
             className={`h-full transition-all duration-300 ${
               isComplete && errorCount === 0
@@ -134,18 +134,18 @@ export function CsvBatchProgress({
       </div>
 
       {/* Items List */}
-      <div className="max-h-60 overflow-y-auto border-t border-[#E0F7FB]">
+      <div className="max-h-60 overflow-y-auto border-t border-[#DCFCE7]">
         {items.map((item) => (
           <div
             key={item.index}
-            className={`flex items-center justify-between px-4 py-3 border-b border-[#E0F7FB] last:border-b-0 ${
+            className={`flex items-center justify-between px-4 py-3 border-b border-[#DCFCE7] last:border-b-0 ${
               item.status === 'processing' ? 'bg-blue-50' : ''
             }`}
           >
             <div className="flex items-center gap-3">
               {/* Status Icon */}
               {item.status === 'pending' && (
-                <div className="w-6 h-6 rounded-full border-2 border-[#E0F7FB]" />
+                <div className="w-6 h-6 rounded-full border-2 border-[#DCFCE7]" />
               )}
               {item.status === 'processing' && (
                 <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
@@ -175,7 +175,7 @@ export function CsvBatchProgress({
             {/* Status Badge */}
             <span className={`px-2 py-1 text-xs rounded-full ${
               item.status === 'pending'
-                ? 'bg-[#E0F7FB] text-[#6B7A7D]'
+                ? 'bg-[#DCFCE7] text-[#6B7A7D]'
                 : item.status === 'processing'
                 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
                 : item.status === 'completed'

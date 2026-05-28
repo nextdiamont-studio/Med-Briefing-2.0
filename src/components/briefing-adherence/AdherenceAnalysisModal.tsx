@@ -107,13 +107,13 @@ export function AdherenceAnalysisModal({
   const stepBadge = (active: boolean, done: boolean) => {
     if (active) return 'bg-[#EDE9FE] text-[#7C3AED]';
     if (done) return 'bg-[#DCFCE7] text-[#16A34A]';
-    return 'bg-[#F0F8FA] text-[#6B7A7D]';
+    return 'bg-[#F0FDF4] text-[#6B7A7D]';
   };
 
   return (
     <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-[24px] shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="p-5 border-b border-[#F0F8FA] flex-shrink-0">
+        <div className="p-5 border-b border-[#F0FDF4] flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-[#EDE9FE] rounded-[4px] flex items-center justify-center">
@@ -126,7 +126,7 @@ export function AdherenceAnalysisModal({
                 </p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors">
+            <button onClick={onClose} className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors">
               <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
@@ -176,7 +176,7 @@ export function AdherenceAnalysisModal({
                       className={`w-full p-3.5 text-left rounded-[14px] border-[1.5px] transition-colors ${
                         selectedBriefing?.id === b.id
                           ? 'border-[#8B5CF6] bg-[#EDE9FE]'
-                          : 'border-[#E0F7FB] hover:border-[#8B5CF6] hover:bg-[#F0F8FA]'
+                          : 'border-[#DCFCE7] hover:border-[#8B5CF6] hover:bg-[#F0FDF4]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -226,10 +226,10 @@ export function AdherenceAnalysisModal({
                       disabled={!r.transcription_text}
                       className={`w-full p-3.5 text-left rounded-[14px] border-[1.5px] transition-colors ${
                         !r.transcription_text
-                          ? 'opacity-50 cursor-not-allowed border-[#E0F7FB]'
+                          ? 'opacity-50 cursor-not-allowed border-[#DCFCE7]'
                           : selectedRecording?.id === r.id
                           ? 'border-[#8B5CF6] bg-[#EDE9FE]'
-                          : 'border-[#E0F7FB] hover:border-[#8B5CF6] hover:bg-[#F0F8FA]'
+                          : 'border-[#DCFCE7] hover:border-[#8B5CF6] hover:bg-[#F0FDF4]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -272,10 +272,10 @@ export function AdherenceAnalysisModal({
           )}
         </div>
 
-        <div className="p-5 border-t border-[#F0F8FA] flex justify-end gap-3 flex-shrink-0">
+        <div className="p-5 border-t border-[#F0FDF4] flex justify-end gap-3 flex-shrink-0">
           <button
             onClick={onClose}
-            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13px]"
+            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13px]"
           >
             {step === 'complete' ? 'Fechar' : 'Cancelar'}
           </button>

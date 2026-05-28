@@ -16,7 +16,7 @@ interface StageRadarChartProps {
 export function StageRadarChart({ data }: StageRadarChartProps) {
   if (data.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+      <div className="stat-card rounded-xl p-6">
         <h3 className="text-lg font-semibold text-[#414749] mb-4">
           Performance por Etapa
         </h3>
@@ -35,13 +35,13 @@ export function StageRadarChart({ data }: StageRadarChartProps) {
   }));
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+    <div className="stat-card rounded-xl p-6">
       <h3 className="text-lg font-semibold text-[#414749] mb-4">
         Performance por Etapa (Score Médio)
       </h3>
       <ResponsiveContainer width="100%" height={400}>
         <RadarChart data={chartData}>
-          <PolarGrid stroke="#E0F7FB" />
+          <PolarGrid stroke="#DCFCE7" />
           <PolarAngleAxis
             dataKey="stage"
             style={{ fontSize: '11px' }}
@@ -56,14 +56,14 @@ export function StageRadarChart({ data }: StageRadarChartProps) {
           <Radar
             name="Score"
             dataKey="score"
-            stroke="#1AB4D7"
-            fill="#1AB4D7"
+            stroke="#22C55E"
+            fill="#22C55E"
             fillOpacity={0.6}
           />
           <Tooltip
             contentStyle={{
               backgroundColor: 'white',
-              border: '1px solid #E0F7FB',
+              border: '1px solid #DCFCE7',
               borderRadius: '14px',
               boxShadow: '0 4px 6px rgba(65,71,73,0.07)',
             }}

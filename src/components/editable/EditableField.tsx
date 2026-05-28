@@ -110,7 +110,7 @@ export function EditableField({
   };
 
   const renderInput = () => {
-    const baseInputClass = `w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12] ${inputClassName}`;
+    const baseInputClass = `w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12] ${inputClassName}`;
 
     if (fieldType === 'textarea') {
       return (
@@ -184,7 +184,7 @@ export function EditableField({
             <button
               onClick={handleCancel}
               disabled={isSaving}
-              className="p-2 bg-white border border-[#E0F7FB] hover:bg-[#F0F8FA] disabled:opacity-50 text-[#6B7A7D] rounded-[14px] transition-colors"
+              className="p-2 bg-white border border-[#DCFCE7] hover:bg-[#F0FDF4] disabled:opacity-50 text-[#6B7A7D] rounded-[14px] transition-colors"
               title="Cancelar (Esc)"
             >
               <X className="w-4 h-4" />
@@ -210,14 +210,14 @@ export function EditableField({
       )}
       <div
         className={`flex items-start gap-2 cursor-pointer rounded-[14px] transition-colors ${
-          disabled ? 'cursor-not-allowed opacity-60' : 'hover:bg-[#F0F8FA]'
+          disabled ? 'cursor-not-allowed opacity-60' : 'hover:bg-[#F0FDF4]'
         } ${displayClassName}`}
         onClick={handleStartEdit}
       >
         <span className="flex-1 break-words text-[14px] text-[#414749]">{formatDisplayValue(value)}</span>
         {!disabled && (
           <button
-            className="p-1 text-[#6B7A7D] hover:text-[#1AB4D7] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+            className="p-1 text-[#6B7A7D] hover:text-[#22C55E] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
             title="Editar"
           >
             <Pencil className="w-3.5 h-3.5" />

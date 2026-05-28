@@ -24,7 +24,7 @@ type StatusFilter = 'all' | PatientStatus
 type SortMode = 'next-date' | 'name' | 'recent'
 
 const inputBase =
-  'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]'
+  'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]'
 
 export default function RelacionamentoPage() {
   const { user } = useAuth()
@@ -243,7 +243,7 @@ export default function RelacionamentoPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <Loader2 className="w-10 h-10 text-[#1AB4D7] animate-spin mx-auto mb-3" strokeWidth={1.75} />
+          <Loader2 className="w-10 h-10 text-[#22C55E] animate-spin mx-auto mb-3" strokeWidth={1.75} />
           <p className="text-[13.5px] text-[#6B7A7D]">Carregando relacionamentos...</p>
         </div>
       </div>
@@ -275,7 +275,7 @@ export default function RelacionamentoPage() {
           <p className="text-[15px] text-[#6B7A7D] mt-1">
             Mantenha conexão com seus pacientes através de datas importantes
             {isSaving && (
-              <span className="ml-2 inline-flex items-center gap-1 text-[12px] text-[#1AB4D7]">
+              <span className="ml-2 inline-flex items-center gap-1 text-[12px] text-[#22C55E]">
                 <Loader2 className="w-3 h-3 animate-spin" />
                 Salvando...
               </span>
@@ -286,7 +286,7 @@ export default function RelacionamentoPage() {
           {patients.length > 0 && (
             <button
               onClick={() => setConfirmClear(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#E0F7FB] hover:border-[#EF4444] hover:bg-[#FEE2E2] hover:text-[#DC2626] text-[#6B7A7D] rounded-[14px] transition-colors font-medium text-[12.5px]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#DCFCE7] hover:border-[#EF4444] hover:bg-[#FEE2E2] hover:text-[#DC2626] text-[#6B7A7D] rounded-[14px] transition-colors font-medium text-[12.5px]"
               title="Limpar todos os pacientes"
             >
               <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -298,7 +298,7 @@ export default function RelacionamentoPage() {
               setEditingPatient(null)
               setFormOpen(true)
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[14px]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[14px]"
           >
             <Plus className="w-4 h-4" strokeWidth={2} />
             Novo Paciente
@@ -312,8 +312,8 @@ export default function RelacionamentoPage() {
           label="Total de Pacientes"
           value={stats.totalActive}
           icon={<Users className="w-[22px] h-[22px]" strokeWidth={1.75} />}
-          iconColor="text-[#1AB4D7]"
-          iconBg="bg-[#E0F7FB]"
+          iconColor="text-[#22C55E]"
+          iconBg="bg-[#DCFCE7]"
         />
         <StatsCard
           label="Aniversários este mês"
@@ -376,8 +376,8 @@ export default function RelacionamentoPage() {
       {/* Lista de pacientes */}
       {filteredPatients.length === 0 ? (
         <div className="bg-white rounded-[14px] shadow-sm p-12 text-center">
-          <div className="w-16 h-16 rounded-[14px] bg-[#E0F7FB] flex items-center justify-center mx-auto mb-4">
-            <Heart className="w-8 h-8 text-[#1AB4D7]" strokeWidth={1.75} />
+          <div className="w-16 h-16 rounded-[14px] bg-[#DCFCE7] flex items-center justify-center mx-auto mb-4">
+            <Heart className="w-8 h-8 text-[#22C55E]" strokeWidth={1.75} />
           </div>
           <h3 className="text-[18px] font-bold text-[#414749] mb-1">
             {patients.length === 0
@@ -395,7 +395,7 @@ export default function RelacionamentoPage() {
                 setEditingPatient(null)
                 setFormOpen(true)
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[14px]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[14px]"
             >
               <Plus className="w-4 h-4" strokeWidth={2} />
               Adicionar Primeiro Paciente
@@ -468,7 +468,7 @@ export default function RelacionamentoPage() {
               <div className="flex gap-3 justify-end">
                 <button
                   onClick={() => setConfirmDelete(null)}
-                  className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13.5px]"
+                  className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13.5px]"
                 >
                   Cancelar
                 </button>
@@ -502,12 +502,12 @@ export default function RelacionamentoPage() {
               </div>
               <p className="text-[13.5px] text-[#414749] mb-5">
                 Você está prestes a remover <strong>{patients.length} paciente(s)</strong> deste navegador.
-                Os dados estão apenas no <span className="font-mono text-[#0D8FAD]">localStorage</span> — não há cópia em servidor.
+                Os dados estão apenas no <span className="font-mono text-[#16A34A]">localStorage</span> — não há cópia em servidor.
               </p>
               <div className="flex gap-3 justify-end">
                 <button
                   onClick={() => setConfirmClear(false)}
-                  className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13.5px]"
+                  className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13.5px]"
                 >
                   Cancelar
                 </button>
@@ -536,7 +536,7 @@ interface StatsCardProps {
 
 function StatsCard({ label, value, icon, iconColor, iconBg }: StatsCardProps) {
   return (
-    <div className="bg-white rounded-[14px] shadow-sm p-5 flex flex-col gap-3">
+    <div className="kpi-card flex flex-col gap-3">
       <div
         className={`w-11 h-11 rounded-[4px] ${iconBg} flex items-center justify-center flex-shrink-0`}
       >

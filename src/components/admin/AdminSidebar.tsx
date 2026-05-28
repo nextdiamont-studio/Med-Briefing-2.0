@@ -28,7 +28,7 @@ export default function AdminSidebar({ onCloseMobile }: AdminSidebarProps) {
     const base =
       'flex items-center gap-3 px-3.5 py-3 rounded-[12px] text-[14px] font-medium transition-all duration-200 mb-1'
     if (isActive) {
-      return `${base} bg-[#1AB4D7] text-white font-semibold shadow-sm`
+      return `${base} bg-[#22C55E] text-white font-semibold shadow-sm`
     }
     return `${base} text-[#D5DBDC] hover:bg-white/10 hover:text-white`
   }
@@ -38,8 +38,8 @@ export default function AdminSidebar({ onCloseMobile }: AdminSidebarProps) {
       {/* Header com badge ADMIN */}
       <div className="px-4 pt-5 pb-4 border-b border-white/10">
         <div className="flex items-center gap-2 mb-2">
-          <Shield className="w-4 h-4 text-[#1AB4D7]" strokeWidth={2} />
-          <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1AB4D7] font-bold">
+          <Shield className="w-4 h-4 text-[#22C55E]" strokeWidth={2} />
+          <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#22C55E] font-bold">
             Admin Panel
           </span>
         </div>
@@ -69,7 +69,7 @@ export default function AdminSidebar({ onCloseMobile }: AdminSidebarProps) {
       {/* Footer */}
       <div className="p-4 border-t border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#1AB4D7] flex items-center justify-center text-[13px] font-bold flex-shrink-0">
+          <div className="w-10 h-10 rounded-full bg-[#22C55E] flex items-center justify-center text-[13px] font-bold flex-shrink-0">
             {initials}
           </div>
           <div className="flex-1 min-w-0">

@@ -66,11 +66,11 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
   return (
     <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-[24px] shadow-xl max-w-5xl w-full max-h-[90vh] flex flex-col">
-        <div className="flex items-start justify-between p-6 border-b border-[#F0F8FA]">
+        <div className="flex items-start justify-between p-6 border-b border-[#F0FDF4]">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-1">
-              <div className="w-10 h-10 rounded-[4px] bg-[#E0F7FB] flex items-center justify-center flex-shrink-0">
-                <FileText className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
+              <div className="w-10 h-10 rounded-[4px] bg-[#DCFCE7] flex items-center justify-center flex-shrink-0">
+                <FileText className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
               </div>
               <div>
                 <h2 className="text-[18px] font-bold text-[#414749]">Transcrição</h2>
@@ -100,7 +100,7 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
 
           <button
             onClick={onClose}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -109,11 +109,11 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
         <div className="flex-1 overflow-y-auto p-6">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16">
-              <Loader2 className="w-10 h-10 text-[#1AB4D7] animate-spin mb-4" strokeWidth={1.75} />
+              <Loader2 className="w-10 h-10 text-[#22C55E] animate-spin mb-4" strokeWidth={1.75} />
               <p className="text-[13.5px] text-[#6B7A7D]">Carregando transcrição...</p>
             </div>
           ) : transcriptionText ? (
-            <div className="bg-[#F0F8FA] rounded-[14px] p-6 border border-[#E0F7FB]">
+            <div className="bg-[#F0FDF4] rounded-[14px] p-6 border border-[#DCFCE7]">
               <pre className="whitespace-pre-wrap font-sans text-[14px] text-[#414749] leading-relaxed">
                 {transcriptionText}
               </pre>
@@ -126,11 +126,11 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
           )}
         </div>
 
-        <div className="border-t border-[#F0F8FA] p-6">
+        <div className="border-t border-[#F0FDF4] p-6">
           <div className="flex flex-wrap gap-2.5">
             <button
               onClick={onClose}
-              className="px-4 py-2.5 border-[1.5px] border-[#E0F7FB] text-[#6B7A7D] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13px]"
+              className="px-4 py-2.5 border-[1.5px] border-[#DCFCE7] text-[#6B7A7D] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13px]"
             >
               Fechar
             </button>
@@ -138,7 +138,7 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
             {transcriptionText && (
               <button
                 onClick={handleCopy}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F0F8FA] hover:bg-[#E0F7FB] text-[#414749] rounded-[14px] transition-colors font-semibold text-[13px]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#414749] rounded-[14px] transition-colors font-semibold text-[13px]"
               >
                 {copied ? (
                   <>
@@ -157,7 +157,7 @@ export function TranscriptionModal({ recording, onClose, onAnalyze }: Transcript
             {transcriptionText && (
               <button
                 onClick={handleDownload}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13px]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[13px]"
               >
                 <Download className="w-4 h-4" strokeWidth={2} />
                 Baixar TXT

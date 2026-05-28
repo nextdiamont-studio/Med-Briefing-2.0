@@ -86,16 +86,16 @@ export function PatientProfileViewer({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0F8FA]">
+    <div className="min-h-screen bg-[#F0FDF4]">
       {/* Header */}
-      <div className="bg-white border-b border-[#E0F7FB] sticky top-0 z-10">
+      <div className="bg-white border-b border-[#DCFCE7] sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             {/* Left */}
             <div className="flex items-center gap-4">
               <button
                 onClick={onBack}
-                className="p-2 hover:bg-[#E0F7FB] rounded-[14px] transition-colors"
+                className="p-2 hover:bg-[#DCFCE7] rounded-[14px] transition-colors"
               >
                 <ArrowLeft className="w-5 h-5 text-[#6B7A7D]" />
               </button>
@@ -124,7 +124,7 @@ export function PatientProfileViewer({
               {onGenerateBriefing && (
                 <button
                   onClick={onGenerateBriefing}
-                  className="hidden sm:flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-[#1AB4D7] hover:bg-[#0D8FAD] rounded-[14px] transition-colors"
+                  className="hidden sm:flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-[14px] transition-colors"
                 >
                   <FileText className="w-4 h-4" />
                   Gerar Briefing
@@ -134,7 +134,7 @@ export function PatientProfileViewer({
               <div className="relative">
                 <button
                   onClick={() => setShowMenu(!showMenu)}
-                  className="p-2 hover:bg-[#E0F7FB] rounded-[14px] transition-colors"
+                  className="p-2 hover:bg-[#DCFCE7] rounded-[14px] transition-colors"
                 >
                   <MoreVertical className="w-5 h-5 text-[#6B7A7D]" />
                 </button>
@@ -145,14 +145,14 @@ export function PatientProfileViewer({
                       className="fixed inset-0 z-10"
                       onClick={() => setShowMenu(false)}
                     />
-                    <div className="absolute right-0 mt-1 w-48 bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] py-1 z-20">
+                    <div className="absolute right-0 mt-1 w-48 bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] py-1 z-20">
                       {onGenerateBriefing && (
                         <button
                           onClick={() => {
                             setShowMenu(false);
                             onGenerateBriefing();
                           }}
-                          className="sm:hidden w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#E0F7FB]"
+                          className="sm:hidden w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#DCFCE7]"
                         >
                           <FileText className="w-4 h-4" />
                           Gerar Briefing
@@ -164,7 +164,7 @@ export function PatientProfileViewer({
                             setShowMenu(false);
                             onLinkPatient();
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#E0F7FB]"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#DCFCE7]"
                         >
                           <Link2 className="w-4 h-4" />
                           Vincular Paciente
@@ -175,7 +175,7 @@ export function PatientProfileViewer({
                           setShowMenu(false);
                           // TODO: Export PDF
                         }}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#E0F7FB]"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#414749] hover:bg-[#DCFCE7]"
                       >
                         <Download className="w-4 h-4" />
                         Exportar PDF
@@ -212,9 +212,9 @@ export function PatientProfileViewer({
         />
 
         {/* Tabs */}
-        <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] overflow-hidden">
+        <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] overflow-hidden">
           {/* Tab Headers */}
-          <div className="border-b border-[#E0F7FB] overflow-x-auto">
+          <div className="border-b border-[#DCFCE7] overflow-x-auto">
             <div className="flex min-w-max">
               {tabs.map((tab) => (
                 <button
@@ -222,7 +222,7 @@ export function PatientProfileViewer({
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-[#1AB4D7] text-[#1AB4D7] dark:text-[#1AB4D7]'
+                      ? 'border-[#22C55E] text-[#22C55E] dark:text-[#22C55E]'
                       : 'border-transparent text-[#6B7A7D] hover:text-[#414749]'
                   }`}
                 >
@@ -287,13 +287,13 @@ export function PatientProfileViewer({
         </div>
 
         {/* Quick Actions Footer */}
-        <div className="bg-white rounded-[14px] p-4 border border-[#E0F7FB]">
+        <div className="bg-white rounded-[14px] p-4 border border-[#DCFCE7]">
           <div className="flex flex-wrap gap-2">
             <span className="text-sm text-[#6B7A7D] mr-2">Palavras-gatilho:</span>
             {data.resumoExecutivo.palavrasGatilho.map((palavra, index) => (
               <span
                 key={index}
-                className="px-2 py-1 text-xs font-medium bg-[#E0F7FB] dark:bg-primary-900/30 text-[#0D8FAD] dark:text-primary-300 rounded"
+                className="px-2 py-1 text-xs font-medium bg-[#DCFCE7] dark:bg-primary-900/30 text-[#16A34A] dark:text-primary-300 rounded"
               >
                 {palavra}
               </span>

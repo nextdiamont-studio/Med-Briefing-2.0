@@ -60,7 +60,7 @@ export default function ConfirmDialog({
           <button
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 rounded-[12px] text-[13.5px] font-medium text-[#414749] hover:bg-[#F0F8FA] transition-colors disabled:opacity-50"
+            className="px-4 py-2 rounded-[12px] text-[13.5px] font-medium text-[#414749] hover:bg-[#F0FDF4] transition-colors disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -70,7 +70,7 @@ export default function ConfirmDialog({
             className={
               danger
                 ? 'px-4 py-2 rounded-[12px] text-[13.5px] font-semibold text-white bg-[#EF4444] hover:bg-[#DC2626] transition-colors disabled:opacity-60'
-                : 'px-4 py-2 rounded-[12px] text-[13.5px] font-semibold text-white bg-[#1AB4D7] hover:bg-[#1399BB] transition-colors disabled:opacity-60'
+                : 'px-4 py-2 rounded-[12px] text-[13.5px] font-semibold text-white bg-[#22C55E] hover:bg-[#1399BB] transition-colors disabled:opacity-60'
             }
           >
             {loading ? 'Processando…' : confirmLabel}

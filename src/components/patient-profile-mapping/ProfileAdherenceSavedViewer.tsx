@@ -94,7 +94,7 @@ export function ProfileAdherenceSavedViewer({
       </div>
 
       {/* Score Gauges */}
-      <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
+      <div className="bg-white rounded-[14px] border border-[#DCFCE7] p-4">
         <h3 className="text-sm font-semibold text-[#414749] mb-4">Scores por Categoria</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           <ScoreGauge
@@ -126,7 +126,7 @@ export function ProfileAdherenceSavedViewer({
       </div>
 
       {/* Executive Summary */}
-      <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
+      <div className="bg-white rounded-[14px] border border-[#DCFCE7] p-4">
         <h3 className="text-sm font-semibold text-[#414749] mb-3 flex items-center gap-2">
           <BarChart3 className="w-4 h-4" />
           Resumo Executivo
@@ -135,7 +135,7 @@ export function ProfileAdherenceSavedViewer({
         <p className="text-[#414749] mb-4">{analysis.executiveSummary.overallAssessment}</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-          <div className="text-center p-3 bg-[#F0F8FA] rounded-[14px]">
+          <div className="text-center p-3 bg-[#F0FDF4] rounded-[14px]">
             <p className="text-2xl font-bold text-[#414749]">
               {analysis.executiveSummary.totalItemsFromBriefing}
             </p>
@@ -194,7 +194,7 @@ export function ProfileAdherenceSavedViewer({
       {/* Section Analysis Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Behavioral Profile */}
-        <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
+        <div className="bg-white rounded-[14px] border border-[#DCFCE7] p-4">
           <h4 className="text-sm font-semibold text-[#414749] mb-2 flex items-center gap-2">
             <Brain className="w-4 h-4 text-purple-500" />
             Perfil Comportamental
@@ -217,7 +217,7 @@ export function ProfileAdherenceSavedViewer({
         </div>
 
         {/* Strategic Questions */}
-        <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
+        <div className="bg-white rounded-[14px] border border-[#DCFCE7] p-4">
           <h4 className="text-sm font-semibold text-[#414749] mb-2 flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-blue-500" />
             Perguntas Estratégicas
@@ -229,7 +229,7 @@ export function ProfileAdherenceSavedViewer({
               {analysis.sectionAnalysis.strategicQuestions.totalPlanned}
             </span>
           </div>
-          <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
+          <div className="h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
             <div
               className="h-full bg-blue-500"
               style={{ width: `${analysis.sectionAnalysis.strategicQuestions.usagePercentage}%` }}
@@ -238,7 +238,7 @@ export function ProfileAdherenceSavedViewer({
         </div>
 
         {/* Objections */}
-        <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
+        <div className="bg-white rounded-[14px] border border-[#DCFCE7] p-4">
           <h4 className="text-sm font-semibold text-[#414749] mb-2 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-orange-500" />
             Objeções Tratadas
@@ -250,7 +250,7 @@ export function ProfileAdherenceSavedViewer({
               {analysis.sectionAnalysis.objections.predictedObjections}
             </span>
           </div>
-          <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
+          <div className="h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
             <div
               className="h-full bg-orange-500"
               style={{ width: `${analysis.sectionAnalysis.objections.handlingPercentage}%` }}
@@ -259,7 +259,7 @@ export function ProfileAdherenceSavedViewer({
         </div>
 
         {/* Treatment Opportunities */}
-        <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
+        <div className="bg-white rounded-[14px] border border-[#DCFCE7] p-4">
           <h4 className="text-sm font-semibold text-[#414749] mb-2 flex items-center gap-2">
             <Target className="w-4 h-4 text-green-500" />
             Oportunidades de Tratamento
@@ -271,7 +271,7 @@ export function ProfileAdherenceSavedViewer({
               {analysis.sectionAnalysis.treatmentOpportunities.totalIdentified}
             </span>
           </div>
-          <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
+          <div className="h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
             <div
               className="h-full bg-green-500"
               style={{ width: `${analysis.sectionAnalysis.treatmentOpportunities.presentationPercentage}%` }}
@@ -281,7 +281,7 @@ export function ProfileAdherenceSavedViewer({
       </div>
 
       {/* Recommendations */}
-      <div className="bg-white rounded-[14px] border border-[#E0F7FB] p-4">
+      <div className="bg-white rounded-[14px] border border-[#DCFCE7] p-4">
         <h3 className="text-sm font-semibold text-[#414749] mb-3 flex items-center gap-2">
           <Lightbulb className="w-4 h-4 text-yellow-500" />
           Recomendações

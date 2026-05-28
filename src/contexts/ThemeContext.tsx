@@ -27,7 +27,7 @@ function getStoredTheme(): Theme {
       return stored
     }
   }
-  return 'light'
+  return 'dark'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -54,7 +54,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const metaThemeColor = document.querySelector('meta[name="theme-color"]')
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', resolvedTheme === 'dark' ? '#1B1F20' : '#1AB4D7')
+      metaThemeColor.setAttribute('content', resolvedTheme === 'dark' ? '#1B1F20' : '#22C55E')
     }
   }, [resolvedTheme])
 

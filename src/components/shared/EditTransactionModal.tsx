@@ -73,7 +73,7 @@ export function EditTransactionModal({
               <div>
                 <h2 className="text-[18px] font-bold text-[#414749]">Editar lançamento</h2>
                 {transaction.patientName && (
-                  <p className="text-[12px] text-[#1AB4D7] font-semibold mt-0.5">{transaction.patientName}</p>
+                  <p className="text-[12px] text-[#22C55E] font-semibold mt-0.5">{transaction.patientName}</p>
                 )}
               </div>
               <button type="button" onClick={onClose} className="p-1.5 hover:bg-white/60 rounded-[10px]">
@@ -97,35 +97,35 @@ export function EditTransactionModal({
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Valor (R$)</span>
                 <input type="number" step="0.01" required value={amount}
                   onChange={e => setAmount(e.target.value)}
-                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 tabular-nums" />
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 tabular-nums" />
               </label>
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Categoria</span>
                   <select value={category} onChange={e => setCategory(e.target.value)}
-                    className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40">
+                    className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40">
                     {categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                   </select>
                 </label>
                 <label className="block">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Vencimento</span>
                   <input type="date" value={date} onChange={e => setDate(e.target.value)}
-                    className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40" />
+                    className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40" />
                 </label>
               </div>
 
               <label className="block">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Descrição</span>
                 <input type="text" value={description} onChange={e => setDescription(e.target.value)}
-                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40" />
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40" />
               </label>
 
               {!lockPatient && kind === 'income' && (
                 <label className="block">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Paciente</span>
                   <select value={patientId} onChange={e => setPatientId(e.target.value)}
-                    className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40">
+                    className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40">
                     <option value="">— Sem vínculo —</option>
                     {patients.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
@@ -137,7 +137,7 @@ export function EditTransactionModal({
                 <div className="mt-1 grid grid-cols-3 gap-1.5">
                   {(Object.keys(METHOD_LABEL) as Array<MockTransaction['paymentMethod']>).map(m => (
                     <button key={m} type="button" onClick={() => setMethod(m)}
-                      className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${method === m ? 'bg-[#1AB4D7] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'}`}>
+                      className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${method === m ? 'bg-[#22C55E] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'}`}>
                       {METHOD_LABEL[m]}
                     </button>
                   ))}
@@ -160,7 +160,7 @@ export function EditTransactionModal({
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Observações</span>
                 <textarea value={notes} onChange={e => setNotes(e.target.value)}
                   rows={2}
-                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 resize-none" />
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 resize-none" />
               </label>
             </div>
 
@@ -170,7 +170,7 @@ export function EditTransactionModal({
                 Cancelar
               </button>
               <button type="submit"
-                className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow">
+                className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow">
                 Salvar alterações
               </button>
             </div>

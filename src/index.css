@@ -5,12 +5,12 @@
 @layer base {
   :root {
     /* === Pabau Design System Tokens === */
-    --brand: #1AB4D7;
-    --brand-d: #0D8FAD;
+    --brand: #22C55E;
+    --brand-d: #16A34A;
     --gray: #414749;
     --muted: #6B7A7D;
-    --bg: #F0F8FA;
-    --bg-info: #E0F7FB;
+    --bg: #F0FDF4;
+    --bg-info: #DCFCE7;
     --bg-success: #DCFCE7;
     --bg-error: #FEE2E2;
     --bg-warn: #FEF3C7;
@@ -41,43 +41,43 @@
     --dur: 200ms;
 
     /* === Tokens HSL para shadcn/Radix compat === */
-    --background: 195 50% 96%;        /* #F0F8FA */
+    --background: 141 84% 97%;        /* #F0FDF4 */
     --foreground: 198 6% 27%;         /* #414749 */
     --card: 0 0% 100%;
     --card-foreground: 198 6% 27%;
     --popover: 0 0% 100%;
     --popover-foreground: 198 6% 27%;
-    --primary: 191 78% 47%;           /* #1AB4D7 */
+    --primary: 142 71% 45%;           /* #22C55E */
     --primary-foreground: 0 0% 100%;
-    --secondary: 188 80% 93%;         /* #E0F7FB */
+    --secondary: 141 85% 93%;         /* #DCFCE7 */
     --secondary-foreground: 198 6% 27%;
-    --muted: 188 80% 93%;
+    --muted: 141 85% 93%;
     --muted-foreground: 197 7% 45%;   /* #6B7A7D */
-    --accent: 191 78% 47%;
+    --accent: 142 71% 45%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;         /* #EF4444 */
     --destructive-foreground: 0 0% 100%;
-    --border: 188 80% 93%;            /* #E0F7FB */
-    --input: 188 80% 93%;
-    --ring: 191 78% 47%;
+    --border: 141 85% 93%;            /* #DCFCE7 */
+    --input: 141 85% 93%;
+    --ring: 142 71% 45%;
 
     /* Sidebar */
-    --sidebar-background: 195 50% 96%;
+    --sidebar-background: 141 84% 97%;
     --sidebar-foreground: 197 7% 45%;
-    --sidebar-primary: 191 78% 47%;
+    --sidebar-primary: 142 71% 45%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 188 80% 93%;
-    --sidebar-accent-foreground: 191 78% 47%;
-    --sidebar-border: 188 80% 93%;
-    --sidebar-ring: 191 78% 47%;
+    --sidebar-accent: 141 85% 93%;
+    --sidebar-accent-foreground: 142 71% 45%;
+    --sidebar-border: 141 85% 93%;
+    --sidebar-ring: 142 71% 45%;
   }
 
   /* Dark Mode — Pabau dark adaptation
      Paleta dark:
-       bg principal: #1B1F20 (era #F0F8FA)
+       bg principal: #1B1F20 (era #F0FDF4)
        surface card: #2E3334 (era #FFFFFF)
-       border:       #414749 (era #E0F7FB)
-       texto:        #E0F7FB (era #414749)
+       border:       #414749 (era #DCFCE7)
+       texto:        #DCFCE7 (era #414749)
        muted:        #A8C0C7 (era #6B7A7D) */
   .dark {
     color-scheme: dark;
@@ -85,34 +85,33 @@
 
   .dark body {
     background: #1B1F20;
-    color: #E0F7FB;
+    color: #DCFCE7;
   }
 
   /* Backgrounds */
   .dark .bg-white { background-color: #2E3334 !important; }
-  .dark .bg-\[\#F0F8FA\] { background-color: #1B1F20 !important; }
-  .dark .bg-\[\#E0F7FB\] { background-color: #075866 !important; }
+  .dark .bg-\[\#F0FDF4\] { background-color: #1B1F20 !important; }
+  .dark .bg-\[\#DCFCE7\] { background-color: #0D3B22 !important; }
   .dark .bg-\[\#FEE2E2\] { background-color: #4A1717 !important; }
-  .dark .bg-\[\#DCFCE7\] { background-color: #133A1F !important; }
   .dark .bg-\[\#FEF3C7\] { background-color: #3D2D08 !important; }
   .dark .bg-\[\#EDE9FE\] { background-color: #2D1F4D !important; }
 
   /* Texto principal e muted */
-  .dark .text-\[\#414749\] { color: #E0F7FB !important; }
+  .dark .text-\[\#414749\] { color: #DCFCE7 !important; }
   .dark .text-\[\#6B7A7D\] { color: #A8C0C7 !important; }
-  .dark .text-\[\#0D8FAD\] { color: #66D0E7 !important; }
-  .dark .text-\[\#DC2626\] { color: #F87171 !important; }
+  .dark .text-\[\#22C55E\] { color: #4ADE80 !important; }
   .dark .text-\[\#16A34A\] { color: #4ADE80 !important; }
+  .dark .text-\[\#DC2626\] { color: #F87171 !important; }
   .dark .text-\[\#D97706\] { color: #FBBF24 !important; }
   .dark .text-\[\#7C3AED\] { color: #C4B5FD !important; }
 
   /* Borders */
-  .dark .border-\[\#E0F7FB\] { border-color: #414749 !important; }
-  .dark .border-\[\#F0F8FA\] { border-color: #2E3334 !important; }
+  .dark .border-\[\#DCFCE7\] { border-color: #414749 !important; }
+  .dark .border-\[\#F0FDF4\] { border-color: #2E3334 !important; }
 
   /* Hovers */
-  .dark .hover\:bg-\[\#F0F8FA\]:hover { background-color: #1B1F20 !important; }
-  .dark .hover\:bg-\[\#E0F7FB\]:hover { background-color: #075866 !important; }
+  .dark .hover\:bg-\[\#F0FDF4\]:hover { background-color: #1B1F20 !important; }
+  .dark .hover\:bg-\[\#DCFCE7\]:hover { background-color: #0D3B22 !important; }
   .dark .hover\:bg-white:hover { background-color: #414749 !important; }
   .dark .hover\:text-\[\#414749\]:hover { color: #FFFFFF !important; }
 
@@ -121,7 +120,7 @@
   .dark textarea,
   .dark select {
     background-color: #2E3334;
-    color: #E0F7FB;
+    color: #DCFCE7;
     border-color: #414749;
   }
   .dark input::placeholder,
@@ -245,9 +244,9 @@ button, a {
   --lg-border-inner: rgba(255, 255, 255, 0.85);
   --lg-blur:         24px;
   --lg-saturate:     180%;
-  --lg-shadow:       0 8px 32px rgba(15, 50, 60, 0.12);
-  --lg-shadow-lift:  0 24px 64px rgba(15, 50, 60, 0.22);
-  --lg-tint-cyan:    rgba(26, 180, 215, 0.08);
+  --lg-shadow:       0 8px 32px rgba(10, 50, 20, 0.12);
+  --lg-shadow-lift:  0 24px 64px rgba(10, 50, 20, 0.22);
+  --lg-tint-cyan:    rgba(34, 197, 94, 0.08);
 }
 
 .dark {
@@ -329,19 +328,19 @@ button, a {
 /* Background com gradientes ambient — necessário para o glass refratar */
 body.app-glass-bg {
   background:
-    radial-gradient(at 20% 10%, rgba(26,180,215,0.14), transparent 50%),
+    radial-gradient(at 20% 10%, rgba(34,197,94,0.14), transparent 50%),
     radial-gradient(at 80% 70%, rgba(236,72,153,0.08), transparent 55%),
     radial-gradient(at 50% 100%, rgba(139,92,246,0.06), transparent 50%),
-    linear-gradient(180deg, #F4FAFC 0%, #E8F4F7 100%);
+    linear-gradient(180deg, #F4FCF6 0%, #E8F7EC 100%);
   background-attachment: fixed;
   min-height: 100vh;
 }
 
 .dark body.app-glass-bg {
   background:
-    radial-gradient(at 20% 10%, rgba(26,180,215,0.18), transparent 50%),
+    radial-gradient(at 20% 10%, rgba(34,197,94,0.18), transparent 50%),
     radial-gradient(at 80% 70%, rgba(236,72,153,0.10), transparent 55%),
-    linear-gradient(180deg, #0E1416 0%, #1B1F20 100%);
+    linear-gradient(180deg, #0E1610 0%, #1B201C 100%);
   background-attachment: fixed;
 }
 
@@ -392,6 +391,98 @@ body.app-glass-bg {
 @media (prefers-reduced-motion: reduce) {
   .lift-target { transition: none; }
   .lift-target::after { display: none; }
+}
+
+/* ============================================================================
+   LIQUID GLASS CARDS — dark mode glass effect
+   ============================================================================ */
+
+/* KPI Card — bloco com ícone + valor + label (Dashboard, Relacionamento) */
+.kpi-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: box-shadow 200ms;
+}
+.kpi-card:hover { box-shadow: var(--shadow-md); }
+
+.dark .kpi-card {
+  background: rgba(15, 25, 18, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.dark .kpi-card:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* Stat Card — bloco compacto com borda (Análises, vazio de Gravações) */
+.stat-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  padding: 1rem;
+  border: 1px solid #DCFCE7;
+}
+
+.dark .stat-card {
+  background: rgba(15, 25, 18, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+/* Dividers de tabela no dark mode */
+.dark .divide-gray-200 > * + * { border-color: #414749 !important; }
+.dark thead.bg-\[\#F0FDF4\] { background-color: rgba(13, 30, 17, 0.60) !important; }
+
+/* Texto colorido dentro de stat-card no dark */
+.dark .stat-card .text-blue-700,
+.dark .stat-card .text-blue-400   { color: #93C5FD !important; }
+.dark .stat-card .text-blue-900   { color: #BFDBFE !important; }
+.dark .stat-card .text-green-700,
+.dark .stat-card .text-green-400  { color: #86EFAC !important; }
+.dark .stat-card .text-green-900  { color: #BBF7D0 !important; }
+.dark .stat-card .text-red-700,
+.dark .stat-card .text-red-400    { color: #FCA5A5 !important; }
+.dark .stat-card .text-red-900    { color: #FECACA !important; }
+.dark .stat-card .text-purple-700,
+.dark .stat-card .text-purple-400 { color: #C4B5FD !important; }
+.dark .stat-card .text-purple-900 { color: #DDD6FE !important; }
+.dark .stat-card .text-amber-700,
+.dark .stat-card .text-amber-400  { color: #FCD34D !important; }
+.dark .stat-card .text-amber-900  { color: #FDE68A !important; }
+
+/* Record Card — card de gravação com borda 2px */
+.record-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid #DCFCE7;
+  overflow: hidden;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.record-card:hover {
+  border-color: #22C55E;
+  box-shadow: var(--shadow-md);
+}
+
+.dark .record-card {
+  background: rgba(15, 25, 18, 0.68);
+  border-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.dark .record-card:hover {
+  border-color: rgba(74, 222, 128, 0.30);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 /* iOS Background Recording - Keep App Active */

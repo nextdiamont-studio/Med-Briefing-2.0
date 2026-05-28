@@ -416,7 +416,7 @@ export default function RecordingsPage() {
     switch (status) {
       case 'saved':
         return (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F8FA] text-[#6B7A7D] rounded-full text-xs font-medium">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0FDF4] text-[#6B7A7D] rounded-full text-xs font-medium">
             <CheckCircle2 className="w-3 h-3" />
             Salvo
           </div>
@@ -448,7 +448,7 @@ export default function RecordingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1AB4D7]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#22C55E]"></div>
       </div>
     );
   }
@@ -473,7 +473,7 @@ export default function RecordingsPage() {
           </button>
           <button
             onClick={() => setShowRecordModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-all font-medium shadow-lg "
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-all font-medium shadow-lg "
           >
             <Plus className="w-5 h-5" />
             Nova Gravação
@@ -489,14 +489,14 @@ export default function RecordingsPage() {
           placeholder="Buscar por nome ou texto da transcrição..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+          className="w-full pl-10 pr-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]"
         />
       </div>
 
       {/* Recordings Grid */}
       {filteredRecordings.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-12 text-center">
-          <div className="w-20 h-20 bg-[#E0F7FB] rounded-full flex items-center justify-center mx-auto mb-4">
+        <div className="stat-card p-12 text-center rounded-xl">
+          <div className="w-20 h-20 bg-[#DCFCE7] rounded-full flex items-center justify-center mx-auto mb-4">
             <Mic className="w-10 h-10 text-[#6B7A7D]" />
           </div>
           <h2 className="text-xl font-semibold text-[#414749] mb-2">
@@ -510,7 +510,7 @@ export default function RecordingsPage() {
           {!searchTerm && (
             <button
               onClick={() => setShowRecordModal(true)}
-              className="px-6 py-3 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg transition-colors font-medium"
+              className="px-6 py-3 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-colors font-medium"
             >
               Criar Primeira Gravação
             </button>
@@ -521,10 +521,10 @@ export default function RecordingsPage() {
           {filteredRecordings.map((recording) => (
             <div
               key={recording.id}
-              className="bg-white rounded-xl shadow-sm border-2 border-[#E0F7FB] hover:border-[#1AB4D7] dark:hover:border-[#1AB4D7] hover:shadow-lg transition-all overflow-hidden group"
+              className="record-card group"
             >
               {/* Card Header */}
-              <div className="relative p-6 pb-4 bg-gradient-to-br from-neutral-50 to-white dark:from-neutral-800 dark:to-neutral-800">
+              <div className="relative p-6 pb-4 bg-gradient-to-br from-[#F0FDF4] to-white dark:from-transparent dark:to-transparent">
                 {/* Status Badge */}
                 <div className="absolute top-4 right-4">
                   {getStatusBadge(recording.status)}
@@ -610,7 +610,7 @@ export default function RecordingsPage() {
 
                 {/* Transcription Preview */}
                 {recording.transcription_text && (
-                  <div className="mb-4 p-3 bg-[#F0F8FA]/50 rounded-lg">
+                  <div className="mb-4 p-3 bg-[#F0FDF4]/50 rounded-lg">
                     <p className="text-xs text-[#414749] line-clamp-3">
                       {recording.transcription_text}
                     </p>
@@ -623,7 +623,7 @@ export default function RecordingsPage() {
                     {/* Play Audio */}
                     <button
                       onClick={() => setPlayingAudio(recording.id)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#E0F7FB] text-[#1AB4D7] hover:bg-[#E0F7FB] rounded-lg text-sm font-medium transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#DCFCE7] text-[#22C55E] hover:bg-[#DCFCE7] rounded-lg text-sm font-medium transition-colors"
                       title="Ouvir gravação"
                     >
                       <Play className="w-4 h-4" />
@@ -633,7 +633,7 @@ export default function RecordingsPage() {
                     {/* Download Audio */}
                     <button
                       onClick={() => handleDownloadAudio(recording)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#F0F8FA] text-[#6B7A7D] hover:bg-[#E0F7FB] dark:hover:bg-neutral-600 rounded-lg text-sm font-medium transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#F0FDF4] text-[#6B7A7D] hover:bg-[#DCFCE7] dark:hover:bg-neutral-600 rounded-lg text-sm font-medium transition-colors"
                       title="Baixar áudio"
                     >
                       <Download className="w-4 h-4" />
@@ -778,7 +778,7 @@ export default function RecordingsPage() {
       {isAnalyzing && (
         <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-[24px] shadow-xl max-w-md w-full p-8 text-center">
-            <Loader2 className="w-16 h-16 text-[#1AB4D7] animate-spin mx-auto mb-4" />
+            <Loader2 className="w-16 h-16 text-[#22C55E] animate-spin mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-[#414749] mb-2">
               Processando Análise...
             </h2>
@@ -894,7 +894,7 @@ export default function RecordingsPage() {
 
             {/* Content */}
             <div className="mb-6">
-              <div className="bg-[#F0F8FA] rounded-lg p-4 border border-[#E0F7FB]">
+              <div className="bg-[#F0FDF4] rounded-lg p-4 border border-[#DCFCE7]">
                 <p className="font-semibold text-[#414749] mb-1">
                   {confirmDelete.name}
                 </p>
@@ -921,7 +921,7 @@ export default function RecordingsPage() {
               <button
                 onClick={() => setConfirmDelete(null)}
                 disabled={deletingId === confirmDelete.id}
-                className="flex-1 px-4 py-2.5 border-2 border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors font-medium disabled:opacity-50"
+                className="flex-1 px-4 py-2.5 border-2 border-[#DCFCE7] text-[#414749] rounded-lg hover:bg-[#F0FDF4] transition-colors font-medium disabled:opacity-50"
               >
                 Cancelar
               </button>

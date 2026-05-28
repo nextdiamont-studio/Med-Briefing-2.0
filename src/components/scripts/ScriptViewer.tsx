@@ -20,8 +20,8 @@ interface ScriptViewerProps {
 const colorMap = {
   rose: {
     header: 'from-primary-500 to-primary-600',
-    step: 'bg-[#E0F7FB] text-[#0D8FAD] dark:bg-primary-900/50 dark:text-primary-300',
-    stepBorder: 'border-[#E0F7FB] dark:border-primary-700',
+    step: 'bg-[#DCFCE7] text-[#16A34A] dark:bg-primary-900/50 dark:text-primary-300',
+    stepBorder: 'border-[#DCFCE7] dark:border-primary-700',
   },
   violet: {
     header: 'from-secondary-500 to-secondary-600',
@@ -30,8 +30,8 @@ const colorMap = {
   },
   emerald: {
     header: 'from-primary-600 to-primary-700',
-    step: 'bg-[#E0F7FB] text-[#0D8FAD] dark:bg-primary-900/50 dark:text-primary-300',
-    stepBorder: 'border-[#E0F7FB] dark:border-primary-700',
+    step: 'bg-[#DCFCE7] text-[#16A34A] dark:bg-primary-900/50 dark:text-primary-300',
+    stepBorder: 'border-[#DCFCE7] dark:border-primary-700',
   },
 };
 
@@ -64,7 +64,7 @@ function TipItem({ tip }: { tip: ScriptTip }) {
     response: 'bg-purple-50 border-l-4 border-purple-400',
     warning: 'bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400',
     success: 'bg-green-50 border-l-4 border-green-400',
-    info: 'bg-[#F0F8FA] border-l-4 border-[#E0F7FB]',
+    info: 'bg-[#F0FDF4] border-l-4 border-[#DCFCE7]',
   };
 
   return (
@@ -85,15 +85,15 @@ function SectionContent({ section, scriptId }: { section: ScriptSection; scriptI
   const phase = isGuia15 ? getPhaseForStep(section.step) : null;
 
   return (
-    <div className="border border-[#E0F7FB] rounded-[14px] overflow-hidden bg-white">
+    <div className="stat-card rounded-[14px] overflow-hidden">
       {/* Section Header */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-5 py-4 flex items-center gap-4 hover:bg-[#F0F8FA]/50 transition-colors"
+        className="w-full px-5 py-4 flex items-center gap-4 hover:bg-[#F0FDF4]/50 transition-colors"
       >
         {/* Step Number */}
         <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-          phase ? phaseColors[phase.color] : 'bg-[#E0F7FB] text-[#0D8FAD] dark:bg-primary-900/50 dark:text-primary-300'
+          phase ? phaseColors[phase.color] : 'bg-[#DCFCE7] text-[#16A34A] dark:bg-primary-900/50 dark:text-primary-300'
         }`}>
           {section.step}
         </div>
@@ -102,7 +102,7 @@ function SectionContent({ section, scriptId }: { section: ScriptSection; scriptI
         <div className="flex-1 text-left">
           {section.subtitle && (
             <p className={`text-xs font-semibold uppercase tracking-wider mb-1 ${
-              phase ? phaseColors[phase.color].replace('bg-', 'text-').split(' ')[0] : 'text-[#1AB4D7]'
+              phase ? phaseColors[phase.color].replace('bg-', 'text-').split(' ')[0] : 'text-[#22C55E]'
             }`}>
               {section.subtitle}
             </p>
@@ -114,7 +114,7 @@ function SectionContent({ section, scriptId }: { section: ScriptSection; scriptI
 
         {/* Duration Badge */}
         {section.duration && (
-          <div className="flex items-center gap-1 px-2 py-1 bg-[#E0F7FB] rounded-full">
+          <div className="flex items-center gap-1 px-2 py-1 bg-[#DCFCE7] rounded-full">
             <Clock className="w-3 h-3 text-[#6B7A7D]" />
             <span className="text-xs text-[#6B7A7D]">
               {section.duration}
@@ -167,7 +167,7 @@ function SectionContent({ section, scriptId }: { section: ScriptSection; scriptI
           {section.subsections && section.subsections.length > 0 && (
             <div className="space-y-4">
               {section.subsections.map((sub, idx) => (
-                <div key={idx} className="pl-4 border-l-2 border-[#E0F7FB]">
+                <div key={idx} className="pl-4 border-l-2 border-[#DCFCE7]">
                   <h4 className="font-semibold text-[#414749] mb-2">
                     {sub.title}
                   </h4>
@@ -175,7 +175,7 @@ function SectionContent({ section, scriptId }: { section: ScriptSection; scriptI
                     {sub.content.map((text, textIdx) => (
                       <p key={textIdx} className="text-sm text-[#6B7A7D]">
                         {text.startsWith('"') ? (
-                          <span className="italic bg-[#E0F7FB] px-2 py-1 rounded inline-block">
+                          <span className="italic bg-[#DCFCE7] px-2 py-1 rounded inline-block">
                             {text}
                           </span>
                         ) : (
@@ -207,7 +207,7 @@ export function ScriptViewer({ script }: ScriptViewerProps) {
   const colors = colorMap[script.color];
 
   return (
-    <div className="bg-white rounded-[24px] shadow-xl overflow-hidden border border-[#E0F7FB]">
+    <div className="stat-card rounded-[24px] overflow-hidden">
       {/* Header */}
       <div className={`bg-gradient-to-r ${colors.header} px-6 py-5`}>
         <h2 className="text-xl font-bold text-white mb-1">
@@ -220,7 +220,7 @@ export function ScriptViewer({ script }: ScriptViewerProps) {
 
       {/* Quick Navigation - for 15 steps guide */}
       {script.id === 'guia-15-etapas' && (
-        <div className="px-6 py-4 bg-[#F0F8FA]/50 border-b border-[#E0F7FB]">
+        <div className="px-6 py-4 bg-[#F0FDF4]/50 border-b border-[#DCFCE7]">
           <p className="text-xs font-semibold text-[#6B7A7D] uppercase tracking-wider mb-3">
             Navegacao por Fases
           </p>

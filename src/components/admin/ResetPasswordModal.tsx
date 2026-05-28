@@ -60,10 +60,10 @@ export default function ResetPasswordModal({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-[18px] shadow-2xl w-full max-w-[480px] overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E0F7FB]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#DCFCE7]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-[#E0F7FB] flex items-center justify-center">
-              <KeyRound className="w-4 h-4 text-[#1AB4D7]" strokeWidth={2} />
+            <div className="w-9 h-9 rounded-full bg-[#DCFCE7] flex items-center justify-center">
+              <KeyRound className="w-4 h-4 text-[#22C55E]" strokeWidth={2} />
             </div>
             <div>
               <h3 className="text-[15px] font-bold text-[#414749]">Resetar Senha</h3>
@@ -89,11 +89,11 @@ export default function ResetPasswordModal({
                   type="text"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="flex-1 px-3.5 py-2.5 rounded-[12px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] font-mono outline-none focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+                  className="flex-1 px-3.5 py-2.5 rounded-[12px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] font-mono outline-none focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]"
                 />
                 <button
                   onClick={() => setPassword(generateStrongPassword())}
-                  className="px-3 rounded-[12px] border-[1.5px] border-[#E0F7FB] text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors"
+                  className="px-3 rounded-[12px] border-[1.5px] border-[#DCFCE7] text-[#22C55E] hover:bg-[#F0FDF4] transition-colors"
                   title="Gerar senha forte"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -113,14 +113,14 @@ export default function ResetPasswordModal({
                 <button
                   onClick={reset}
                   disabled={loading}
-                  className="px-4 py-2 rounded-[12px] text-[13.5px] font-medium text-[#414749] hover:bg-[#F0F8FA] transition-colors"
+                  className="px-4 py-2 rounded-[12px] text-[13.5px] font-medium text-[#414749] hover:bg-[#F0FDF4] transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   onClick={handleSubmit}
                   disabled={loading}
-                  className="px-4 py-2 rounded-[12px] text-[13.5px] font-semibold text-white bg-[#1AB4D7] hover:bg-[#1399BB] transition-colors disabled:opacity-60"
+                  className="px-4 py-2 rounded-[12px] text-[13.5px] font-semibold text-white bg-[#22C55E] hover:bg-[#1399BB] transition-colors disabled:opacity-60"
                 >
                   {loading ? 'Salvando…' : 'Salvar Nova Senha'}
                 </button>
@@ -137,13 +137,13 @@ export default function ResetPasswordModal({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 px-3.5 py-3 rounded-[12px] bg-[#F0F8FA] border border-[#E0F7FB]">
+              <div className="flex items-center gap-2 px-3.5 py-3 rounded-[12px] bg-[#F0FDF4] border border-[#DCFCE7]">
                 <code className="flex-1 text-[14px] font-mono text-[#414749] break-all">
                   {password}
                 </code>
                 <button
                   onClick={copy}
-                  className="p-2 rounded-[10px] text-[#1AB4D7] hover:bg-white transition-colors"
+                  className="p-2 rounded-[10px] text-[#22C55E] hover:bg-white transition-colors"
                   title="Copiar"
                 >
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -153,7 +153,7 @@ export default function ResetPasswordModal({
               <div className="flex justify-end mt-5">
                 <button
                   onClick={reset}
-                  className="px-4 py-2 rounded-[12px] text-[13.5px] font-semibold text-white bg-[#1AB4D7] hover:bg-[#1399BB] transition-colors"
+                  className="px-4 py-2 rounded-[12px] text-[13.5px] font-semibold text-white bg-[#22C55E] hover:bg-[#1399BB] transition-colors"
                 >
                   Fechar
                 </button>

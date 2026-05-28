@@ -147,8 +147,8 @@ export default function AdminUserDetailPage() {
       </button>
 
       {/* Header do user */}
-      <div className="bg-white rounded-[18px] border border-[#E0F7FB] p-5 mb-4 flex items-center gap-4 flex-wrap">
-        <div className="w-16 h-16 rounded-full bg-[#1AB4D7] text-white flex items-center justify-center text-[20px] font-bold flex-shrink-0">
+      <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5 mb-4 flex items-center gap-4 flex-wrap">
+        <div className="w-16 h-16 rounded-full bg-[#22C55E] text-white flex items-center justify-center text-[20px] font-bold flex-shrink-0">
           {user.full_name
             .split(' ')
             .map((n) => n.charAt(0))
@@ -175,7 +175,7 @@ export default function AdminUserDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Card: Perfil */}
-        <div className="bg-white rounded-[18px] border border-[#E0F7FB] p-5">
+        <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5">
           <h2 className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-3 font-semibold">
             Perfil
           </h2>
@@ -212,7 +212,7 @@ export default function AdminUserDetailPage() {
           <button
             onClick={saveProfile}
             disabled={saving}
-            className="mt-4 w-full px-4 py-2.5 rounded-[12px] bg-[#1AB4D7] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
+            className="mt-4 w-full px-4 py-2.5 rounded-[12px] bg-[#22C55E] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
           >
             {savedOk && <Check className="w-4 h-4" />}
             {saving ? 'Salvando…' : savedOk ? 'Salvo' : 'Salvar alterações'}
@@ -221,7 +221,7 @@ export default function AdminUserDetailPage() {
 
         {/* Card: Segurança + Status */}
         <div className="space-y-4">
-          <div className="bg-white rounded-[18px] border border-[#E0F7FB] p-5">
+          <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5">
             <h2 className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-3 font-semibold">
               Segurança
             </h2>
@@ -235,14 +235,14 @@ export default function AdminUserDetailPage() {
             </p>
             <button
               onClick={() => setResetOpen(true)}
-              className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] border-[1.5px] border-[#1AB4D7] text-[#1AB4D7] text-[13.5px] font-semibold hover:bg-[#F0F8FA] transition-colors"
+              className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] border-[1.5px] border-[#22C55E] text-[#22C55E] text-[13.5px] font-semibold hover:bg-[#F0FDF4] transition-colors"
             >
               <KeyRound className="w-4 h-4" />
               Resetar Senha
             </button>
           </div>
 
-          <div className="bg-white rounded-[18px] border border-[#E0F7FB] p-5">
+          <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5">
             <h2 className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-3 font-semibold">
               Status da conta
             </h2>
@@ -273,7 +273,7 @@ export default function AdminUserDetailPage() {
           </div>
 
           {isSuperAdmin && (
-            <div className="bg-white rounded-[18px] border border-[#E0F7FB] p-5">
+            <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5">
               <h2 className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-3 font-semibold">
                 Permissões (super_admin)
               </h2>
@@ -301,14 +301,14 @@ export default function AdminUserDetailPage() {
       </div>
 
       {/* Histórico */}
-      <div className="mt-4 bg-white rounded-[18px] border border-[#E0F7FB] p-5">
+      <div className="mt-4 bg-white rounded-[18px] border border-[#DCFCE7] p-5">
         <h2 className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-3 font-semibold">
           Histórico recente
         </h2>
         {audit.length === 0 ? (
           <p className="text-[13px] text-[#6B7A7D]">Sem eventos registrados.</p>
         ) : (
-          <ul className="divide-y divide-[#E0F7FB]">
+          <ul className="divide-y divide-[#DCFCE7]">
             {audit.map((a) => (
               <li key={a.id} className="py-2.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -355,7 +355,7 @@ export default function AdminUserDetailPage() {
 }
 
 const inputClass =
-  'w-full px-3.5 py-2.5 rounded-[12px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] outline-none focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]'
+  'w-full px-3.5 py-2.5 rounded-[12px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] outline-none focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]'
 
 function FormField({ label, children }: { label: string; children: React.ReactNode }) {
   return (

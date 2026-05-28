@@ -16,14 +16,14 @@ export function SecretaryTypeModal({ isOpen, onClose, onSelect }: SecretaryTypeM
   return (
     <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-[24px] shadow-xl max-w-lg w-full">
-        <div className="flex items-center justify-between p-6 border-b border-[#F0F8FA]">
+        <div className="flex items-center justify-between p-6 border-b border-[#F0FDF4]">
           <div>
             <h2 className="text-[18px] font-bold text-[#414749]">Tipo de Relatório</h2>
             <p className="text-[13px] text-[#6B7A7D] mt-0.5">Selecione o tipo de relatório</p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -32,7 +32,7 @@ export function SecretaryTypeModal({ isOpen, onClose, onSelect }: SecretaryTypeM
         <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <button
             onClick={() => onSelect('report')}
-            className="bg-white border-[1.5px] border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#DCFCE7] rounded-[14px] p-5 transition-colors text-left"
+            className="bg-white border-[1.5px] border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#DCFCE7] rounded-[14px] p-5 transition-colors text-left"
           >
             <div className="w-9 h-9 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center mb-3">
               <FileText className="w-[18px] h-[18px] text-[#22C55E]" strokeWidth={1.75} />
@@ -43,7 +43,7 @@ export function SecretaryTypeModal({ isOpen, onClose, onSelect }: SecretaryTypeM
 
           <button
             onClick={() => onSelect('closing')}
-            className="bg-white border-[1.5px] border-[#E0F7FB] hover:border-[#F59E0B] hover:bg-[#FEF3C7] rounded-[14px] p-5 transition-colors text-left"
+            className="bg-white border-[1.5px] border-[#DCFCE7] hover:border-[#F59E0B] hover:bg-[#FEF3C7] rounded-[14px] p-5 transition-colors text-left"
           >
             <div className="w-9 h-9 bg-[#FEF3C7] rounded-[4px] flex items-center justify-center mb-3">
               <DollarSign className="w-[18px] h-[18px] text-[#F59E0B]" strokeWidth={1.75} />
@@ -53,10 +53,10 @@ export function SecretaryTypeModal({ isOpen, onClose, onSelect }: SecretaryTypeM
           </button>
         </div>
 
-        <div className="border-t border-[#F0F8FA] p-6">
+        <div className="border-t border-[#F0FDF4] p-6">
           <button
             onClick={onClose}
-            className="w-full px-4 py-2.5 border-[1.5px] border-[#E0F7FB] text-[#6B7A7D] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13.5px]"
+            className="w-full px-4 py-2.5 border-[1.5px] border-[#DCFCE7] text-[#6B7A7D] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13.5px]"
           >
             Cancelar
           </button>

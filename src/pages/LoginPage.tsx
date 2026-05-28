@@ -27,7 +27,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F8FA] flex items-center justify-center p-5">
+    <div className="min-h-screen bg-[#F0FDF4] flex items-center justify-center p-5">
       <div className="bg-white rounded-[24px] shadow-xl p-6 sm:p-10 w-full max-w-[460px]">
         {/* Logo */}
         <div className="text-center mb-7">
@@ -59,7 +59,7 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+                className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]"
                 placeholder="seu@email.com"
                 required
               />
@@ -76,7 +76,7 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+                className="w-full pl-10 pr-3.5 py-3 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[15px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]"
                 placeholder="••••••••"
                 required
                 minLength={6}
@@ -87,7 +87,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-2 w-full inline-flex items-center justify-center gap-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-semibold text-[14.5px] py-3 px-4 rounded-[14px] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-2 w-full inline-flex items-center justify-center gap-2 bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold text-[14.5px] py-3 px-4 rounded-[14px] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <>

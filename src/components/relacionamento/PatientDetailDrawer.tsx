@@ -89,7 +89,7 @@ export function PatientDetailDrawer({
         {/* Drawer flutuante com cantos esquerdos arredondados */}
         <div className="pointer-events-auto bg-white w-full max-w-md shadow-xl flex flex-col overflow-hidden rounded-l-[24px]">
         {/* Header */}
-        <div className="p-5 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white flex-shrink-0">
+        <div className="p-5 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white flex-shrink-0">
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-3">
               <div className="w-14 h-14 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-[18px] font-bold overflow-hidden flex-shrink-0">
@@ -164,10 +164,10 @@ export function PatientDetailDrawer({
             {phoneRaw ? (
               <a
                 href={`tel:${phoneRaw}`}
-                className="flex items-center gap-2.5 p-3 bg-[#F0F8FA] hover:bg-[#E0F7FB] rounded-[14px] transition-colors"
+                className="flex items-center gap-2.5 p-3 bg-[#F0FDF4] hover:bg-[#DCFCE7] rounded-[14px] transition-colors"
               >
                 <Phone
-                  className="w-4 h-4 text-[#1AB4D7] flex-shrink-0"
+                  className="w-4 h-4 text-[#22C55E] flex-shrink-0"
                   strokeWidth={1.75}
                 />
                 <span className="text-[13.5px] font-mono text-[#414749] tabular-nums">
@@ -178,14 +178,14 @@ export function PatientDetailDrawer({
             {patient.email ? (
               <a
                 href={`mailto:${patient.email}`}
-                className="flex items-center gap-2.5 p-3 bg-[#F0F8FA] hover:bg-[#E0F7FB] rounded-[14px] transition-colors"
+                className="flex items-center gap-2.5 p-3 bg-[#F0FDF4] hover:bg-[#DCFCE7] rounded-[14px] transition-colors"
               >
-                <Mail className="w-4 h-4 text-[#1AB4D7] flex-shrink-0" strokeWidth={1.75} />
+                <Mail className="w-4 h-4 text-[#22C55E] flex-shrink-0" strokeWidth={1.75} />
                 <span className="text-[13.5px] text-[#414749] truncate">{patient.email}</span>
               </a>
             ) : null}
             {patient.birthday ? (
-              <div className="flex items-center gap-2.5 p-3 bg-[#F0F8FA] rounded-[14px]">
+              <div className="flex items-center gap-2.5 p-3 bg-[#F0FDF4] rounded-[14px]">
                 <Cake className="w-4 h-4 text-[#EC4899] flex-shrink-0" strokeWidth={1.75} />
                 <div className="flex-1 min-w-0">
                   <div className="text-[13.5px] font-mono text-[#414749] tabular-nums">
@@ -285,14 +285,14 @@ export function PatientDetailDrawer({
               <h3 className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D] mb-2">
                 Observações
               </h3>
-              <div className="bg-[#F0F8FA] rounded-[14px] p-3.5 text-[13px] text-[#414749] whitespace-pre-wrap leading-relaxed">
+              <div className="bg-[#F0FDF4] rounded-[14px] p-3.5 text-[13px] text-[#414749] whitespace-pre-wrap leading-relaxed">
                 {patient.notes}
               </div>
             </section>
           )}
 
           {/* Metadados */}
-          <section className="pt-3 border-t border-[#F0F8FA]">
+          <section className="pt-3 border-t border-[#F0FDF4]">
             <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">
               Cadastrado em {new Date(patient.createdAt).toLocaleDateString('pt-BR')}
             </p>

@@ -112,7 +112,7 @@ export function SecretaryClosingViewer({
   const CopyButton = ({ text, sectionId }: { text: string; sectionId: string }) => (
     <button
       onClick={() => copyToClipboard(text, sectionId)}
-      className="p-1.5 text-[#6B7A7D] hover:text-[#6B7A7D] hover:bg-[#E0F7FB] rounded transition-colors print:hidden"
+      className="p-1.5 text-[#6B7A7D] hover:text-[#6B7A7D] hover:bg-[#DCFCE7] rounded transition-colors print:hidden"
       title="Copiar"
     >
       {copiedSection === sectionId ? (
@@ -214,7 +214,7 @@ export function SecretaryClosingViewer({
       </div>
 
       {/* Relatorio */}
-      <div className="bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] overflow-hidden print:shadow-none print:border-0">
+      <div className="bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] overflow-hidden print:shadow-none print:border-0">
         {/* Cabecalho Principal */}
         <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-4 print:p-3">
           <div className="text-center">
@@ -242,7 +242,7 @@ export function SecretaryClosingViewer({
         {/* Conteudo */}
         <div className="p-6 space-y-6 print:p-4 print:space-y-4">
           {/* Resumo Executivo */}
-          <div className="bg-white rounded-[14px] border border-[#E0F7FB] overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-[#DCFCE7] overflow-hidden">
             <SectionHeader
               title="Resumo Executivo"
               icon={Target}
@@ -251,19 +251,19 @@ export function SecretaryClosingViewer({
             />
             {expandedSections.resumo && (
               <div className="p-4 grid grid-cols-2 md:grid-cols-3 gap-4 print:grid-cols-3">
-                <div className="bg-[#F0F8FA] p-3 rounded-[14px]">
+                <div className="bg-[#F0FDF4] p-3 rounded-[14px]">
                   <p className="text-xs text-[#6B7A7D] mb-1">Perfil</p>
                   <p className="font-medium text-[#414749] text-sm">
                     {report.resumoExecutivo.perfilPaciente}
                   </p>
                 </div>
-                <div className="bg-[#F0F8FA] p-3 rounded-[14px]">
+                <div className="bg-[#F0FDF4] p-3 rounded-[14px]">
                   <p className="text-xs text-[#6B7A7D] mb-1">Principal Dor</p>
                   <p className="font-medium text-[#414749] text-sm">
                     {report.resumoExecutivo.principalDor}
                   </p>
                 </div>
-                <div className="bg-[#F0F8FA] p-3 rounded-[14px]">
+                <div className="bg-[#F0FDF4] p-3 rounded-[14px]">
                   <p className="text-xs text-[#6B7A7D] mb-1">Principal Desejo</p>
                   <p className="font-medium text-[#414749] text-sm">
                     {report.resumoExecutivo.principalDesejo}
@@ -286,7 +286,7 @@ export function SecretaryClosingViewer({
           </div>
 
           {/* Etapa 11 - Casos e Resultados */}
-          <div className="bg-white rounded-[14px] border border-[#E0F7FB] overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-[#DCFCE7] overflow-hidden">
             <SectionHeader
               title="Etapa 11: Casos e Resultados"
               icon={Users}
@@ -330,7 +330,7 @@ export function SecretaryClosingViewer({
           </div>
 
           {/* Etapa 12 - Ancoragem de Valor */}
-          <div className="bg-white rounded-[14px] border border-[#E0F7FB] overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-[#DCFCE7] overflow-hidden">
             <SectionHeader
               title="Etapa 12: Ancoragem de Valor"
               icon={TrendingUp}
@@ -360,7 +360,7 @@ export function SecretaryClosingViewer({
                   <h4 className="font-semibold text-[#414749] mb-2">Quebra de Objecoes</h4>
                   <div className="space-y-2">
                     {report.etapa12_ancoragemValor.quebraObjecoes.map((item, i) => (
-                      <div key={i} className="bg-[#F0F8FA] p-3 rounded-[14px]">
+                      <div key={i} className="bg-[#F0FDF4] p-3 rounded-[14px]">
                         <p className="text-xs text-red-500 font-medium mb-1">Objecao: {item.objecao}</p>
                         <p className="text-sm text-[#414749]">
                           <span className="text-green-600 font-medium">Argumento:</span> {item.argumento}
@@ -383,7 +383,7 @@ export function SecretaryClosingViewer({
           </div>
 
           {/* Etapa 13 - Condicao Especial */}
-          <div className="bg-white rounded-[14px] border border-[#E0F7FB] overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-[#DCFCE7] overflow-hidden">
             <SectionHeader
               title="Etapa 13: Condicao Especial"
               icon={DollarSign}
@@ -393,7 +393,7 @@ export function SecretaryClosingViewer({
             {expandedSections.etapa13 && (
               <div className="p-4 space-y-4">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <div className="bg-[#E0F7FB] p-4 rounded-[14px] text-center">
+                  <div className="bg-[#DCFCE7] p-4 rounded-[14px] text-center">
                     <p className="text-xs text-[#6B7A7D] mb-1">Valor Cheio</p>
                     <p className="font-bold text-lg text-[#6B7A7D] line-through">
                       {report.etapa13_condicaoEspecial.valorCheio}
@@ -443,7 +443,7 @@ export function SecretaryClosingViewer({
           </div>
 
           {/* Etapa 14 - Pergunta de Fechamento */}
-          <div className="bg-white rounded-[14px] border border-[#E0F7FB] overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-[#DCFCE7] overflow-hidden">
             <SectionHeader
               title="Etapa 14: Pergunta de Fechamento"
               icon={MessageSquare}
@@ -492,7 +492,7 @@ export function SecretaryClosingViewer({
           </div>
 
           {/* Etapa 15 - Fechamento Assumptivo */}
-          <div className="bg-white rounded-[14px] border border-[#E0F7FB] overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-[#DCFCE7] overflow-hidden">
             <SectionHeader
               title="Etapa 15: Fechamento Assumptivo"
               icon={CheckCircle2}
@@ -524,7 +524,7 @@ export function SecretaryClosingViewer({
                   <h4 className="font-semibold text-[#414749] mb-2">Frases de Reforco</h4>
                   <div className="space-y-2">
                     {report.etapa15_fechamentoAssumptivo.frasesReforco.map((frase, i) => (
-                      <div key={i} className="flex items-center justify-between bg-[#F0F8FA] p-3 rounded-[14px]">
+                      <div key={i} className="flex items-center justify-between bg-[#F0FDF4] p-3 rounded-[14px]">
                         <p className="text-sm text-[#414749] italic">"{frase}"</p>
                         <CopyButton text={frase} sectionId={`frase-${i}`} />
                       </div>
@@ -542,7 +542,7 @@ export function SecretaryClosingViewer({
           </div>
 
           {/* Script de Fechamento */}
-          <div className="bg-white rounded-[14px] border border-[#E0F7FB] overflow-hidden">
+          <div className="bg-white rounded-[14px] border border-[#DCFCE7] overflow-hidden">
             <SectionHeader
               title="Script de Fechamento Completo"
               icon={FileText}
@@ -583,7 +583,7 @@ export function SecretaryClosingViewer({
                     <h4 className="font-semibold text-[#414749] mb-3">4. Respostas para Objecoes</h4>
                     <div className="space-y-3">
                       {report.scriptFechamento.respostaObjecoes.map((item, i) => (
-                        <div key={i} className="bg-[#F0F8FA] p-4 rounded-[14px]">
+                        <div key={i} className="bg-[#F0FDF4] p-4 rounded-[14px]">
                           <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-red-500 mb-2">
                               Se disser: "{item.objecao}"

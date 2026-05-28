@@ -262,7 +262,7 @@ export function AnalysesPage() {
           <div>
             <button
               onClick={handleBack}
-              className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#E0F7FB] rounded-lg transition-colors flex items-center gap-2"
+              className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-lg transition-colors flex items-center gap-2"
             >
               ← Voltar
             </button>
@@ -287,7 +287,7 @@ export function AnalysesPage() {
           <div>
             <button
               onClick={handleBack}
-              className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#E0F7FB] rounded-lg transition-colors flex items-center gap-2"
+              className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-lg transition-colors flex items-center gap-2"
             >
               ← Voltar
             </button>
@@ -302,7 +302,7 @@ export function AnalysesPage() {
           <div>
             <button
               onClick={handleBack}
-              className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#E0F7FB] rounded-lg transition-colors flex items-center gap-2"
+              className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-lg transition-colors flex items-center gap-2"
             >
               ← Voltar
             </button>
@@ -339,7 +339,7 @@ export function AnalysesPage() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-6">
-              <div className="bg-white rounded-lg shadow p-4 border border-[#E0F7FB]">
+              <div className="stat-card">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-[#6B7A7D]">Total</p>
@@ -349,7 +349,7 @@ export function AnalysesPage() {
                 </div>
               </div>
 
-              <div className="bg-blue-50 rounded-lg shadow p-4 border border-blue-200">
+              <div className="stat-card">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-blue-700">Briefing SPIN</p>
@@ -361,7 +361,7 @@ export function AnalysesPage() {
                 </div>
               </div>
 
-              <div className="bg-green-50 rounded-lg shadow p-4 border border-green-200">
+              <div className="stat-card">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-green-700">Venda Realizada</p>
@@ -373,7 +373,7 @@ export function AnalysesPage() {
                 </div>
               </div>
 
-              <div className="bg-red-50 rounded-lg shadow p-4 border border-red-200">
+              <div className="stat-card">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-red-700">Venda Perdida</p>
@@ -385,7 +385,7 @@ export function AnalysesPage() {
                 </div>
               </div>
 
-              <div className="bg-purple-50 rounded-lg shadow p-4 border border-purple-200">
+              <div className="stat-card">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-purple-700">Rel. Secretária</p>
@@ -397,7 +397,7 @@ export function AnalysesPage() {
                 </div>
               </div>
 
-              <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg shadow p-4 border border-amber-200 dark:border-amber-800">
+              <div className="stat-card">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-amber-700 dark:text-amber-400">Fechamento</p>
@@ -411,7 +411,7 @@ export function AnalysesPage() {
             </div>
 
             {/* Filters */}
-            <div className="bg-white rounded-lg shadow p-4 border border-[#E0F7FB] mb-6">
+            <div className="stat-card mb-6">
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex-1 relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7A7D]" />
@@ -420,7 +420,7 @@ export function AnalysesPage() {
                     placeholder="Buscar por nome do paciente..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-[#414749]"
+                    className="w-full pl-10 pr-4 py-2 border border-[#DCFCE7] dark:border-[#414749] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] bg-white dark:bg-[#1B2820] dark:text-[#DCFCE7] text-[#414749]"
                   />
                 </div>
 
@@ -429,7 +429,7 @@ export function AnalysesPage() {
                   <select
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value as AnalysisType | 'all')}
-                    className="flex-1 sm:flex-none px-4 py-2 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-[#414749]"
+                    className="flex-1 sm:flex-none px-4 py-2 border border-[#DCFCE7] dark:border-[#414749] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] bg-white dark:bg-[#1B2820] dark:text-[#DCFCE7] text-[#414749]"
                   >
                     <option value="all">Todos os tipos</option>
                     <option value="briefing_spin">Briefing SPIN</option>
@@ -452,7 +452,7 @@ export function AnalysesPage() {
               </div>
             ) : filteredAnalyses.length === 0 ? (
               /* Empty State */
-              <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-12">
+              <div className="stat-card p-12">
                 <div className="text-center">
                   <AlertCircle className="w-16 h-16 text-[#6B7A7D] mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-[#414749] mb-2">
@@ -473,10 +473,10 @@ export function AnalysesPage() {
               </div>
             ) : (
               /* Analyses Table */
-              <div className="bg-white rounded-lg shadow border border-[#E0F7FB] overflow-hidden">
+              <div className="stat-card overflow-hidden rounded-lg">
                 <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
                   <table className="w-full min-w-[860px]">
-                    <thead className="bg-[#F0F8FA] border-b border-[#E0F7FB]">
+                    <thead className="bg-[#F0FDF4] border-b border-[#DCFCE7]">
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-medium text-[#6B7A7D] uppercase tracking-wider">
                           Paciente
@@ -495,11 +495,11 @@ export function AnalysesPage() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody className="divide-y divide-[#DCFCE7] dark:divide-[#414749]">
                       {filteredAnalyses.map((analysis) => {
                         const colors = getAnalysisTypeColor(analysis.analysis_type);
                         return (
-                          <tr key={analysis.id} className="hover:bg-[#F0F8FA] transition-colors">
+                          <tr key={analysis.id} className="hover:bg-[#F0FDF4] transition-colors">
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="flex items-center">
                                 <FileText className="w-5 h-5 text-[#6B7A7D] mr-3" />
@@ -531,7 +531,7 @@ export function AnalysesPage() {
                                         value={editTicketValue}
                                         onChange={(e) => setEditTicketValue(e.target.value.replace(/[^\d,]/g, ''))}
                                         placeholder="0,00"
-                                        className="w-24 px-2 py-1 text-sm border border-[#E0F7FB] rounded bg-white text-[#414749] focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                                        className="w-24 px-2 py-1 text-sm border border-[#DCFCE7] dark:border-[#414749] rounded bg-white dark:bg-[#1B2820] dark:text-[#DCFCE7] text-[#414749] focus:ring-1 focus:ring-[#22C55E] focus:border-[#22C55E]"
                                         autoFocus
                                         onKeyDown={(e) => {
                                           if (e.key === 'Enter') handleSaveTicket(analysis);
@@ -547,7 +547,7 @@ export function AnalysesPage() {
                                       </button>
                                       <button
                                         onClick={handleCancelEditTicket}
-                                        className="p-1 text-[#6B7A7D] hover:bg-[#E0F7FB] rounded transition-colors"
+                                        className="p-1 text-[#6B7A7D] hover:bg-[#DCFCE7] rounded transition-colors"
                                       >
                                         <XIcon className="w-4 h-4" />
                                       </button>

@@ -29,7 +29,7 @@ export function ExecutiveSummarySection({
       case 'baixo':
         return 'bg-green-100 text-green-800 dark:text-green-300';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
@@ -42,12 +42,12 @@ export function ExecutiveSummarySection({
       case 'baixo':
         return 'bg-red-100 text-red-800';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
   return (
-    <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] overflow-hidden">
+    <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] overflow-hidden">
       {/* Header */}
       <div className={`px-4 py-3 ${discColors.bg} ${discColorsDark.bg} border-b ${discColors.border} ${discColorsDark.border}`}>
         <h2 className={`text-lg font-semibold ${discColors.text} ${discColorsDark.text}`}>
@@ -109,12 +109,12 @@ export function ExecutiveSummarySection({
         </div>
 
         {/* Estratégia Recomendada */}
-        <div className="bg-[#E0F7FB] dark:bg-primary-900/20 rounded-[14px] p-4">
+        <div className="bg-[#DCFCE7] dark:bg-primary-900/20 rounded-[14px] p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Target className="w-5 h-5 text-[#1AB4D7] dark:text-[#1AB4D7]" />
-            <h3 className="font-medium text-[#0D8FAD] dark:text-primary-300">Estratégia Recomendada</h3>
+            <Target className="w-5 h-5 text-[#22C55E] dark:text-[#22C55E]" />
+            <h3 className="font-medium text-[#16A34A] dark:text-primary-300">Estratégia Recomendada</h3>
           </div>
-          <p className="text-[#0D8FAD] dark:text-primary-300">
+          <p className="text-[#16A34A] dark:text-primary-300">
             {resumo.estrategiaRecomendada}
           </p>
         </div>
@@ -144,7 +144,7 @@ export function ExecutiveSummarySection({
             {resumo.objetivosConsulta.map((objetivo, index) => (
               <span
                 key={index}
-                className="px-3 py-1.5 bg-[#E0F7FB] text-[#414749] rounded-[14px] text-sm"
+                className="px-3 py-1.5 bg-[#DCFCE7] text-[#414749] rounded-[14px] text-sm"
               >
                 {objetivo}
               </span>
@@ -153,7 +153,7 @@ export function ExecutiveSummarySection({
         </div>
 
         {/* Erros Fatais */}
-        <div className="bg-[#F0F8FA]/30 rounded-[14px] p-4">
+        <div className="bg-[#F0FDF4]/30 rounded-[14px] p-4">
           <h3 className="font-medium text-[#414749] mb-3">Erros Fatais a Evitar</h3>
           <div className="grid sm:grid-cols-2 gap-2">
             {resumo.errosFatais.map((erro, index) => (

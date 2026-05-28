@@ -158,7 +158,7 @@ function rowToTransaction(row: any): MockTransaction {
     amount: centsToReais(row.amount_cents),
     description: row.description ?? '',
     category: row.category_name ?? '',
-    categoryColor: row.category_color ?? '#1AB4D7',
+    categoryColor: row.category_color ?? '#22C55E',
     paymentMethod: row.payment_method ?? 'pix',
     status: row.status,
     dueDate: row.due_date,

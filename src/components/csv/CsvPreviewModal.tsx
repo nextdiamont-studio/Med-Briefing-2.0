@@ -93,7 +93,7 @@ export function CsvPreviewModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#414749]/45 backdrop-blur-sm">
       <div className="bg-white rounded-[24px] shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between p-5 border-b border-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-between p-5 border-b border-[#F0FDF4] flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center">
               <FileSpreadsheet className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
@@ -105,17 +105,17 @@ export function CsvPreviewModal({
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors">
+          <button onClick={onClose} className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors">
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="flex border-b border-[#F0F8FA] bg-[#F0F8FA]">
+        <div className="flex border-b border-[#F0FDF4] bg-[#F0FDF4]">
           <button
             onClick={() => setActiveTab('mapping')}
             className={`flex-1 px-4 py-3 text-[13px] font-medium transition-colors ${
               activeTab === 'mapping'
-                ? 'text-[#1AB4D7] border-b-2 border-[#1AB4D7] bg-white'
+                ? 'text-[#22C55E] border-b-2 border-[#22C55E] bg-white'
                 : 'text-[#6B7A7D] hover:text-[#414749]'
             }`}
           >
@@ -126,7 +126,7 @@ export function CsvPreviewModal({
             onClick={() => setActiveTab('preview')}
             className={`flex-1 px-4 py-3 text-[13px] font-medium transition-colors ${
               activeTab === 'preview'
-                ? 'text-[#1AB4D7] border-b-2 border-[#1AB4D7] bg-white'
+                ? 'text-[#22C55E] border-b-2 border-[#22C55E] bg-white'
                 : 'text-[#6B7A7D] hover:text-[#414749]'
             }`}
           >
@@ -177,7 +177,7 @@ export function CsvPreviewModal({
 
               <div className="grid gap-3">
                 {columnConfigs.map((config) => (
-                  <div key={config.key} className="flex items-center gap-3 p-3.5 bg-[#F0F8FA] border border-[#E0F7FB] rounded-[14px]">
+                  <div key={config.key} className="flex items-center gap-3 p-3.5 bg-[#F0FDF4] border border-[#DCFCE7] rounded-[14px]">
                     <div className="flex-1">
                       <label className="block text-[13.5px] font-medium text-[#414749]">
                         {config.label} {config.required && <span className="text-[#EF4444]">*</span>}
@@ -189,7 +189,7 @@ export function CsvPreviewModal({
                       <select
                         value={mapping[config.key] || ''}
                         onChange={(e) => handleMappingChange(config.key, e.target.value)}
-                        className="w-full px-3 py-2 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[13.5px] text-[#414749] outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]"
+                        className="w-full px-3 py-2 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[13.5px] text-[#414749] outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]"
                       >
                         <option value="">— Não mapear —</option>
                         {parseResult.headers.map((header, i) => (
@@ -211,26 +211,26 @@ export function CsvPreviewModal({
                 </p>
                 <button
                   onClick={handleSelectAll}
-                  className="text-[12.5px] text-[#1AB4D7] hover:text-[#0D8FAD] font-semibold"
+                  className="text-[12.5px] text-[#22C55E] hover:text-[#16A34A] font-semibold"
                 >
                   {selectedRows.length === parseResult.rows.length ? 'Desmarcar todos' : 'Selecionar todos'}
                 </button>
               </div>
 
-              <div className="text-[13px] text-[#0D8FAD] p-2.5 bg-[#E0F7FB] rounded-[14px]">
+              <div className="text-[13px] text-[#16A34A] p-2.5 bg-[#DCFCE7] rounded-[14px]">
                 <span className="font-semibold tabular-nums">{selectedRows.length}</span> de <span className="font-mono tabular-nums">{parseResult.totalRows}</span> selecionados para processamento
               </div>
 
-              <div className="overflow-x-auto bg-white rounded-[14px] border border-[#E0F7FB]">
+              <div className="overflow-x-auto bg-white rounded-[14px] border border-[#DCFCE7]">
                 <table className="w-full text-[13px]">
-                  <thead className="bg-[#F0F8FA]">
+                  <thead className="bg-[#F0FDF4]">
                     <tr>
                       <th className="px-3 py-3 text-left w-10">
                         <input
                           type="checkbox"
                           checked={selectedRows.length === parseResult.rows.length}
                           onChange={handleSelectAll}
-                          className="rounded border-[#E0F7FB] text-[#1AB4D7] focus:ring-[#1AB4D7]"
+                          className="rounded border-[#DCFCE7] text-[#22C55E] focus:ring-[#22C55E]"
                         />
                       </th>
                       <th className="px-3 py-3 text-left font-mono text-[10.5px] uppercase tracking-wider text-[#6B7A7D] w-12">#</th>
@@ -241,18 +241,18 @@ export function CsvPreviewModal({
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0F8FA]">
+                  <tbody className="divide-y divide-[#F0FDF4]">
                     {previewRows.map((row) => (
                       <tr
                         key={row.index}
-                        className={`${selectedRows.includes(row.index) ? 'bg-[#E0F7FB]' : 'bg-white'} hover:bg-[#F0F8FA] transition-colors`}
+                        className={`${selectedRows.includes(row.index) ? 'bg-[#DCFCE7]' : 'bg-white'} hover:bg-[#F0FDF4] transition-colors`}
                       >
                         <td className="px-3 py-2.5">
                           <input
                             type="checkbox"
                             checked={selectedRows.includes(row.index)}
                             onChange={() => handleRowToggle(row.index)}
-                            className="rounded border-[#E0F7FB] text-[#1AB4D7] focus:ring-[#1AB4D7]"
+                            className="rounded border-[#DCFCE7] text-[#22C55E] focus:ring-[#22C55E]"
                           />
                         </td>
                         <td className="px-3 py-2.5 font-mono text-[#6B7A7D] tabular-nums">{row.index}</td>
@@ -276,11 +276,11 @@ export function CsvPreviewModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between p-5 border-t border-[#F0F8FA] bg-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-between p-5 border-t border-[#F0FDF4] bg-[#F0FDF4] flex-shrink-0">
           <div className="text-[13px] text-[#6B7A7D]">
             {selectedRows.length > 0 ? (
               <span>
-                <span className="font-semibold text-[#1AB4D7] tabular-nums">{selectedRows.length}</span> registros serão processados
+                <span className="font-semibold text-[#22C55E] tabular-nums">{selectedRows.length}</span> registros serão processados
               </span>
             ) : (
               <span className="text-[#EF4444]">Selecione pelo menos um registro</span>
@@ -297,7 +297,7 @@ export function CsvPreviewModal({
             <button
               onClick={handleConfirm}
               disabled={!validation.valid || selectedRows.length === 0}
-              className="px-5 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               Continuar
               <ChevronRight className="w-4 h-4" strokeWidth={2} />

@@ -12,7 +12,7 @@ interface PatientFormModalProps {
 }
 
 const inputBase =
-  'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]'
+  'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]'
 
 const ALERT_OPTIONS = [
   { value: 1, label: '1 dia antes' },
@@ -124,7 +124,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#414749]/45 backdrop-blur-sm">
       <div className="bg-white rounded-[24px] shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between p-5 border-b border-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-between p-5 border-b border-[#F0FDF4] flex-shrink-0">
           <div>
             <h2 className="text-[18px] font-bold text-[#414749]">
               {initialPatient ? 'Editar Paciente' : 'Novo Paciente'}
@@ -135,7 +135,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -152,8 +152,8 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
           {/* Bloco 1 — Informações pessoais */}
           <section>
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-[4px] bg-[#E0F7FB] flex items-center justify-center">
-                <User className="w-4 h-4 text-[#1AB4D7]" strokeWidth={1.75} />
+              <div className="w-8 h-8 rounded-[4px] bg-[#DCFCE7] flex items-center justify-center">
+                <User className="w-4 h-4 text-[#22C55E]" strokeWidth={1.75} />
               </div>
               <h3 className="text-[14px] font-bold text-[#414749]">Informações pessoais</h3>
             </div>
@@ -226,7 +226,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
               </div>
               <button
                 onClick={addDate}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#E0F7FB] hover:bg-[#B3E5F2] text-[#0D8FAD] rounded-[14px] transition-colors text-[12px] font-semibold"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#DCFCE7] hover:bg-[#B3E5F2] text-[#16A34A] rounded-[14px] transition-colors text-[12px] font-semibold"
               >
                 <Plus className="w-3.5 h-3.5" strokeWidth={2} />
                 Adicionar data
@@ -234,7 +234,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
             </div>
 
             {importantDates.length === 0 ? (
-              <div className="bg-[#F0F8FA] rounded-[14px] p-5 text-center text-[12.5px] text-[#6B7A7D]">
+              <div className="bg-[#F0FDF4] rounded-[14px] p-5 text-center text-[12.5px] text-[#6B7A7D]">
                 Nenhuma data cadastrada. Clique em "Adicionar data" para começar.
               </div>
             ) : (
@@ -242,7 +242,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
                 {importantDates.map((d) => (
                   <div
                     key={d.id}
-                    className="bg-[#F0F8FA] rounded-[14px] p-3.5 border border-[#E0F7FB]"
+                    className="bg-[#F0FDF4] rounded-[14px] p-3.5 border border-[#DCFCE7]"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                       <div>
@@ -324,13 +324,13 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#E0F7FB]">
+                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#DCFCE7]">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={d.recurring}
                           onChange={(e) => updateDate(d.id, { recurring: e.target.checked })}
-                          className="rounded border-[#E0F7FB] text-[#1AB4D7] focus:ring-[#1AB4D7]"
+                          className="rounded border-[#DCFCE7] text-[#22C55E] focus:ring-[#22C55E]"
                         />
                         <span className="text-[12.5px] text-[#414749]">Recorrente anual</span>
                       </label>
@@ -366,7 +366,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
           </section>
         </div>
 
-        <div className="flex items-center justify-end gap-3 p-5 border-t border-[#F0F8FA] bg-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-end gap-3 p-5 border-t border-[#F0FDF4] bg-[#F0FDF4] flex-shrink-0">
           <button
             onClick={onClose}
             className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-white rounded-[14px] transition-colors font-semibold text-[13.5px]"
@@ -375,7 +375,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
           </button>
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13.5px]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[13.5px]"
           >
             <Save className="w-4 h-4" strokeWidth={2} />
             {initialPatient ? 'Salvar alterações' : 'Cadastrar paciente'}

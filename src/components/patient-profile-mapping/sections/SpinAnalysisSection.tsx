@@ -34,7 +34,7 @@ export function SpinAnalysisSection({
       case 'baixa':
         return 'bg-green-100 text-green-800 dark:text-green-300';
       default:
-        return 'bg-[#E0F7FB] text-[#414749]';
+        return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
@@ -47,14 +47,14 @@ export function SpinAnalysisSection({
       case 'baixa':
         return 'border-green-300 bg-green-50';
       default:
-        return 'border-[#E0F7FB] bg-[#F0F8FA]/30';
+        return 'border-[#DCFCE7] bg-[#F0FDF4]/30';
     }
   };
 
   return (
     <div className="space-y-4">
       {/* SPIN Tabs */}
-      <div className="flex border-b border-[#E0F7FB]">
+      <div className="flex border-b border-[#DCFCE7]">
         {tabs.map((tab) => (
           <button
             key={tab.id}

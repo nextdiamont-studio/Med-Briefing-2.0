@@ -55,8 +55,8 @@ export default function AdminCreateUserPage() {
       </button>
 
       <div className="flex items-center gap-3 mb-5">
-        <div className="w-11 h-11 rounded-full bg-[#E0F7FB] flex items-center justify-center">
-          <UserPlus className="w-5 h-5 text-[#1AB4D7]" strokeWidth={2} />
+        <div className="w-11 h-11 rounded-full bg-[#DCFCE7] flex items-center justify-center">
+          <UserPlus className="w-5 h-5 text-[#22C55E]" strokeWidth={2} />
         </div>
         <div>
           <h1 className="text-[20px] font-bold text-[#414749]">Cadastrar Novo Médico</h1>
@@ -67,7 +67,7 @@ export default function AdminCreateUserPage() {
       </div>
 
       {created ? (
-        <div className="bg-white rounded-[18px] border border-[#E0F7FB] p-6">
+        <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-6">
           <div className="p-3 bg-[#DCFCE7] border-l-[3px] border-[#22C55E] rounded-[10px] mb-4">
             <p className="text-[13.5px] font-semibold text-[#15803D]">
               Conta criada com sucesso!
@@ -80,7 +80,7 @@ export default function AdminCreateUserPage() {
           <div className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-2">
             Credenciais
           </div>
-          <div className="p-3.5 rounded-[12px] bg-[#F0F8FA] border border-[#E0F7FB] mb-4">
+          <div className="p-3.5 rounded-[12px] bg-[#F0FDF4] border border-[#DCFCE7] mb-4">
             <div className="text-[12.5px] text-[#6B7A7D] mb-1">E-mail</div>
             <div className="text-[14px] font-mono text-[#414749] mb-3 break-all">{email}</div>
             <div className="text-[12.5px] text-[#6B7A7D] mb-1">Senha temporária</div>
@@ -90,14 +90,14 @@ export default function AdminCreateUserPage() {
           <div className="flex gap-2">
             <button
               onClick={copyCredentials}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] border-[1.5px] border-[#1AB4D7] text-[#1AB4D7] text-[13.5px] font-semibold hover:bg-[#F0F8FA] transition-colors"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] border-[1.5px] border-[#22C55E] text-[#22C55E] text-[13.5px] font-semibold hover:bg-[#F0FDF4] transition-colors"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copied ? 'Copiado!' : 'Copiar credenciais'}
             </button>
             <button
               onClick={() => navigate(`/admin/usuarios/${created.userId}`)}
-              className="flex-1 px-4 py-2.5 rounded-[12px] bg-[#1AB4D7] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors"
+              className="flex-1 px-4 py-2.5 rounded-[12px] bg-[#22C55E] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors"
             >
               Ver perfil →
             </button>
@@ -106,7 +106,7 @@ export default function AdminCreateUserPage() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-[18px] border border-[#E0F7FB] p-6 space-y-5"
+          className="bg-white rounded-[18px] border border-[#DCFCE7] p-6 space-y-5"
         >
           <Section title="Dados pessoais">
             <Field label="Nome completo *">
@@ -168,7 +168,7 @@ export default function AdminCreateUserPage() {
                 <button
                   type="button"
                   onClick={() => setPassword(generateStrongPassword())}
-                  className="px-3 rounded-[12px] border-[1.5px] border-[#E0F7FB] text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors"
+                  className="px-3 rounded-[12px] border-[1.5px] border-[#DCFCE7] text-[#22C55E] hover:bg-[#F0FDF4] transition-colors"
                   title="Gerar senha forte"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -191,14 +191,14 @@ export default function AdminCreateUserPage() {
             <button
               type="button"
               onClick={() => navigate('/admin/usuarios')}
-              className="px-4 py-2.5 rounded-[12px] text-[13.5px] font-medium text-[#414749] hover:bg-[#F0F8FA] transition-colors"
+              className="px-4 py-2.5 rounded-[12px] text-[13.5px] font-medium text-[#414749] hover:bg-[#F0FDF4] transition-colors"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-[12px] bg-[#1AB4D7] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors disabled:opacity-60"
+              className="px-5 py-2.5 rounded-[12px] bg-[#22C55E] text-white text-[13.5px] font-semibold hover:bg-[#1399BB] transition-colors disabled:opacity-60"
             >
               {loading ? 'Criando…' : 'Criar Conta →'}
             </button>
@@ -210,7 +210,7 @@ export default function AdminCreateUserPage() {
 }
 
 const inputClass =
-  'flex-1 w-full px-3.5 py-2.5 rounded-[12px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]'
+  'flex-1 w-full px-3.5 py-2.5 rounded-[12px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

@@ -77,8 +77,8 @@ export const URGENCY_VISUAL: Record<Urgency, UrgencyVisual> = {
   overdue:  { fg: '#DC2626', bg: '#FEE2E2', border: '#EF4444', label: 'Vencido' },
   today:    { fg: '#BE185D', bg: '#FCE7F3', border: '#EC4899', label: 'Hoje' },
   soon:     { fg: '#D97706', bg: '#FEF3C7', border: '#F59E0B', label: 'Próximo' },
-  upcoming: { fg: '#0D8FAD', bg: '#E0F7FB', border: '#1AB4D7', label: 'Em breve' },
-  far:      { fg: '#6B7A7D', bg: '#F0F8FA', border: '#E0F7FB', label: 'Distante' },
+  upcoming: { fg: '#16A34A', bg: '#DCFCE7', border: '#22C55E', label: 'Em breve' },
+  far:      { fg: '#6B7A7D', bg: '#F0FDF4', border: '#DCFCE7', label: 'Distante' },
 }
 
 export const DATE_TYPE_META: Record<DateType, { label: string; icon: LucideIcon; defaultLabel: string }> = {

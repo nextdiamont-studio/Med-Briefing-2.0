@@ -126,7 +126,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
       </div>
 
       {/* Relatório - Otimizado para 1 página A4 */}
-      <div className="bg-white rounded-[14px] shadow-lg border border-[#E0F7FB] overflow-hidden print:shadow-none print:border-0">
+      <div className="bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] overflow-hidden print:shadow-none print:border-0">
         {/* Cabeçalho Principal */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 print:p-3">
           <div className="text-center">
@@ -247,7 +247,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                       className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded ${
                         report.perfilPaciente.tipo === option
                           ? 'bg-purple-600 text-white font-semibold'
-                          : 'bg-[#E0F7FB] text-[#6B7A7D]'
+                          : 'bg-[#DCFCE7] text-[#6B7A7D]'
                       }`}
                     >
                       {report.perfilPaciente.tipo === option ? '✓' : '○'} {option}
@@ -266,7 +266,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                       className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded ${
                         report.perfilPaciente.tomadorDecisao === option
                           ? 'bg-purple-600 text-white font-semibold'
-                          : 'bg-[#E0F7FB] text-[#6B7A7D]'
+                          : 'bg-[#DCFCE7] text-[#6B7A7D]'
                       }`}
                     >
                       {report.perfilPaciente.tomadorDecisao === option ? '✓' : '○'} {option}
@@ -289,7 +289,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                             : option === 'Média'
                             ? 'bg-yellow-600 text-white font-semibold'
                             : 'bg-green-600 text-white font-semibold'
-                          : 'bg-[#E0F7FB] text-[#6B7A7D]'
+                          : 'bg-[#DCFCE7] text-[#6B7A7D]'
                       }`}
                     >
                       {report.perfilPaciente.urgencia === option ? '✓' : '○'} {option}

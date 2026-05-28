@@ -48,7 +48,7 @@ export function BehavioralProfileSection({
         </div>
 
         {secondary && (
-          <div className="flex items-center gap-2 px-4 py-2 rounded-[14px] bg-[#E0F7FB] border border-[#E0F7FB]">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-[14px] bg-[#DCFCE7] border border-[#DCFCE7]">
             <span className="text-xl font-bold text-[#6B7A7D]">
               {secondary.letter}
             </span>
@@ -65,7 +65,7 @@ export function BehavioralProfileSection({
       </div>
 
       {/* Score Bars */}
-      <div className="bg-[#F0F8FA]/30 rounded-[14px] p-4">
+      <div className="bg-[#F0FDF4]/30 rounded-[14px] p-4">
         <h3 className="font-medium text-[#414749] mb-4">Scores por Dimensão</h3>
         <div className="space-y-3">
           {scoreConfig.map((item) => {
@@ -84,7 +84,7 @@ export function BehavioralProfileSection({
                       {value}%
                     </span>
                   </div>
-                  <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
+                  <div className="h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
                     <div
                       className={`h-full ${item.color} transition-all duration-500`}
                       style={{ width: `${value}%` }}
@@ -116,9 +116,9 @@ export function BehavioralProfileSection({
       </div>
 
       {/* Como se Comunicar */}
-      <div className="relative group bg-[#E0F7FB] dark:bg-primary-900/20 rounded-[14px] p-4">
-        <h3 className="font-medium text-[#0D8FAD] dark:text-primary-200 mb-2">Como se Comunicar</h3>
-        <p className="text-[#0D8FAD] dark:text-primary-300 leading-relaxed whitespace-pre-line">
+      <div className="relative group bg-[#DCFCE7] dark:bg-primary-900/20 rounded-[14px] p-4">
+        <h3 className="font-medium text-[#16A34A] dark:text-primary-200 mb-2">Como se Comunicar</h3>
+        <p className="text-[#16A34A] dark:text-primary-300 leading-relaxed whitespace-pre-line">
           {perfil.comoSeComunicar}
         </p>
         <button
@@ -128,7 +128,7 @@ export function BehavioralProfileSection({
           {copiedField === 'comoSeComunicar' ? (
             <Check className="w-4 h-4 text-green-600" />
           ) : (
-            <Copy className="w-4 h-4 text-[#1AB4D7] hover:text-[#1AB4D7]" />
+            <Copy className="w-4 h-4 text-[#22C55E] hover:text-[#22C55E]" />
           )}
         </button>
       </div>
@@ -156,7 +156,7 @@ export function BehavioralProfileSection({
             {perfil.evidenciasTexto.map((evidencia, index) => (
               <div
                 key={index}
-                className="flex items-start gap-2 p-3 bg-[#F0F8FA]/30 rounded-[14px]"
+                className="flex items-start gap-2 p-3 bg-[#F0FDF4]/30 rounded-[14px]"
               >
                 <Quote className="w-4 h-4 text-[#6B7A7D] flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-[#6B7A7D] italic">

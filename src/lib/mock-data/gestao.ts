@@ -148,7 +148,7 @@ export interface MockProcedure {
 
 export const MOCK_FINANCE_CATEGORIES = {
   income: [
-    { name: 'Consulta',     color: '#1AB4D7' },
+    { name: 'Consulta',     color: '#22C55E' },
     { name: 'Procedimento', color: '#10B981' },
     { name: 'Retorno',      color: '#06B6D4' },
     { name: 'Pacote',       color: '#8B5CF6' },
@@ -169,7 +169,7 @@ export const MOCK_FINANCE_CATEGORIES = {
 
 export const REPORT_TYPE_META: Record<ReportType, { label: string; color: string; icon: string }> = {
   patient_profile_mapping: { label: 'Mapeamento de Perfil',     color: '#8B5CF6', icon: 'UserSearch' },
-  briefing_spin:           { label: 'Briefing SPIN',            color: '#1AB4D7', icon: 'Brain' },
+  briefing_spin:           { label: 'Briefing SPIN',            color: '#22C55E', icon: 'Brain' },
   performance_analysis:    { label: 'Análise de Performance',   color: '#10B981', icon: 'TrendingUp' },
   protocol:                { label: 'Protocolo',                color: '#F59E0B', icon: 'ClipboardList' },
   secretary_report:        { label: 'Relatório da Secretária',  color: '#EC4899', icon: 'FileText' },

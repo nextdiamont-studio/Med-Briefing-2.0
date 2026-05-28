@@ -19,7 +19,7 @@ interface TrendLineChartProps {
 export function TrendLineChart({ data }: TrendLineChartProps) {
   if (data.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+      <div className="stat-card rounded-xl p-6">
         <h3 className="text-lg font-semibold text-[#414749] mb-4">
           Tendência ao Longo do Tempo
         </h3>
@@ -31,7 +31,7 @@ export function TrendLineChart({ data }: TrendLineChartProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+    <div className="stat-card rounded-xl p-6">
       <h3 className="text-lg font-semibold text-[#414749] mb-4">
         Tendência de Conversão ao Longo do Tempo
       </h3>
@@ -39,11 +39,11 @@ export function TrendLineChart({ data }: TrendLineChartProps) {
         <AreaChart data={data}>
           <defs>
             <linearGradient id="colorConversion" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#1AB4D7" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="#1AB4D7" stopOpacity={0} />
+              <stop offset="5%" stopColor="#22C55E" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E0F7FB" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#DCFCE7" />
           <XAxis
             dataKey="monthLabel"
             stroke="#6B7A7D"
@@ -57,7 +57,7 @@ export function TrendLineChart({ data }: TrendLineChartProps) {
           <Tooltip
             contentStyle={{
               backgroundColor: 'white',
-              border: '1px solid #E0F7FB',
+              border: '1px solid #DCFCE7',
               borderRadius: '14px',
               boxShadow: '0 4px 6px rgba(65,71,73,0.07)',
             }}
@@ -66,7 +66,7 @@ export function TrendLineChart({ data }: TrendLineChartProps) {
           <Area
             type="monotone"
             dataKey="conversionRate"
-            stroke="#1AB4D7"
+            stroke="#22C55E"
             strokeWidth={2}
             fillOpacity={1}
             fill="url(#colorConversion)"

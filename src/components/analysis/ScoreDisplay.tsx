@@ -21,7 +21,7 @@ export function ScoreDisplay({
     'Crítico': { fg: 'text-[#DC2626]', bg: 'bg-[#FEE2E2]', bar: 'bg-[#EF4444]' },
     'Precisa Melhorar': { fg: 'text-[#D97706]', bg: 'bg-[#FEF3C7]', bar: 'bg-[#F59E0B]' },
     'Moderado': { fg: 'text-[#D97706]', bg: 'bg-[#FEF3C7]', bar: 'bg-[#F59E0B]' },
-    'Bom': { fg: 'text-[#0D8FAD]', bg: 'bg-[#E0F7FB]', bar: 'bg-[#1AB4D7]' },
+    'Bom': { fg: 'text-[#16A34A]', bg: 'bg-[#DCFCE7]', bar: 'bg-[#22C55E]' },
     'Excelente': { fg: 'text-[#16A34A]', bg: 'bg-[#DCFCE7]', bar: 'bg-[#22C55E]' },
   };
 
@@ -54,7 +54,7 @@ export function ScoreDisplay({
       </div>
 
       {/* Progress bar */}
-      <div className="w-full bg-[#E0F7FB] rounded-full h-2 overflow-hidden">
+      <div className="w-full bg-[#DCFCE7] rounded-full h-2 overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-300 ${palette.bar}`}
           style={{ width: `${percentage}%` }}

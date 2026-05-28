@@ -32,14 +32,14 @@ export function ProfileBadge({ profile, size = 'md', showIcon = true }: ProfileB
       label: 'Estável',
     },
     'Analítico': {
-      fg: 'text-[#0D8FAD]',
-      bg: 'bg-[#E0F7FB]',
+      fg: 'text-[#16A34A]',
+      bg: 'bg-[#DCFCE7]',
       icon: '📊',
       label: 'Analítico',
     },
     'Não Identificado': {
       fg: 'text-[#6B7A7D]',
-      bg: 'bg-[#F0F8FA]',
+      bg: 'bg-[#F0FDF4]',
       icon: '❓',
       label: 'Não Identificado',
     },

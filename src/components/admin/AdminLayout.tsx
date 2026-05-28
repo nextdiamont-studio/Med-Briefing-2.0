@@ -7,7 +7,7 @@ export default function AdminLayout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#F0F8FA]">
+    <div className="min-h-screen bg-[#F0FDF4]">
       {isMobileSidebarOpen && (
         <div
           className="fixed inset-0 bg-black/45 backdrop-blur-sm z-40 lg:hidden"
@@ -28,7 +28,7 @@ export default function AdminLayout() {
       {!isMobileSidebarOpen && (
         <button
           onClick={() => setIsMobileSidebarOpen(true)}
-          className="lg:hidden fixed top-4 left-4 z-30 p-2.5 bg-white border border-[#E0F7FB] text-[#414749] rounded-[12px] shadow-sm hover:bg-[#F0F8FA] transition-colors"
+          className="lg:hidden fixed top-4 left-4 z-30 p-2.5 bg-white border border-[#DCFCE7] text-[#414749] rounded-[12px] shadow-sm hover:bg-[#F0FDF4] transition-colors"
           aria-label="Abrir menu"
         >
           <Menu className="w-5 h-5" strokeWidth={1.75} />
@@ -38,7 +38,7 @@ export default function AdminLayout() {
       <div className="lg:ml-[260px] flex flex-col min-h-screen">
         {/* Faixa de identificação ADMIN */}
         <div className="bg-[#1F2937] text-white px-6 py-2.5 flex items-center justify-between border-b border-black/20">
-          <span className="text-[11px] font-mono uppercase tracking-[0.18em] font-bold text-[#1AB4D7]">
+          <span className="text-[11px] font-mono uppercase tracking-[0.18em] font-bold text-[#22C55E]">
             ⚠ Área Administrativa
           </span>
           <span className="text-[11px] font-mono text-[#9CA8AB]">

@@ -216,13 +216,13 @@ export default function ProfileMappingPage() {
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow border border-[#E0F7FB]">
+        <div className="stat-card rounded-lg">
           <div className="p-4 flex items-center justify-between">
             {/* Left */}
             <div className="flex items-center gap-4">
               <button
                 onClick={handleBack}
-                className="p-2 hover:bg-[#E0F7FB] rounded-lg transition-colors"
+                className="p-2 hover:bg-[#DCFCE7] rounded-lg transition-colors"
               >
                 <ArrowLeft className="w-5 h-5 text-[#6B7A7D]" />
               </button>
@@ -291,7 +291,7 @@ export default function ProfileMappingPage() {
           </div>
 
           {/* Tabs */}
-          <div className="border-t border-[#E0F7FB]">
+          <div className="border-t border-[#DCFCE7]">
             <div className="flex overflow-x-auto">
               {tabs.map((tab) => (
                 <button
@@ -312,7 +312,7 @@ export default function ProfileMappingPage() {
         </div>
 
         {/* Executive Summary */}
-        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-6">
+        <div className="stat-card rounded-lg p-6">
           <ExecutiveSummarySection
             resumo={data.resumoExecutivo}
             perfilIdentificado={profile.perfilIdentificado}
@@ -324,10 +324,10 @@ export default function ProfileMappingPage() {
         {/* Tab Content */}
         <div
           ref={tabContentRef}
-          className="bg-white rounded-lg shadow border border-[#E0F7FB] p-6"
+          className="stat-card rounded-lg p-6"
         >
           {/* Título da seção ativa */}
-          <div className="mb-6 pb-4 border-b border-[#E0F7FB]">
+          <div className="mb-6 pb-4 border-b border-[#DCFCE7]">
             <h2 className="text-xl font-semibold text-[#414749] flex items-center gap-2">
               {tabs.find(t => t.id === activeTab)?.icon && (
                 (() => {
@@ -399,7 +399,7 @@ export default function ProfileMappingPage() {
         </div>
 
         {/* Info Footer */}
-        <div className="bg-[#E0F7FB] rounded-lg p-4 text-sm">
+        <div className="bg-[#DCFCE7] rounded-lg p-4 text-sm">
           <p className="font-medium text-[#414749] mb-2">
             Informações do Registro:
           </p>
@@ -450,7 +450,7 @@ export default function ProfileMappingPage() {
           <button
             onClick={loadMappings}
             disabled={isLoadingList}
-            className="p-2 hover:bg-[#E0F7FB] rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 hover:bg-[#DCFCE7] rounded-lg transition-colors disabled:opacity-50"
             title="Atualizar lista"
           >
             <RefreshCw className={`w-5 h-5 text-[#6B7A7D] ${isLoadingList ? 'animate-spin' : ''}`} />
@@ -467,7 +467,7 @@ export default function ProfileMappingPage() {
 
       {/* Loading State */}
       {isLoadingList && savedMappings.length === 0 && (
-        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-12">
+        <div className="stat-card rounded-lg p-12">
           <div className="flex flex-col items-center justify-center">
             <Loader2 className="w-8 h-8 text-purple-600 animate-spin mb-4" />
             <p className="text-[#6B7A7D]">Carregando mapeamentos...</p>
@@ -491,8 +491,8 @@ export default function ProfileMappingPage() {
 
       {/* Mappings List — sem header redundante */}
       {!isLoadingList && savedMappings.length > 0 && (
-        <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] overflow-hidden">
-          <div className="divide-y divide-[#F0F8FA]">
+        <div className="stat-card rounded-[14px] overflow-hidden">
+          <div className="divide-y divide-[#F0FDF4]">
             {savedMappings.map((mapping) => {
               const discColors = DISC_COLORS[mapping.disc_profile];
               const discLabel = DISC_LABELS[mapping.disc_profile];
@@ -500,7 +500,7 @@ export default function ProfileMappingPage() {
               return (
                 <div
                   key={mapping.id}
-                  className="p-4 hover:bg-[#F0F8FA]/50 transition-colors"
+                  className="p-4 hover:bg-[#F0FDF4]/50 transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
@@ -565,7 +565,7 @@ export default function ProfileMappingPage() {
 
       {/* Empty State */}
       {!isLoadingList && savedMappings.length === 0 && !listError && (
-        <div className="bg-white rounded-lg shadow border border-[#E0F7FB] p-12">
+        <div className="stat-card rounded-lg p-12">
           <div className="text-center max-w-md mx-auto">
             <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <Brain className="w-10 h-10 text-purple-600" />
@@ -606,7 +606,7 @@ export default function ProfileMappingPage() {
       {/* Loading Overlay */}
       {isLoadingMapping && (
         <div className="fixed inset-0 bg-[#414749]/45 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 flex items-center gap-4">
+          <div className="stat-card rounded-lg p-6 flex items-center gap-4">
             <Loader2 className="w-6 h-6 text-purple-600 animate-spin" />
             <p className="text-[#414749]">Carregando mapeamento...</p>
           </div>

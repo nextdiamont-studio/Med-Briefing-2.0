@@ -77,7 +77,7 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
   ];
 
   return (
-    <div className="bg-white rounded-[14px] shadow-xl border border-[#E0F7FB] overflow-hidden">
+    <div className="bg-white rounded-[14px] shadow-xl border border-[#DCFCE7] overflow-hidden">
       {/* Header */}
       <div className="p-6 bg-gradient-to-br from-neutral-800 to-neutral-900 text-white">
         <div className="flex items-center justify-between mb-4">
@@ -133,7 +133,7 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-[#E0F7FB] px-4 overflow-x-auto">
+      <div className="border-b border-[#DCFCE7] px-4 overflow-x-auto">
         <div className="flex gap-1 min-w-max">
           {tabs.map((tab) => (
             <button
@@ -141,7 +141,7 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 ${
                 activeTab === tab.id
-                  ? 'border-[#1AB4D7] text-[#1AB4D7] dark:text-[#1AB4D7]'
+                  ? 'border-[#22C55E] text-[#22C55E] dark:text-[#22C55E]'
                   : 'border-transparent text-[#6B7A7D] hover:text-[#414749] dark:hover:text-neutral-200'
               }`}
             >
@@ -202,7 +202,7 @@ export function CallStudyViewer({ analysis, onClose }: CallStudyViewerProps) {
 
       {/* Footer */}
       {onClose && (
-        <div className="p-4 border-t border-[#E0F7FB] flex justify-end">
+        <div className="p-4 border-t border-[#DCFCE7] flex justify-end">
           <button
             onClick={onClose}
             className="px-4 py-2 bg-neutral-800 hover:bg-[#414749] text-white rounded-[14px] transition-colors"
@@ -242,7 +242,7 @@ function SummaryTab({
       </div>
 
       {/* Overall Assessment */}
-      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+      <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4">
         <h3 className="font-medium text-[#414749] mb-2">Avaliação Geral</h3>
         <p className="text-[#414749]">
           {analysis.executiveSummary.overallAssessment}
@@ -346,10 +346,10 @@ function PhasesTab({
   return (
     <div className="space-y-4">
       {phases.map((phase) => (
-        <div key={phase.phaseNumber} className="border border-[#E0F7FB] rounded-[14px] overflow-hidden">
+        <div key={phase.phaseNumber} className="border border-[#DCFCE7] rounded-[14px] overflow-hidden">
           <button
             onClick={() => togglePhase(phase.phaseNumber)}
-            className="w-full p-4 flex items-center justify-between hover:bg-[#F0F8FA]/50 transition-colors"
+            className="w-full p-4 flex items-center justify-between hover:bg-[#F0FDF4]/50 transition-colors"
           >
             <div className="flex items-center gap-4">
               <div className={`w-10 h-10 rounded-[14px] flex items-center justify-center ${getScoreBg(phase.score)} bg-opacity-20`}>
@@ -374,7 +374,7 @@ function PhasesTab({
           </button>
 
           {expandedPhases.includes(phase.phaseNumber) && (
-            <div className="border-t border-[#E0F7FB] p-4 space-y-4">
+            <div className="border-t border-[#DCFCE7] p-4 space-y-4">
               {/* Briefing vs Reality */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="bg-blue-50 rounded-[14px] p-3">
@@ -396,7 +396,7 @@ function PhasesTab({
                 <h5 className="text-sm font-medium text-[#414749] mb-2">Ações-Chave</h5>
                 <div className="space-y-2">
                   {phase.keyActions.map((action, index) => (
-                    <div key={index} className="flex items-start gap-2 p-2 bg-[#F0F8FA]/50 rounded">
+                    <div key={index} className="flex items-start gap-2 p-2 bg-[#F0FDF4]/50 rounded">
                       {action.wasExecuted ? (
                         <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5" />
                       ) : (
@@ -427,12 +427,12 @@ function PhasesTab({
 
               {/* Transcript */}
               {phase.transcript && (
-                <div className="border-t border-[#E0F7FB] pt-4">
+                <div className="border-t border-[#DCFCE7] pt-4">
                   <h5 className="text-sm font-medium text-[#414749] mb-2 flex items-center gap-2">
                     <Quote className="w-4 h-4" />
                     Trecho da Transcrição
                   </h5>
-                  <p className="text-sm text-[#6B7A7D] italic bg-[#F0F8FA]/50 p-3 rounded">
+                  <p className="text-sm text-[#6B7A7D] italic bg-[#F0FDF4]/50 p-3 rounded">
                     "{phase.transcript}"
                   </p>
                 </div>
@@ -496,7 +496,7 @@ function CommunicationTab({
       </div>
 
       {/* Active Listening */}
-      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+      <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4">
         <h4 className="font-medium text-[#414749] mb-3">
           Escuta Ativa: <span className={getScoreColor(analysis.activeListening.score)}>{analysis.activeListening.score}%</span>
         </h4>
@@ -527,7 +527,7 @@ function CommunicationTab({
       </div>
 
       {/* Question Analysis */}
-      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+      <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4">
         <h4 className="font-medium text-[#414749] mb-3">Análise de Perguntas</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-3">
           <div className="text-center">
@@ -559,7 +559,7 @@ function RapportTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
+      <div className="flex items-center justify-between p-4 bg-[#F0FDF4]/50 rounded-[14px]">
         <div>
           <h3 className="font-medium text-[#414749]">Score de Rapport</h3>
           <p className="text-sm text-[#6B7A7D]">Nível: {analysis.level}</p>
@@ -579,7 +579,7 @@ function RapportTab({
               className={`p-3 rounded-[14px] border ${
                 tech.wasUsed
                   ? 'bg-green-50 border-green-200'
-                  : 'bg-[#F0F8FA]/50 border-[#E0F7FB]'
+                  : 'bg-[#F0FDF4]/50 border-[#DCFCE7]'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -599,7 +599,7 @@ function RapportTab({
       </div>
 
       {/* Emotional Connection */}
-      <div className="bg-[#F0F8FA]/50 rounded-[14px] p-4">
+      <div className="bg-[#F0FDF4]/50 rounded-[14px] p-4">
         <h4 className="font-medium text-[#414749] mb-3 flex items-center gap-2">
           <Heart className="w-4 h-4 text-pink-500" />
           Conexão Emocional: {analysis.emotionalConnection.achieved ? 'Alcançada' : 'Não alcançada'}
@@ -639,7 +639,7 @@ function NeedsTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
+      <div className="flex items-center justify-between p-4 bg-[#F0FDF4]/50 rounded-[14px]">
         <h3 className="font-medium text-[#414749]">Score de Descoberta</h3>
         <div className={`text-4xl font-bold ${getScoreColor(analysis.score)}`}>
           {analysis.score}%
@@ -675,13 +675,13 @@ function NeedsTab({
         <h4 className="font-medium text-[#414749] mb-3">Necessidades Identificadas</h4>
         <div className="space-y-2">
           {analysis.identifiedNeeds.map((need, index) => (
-            <div key={index} className="p-3 bg-[#F0F8FA]/50 rounded-[14px]">
+            <div key={index} className="p-3 bg-[#F0FDF4]/50 rounded-[14px]">
               <div className="flex items-center justify-between">
                 <span className="font-medium text-[#414749]">{need.need}</span>
                 <span className={`px-2 py-0.5 text-xs rounded ${
                   need.importance === 'critical' ? 'bg-red-100 text-red-700' :
                   need.importance === 'important' ? 'bg-yellow-100 text-yellow-700' :
-                  'bg-[#E0F7FB] text-[#414749]'
+                  'bg-[#DCFCE7] text-[#414749]'
                 }`}>
                   {need.importance}
                 </span>
@@ -733,7 +733,7 @@ function ObjectionsTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
+      <div className="flex items-center justify-between p-4 bg-[#F0FDF4]/50 rounded-[14px]">
         <h3 className="font-medium text-[#414749]">Score de Objeções</h3>
         <div className={`text-4xl font-bold ${getScoreColor(analysis.score)}`}>
           {analysis.score}%
@@ -745,7 +745,7 @@ function ObjectionsTab({
         <h4 className="font-medium text-[#414749] mb-3">Objeções Enfrentadas</h4>
         <div className="space-y-3">
           {analysis.objectionsFaced.map((obj, index) => (
-            <div key={index} className="p-4 border border-[#E0F7FB] rounded-[14px]">
+            <div key={index} className="p-4 border border-[#DCFCE7] rounded-[14px]">
               <div className="flex items-start justify-between mb-2">
                 <div>
                   <p className="font-medium text-[#414749]">{obj.objection}</p>
@@ -778,7 +778,7 @@ function ObjectionsTab({
         <h4 className="font-medium text-[#414749] mb-3">Técnicas de Contorno</h4>
         <div className="grid md:grid-cols-2 gap-3">
           {analysis.techniquesUsed.map((tech, index) => (
-            <div key={index} className="p-3 bg-[#F0F8FA]/50 rounded-[14px]">
+            <div key={index} className="p-3 bg-[#F0FDF4]/50 rounded-[14px]">
               <div className="flex items-center justify-between">
                 <span className="font-medium">{tech.name}</span>
                 <span className="text-sm text-[#6B7A7D]">{tech.timesUsed}x</span>
@@ -804,7 +804,7 @@ function ClosingTab({
 }) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 bg-[#F0F8FA]/50 rounded-[14px]">
+      <div className="flex items-center justify-between p-4 bg-[#F0FDF4]/50 rounded-[14px]">
         <div>
           <h3 className="font-medium text-[#414749]">Score de Fechamento</h3>
           <p className="text-sm text-[#6B7A7D]">Resultado: {analysis.outcome}</p>
@@ -819,7 +819,7 @@ function ClosingTab({
         <h4 className="font-medium text-[#414749] mb-3">Tentativas de Fechamento</h4>
         <div className="space-y-3">
           {analysis.closingAttempts.map((attempt, index) => (
-            <div key={index} className="p-3 border border-[#E0F7FB] rounded-[14px]">
+            <div key={index} className="p-3 border border-[#DCFCE7] rounded-[14px]">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-medium text-[#414749]">{attempt.technique}</span>
                 <span className={`px-2 py-0.5 text-xs rounded ${
@@ -887,7 +887,7 @@ function OpportunitiesTab({
     switch (impact) {
       case 'high': case 'decisive': return 'bg-red-100 text-red-700';
       case 'medium': case 'significant': return 'bg-yellow-100 text-yellow-700';
-      default: return 'bg-[#E0F7FB] text-[#414749]';
+      default: return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 

@@ -35,7 +35,7 @@ const cardBase =
   'w-full p-5 rounded-[14px] border-[1.5px] transition-colors text-left';
 
 const inputBase =
-  'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#1AB4D7] focus:ring-[3px] focus:ring-[#1AB4D7]/[0.12]';
+  'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]';
 
 export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPerformanceAnalysisGenerated, onSecretaryReportGenerated, onSecretaryClosingGenerated }: AnalysisUploadModalProps) {
   const { user, profile } = useAuth();
@@ -214,7 +214,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
   return (
     <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-[24px] shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between p-6 border-b border-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-between p-6 border-b border-[#F0FDF4] flex-shrink-0">
           <h2 className="text-[18px] font-bold text-[#414749]">
             {step === 'type' && 'Escolha o Tipo de Análise'}
             {step === 'source' && 'Como deseja fornecer os dados?'}
@@ -225,7 +225,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           <button
             onClick={handleClose}
             disabled={isGenerating}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors disabled:opacity-50"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -255,13 +255,13 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 onClick={() => setAnalysisType('performance')}
                 className={`${cardBase} ${
                   analysisType === 'performance'
-                    ? 'border-[#1AB4D7] bg-[#E0F7FB]'
-                    : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
+                    ? 'border-[#22C55E] bg-[#DCFCE7]'
+                    : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                 }`}
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
+                  <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-[15px] font-bold text-[#414749] mb-1">Análise de Performance</h3>
@@ -277,7 +277,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 className={`${cardBase} ${
                   analysisType === 'briefing'
                     ? 'border-[#8B5CF6] bg-[#EDE9FE]'
-                    : 'border-[#E0F7FB] hover:border-[#8B5CF6] hover:bg-[#F0F8FA]'
+                    : 'border-[#DCFCE7] hover:border-[#8B5CF6] hover:bg-[#F0FDF4]'
                 }`}
               >
                 <div className="flex items-start gap-3.5">
@@ -298,7 +298,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 className={`${cardBase} ${
                   analysisType === 'secretary'
                     ? 'border-[#22C55E] bg-[#DCFCE7]'
-                    : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
+                    : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                 }`}
               >
                 <div className="flex items-start gap-3.5">
@@ -326,13 +326,13 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 onClick={() => setSourceType('upload')}
                 className={`${cardBase} ${
                   sourceType === 'upload'
-                    ? 'border-[#1AB4D7] bg-[#E0F7FB]'
-                    : 'border-[#E0F7FB] hover:border-[#1AB4D7] hover:bg-[#F0F8FA]'
+                    ? 'border-[#22C55E] bg-[#DCFCE7]'
+                    : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                 }`}
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 bg-[#E0F7FB] rounded-[4px] flex items-center justify-center flex-shrink-0">
-                    <Upload className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />
+                  <div className="w-10 h-10 bg-[#DCFCE7] rounded-[4px] flex items-center justify-center flex-shrink-0">
+                    <Upload className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-[15px] font-bold text-[#414749] mb-1">Upload de Arquivo</h3>
@@ -344,8 +344,8 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
               </button>
 
               {sourceType === 'upload' && (
-                <div className="mt-2 p-5 bg-[#F0F8FA] rounded-[14px]">
-                  <label className="flex flex-col items-center gap-3 cursor-pointer border-2 border-dashed border-[#1AB4D7]/40 hover:border-[#1AB4D7] rounded-[14px] py-6 px-4 bg-white transition-colors">
+                <div className="mt-2 p-5 bg-[#F0FDF4] rounded-[14px]">
+                  <label className="flex flex-col items-center gap-3 cursor-pointer border-2 border-dashed border-[#22C55E]/40 hover:border-[#22C55E] rounded-[14px] py-6 px-4 bg-white transition-colors">
                     <input
                       type="file"
                       accept=".txt,.pdf,.csv"
@@ -354,13 +354,13 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                     />
                     <div
                       className={`w-12 h-12 rounded-[14px] flex items-center justify-center ${
-                        isCSV ? 'bg-[#DCFCE7]' : 'bg-[#E0F7FB]'
+                        isCSV ? 'bg-[#DCFCE7]' : 'bg-[#DCFCE7]'
                       }`}
                     >
                       {isCSV ? (
                         <FileSpreadsheet className="w-6 h-6 text-[#22C55E]" strokeWidth={1.75} />
                       ) : (
-                        <Upload className="w-6 h-6 text-[#1AB4D7]" strokeWidth={1.75} />
+                        <Upload className="w-6 h-6 text-[#22C55E]" strokeWidth={1.75} />
                       )}
                     </div>
                     <div className="text-center">
@@ -399,7 +399,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 className={`${cardBase} ${
                   secretaryType === 'report'
                     ? 'border-[#22C55E] bg-[#DCFCE7]'
-                    : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
+                    : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                 }`}
               >
                 <div className="flex items-start gap-3.5">
@@ -420,7 +420,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                 className={`${cardBase} ${
                   secretaryType === 'closing'
                     ? 'border-[#F59E0B] bg-[#FEF3C7]'
-                    : 'border-[#E0F7FB] hover:border-[#F59E0B] hover:bg-[#F0F8FA]'
+                    : 'border-[#DCFCE7] hover:border-[#F59E0B] hover:bg-[#F0FDF4]'
                 }`}
               >
                 <div className="flex items-start gap-3.5">
@@ -463,7 +463,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                     className={`p-4 rounded-[14px] border-[1.5px] transition-colors ${
                       outcome === 'Venda Realizada'
                         ? 'border-[#22C55E] bg-[#DCFCE7]'
-                        : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
+                        : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                     }`}
                   >
                     <TrendingUp className="w-7 h-7 text-[#22C55E] mx-auto mb-1.5" strokeWidth={1.75} />
@@ -475,7 +475,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
                     className={`p-4 rounded-[14px] border-[1.5px] transition-colors ${
                       outcome === 'Venda Perdida'
                         ? 'border-[#EF4444] bg-[#FEE2E2]'
-                        : 'border-[#E0F7FB] hover:border-[#EF4444] hover:bg-[#F0F8FA]'
+                        : 'border-[#DCFCE7] hover:border-[#EF4444] hover:bg-[#F0FDF4]'
                     }`}
                   >
                     <TrendingDown className="w-7 h-7 text-[#EF4444] mx-auto mb-1.5" strokeWidth={1.75} />
@@ -542,7 +542,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
           )}
         </div>
 
-        <div className="flex items-center justify-between p-6 border-t border-[#F0F8FA] bg-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-between p-6 border-t border-[#F0FDF4] bg-[#F0FDF4] flex-shrink-0">
           <button
             onClick={() => {
               if (step === 'type') handleClose();
@@ -566,7 +566,7 @@ export function AnalysisUploadModal({ isOpen, onClose, onBriefingGenerated, onPe
               else handleNext();
             }}
             disabled={!canProceed() || isGenerating}
-            className="px-5 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors font-semibold text-[13.5px] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {isGenerating && <Loader2 className="w-4 h-4 animate-spin" />}
             {isGenerating ? 'Gerando...' : (step === 'performance-details' || step === 'briefing-details' ? 'Gerar Análise' : 'Próximo')}

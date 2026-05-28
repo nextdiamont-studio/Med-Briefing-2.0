@@ -57,7 +57,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="px-3 py-2 text-[#414749] hover:bg-[#E0F7FB] rounded-[14px] transition-colors text-sm"
+            className="px-3 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-[14px] transition-colors text-sm"
           >
             ← Voltar
           </button>
@@ -117,7 +117,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
       {isControl ? (
         <>
           {/* Dados do Paciente */}
-          <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+          <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
             <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4 flex items-center gap-2">
               <User className="w-4 h-4" />
               Dados do Paciente
@@ -144,7 +144,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
           </div>
 
           {/* Documento Completo */}
-          <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-6 sm:p-8 mb-6">
+          <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-6 sm:p-8 mb-6">
             <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4 flex items-center gap-2">
               <FileText className="w-4 h-4" />
               Protocolo Completo
@@ -164,7 +164,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
           {/* ============================================ */}
 
           {/* Dados do Paciente */}
-          <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+          <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
             <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4 flex items-center gap-2">
               <User className="w-4 h-4" />
               Dados do Paciente
@@ -189,7 +189,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
               </div>
             </div>
             {protocol.queixaPrincipal && (
-              <div className="mt-4 pt-4 border-t border-[#E0F7FB]">
+              <div className="mt-4 pt-4 border-t border-[#DCFCE7]">
                 <p className="text-xs text-[#6B7A7D]">Queixa Principal</p>
                 <p className="text-sm text-[#414749] mt-1">{protocol.queixaPrincipal}</p>
               </div>
@@ -198,42 +198,42 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
 
           {/* Protocolo e Valor */}
           {(protocol.protocoloRecomendado || protocol.valorTotal || protocol.condicoesEspeciais || protocol.proximoRetorno) && (
-            <div className="bg-gradient-to-r from-primary-50 to-teal-50 dark:from-primary-900/20 dark:to-teal-900/20 rounded-[14px] shadow-sm border border-[#E0F7FB] dark:border-primary-700 p-5 mb-4">
-              <h3 className="text-sm font-semibold text-[#0D8FAD] dark:text-[#1AB4D7] uppercase tracking-wider mb-4 flex items-center gap-2">
+            <div className="bg-gradient-to-r from-primary-50 to-teal-50 dark:from-primary-900/20 dark:to-teal-900/20 rounded-[14px] shadow-sm border border-[#DCFCE7] dark:border-primary-700 p-5 mb-4">
+              <h3 className="text-sm font-semibold text-[#16A34A] dark:text-[#22C55E] uppercase tracking-wider mb-4 flex items-center gap-2">
                 <ClipboardList className="w-4 h-4" />
                 Protocolo Recomendado
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {protocol.protocoloRecomendado && (
                   <div className="sm:col-span-2">
-                    <p className="text-xs text-[#1AB4D7] dark:text-[#1AB4D7]">Protocolo</p>
-                    <p className="text-lg font-semibold text-[#0D8FAD] dark:text-primary-300">{protocol.protocoloRecomendado}</p>
+                    <p className="text-xs text-[#22C55E] dark:text-[#22C55E]">Protocolo</p>
+                    <p className="text-lg font-semibold text-[#16A34A] dark:text-primary-300">{protocol.protocoloRecomendado}</p>
                   </div>
                 )}
                 {protocol.valorTotal && (
                   <div>
-                    <p className="text-xs text-[#1AB4D7] dark:text-[#1AB4D7] flex items-center gap-1">
+                    <p className="text-xs text-[#22C55E] dark:text-[#22C55E] flex items-center gap-1">
                       <DollarSign className="w-3 h-3" />
                       Valor Total
                     </p>
-                    <p className="text-lg font-bold text-[#0D8FAD] dark:text-primary-300">{protocol.valorTotal}</p>
+                    <p className="text-lg font-bold text-[#16A34A] dark:text-primary-300">{protocol.valorTotal}</p>
                   </div>
                 )}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
                 {protocol.condicoesEspeciais && (
                   <div>
-                    <p className="text-xs text-[#1AB4D7] dark:text-[#1AB4D7]">Condições Especiais</p>
-                    <p className="text-sm text-[#0D8FAD] dark:text-primary-300">{protocol.condicoesEspeciais}</p>
+                    <p className="text-xs text-[#22C55E] dark:text-[#22C55E]">Condições Especiais</p>
+                    <p className="text-sm text-[#16A34A] dark:text-primary-300">{protocol.condicoesEspeciais}</p>
                   </div>
                 )}
                 {protocol.proximoRetorno && (
                   <div>
-                    <p className="text-xs text-[#1AB4D7] dark:text-[#1AB4D7] flex items-center gap-1">
+                    <p className="text-xs text-[#22C55E] dark:text-[#22C55E] flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       Próximo Retorno
                     </p>
-                    <p className="text-sm text-[#0D8FAD] dark:text-primary-300">{protocol.proximoRetorno}</p>
+                    <p className="text-sm text-[#16A34A] dark:text-primary-300">{protocol.proximoRetorno}</p>
                   </div>
                 )}
               </div>
@@ -243,7 +243,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
           {/* Procedimentos e Produtos */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             {protocol.procedimentosPlanejados.length > 0 && (
-              <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5">
+              <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5">
                 <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-3 flex items-center gap-2">
                   <Syringe className="w-4 h-4" />
                   Procedimentos Planejados
@@ -260,7 +260,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
             )}
 
             {protocol.produtosRecomendados.length > 0 && (
-              <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5">
+              <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5">
                 <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-3 flex items-center gap-2">
                   <Package className="w-4 h-4" />
                   Produtos Recomendados
@@ -279,7 +279,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
 
           {/* Anotações da Sessão */}
           {protocol.anotacoes.length > 0 && (
-            <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+            <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
               <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4 flex items-center gap-2">
                 <FileText className="w-4 h-4" />
                 Anotações da Sessão
@@ -307,7 +307,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
 
           {/* Observações e Orientações */}
           {(protocol.observacoesClinicas || protocol.orientacoesProcedimento) && (
-            <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+            <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
               <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4">
                 Observações & Orientações
               </h3>

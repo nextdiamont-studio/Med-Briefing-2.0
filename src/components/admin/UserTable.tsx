@@ -39,10 +39,10 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
   const [menuOpen, setMenuOpen] = useState<string | null>(null)
 
   return (
-    <div className="bg-white rounded-[18px] border border-[#E0F7FB] overflow-hidden">
+    <div className="bg-white rounded-[18px] border border-[#DCFCE7] overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-[#F0F8FA] border-b border-[#E0F7FB]">
+          <thead className="bg-[#F0FDF4] border-b border-[#DCFCE7]">
             <tr>
               <th className="px-4 py-3 text-left text-[11px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
                 Usuário
@@ -62,12 +62,12 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
               <th className="px-4 py-3 w-10"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E0F7FB]">
+          <tbody className="divide-y divide-[#DCFCE7]">
             {users.map((u) => (
-              <tr key={u.id} className="hover:bg-[#FAFEFF] transition-colors">
+              <tr key={u.id} className="hover:bg-[#F7FFF9] transition-colors">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#1AB4D7] text-white flex items-center justify-center text-[11.5px] font-bold flex-shrink-0 overflow-hidden">
+                    <div className="w-9 h-9 rounded-full bg-[#22C55E] text-white flex items-center justify-center text-[11.5px] font-bold flex-shrink-0 overflow-hidden">
                       {u.avatar_url ? (
                         <img
                           src={u.avatar_url}
@@ -99,7 +99,7 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
                 <td className="px-4 py-3 relative">
                   <button
                     onClick={() => setMenuOpen(menuOpen === u.id ? null : u.id)}
-                    className="p-1.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[10px] transition-colors"
+                    className="p-1.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[10px] transition-colors"
                     aria-label="Ações"
                   >
                     <MoreVertical className="w-4 h-4" />
@@ -110,13 +110,13 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
                         className="fixed inset-0 z-10"
                         onClick={() => setMenuOpen(null)}
                       />
-                      <div className="absolute right-3 top-10 z-20 bg-white border border-[#E0F7FB] rounded-[14px] shadow-lg min-w-[200px] py-1 overflow-hidden">
+                      <div className="absolute right-3 top-10 z-20 bg-white border border-[#DCFCE7] rounded-[14px] shadow-lg min-w-[200px] py-1 overflow-hidden">
                         <button
                           onClick={() => {
                             setMenuOpen(null)
                             navigate(`/admin/usuarios/${u.id}`)
                           }}
-                          className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-[#414749] hover:bg-[#F0F8FA] transition-colors text-left"
+                          className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-[#414749] hover:bg-[#F0FDF4] transition-colors text-left"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           Ver detalhes
@@ -126,7 +126,7 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
                             setMenuOpen(null)
                             navigate(`/admin/usuarios/${u.id}`)
                           }}
-                          className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-[#414749] hover:bg-[#F0F8FA] transition-colors text-left"
+                          className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-[#414749] hover:bg-[#F0FDF4] transition-colors text-left"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           Editar perfil
@@ -136,12 +136,12 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
                             setMenuOpen(null)
                             onResetPassword(u)
                           }}
-                          className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-[#414749] hover:bg-[#F0F8FA] transition-colors text-left"
+                          className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-[#414749] hover:bg-[#F0FDF4] transition-colors text-left"
                         >
                           <KeyRound className="w-3.5 h-3.5" />
                           Resetar senha
                         </button>
-                        <div className="border-t border-[#E0F7FB] my-1" />
+                        <div className="border-t border-[#DCFCE7] my-1" />
                         <button
                           onClick={() => {
                             setMenuOpen(null)

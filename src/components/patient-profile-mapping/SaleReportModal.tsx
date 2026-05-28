@@ -21,7 +21,7 @@ interface SaleReportModalProps {
 type ModalState = 'idle' | 'generating' | 'saving' | 'success' | 'error';
 type Outcome = 'Venda Realizada' | 'Venda Perdida';
 
-const inputBase = 'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#8B5CF6] focus:ring-[3px] focus:ring-[#8B5CF6]/[0.12]';
+const inputBase = 'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#8B5CF6] focus:ring-[3px] focus:ring-[#8B5CF6]/[0.12]';
 
 export function SaleReportModal({
   isOpen, onClose, adherenceAnalysis, patientMapping, recording, onReportGenerated,
@@ -116,7 +116,7 @@ export function SaleReportModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#414749]/45 backdrop-blur-sm">
       <div className="bg-white rounded-[24px] shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-5 border-b border-[#F0F8FA]">
+        <div className="flex items-center justify-between p-5 border-b border-[#F0FDF4]">
           <div>
             <h2 className="text-[16px] font-bold text-[#414749] flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-[#8B5CF6]" strokeWidth={1.75} />
@@ -130,7 +130,7 @@ export function SaleReportModal({
           <button
             onClick={handleClose}
             disabled={processing}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors disabled:opacity-50"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -166,7 +166,7 @@ export function SaleReportModal({
 
           {(modalState === 'idle' || modalState === 'error') && (
             <>
-              <div className="bg-[#F0F8FA] rounded-[14px] p-3.5 border border-[#E0F7FB]">
+              <div className="bg-[#F0FDF4] rounded-[14px] p-3.5 border border-[#DCFCE7]">
                 <div className="flex items-center justify-between">
                   <span className="text-[12.5px] font-mono uppercase tracking-wider text-[#6B7A7D]">
                     Score de Aderência
@@ -190,7 +190,7 @@ export function SaleReportModal({
                     className={`flex flex-col items-center p-4 rounded-[14px] border-[1.5px] transition-colors ${
                       outcome === 'Venda Realizada'
                         ? 'border-[#22C55E] bg-[#DCFCE7]'
-                        : 'border-[#E0F7FB] hover:border-[#22C55E] hover:bg-[#F0F8FA]'
+                        : 'border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
                     }`}
                   >
                     <TrendingUp className={`w-7 h-7 ${outcome === 'Venda Realizada' ? 'text-[#22C55E]' : 'text-[#6B7A7D]'}`} strokeWidth={1.75} />
@@ -204,7 +204,7 @@ export function SaleReportModal({
                     className={`flex flex-col items-center p-4 rounded-[14px] border-[1.5px] transition-colors ${
                       outcome === 'Venda Perdida'
                         ? 'border-[#EF4444] bg-[#FEE2E2]'
-                        : 'border-[#E0F7FB] hover:border-[#EF4444] hover:bg-[#F0F8FA]'
+                        : 'border-[#DCFCE7] hover:border-[#EF4444] hover:bg-[#F0FDF4]'
                     }`}
                   >
                     <TrendingDown className={`w-7 h-7 ${outcome === 'Venda Perdida' ? 'text-[#EF4444]' : 'text-[#6B7A7D]'}`} strokeWidth={1.75} />
@@ -257,11 +257,11 @@ export function SaleReportModal({
           )}
         </div>
 
-        <div className="flex justify-end gap-3 p-5 border-t border-[#F0F8FA]">
+        <div className="flex justify-end gap-3 p-5 border-t border-[#F0FDF4]">
           <button
             onClick={handleClose}
             disabled={processing}
-            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors font-semibold text-[13px] disabled:opacity-50"
+            className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors font-semibold text-[13px] disabled:opacity-50"
           >
             Cancelar
           </button>

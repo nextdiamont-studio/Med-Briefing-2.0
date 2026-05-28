@@ -157,13 +157,13 @@ function LinkReportModal({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Buscar por título, nome no relatório..."
-              className="w-full pl-8 pr-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="w-full pl-8 pr-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </div>
           <select
             value={filter}
             onChange={e => setFilter(e.target.value as any)}
-            className="px-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+            className="px-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
           >
             <option value="all">Todos tipos</option>
             {(['patient_profile_mapping', 'briefing_spin', 'protocol'] as ReportType[]).map(t => (
@@ -189,12 +189,12 @@ function LinkReportModal({
                       type="button"
                       onClick={() => toggle(report.id)}
                       className={`w-full text-left glass p-3 flex items-start gap-3 transition-all ${
-                        isSelected ? 'ring-2 ring-[#1AB4D7]' : 'hover:bg-white/70'
+                        isSelected ? 'ring-2 ring-[#22C55E]' : 'hover:bg-white/70'
                       }`}
                     >
                       <div
                         className={`w-5 h-5 rounded-[6px] flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
-                          isSelected ? 'bg-[#1AB4D7] text-white' : 'bg-white/60 border border-[#6B7A7D]/30'
+                          isSelected ? 'bg-[#22C55E] text-white' : 'bg-white/60 border border-[#6B7A7D]/30'
                         }`}
                       >
                         {isSelected && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
@@ -247,7 +247,7 @@ function LinkReportModal({
             <button
               onClick={() => selected.size > 0 && onLink(Array.from(selected))}
               disabled={selected.size === 0}
-              className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Vincular {selected.size > 0 && `(${selected.size})`}
             </button>
@@ -336,7 +336,7 @@ export default function PainelPacientePage() {
           <p className="text-[14px] text-[#6B7A7D]">Paciente não encontrado.</p>
           <button
             onClick={() => navigate('/pacientes')}
-            className="mt-4 px-4 py-2 bg-[#1AB4D7] text-white rounded-[12px] text-[13px] font-semibold"
+            className="mt-4 px-4 py-2 bg-[#22C55E] text-white rounded-[12px] text-[13px] font-semibold"
           >
             Voltar para Pacientes
           </button>
@@ -418,25 +418,25 @@ export default function PainelPacientePage() {
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => navigate('/pacientes')}
-              className="flex items-center gap-2 text-[12.5px] font-semibold text-[#6B7A7D] hover:text-[#1AB4D7] transition-colors"
+              className="flex items-center gap-2 text-[12.5px] font-semibold text-[#6B7A7D] hover:text-[#22C55E] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" /> Voltar para Pacientes
             </button>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowPrepare(true)}
-                className="px-3 py-2 bg-white/70 hover:bg-white text-[#0D8FAD] border border-[#1AB4D7]/30 rounded-[12px] text-[12.5px] font-semibold flex items-center gap-1.5 transition-colors"
+                className="px-3 py-2 bg-white/70 hover:bg-white text-[#16A34A] border border-[#22C55E]/30 rounded-[12px] text-[12.5px] font-semibold flex items-center gap-1.5 transition-colors"
                 title="Escolher quais seções aparecem no painel"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 Editar exportação
-                <span className="text-[10px] font-mono bg-[#1AB4D7]/15 px-1.5 py-0.5 rounded-full">
+                <span className="text-[10px] font-mono bg-[#22C55E]/15 px-1.5 py-0.5 rounded-full">
                   {visibleSections.length}/5
                 </span>
               </button>
               <button
                 onClick={() => setShowLink(true)}
-                className="px-3.5 py-2 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[12px] text-[12.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
+                className="px-3.5 py-2 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[12.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
               >
                 <Link2 className="w-3.5 h-3.5" /> Vincular Relatório
               </button>
@@ -445,7 +445,7 @@ export default function PainelPacientePage() {
 
           {/* Linha 2: identidade do paciente + KPIs */}
           <div className="flex items-start gap-4 flex-wrap">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white flex items-center justify-center text-[20px] font-bold flex-shrink-0 shadow-md">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white flex items-center justify-center text-[20px] font-bold flex-shrink-0 shadow-md">
               {initials}
             </div>
             <div className="flex-1 min-w-[240px]">
@@ -463,10 +463,10 @@ export default function PainelPacientePage() {
             {/* KPIs */}
             <div className="flex gap-2 flex-wrap">
               {lastDISC && (
-                <KPI label="DISC" value={lastDISC} color={DISC_COLOR[lastDISC] || '#1AB4D7'} />
+                <KPI label="DISC" value={lastDISC} color={DISC_COLOR[lastDISC] || '#22C55E'} />
               )}
               <KPI label="LTV" value={`R$ ${patient.ltv.toLocaleString('pt-BR')}`} color="#10B981" />
-              <KPI label="Procedim." value={String(patientProcedures.length)} color="#1AB4D7" />
+              <KPI label="Procedim." value={String(patientProcedures.length)} color="#22C55E" />
               <KPI label="Relatórios" value={String(linkedReports.length)} color="#8B5CF6" />
               <KPI label="Datas" value={String(patient.importantDatesCount)} color="#EC4899" />
             </div>
@@ -546,14 +546,14 @@ function Tab({ to, label, count, exact = false }: { to: string; label: string; c
       className={({ isActive }) =>
         `px-3.5 py-2 rounded-[10px] text-[12.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
           isActive
-            ? 'bg-white text-[#1AB4D7] shadow-sm'
+            ? 'bg-white text-[#22C55E] shadow-sm'
             : 'text-[#6B7A7D] hover:text-[#414749] hover:bg-white/60'
         }`
       }
     >
       {label}
       {count !== undefined && count > 0 && (
-        <span className="text-[10px] font-mono bg-[#1AB4D7]/15 text-[#1AB4D7] px-1.5 py-0.5 rounded-full tabular-nums">
+        <span className="text-[10px] font-mono bg-[#22C55E]/15 text-[#22C55E] px-1.5 py-0.5 rounded-full tabular-nums">
           {count}
         </span>
       )}
@@ -600,7 +600,7 @@ export function LinkedReportSection({
               {meta.label}
             </p>
             {defaultExpanded && (
-              <span className="text-[9.5px] font-mono uppercase tracking-wider font-bold text-[#1AB4D7] bg-[#1AB4D7]/15 px-1.5 py-0.5 rounded-full">
+              <span className="text-[9.5px] font-mono uppercase tracking-wider font-bold text-[#22C55E] bg-[#22C55E]/15 px-1.5 py-0.5 rounded-full">
                 ATIVO
               </span>
             )}
@@ -630,7 +630,7 @@ export function LinkedReportSection({
         <div className="px-4 pb-5 pt-2 border-t border-white/40 bg-white/20">
           {isLoading ? (
             <div className="text-center py-8">
-              <div className="inline-block w-6 h-6 border-2 border-[#1AB4D7]/30 border-t-[#1AB4D7] rounded-full animate-spin mb-2" />
+              <div className="inline-block w-6 h-6 border-2 border-[#22C55E]/30 border-t-[#22C55E] rounded-full animate-spin mb-2" />
               <p className="text-[12px] text-[#6B7A7D]">Carregando dados do relatório...</p>
             </div>
           ) : error ? (

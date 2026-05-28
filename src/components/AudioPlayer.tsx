@@ -112,9 +112,9 @@ export default function AudioPlayer({
         // 2. Inicializar WaveSurfer com blob local (muito mais rapido)
         const wavesurfer = WaveSurfer.create({
           container: waveformRef.current!,
-          waveColor: '#E0F7FB',
-          progressColor: '#1AB4D7',
-          cursorColor: '#0D8FAD',
+          waveColor: '#DCFCE7',
+          progressColor: '#22C55E',
+          cursorColor: '#16A34A',
           barWidth: 2,
           barRadius: 3,
           cursorWidth: 2,
@@ -273,7 +273,7 @@ export default function AudioPlayer({
             {!isLoading && !error && (
               <button
                 onClick={handleDownload}
-                className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+                className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
                 title="Baixar áudio"
               >
                 <Download className="w-[18px] h-[18px]" strokeWidth={1.75} />
@@ -281,7 +281,7 @@ export default function AudioPlayer({
             )}
             <button
               onClick={handleClose}
-              className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+              className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
             >
               <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
@@ -297,16 +297,16 @@ export default function AudioPlayer({
 
         {isLoading && !error && (
           <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-[#1AB4D7] mb-4" strokeWidth={1.75} />
+            <Loader2 className="w-8 h-8 animate-spin text-[#22C55E] mb-4" strokeWidth={1.75} />
             {downloadPhase === 'downloading' && (
               <>
                 <p className="text-[13.5px] text-[#414749] mb-3">
                   Baixando áudio do servidor
                   {fileSizeMB !== null && <span className="font-mono ml-1 text-[#6B7A7D]">({fileSizeMB} MB)</span>}
                 </p>
-                <div className="w-64 h-2 bg-[#E0F7FB] rounded-full overflow-hidden mb-2">
+                <div className="w-64 h-2 bg-[#DCFCE7] rounded-full overflow-hidden mb-2">
                   <div
-                    className="h-full bg-[#1AB4D7] rounded-full transition-all duration-300"
+                    className="h-full bg-[#22C55E] rounded-full transition-all duration-300"
                     style={{ width: `${downloadProgress}%` }}
                   />
                 </div>
@@ -328,7 +328,7 @@ export default function AudioPlayer({
 
         <div style={{ display: isLoading || error ? 'none' : 'block' }}>
           <div className="space-y-5">
-            <div className="bg-[#F0F8FA] rounded-[14px] p-4 border border-[#E0F7FB]">
+            <div className="bg-[#F0FDF4] rounded-[14px] p-4 border border-[#DCFCE7]">
               <div ref={waveformRef} className="w-full" />
               <p className="text-[11.5px] font-mono text-[#6B7A7D] text-center mt-3">
                 Clique na onda para navegar
@@ -338,12 +338,12 @@ export default function AudioPlayer({
             <div className="flex items-center justify-between px-2">
               <div className="text-center">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-1">Tempo Atual</p>
-                <p className="text-[24px] font-mono font-bold text-[#1AB4D7] tabular-nums">
+                <p className="text-[24px] font-mono font-bold text-[#22C55E] tabular-nums">
                   {formatTime(currentTime)}
                 </p>
               </div>
               <div className="text-center px-4">
-                <div className="w-px h-12 bg-[#E0F7FB] mx-auto" />
+                <div className="w-px h-12 bg-[#DCFCE7] mx-auto" />
               </div>
               <div className="text-center">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-1">Duração Total</p>
@@ -356,7 +356,7 @@ export default function AudioPlayer({
             <div className="flex items-center justify-center gap-4 pt-2">
               <button
                 onClick={() => skip(-15)}
-                className="p-3 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-full transition-colors"
+                className="p-3 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-full transition-colors"
                 title="Retroceder 15s"
               >
                 <SkipBack className="w-6 h-6" strokeWidth={1.75} />
@@ -364,25 +364,25 @@ export default function AudioPlayer({
 
               <button
                 onClick={togglePlay}
-                className="p-5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-full transition-colors shadow-md"
+                className="p-5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-full transition-colors shadow-md"
               >
                 {isPlaying ? <Pause className="w-9 h-9" strokeWidth={1.75} /> : <Play className="w-9 h-9 ml-1" strokeWidth={1.75} />}
               </button>
 
               <button
                 onClick={() => skip(15)}
-                className="p-3 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-full transition-colors"
+                className="p-3 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-full transition-colors"
                 title="Avançar 15s"
               >
                 <SkipForward className="w-6 h-6" strokeWidth={1.75} />
               </button>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-[#F0F8FA]">
+            <div className="flex items-center justify-between pt-4 border-t border-[#F0FDF4]">
               <div className="flex items-center gap-2.5">
                 <button
                   onClick={toggleMute}
-                  className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+                  className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
                 >
                   {isMuted || volume === 0 ? <VolumeX className="w-[18px] h-[18px]" strokeWidth={1.75} /> : <Volume2 className="w-[18px] h-[18px]" strokeWidth={1.75} />}
                 </button>
@@ -391,9 +391,9 @@ export default function AudioPlayer({
                   min="0" max="1" step="0.01"
                   value={isMuted ? 0 : volume}
                   onChange={handleVolumeChange}
-                  className="w-28 h-2 bg-[#E0F7FB] rounded-full appearance-none cursor-pointer"
+                  className="w-28 h-2 bg-[#DCFCE7] rounded-full appearance-none cursor-pointer"
                   style={{
-                    background: `linear-gradient(to right, #1AB4D7 0%, #1AB4D7 ${(isMuted ? 0 : volume) * 100}%, #E0F7FB ${(isMuted ? 0 : volume) * 100}%, #E0F7FB 100%)`
+                    background: `linear-gradient(to right, #22C55E 0%, #22C55E ${(isMuted ? 0 : volume) * 100}%, #DCFCE7 ${(isMuted ? 0 : volume) * 100}%, #DCFCE7 100%)`
                   }}
                 />
                 <span className="text-[11px] font-mono font-medium text-[#6B7A7D] tabular-nums w-10">
@@ -404,20 +404,20 @@ export default function AudioPlayer({
               <div className="relative">
                 <button
                   onClick={() => setShowSpeedMenu(!showSpeedMenu)}
-                  className="px-3.5 py-2 text-[12.5px] font-semibold text-[#414749] bg-[#F0F8FA] hover:bg-[#E0F7FB] rounded-[14px] transition-colors border border-[#E0F7FB]"
+                  className="px-3.5 py-2 text-[12.5px] font-semibold text-[#414749] bg-[#F0FDF4] hover:bg-[#DCFCE7] rounded-[14px] transition-colors border border-[#DCFCE7]"
                 >
                   <span className="font-mono">{playbackRate}x</span>
                 </button>
                 {showSpeedMenu && (
-                  <div className="absolute bottom-full right-0 mb-2 bg-white rounded-[14px] shadow-md border border-[#E0F7FB] py-1 min-w-[110px] z-10">
+                  <div className="absolute bottom-full right-0 mb-2 bg-white rounded-[14px] shadow-md border border-[#DCFCE7] py-1 min-w-[110px] z-10">
                     {PLAYBACK_RATES.map((rate) => (
                       <button
                         key={rate}
                         onClick={() => selectPlaybackRate(rate)}
                         className={`w-full px-3.5 py-2 text-[12.5px] text-left transition-colors ${
                           rate === playbackRate
-                            ? 'bg-[#E0F7FB] text-[#1AB4D7] font-bold'
-                            : 'text-[#414749] hover:bg-[#F0F8FA]'
+                            ? 'bg-[#DCFCE7] text-[#22C55E] font-bold'
+                            : 'text-[#414749] hover:bg-[#F0FDF4]'
                         }`}
                       >
                         <span className="font-mono">{rate}x</span>

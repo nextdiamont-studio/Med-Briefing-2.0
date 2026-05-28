@@ -403,7 +403,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
                 <button
                   onClick={handleRetryUpload}
                   disabled={isProcessing}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   {isProcessing ? (
                     <>
@@ -475,7 +475,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
                 type="text"
                 value={recordingName}
                 onChange={(e) => setRecordingName(e.target.value)}
-                className="w-full px-4 py-2.5 border border-[#E0F7FB] rounded-lg focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] text-[#414749] bg-white placeholder:text-[#6B7A7D]"
+                className="w-full px-4 py-2.5 border border-[#DCFCE7] rounded-lg focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] text-[#414749] bg-white placeholder:text-[#6B7A7D]"
                 placeholder="Ex: Consulta Dr. João - 08/11/2025"
                 autoFocus
               />
@@ -531,13 +531,13 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
           )}
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-[#E0F7FB]">
+          <div className="flex gap-3 pt-4 border-t border-[#DCFCE7]">
             {!isRecording && !isProcessing && (
               <>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 px-4 py-2.5 border-2 border-[#E0F7FB] text-[#414749] rounded-lg hover:bg-[#F0F8FA] transition-colors font-medium"
+                  className="flex-1 px-4 py-2.5 border-2 border-[#DCFCE7] text-[#414749] rounded-lg hover:bg-[#F0FDF4] transition-colors font-medium"
                 >
                   Cancelar
                 </button>

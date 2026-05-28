@@ -149,15 +149,15 @@ export function PerformanceLostSaleViewer({
   };
 
   return (
-    <div className="min-h-screen bg-[#F0F8FA]">
+    <div className="min-h-screen bg-[#F0FDF4]">
       {/* Header - Responsivo para Mobile */}
-      <div className="bg-white border-b border-[#E0F7FB] shadow-sm">
+      <div className="bg-white border-b border-[#DCFCE7] shadow-sm">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
           {/* Linha 1: Voltar + Título + Pontuação */}
           <div className="flex items-center justify-between gap-2 mb-3 sm:mb-0">
             <button
               onClick={onClose}
-              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 text-[#6B7A7D] hover:bg-[#E0F7FB] rounded-[14px] transition-colors text-sm sm:text-base"
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 text-[#6B7A7D] hover:bg-[#DCFCE7] rounded-[14px] transition-colors text-sm sm:text-base"
             >
               <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="hidden sm:inline">Voltar</span>
@@ -182,7 +182,7 @@ export function PerformanceLostSaleViewer({
                         value={editTicketValue}
                         onChange={(e) => setEditTicketValue(formatTicketCurrency(e.target.value))}
                         placeholder="0,00"
-                        className="w-28 px-2 py-0.5 text-xs sm:text-sm border border-[#E0F7FB] rounded bg-white text-[#414749] focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-28 px-2 py-0.5 text-xs sm:text-sm border border-[#DCFCE7] rounded bg-white text-[#414749] focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleSaveTicket();
@@ -199,7 +199,7 @@ export function PerformanceLostSaleViewer({
                       </button>
                       <button
                         onClick={handleCancelEditTicket}
-                        className="p-1 text-[#6B7A7D] hover:bg-[#E0F7FB] rounded transition-colors"
+                        className="p-1 text-[#6B7A7D] hover:bg-[#DCFCE7] rounded transition-colors"
                         title="Cancelar"
                       >
                         <XIcon className="w-3.5 h-3.5" />
@@ -252,7 +252,7 @@ export function PerformanceLostSaleViewer({
                     className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 rounded-[14px] font-medium transition-colors text-xs sm:text-sm ${
                       isSaved
                         ? 'bg-green-100 text-green-700 cursor-default'
-                        : 'bg-[#1AB4D7] text-white hover:bg-[#0D8FAD] disabled:opacity-50'
+                        : 'bg-[#22C55E] text-white hover:bg-[#16A34A] disabled:opacity-50'
                     }`}
                   >
                     {isSaving ? (
@@ -337,7 +337,7 @@ export function PerformanceLostSaleViewer({
         </div>
 
         {/* Summary Footer */}
-        <div className="bg-gradient-to-r from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 rounded-[14px] p-6 border border-[#E0F7FB] dark:border-primary-800">
+        <div className="bg-gradient-to-r from-primary-50 to-primary-100 dark:from-primary-900/20 dark:to-primary-800/20 rounded-[14px] p-6 border border-[#DCFCE7] dark:border-primary-800">
           <div className="text-center">
             <p className="text-sm text-[#6B7A7D] mb-2">
               Análise concluída com sucesso

@@ -135,7 +135,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="px-3 py-2 text-[#414749] hover:bg-[#E0F7FB] rounded-[14px] transition-colors text-sm"
+            className="px-3 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-[14px] transition-colors text-sm"
           >
             ← Voltar
           </button>
@@ -169,7 +169,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               <button
                 onClick={handleFinalize}
                 disabled={isFinalizing}
-                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-medium rounded-[14px] transition-colors text-sm disabled:opacity-50"
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white font-medium rounded-[14px] transition-colors text-sm disabled:opacity-50"
               >
                 {isFinalizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 Finalizar
@@ -186,7 +186,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
       </div>
 
       {/* Dados do Paciente */}
-      <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+      <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
         <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4">
           Dados do Paciente
         </h3>
@@ -201,7 +201,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               onChange={e => setData(prev => ({ ...prev, pacienteNome: e.target.value }))}
               disabled={isFinalized}
               placeholder="Nome completo"
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] disabled:opacity-60"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] disabled:opacity-60"
             />
           </div>
           <div>
@@ -214,7 +214,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               onChange={e => setData(prev => ({ ...prev, pacienteIdade: e.target.value ? Number(e.target.value) : null }))}
               disabled={isFinalized}
               placeholder="Ex: 35"
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] disabled:opacity-60"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] disabled:opacity-60"
             />
           </div>
         </div>
@@ -228,13 +228,13 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
             onChange={e => setData(prev => ({ ...prev, queixaPrincipal: e.target.value }))}
             disabled={isFinalized}
             placeholder="Descreva a queixa principal do paciente"
-            className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] disabled:opacity-60"
+            className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] disabled:opacity-60"
           />
         </div>
       </div>
 
       {/* Anotações em Tempo Real */}
-      <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+      <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
         <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4">
           Anotações da Sessão
         </h3>
@@ -244,7 +244,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
             <select
               value={newNoteCategory}
               onChange={e => setNewNoteCategory(e.target.value as NoteCategory)}
-              className="px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm"
+              className="px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm"
             >
               {(Object.keys(NOTE_CATEGORY_LABELS) as NoteCategory[]).map(cat => (
                 <option key={cat} value={cat}>{NOTE_CATEGORY_LABELS[cat]}</option>
@@ -256,11 +256,11 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               onChange={e => setNewNoteContent(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') addNote(); }}
               placeholder="Digite a anotação e pressione Enter..."
-              className="flex-1 px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#1AB4D7] focus:border-[#1AB4D7] text-sm"
+              className="flex-1 px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] focus:ring-2 focus:ring-[#22C55E] focus:border-[#22C55E] text-sm"
             />
             <button
               onClick={addNote}
-              className="px-4 py-2 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white rounded-[14px] transition-colors text-sm flex items-center gap-1"
+              className="px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-[14px] transition-colors text-sm flex items-center gap-1"
             >
               <Plus className="w-4 h-4" />
               Adicionar
@@ -312,7 +312,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
       {/* Procedimentos e Produtos */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         {/* Procedimentos Planejados */}
-        <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5">
+        <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5">
           <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-3">
             Procedimentos Planejados
           </h3>
@@ -324,7 +324,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
                 onChange={e => setNewProcedimento(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') addProcedimento(); }}
                 placeholder="Ex: Botox frontal"
-                className="flex-1 px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7]"
+                className="flex-1 px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E]"
               />
               <button onClick={addProcedimento} className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-[14px] text-sm">
                 <Plus className="w-4 h-4" />
@@ -353,7 +353,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
         </div>
 
         {/* Produtos Recomendados */}
-        <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5">
+        <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5">
           <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-3">
             Produtos Recomendados
           </h3>
@@ -365,7 +365,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
                 onChange={e => setNewProduto(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') addProduto(); }}
                 placeholder="Ex: Ácido hialurônico 1ml"
-                className="flex-1 px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7]"
+                className="flex-1 px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E]"
               />
               <button onClick={addProduto} className="px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-[14px] text-sm">
                 <Plus className="w-4 h-4" />
@@ -395,7 +395,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
       </div>
 
       {/* Detalhes do Protocolo */}
-      <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+      <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
         <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4">
           Detalhes do Protocolo
         </h3>
@@ -410,7 +410,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               onChange={e => setData(prev => ({ ...prev, protocoloRecomendado: e.target.value }))}
               disabled={isFinalized}
               placeholder="Ex: Harmonização Facial Completa"
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7] disabled:opacity-60"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E] disabled:opacity-60"
             />
           </div>
           <div>
@@ -423,7 +423,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               onChange={e => setData(prev => ({ ...prev, valorTotal: e.target.value }))}
               disabled={isFinalized}
               placeholder="Ex: R$ 3.500,00"
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7] disabled:opacity-60"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E] disabled:opacity-60"
             />
           </div>
           <div>
@@ -436,7 +436,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               onChange={e => setData(prev => ({ ...prev, condicoesEspeciais: e.target.value }))}
               disabled={isFinalized}
               placeholder="Ex: 10% desconto se fechar hoje"
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7] disabled:opacity-60"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E] disabled:opacity-60"
             />
           </div>
           <div>
@@ -450,14 +450,14 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               onChange={e => setData(prev => ({ ...prev, proximoRetorno: e.target.value }))}
               disabled={isFinalized}
               placeholder="Ex: 15 dias / 30 dias"
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7] disabled:opacity-60"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E] disabled:opacity-60"
             />
           </div>
         </div>
       </div>
 
       {/* Observações e Orientações */}
-      <div className="bg-white rounded-[14px] shadow-sm border border-[#E0F7FB] p-5 mb-4">
+      <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
         <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4">
           Observações & Orientações
         </h3>
@@ -472,7 +472,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               disabled={isFinalized}
               rows={3}
               placeholder="Observações sobre o estado clínico, contra-indicações, etc."
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7] disabled:opacity-60 resize-none"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E] disabled:opacity-60 resize-none"
             />
           </div>
           <div>
@@ -485,7 +485,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
               disabled={isFinalized}
               rows={3}
               placeholder="Cuidados pré e pós-procedimento, restrições, etc."
-              className="w-full px-3 py-2 border border-[#E0F7FB] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#1AB4D7] disabled:opacity-60 resize-none"
+              className="w-full px-3 py-2 border border-[#DCFCE7] rounded-[14px] bg-white text-[#414749] text-sm focus:ring-2 focus:ring-[#22C55E] disabled:opacity-60 resize-none"
             />
           </div>
         </div>
@@ -524,7 +524,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
           <button
             onClick={handleFinalize}
             disabled={isFinalizing}
-            className="flex items-center gap-2 px-6 py-2.5 bg-[#1AB4D7] hover:bg-[#0D8FAD] text-white font-medium rounded-[14px] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white font-medium rounded-[14px] transition-colors disabled:opacity-50"
           >
             {isFinalizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             Finalizar Protocolo

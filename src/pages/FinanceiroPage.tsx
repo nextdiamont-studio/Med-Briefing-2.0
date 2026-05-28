@@ -97,14 +97,14 @@ function TransactionRow({ tx, onEdit, onDelete }: {
             {tx.patientName && (
               <>
                 <span className="text-[11px] text-[#6B7A7D]">·</span>
-                <span className="text-[11px] text-[#1AB4D7] font-semibold truncate">{tx.patientName}</span>
+                <span className="text-[11px] text-[#22C55E] font-semibold truncate">{tx.patientName}</span>
               </>
             )}
             {badge && (
               <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${
                 badge.type === 'entrada'
                   ? 'bg-[#8B5CF6]/10 text-[#8B5CF6]'
-                  : 'bg-[#1AB4D7]/10 text-[#1AB4D7]'
+                  : 'bg-[#22C55E]/10 text-[#22C55E]'
               }`}>
                 {badge.label}
               </span>
@@ -179,7 +179,7 @@ function CashHealthGauge({ score }: { score: number }) {
     <div className="flex flex-col items-center justify-center">
       <svg viewBox="0 0 200 120" className="w-full max-w-[200px]">
         {/* fundo */}
-        <path d="M 20 100 A 80 80 0 0 1 180 100" stroke="#E0F7FB" strokeWidth={14} fill="none" strokeLinecap="round" />
+        <path d="M 20 100 A 80 80 0 0 1 180 100" stroke="#DCFCE7" strokeWidth={14} fill="none" strokeLinecap="round" />
         {/* preenchimento */}
         <path d={arcPath} stroke={color} strokeWidth={14} fill="none" strokeLinecap="round" />
         {/* indicador */}
@@ -289,7 +289,7 @@ function FinanceAlertBanner({ transactions }: { transactions: MockTransaction[] 
                   style={{ background: alert.kind === 'overdue' ? '#EF4444' : '#F59E0B' }} />
                 <p className="text-[12px] text-[#414749] truncate">{alert.tx.description}</p>
                 {alert.tx.patientName && (
-                  <span className="text-[11px] text-[#1AB4D7] font-semibold truncate flex-shrink-0">
+                  <span className="text-[11px] text-[#22C55E] font-semibold truncate flex-shrink-0">
                     {alert.tx.patientName}
                   </span>
                 )}
@@ -521,7 +521,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
               value={amount}
               onChange={e => setAmount(e.target.value)}
               placeholder="0,00"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 tabular-nums"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 tabular-nums"
               autoFocus
             />
           </label>
@@ -533,7 +533,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               >
                 {categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
               </select>
@@ -546,7 +546,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
                 type="date"
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </label>
           </div>
@@ -559,7 +559,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="Ex: Consulta cardiológica"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </label>
 
@@ -570,7 +570,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
               <select
                 value={patientId}
                 onChange={e => setPatientId(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               >
                 <option value="">— Sem vínculo —</option>
                 {patients.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -588,7 +588,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
                   type="button"
                   onClick={() => setMethod(m)}
                   className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${
-                    method === m ? 'bg-[#1AB4D7] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'
+                    method === m ? 'bg-[#22C55E] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'
                   }`}
                 >
                   {METHOD_LABEL[m]}
@@ -726,7 +726,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
           <button
             type="submit"
             disabled={!!validationError}
-            className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {installments > 1
               ? `Salvar ${installments + (hasEntrada ? 1 : 0)} lançamentos`
@@ -860,7 +860,7 @@ export default function FinanceiroPage() {
           </div>
           <button
             onClick={() => setShowAdd(true)}
-            className="px-4 py-2.5 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
+            className="px-4 py-2.5 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
           >
             <Plus className="w-4 h-4" /> Lançar
           </button>
@@ -873,7 +873,7 @@ export default function FinanceiroPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
         <KpiCard icon={<TrendingUp className="w-5 h-5" />} label="Receita" value={`R$ ${totals.income.toLocaleString('pt-BR')}`} delta="12%" accent="up" color="#10B981" />
         <KpiCard icon={<TrendingDown className="w-5 h-5" />} label="Despesa" value={`R$ ${totals.expense.toLocaleString('pt-BR')}`} delta="4%" accent="down" color="#EF4444" />
-        <KpiCard icon={<Wallet className="w-5 h-5" />} label="Saldo" value={`R$ ${totals.balance.toLocaleString('pt-BR')}`} delta="18%" accent="up" color="#1AB4D7" />
+        <KpiCard icon={<Wallet className="w-5 h-5" />} label="Saldo" value={`R$ ${totals.balance.toLocaleString('pt-BR')}`} delta="18%" accent="up" color="#22C55E" />
         <KpiCard icon={<DollarSign className="w-5 h-5" />} label="Margem" value={`${totals.margin}%`} delta="3pp" accent="up" color="#8B5CF6" />
       </div>
 
@@ -928,7 +928,7 @@ export default function FinanceiroPage() {
                   {pending.net >= 0 ? 'Após receber tudo e pagar todos os compromissos' : 'Faltam recursos para cobrir os compromissos'}
                 </p>
               </div>
-              <p className={`text-[26px] font-bold tabular-nums ${pending.net >= 0 ? 'text-[#1AB4D7]' : 'text-[#EF4444]'}`}>
+              <p className={`text-[26px] font-bold tabular-nums ${pending.net >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
                 {pending.net >= 0 ? '+' : '−'}R$ {Math.abs(pending.net).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </p>
             </div>
@@ -950,11 +950,11 @@ export default function FinanceiroPage() {
           <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-3">Receita x Despesa · últimos 12 meses</p>
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={last12} margin={{ top: 5, right: 10, bottom: 0, left: -15 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E0F7FB" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#DCFCE7" />
               <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6B7A7D' }} />
               <YAxis tick={{ fontSize: 11, fill: '#6B7A7D' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
               <Tooltip
-                contentStyle={{ background: 'rgba(255,255,255,0.95)', border: '1px solid #E0F7FB', borderRadius: 12, fontSize: 12 }}
+                contentStyle={{ background: 'rgba(255,255,255,0.95)', border: '1px solid #DCFCE7', borderRadius: 12, fontSize: 12 }}
                 formatter={(v: number) => `R$ ${v.toLocaleString('pt-BR')}`}
               />
               <Line type="monotone" dataKey="income" stroke="#10B981" strokeWidth={2.5} dot={{ r: 3 }} name="Receita" />
@@ -978,7 +978,7 @@ export default function FinanceiroPage() {
                   {expenseByCat.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ background: 'rgba(255,255,255,0.95)', border: '1px solid #E0F7FB', borderRadius: 12, fontSize: 12 }}
+                  contentStyle={{ background: 'rgba(255,255,255,0.95)', border: '1px solid #DCFCE7', borderRadius: 12, fontSize: 12 }}
                   formatter={(v: number) => `R$ ${v.toLocaleString('pt-BR')}`}
                 />
                 <Legend wrapperStyle={{ fontSize: 11 }} iconSize={8} />
@@ -1013,13 +1013,13 @@ export default function FinanceiroPage() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Buscar..."
-                className="pl-8 pr-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 w-44"
+                className="pl-8 pr-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 w-44"
               />
             </div>
             <select
               value={filter}
               onChange={e => setFilter(e.target.value as any)}
-              className="px-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="px-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             >
               <option value="all">Todos</option>
               <option value="income">Entradas</option>

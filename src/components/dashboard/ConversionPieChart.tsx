@@ -27,7 +27,7 @@ export function ConversionPieChart({ data }: ConversionPieChartProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-[#E0F7FB] p-6">
+    <div className="stat-card rounded-xl p-6">
       <h3 className="text-lg font-semibold text-[#414749] mb-4">
         Conversão de Vendas
       </h3>
@@ -52,7 +52,7 @@ export function ConversionPieChart({ data }: ConversionPieChartProps) {
             formatter={(value: number) => [`${value} consultas`, '']}
             contentStyle={{
               backgroundColor: 'white',
-              border: '1px solid #E0F7FB',
+              border: '1px solid #DCFCE7',
               borderRadius: '14px',
               boxShadow: '0 4px 6px rgba(65,71,73,0.07)',
             }}

@@ -28,7 +28,7 @@ interface PatientProfileUploadModalProps {
 
 type ModalState = 'idle' | 'extracting' | 'processing' | 'saving' | 'success' | 'error';
 
-const inputBase = 'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#E0F7FB] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#8B5CF6] focus:ring-[3px] focus:ring-[#8B5CF6]/[0.12]';
+const inputBase = 'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#8B5CF6] focus:ring-[3px] focus:ring-[#8B5CF6]/[0.12]';
 
 export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: PatientProfileUploadModalProps) {
   const { user } = useAuth();
@@ -165,7 +165,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#414749]/45 backdrop-blur-sm p-4">
       <div className="bg-white rounded-[24px] shadow-xl max-w-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between p-5 border-b border-[#F0F8FA] flex-shrink-0">
+        <div className="flex items-center justify-between p-5 border-b border-[#F0FDF4] flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#EDE9FE] rounded-[4px] flex items-center justify-center">
               <Database className="w-5 h-5 text-[#8B5CF6]" strokeWidth={1.75} />
@@ -178,7 +178,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
           <button
             onClick={handleClose}
             disabled={isProcessing}
-            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors disabled:opacity-50"
+            className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
@@ -213,7 +213,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
                   <span className="text-[#6B7A7D] uppercase tracking-wider">Progresso</span>
                   <span className="text-[#414749] font-semibold tabular-nums">{progress}%</span>
                 </div>
-                <div className="h-2 bg-[#E0F7FB] rounded-full overflow-hidden">
+                <div className="h-2 bg-[#DCFCE7] rounded-full overflow-hidden">
                   <div className="h-full bg-[#8B5CF6] transition-all duration-300" style={{ width: `${progress}%` }} />
                 </div>
               </div>
@@ -271,7 +271,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
                   <div
                     onDrop={handleDrop}
                     onDragOver={handleDragOver}
-                    className="border-2 border-dashed border-[#8B5CF6]/40 hover:border-[#8B5CF6] bg-[#F0F8FA] hover:bg-[#EDE9FE] rounded-[14px] p-7 text-center transition-colors cursor-pointer"
+                    className="border-2 border-dashed border-[#8B5CF6]/40 hover:border-[#8B5CF6] bg-[#F0FDF4] hover:bg-[#EDE9FE] rounded-[14px] p-7 text-center transition-colors cursor-pointer"
                   >
                     <input
                       type="file"
@@ -293,11 +293,11 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
                     </label>
                   </div>
                 ) : (
-                  <div className="border-[1.5px] border-[#E0F7FB] rounded-[14px] p-3.5">
+                  <div className="border-[1.5px] border-[#DCFCE7] rounded-[14px] p-3.5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-[4px] flex items-center justify-center ${isCSV ? 'bg-[#DCFCE7]' : 'bg-[#E0F7FB]'}`}>
-                          {isCSV ? <FileSpreadsheet className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} /> : <FileText className="w-5 h-5 text-[#1AB4D7]" strokeWidth={1.75} />}
+                        <div className={`w-10 h-10 rounded-[4px] flex items-center justify-center ${isCSV ? 'bg-[#DCFCE7]' : 'bg-[#DCFCE7]'}`}>
+                          {isCSV ? <FileSpreadsheet className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} /> : <FileText className="w-5 h-5 text-[#22C55E]" strokeWidth={1.75} />}
                         </div>
                         <div>
                           <p className="text-[13.5px] font-semibold text-[#414749]">{selectedFile.name}</p>
@@ -306,7 +306,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
                       </div>
                       <button
                         onClick={removeFile}
-                        className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0F8FA] rounded-[14px] transition-colors"
+                        className="p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-[#F0FDF4] rounded-[14px] transition-colors"
                       >
                         <X className="w-3.5 h-3.5" strokeWidth={2} />
                       </button>
@@ -339,7 +339,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
               </div>
               <button
                 onClick={() => setModalState('idle')}
-                className="w-full py-2.5 bg-[#F0F8FA] text-[#414749] hover:bg-[#E0F7FB] rounded-[14px] font-semibold text-[13.5px] transition-colors"
+                className="w-full py-2.5 bg-[#F0FDF4] text-[#414749] hover:bg-[#DCFCE7] rounded-[14px] font-semibold text-[13.5px] transition-colors"
               >
                 Tentar novamente
               </button>
@@ -348,7 +348,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
         </div>
 
         {modalState === 'idle' && (
-          <div className="flex items-center justify-between p-5 border-t border-[#F0F8FA] bg-[#F0F8FA] flex-shrink-0">
+          <div className="flex items-center justify-between p-5 border-t border-[#F0FDF4] bg-[#F0FDF4] flex-shrink-0">
             <button
               onClick={handleClose}
               className="px-4 py-2.5 text-[#6B7A7D] hover:text-[#414749] hover:bg-white rounded-[14px] transition-colors font-semibold text-[13.5px]"

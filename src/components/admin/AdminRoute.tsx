@@ -11,9 +11,9 @@ export default function AdminRoute({ children, requireSuperAdmin = false }: Admi
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#F0F8FA]">
+      <div className="flex items-center justify-center min-h-screen bg-[#F0FDF4]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1AB4D7] mx-auto mb-3" />
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#22C55E] mx-auto mb-3" />
           <p className="text-[13px] text-[#6B7A7D]">Verificando permissões…</p>
         </div>
       </div>

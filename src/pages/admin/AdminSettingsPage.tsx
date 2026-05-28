@@ -8,8 +8,8 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-[640px] mx-auto">
       <div className="flex items-center gap-3 mb-5">
-        <div className="w-11 h-11 rounded-full bg-[#E0F7FB] flex items-center justify-center">
-          <Settings className="w-5 h-5 text-[#1AB4D7]" />
+        <div className="w-11 h-11 rounded-full bg-[#DCFCE7] flex items-center justify-center">
+          <Settings className="w-5 h-5 text-[#22C55E]" />
         </div>
         <div>
           <h1 className="text-[20px] font-bold text-[#414749]">Configurações</h1>
@@ -19,7 +19,7 @@ export default function AdminSettingsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-[18px] border border-[#E0F7FB] p-5 space-y-3">
+      <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5 space-y-3">
         <Row label="Nome" value={profile?.full_name || '—'} />
         <Row label="E-mail" value={profile?.email || '—'} />
         <Row

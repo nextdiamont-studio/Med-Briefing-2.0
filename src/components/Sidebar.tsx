@@ -214,13 +214,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
     const base =
       'flex items-center gap-3 px-3.5 py-3 rounded-[14px] text-[14px] font-medium transition-all duration-200 mb-1'
     if (isActive) {
-      return `${base} bg-[#E0F7FB] text-[#1AB4D7] font-semibold border-l-[3px] border-[#1AB4D7] pl-[11px]`
+      return `${base} bg-[#DCFCE7] text-[#22C55E] font-semibold border-l-[3px] border-[#22C55E] pl-[11px]`
     }
-    return `${base} text-[#6B7A7D] hover:bg-[#1AB4D7]/[0.08] hover:text-[#414749]`
+    return `${base} text-[#6B7A7D] hover:bg-[#22C55E]/[0.08] hover:text-[#414749]`
   }
 
   const buttonItemClass =
-    'flex items-center gap-3 px-3.5 py-3 rounded-[14px] text-[14px] font-medium transition-all duration-200 mb-1 w-full text-left text-[#6B7A7D] hover:bg-[#1AB4D7]/[0.08] hover:text-[#414749]'
+    'flex items-center gap-3 px-3.5 py-3 rounded-[14px] text-[14px] font-medium transition-all duration-200 mb-1 w-full text-left text-[#6B7A7D] hover:bg-[#22C55E]/[0.08] hover:text-[#414749]'
 
   const handleAlertClick = () => {
     setNotifOpen(false)
@@ -229,14 +229,19 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
   }
 
   return (
-    <aside className="w-[260px] glass glass--subtle glass--tint border-0 border-r border-[#E0F7FB]/40 flex flex-col h-screen !rounded-none">
+    <aside className="w-[260px] glass glass--subtle glass--tint border-0 border-r border-[#DCFCE7]/40 flex flex-col h-screen !rounded-none">
       {/* Logo */}
-      <div className="relative px-4 pt-5 pb-4 flex items-center justify-between border-b border-[#E0F7FB]/50">
+      <div className="relative px-4 pt-5 pb-4 flex items-center justify-between border-b border-[#DCFCE7]/50">
         <div className="flex items-center min-w-0 overflow-hidden">
           <img
-            src="/logo-completo.png"
+            src="/logo-med-briefing.png"
             alt="Med Briefing"
-            className="object-contain h-12 w-auto max-w-full"
+            className="hidden dark:block object-contain h-12 w-auto max-w-full"
+          />
+          <img
+            src="/logo-med-briefing-light.png"
+            alt="Med Briefing"
+            className="dark:hidden object-contain h-12 w-auto max-w-full"
           />
         </div>
         {onCloseMobile && (
@@ -272,7 +277,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
         {!isMobileOrPWA && (
           <>
-            <div className="my-3 mx-3.5 h-px bg-[#E0F7FB]/60" />
+            <div className="my-3 mx-3.5 h-px bg-[#DCFCE7]/60" />
 
             <h3 className="px-3.5 pt-1 pb-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D]">
               Gestão
@@ -304,7 +309,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
       {/* Configurações + Notificações — apenas desktop */}
       {!isMobileOrPWA && (
-      <div className="px-3 py-3 border-t border-[#E0F7FB]">
+      <div className="px-3 py-3 border-t border-[#DCFCE7]">
         <NavLink
           to="/configuracoes"
           onClick={onCloseMobile}
@@ -320,7 +325,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
             onClick={() => setNotifOpen((v) => !v)}
             className={
               notifOpen
-                ? `${buttonItemClass} bg-[#E0F7FB] !text-[#1AB4D7] font-semibold`
+                ? `${buttonItemClass} bg-[#DCFCE7] !text-[#22C55E] font-semibold`
                 : buttonItemClass
             }
             aria-haspopup="dialog"
@@ -343,8 +348,8 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           </button>
 
           {notifOpen && (
-            <div className="absolute left-0 right-0 bottom-full mb-2 bg-white border border-[#E0F7FB] rounded-[14px] shadow-md z-20 overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#F0F8FA] flex items-center justify-between">
+            <div className="absolute left-0 right-0 bottom-full mb-2 bg-white border border-[#DCFCE7] rounded-[14px] shadow-md z-20 overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#F0FDF4] flex items-center justify-between">
                 <h4 className="text-[13.5px] font-bold text-[#414749]">Notificações</h4>
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">
                   {alertCount} {alertCount === 1 ? 'nova' : 'novas'}
@@ -353,7 +358,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
               {/* Abas de filtro */}
               {(alerts.length > 0 || financeAlerts.length > 0) && (
-                <div className="flex gap-1 p-1.5 bg-[#FAFEFF] border-b border-[#F0F8FA]">
+                <div className="flex gap-1 p-1.5 bg-[#F7FFF9] border-b border-[#F0FDF4]">
                   <button
                     type="button"
                     onClick={() => setNotifTab('all')}
@@ -414,13 +419,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   {showRelacionamento && alerts.length > 0 && (
                     <>
                       {notifTab === 'all' && (
-                        <div className="px-4 py-1.5 bg-[#FAFEFF] border-b border-[#F0F8FA]">
+                        <div className="px-4 py-1.5 bg-[#F7FFF9] border-b border-[#F0FDF4]">
                           <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
                             Relacionamento · {alerts.length}
                           </p>
                         </div>
                       )}
-                      <div className="divide-y divide-[#F0F8FA]">
+                      <div className="divide-y divide-[#F0FDF4]">
                         {alerts.slice(0, 6).map((alert, idx) => {
                           const visual = URGENCY_VISUAL[alert.urgency]
                           const meta = DATE_TYPE_META[alert.date.type]
@@ -429,7 +434,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                             <button
                               key={`${alert.patient.id}-${alert.date.id}-${idx}`}
                               onClick={handleAlertClick}
-                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#FAFEFF] transition-colors text-left"
+                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#F7FFF9] transition-colors text-left"
                               style={{ borderLeftColor: visual.border }}
                             >
                               <div
@@ -467,13 +472,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   {showFinanceiro && financeAlerts.length > 0 && (
                     <>
                       {notifTab === 'all' && (
-                        <div className="px-4 py-1.5 bg-[#FAFEFF] border-y border-[#F0F8FA]">
+                        <div className="px-4 py-1.5 bg-[#F7FFF9] border-y border-[#F0FDF4]">
                           <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
                             Financeiro · {financeAlerts.length}
                           </p>
                         </div>
                       )}
-                      <div className="divide-y divide-[#F0F8FA]">
+                      <div className="divide-y divide-[#F0FDF4]">
                         {financeAlerts.slice(0, 6).map((fa) => {
                           const isOverdue = fa.kind === 'overdue'
                           const fg = isOverdue ? '#DC2626' : '#D97706'
@@ -487,7 +492,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                             <button
                               key={fa.tx.id}
                               onClick={handleFinanceAlertClick}
-                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#FAFEFF] transition-colors text-left"
+                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#F7FFF9] transition-colors text-left"
                               style={{ borderLeftColor: border }}
                             >
                               <div
@@ -522,11 +527,11 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   )}
 
                   {/* Footer — links contextuais (segue a aba ativa) */}
-                  <div className="border-t border-[#F0F8FA] flex">
+                  <div className="border-t border-[#F0FDF4] flex">
                     {showRelacionamento && alerts.length > 0 && (
                       <button
                         onClick={handleAlertClick}
-                        className="flex-1 px-3 py-2.5 text-[10px] font-mono uppercase tracking-wider text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors font-semibold"
+                        className="flex-1 px-3 py-2.5 text-[10px] font-mono uppercase tracking-wider text-[#22C55E] hover:bg-[#F0FDF4] transition-colors font-semibold"
                       >
                         Ver Relacionamento →
                       </button>
@@ -534,7 +539,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                     {showFinanceiro && financeAlerts.length > 0 && (
                       <button
                         onClick={handleFinanceAlertClick}
-                        className={`flex-1 px-3 py-2.5 text-[10px] font-mono uppercase tracking-wider text-[#1AB4D7] hover:bg-[#F0F8FA] transition-colors font-semibold ${showRelacionamento && alerts.length > 0 ? 'border-l border-[#F0F8FA]' : ''}`}
+                        className={`flex-1 px-3 py-2.5 text-[10px] font-mono uppercase tracking-wider text-[#22C55E] hover:bg-[#F0FDF4] transition-colors font-semibold ${showRelacionamento && alerts.length > 0 ? 'border-l border-[#F0FDF4]' : ''}`}
                       >
                         Ver Financeiro →
                       </button>
@@ -549,9 +554,9 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
       )}
 
       {/* Footer com perfil do usuário */}
-      <div className="p-4 border-t border-[#E0F7FB]">
+      <div className="p-4 border-t border-[#DCFCE7]">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#1AB4D7] text-white flex items-center justify-center text-[13px] font-bold flex-shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-full bg-[#22C55E] text-white flex items-center justify-center text-[13px] font-bold flex-shrink-0 overflow-hidden">
             {userAvatar ? (
               <img src={userAvatar} alt={userName} className="w-full h-full object-cover" />
             ) : (

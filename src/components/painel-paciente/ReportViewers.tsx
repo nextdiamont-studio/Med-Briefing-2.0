@@ -23,7 +23,7 @@ const DISC_COLOR: Record<string, string> = {
 // 1. DISC FULL VIEWER (Mapeamento de Perfil)
 // ============================================================================
 export function DISCFullViewer({ data }: { data: any }) {
-  const color = DISC_COLOR[data.perfilDominante] || '#1AB4D7'
+  const color = DISC_COLOR[data.perfilDominante] || '#22C55E'
 
   return (
     <div className="space-y-5">
@@ -40,7 +40,7 @@ export function DISCFullViewer({ data }: { data: any }) {
           <span className="text-[11px] font-mono uppercase tracking-wider text-[#10B981] bg-[#10B981]/10 px-2.5 py-1 rounded-full">
             Confiança {data.confidenceScore}%
           </span>
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#1AB4D7] bg-[#1AB4D7]/10 px-2.5 py-1 rounded-full">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-[#22C55E] bg-[#22C55E]/10 px-2.5 py-1 rounded-full">
             Estilo {data.estilo}
           </span>
         </div>
@@ -121,7 +121,7 @@ export function DISCFullViewer({ data }: { data: any }) {
       {/* Estilo de comunicação */}
       <div className="glass p-5">
         <div className="flex items-center gap-2 mb-2">
-          <MessageCircle className="w-4 h-4 text-[#1AB4D7]" />
+          <MessageCircle className="w-4 h-4 text-[#22C55E]" />
           <p className="text-[13px] font-bold text-[#414749]">Estilo de Comunicação</p>
         </div>
         <p className="text-[13px] text-[#414749] leading-relaxed">{data.estiloComunicacao}</p>
@@ -161,13 +161,13 @@ export function DISCFullViewer({ data }: { data: any }) {
       {/* Estratégias de venda */}
       <div className="glass p-5">
         <div className="flex items-center gap-2 mb-3">
-          <Target className="w-4 h-4 text-[#1AB4D7]" />
+          <Target className="w-4 h-4 text-[#22C55E]" />
           <p className="text-[13px] font-bold text-[#414749]">Estratégias de Venda</p>
         </div>
         <div className="space-y-4">
           {data.estrategiasVenda.map((e: any, i: number) => (
             <div key={i} className="bg-white/50 rounded-[12px] p-4">
-              <p className="text-[13px] font-bold text-[#1AB4D7] mb-2">
+              <p className="text-[13px] font-bold text-[#22C55E] mb-2">
                 {i + 1}. {e.titulo}
               </p>
               <ol className="space-y-1.5 ml-1">
@@ -299,7 +299,7 @@ function SPINPhaseCard({ fase }: { fase: any }) {
     'Implicação': '#EF4444',
     'Necessidade': '#10B981',
   }
-  const color = PHASE_COLOR[fase.nome] || '#1AB4D7'
+  const color = PHASE_COLOR[fase.nome] || '#22C55E'
 
   return (
     <div className="glass overflow-hidden">
@@ -346,7 +346,7 @@ function SPINPhaseCard({ fase }: { fase: any }) {
                   <div
                     key={idx}
                     className={`text-[12.5px] rounded-[10px] px-3 py-2 ${
-                      f.quem === 'médico' ? 'bg-[#1AB4D7]/10 text-[#0D8FAD]' : 'bg-white/60 text-[#414749]'
+                      f.quem === 'médico' ? 'bg-[#22C55E]/10 text-[#16A34A]' : 'bg-white/60 text-[#414749]'
                     }`}
                   >
                     <span className="text-[10px] font-mono uppercase tracking-wider opacity-70 mr-2">{f.quem}:</span>
@@ -387,7 +387,7 @@ export function PerformanceFullViewer({ data }: { data: any }) {
           </div>
           <div className="text-center border-x border-white/40">
             <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Score Médio</p>
-            <p className="text-[32px] font-bold text-[#1AB4D7] mt-1">
+            <p className="text-[32px] font-bold text-[#22C55E] mt-1">
               {data.scoreMedio}<span className="text-[14px] text-[#6B7A7D]">/10</span>
             </p>
           </div>
@@ -471,9 +471,9 @@ export function PerformanceFullViewer({ data }: { data: any }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-20 h-1.5 bg-white/60 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#1AB4D7] rounded-full" style={{ width: `${fase.score * 10}%` }} />
+                    <div className="h-full bg-[#22C55E] rounded-full" style={{ width: `${fase.score * 10}%` }} />
                   </div>
-                  <span className="text-[12px] font-mono font-bold text-[#1AB4D7] tabular-nums">{fase.score}</span>
+                  <span className="text-[12px] font-mono font-bold text-[#22C55E] tabular-nums">{fase.score}</span>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
@@ -521,7 +521,7 @@ export function PerformanceFullViewer({ data }: { data: any }) {
               <div key={i} className="bg-white/50 rounded-[12px] p-3">
                 <p className="text-[10px] font-mono uppercase tracking-wider text-[#EF4444] mb-1">Trecho original</p>
                 <p className="text-[12.5px] text-[#414749] italic">{s.trecho}</p>
-                <div className="my-2 flex items-center gap-2 text-[#1AB4D7]">
+                <div className="my-2 flex items-center gap-2 text-[#22C55E]">
                   <ArrowRight className="w-4 h-4" />
                 </div>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-[#10B981] mb-1">Sugestão</p>
@@ -578,7 +578,7 @@ export function ProtocolFullViewer({ data }: { data: any }) {
       {/* Medicações */}
       <div className="glass p-5">
         <div className="flex items-center gap-2 mb-3">
-          <Pill className="w-4 h-4 text-[#1AB4D7]" />
+          <Pill className="w-4 h-4 text-[#22C55E]" />
           <p className="text-[13px] font-bold text-[#414749]">Medicações</p>
         </div>
         <div className="space-y-2">
@@ -588,7 +588,7 @@ export function ProtocolFullViewer({ data }: { data: any }) {
                 <p className="text-[13px] font-bold text-[#414749]">{m.nome}</p>
                 <p className="text-[11.5px] text-[#6B7A7D]">{m.posologia}</p>
               </div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#1AB4D7] bg-[#1AB4D7]/10 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#22C55E] bg-[#22C55E]/10 px-2 py-0.5 rounded-full">
                 {m.duracao}
               </span>
             </div>
@@ -669,8 +669,8 @@ export function ProtocolFullViewer({ data }: { data: any }) {
 
       {/* Observações do médico */}
       {data.observacoesMedico && (
-        <div className="glass p-5 bg-[#1AB4D7]/5">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-[#1AB4D7] mb-2">Observações do médico</p>
+        <div className="glass p-5 bg-[#22C55E]/5">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-[#22C55E] mb-2">Observações do médico</p>
           <p className="text-[13px] text-[#414749] leading-relaxed">{data.observacoesMedico}</p>
         </div>
       )}
@@ -724,7 +724,7 @@ export function SecretaryFullViewer({ data }: { data: any }) {
       {(data.indicacoes !== undefined) && (
         <div className="glass p-5">
           <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-2">Indicações geradas</p>
-          <p className="text-[24px] font-bold text-[#1AB4D7] tabular-nums">{data.indicacoes}</p>
+          <p className="text-[24px] font-bold text-[#22C55E] tabular-nums">{data.indicacoes}</p>
         </div>
       )}
 

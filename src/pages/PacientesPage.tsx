@@ -141,7 +141,7 @@ function PatientRow({ patient, onOpen, onDelete, reportCount, procedureCount }: 
         tabIndex={0}
       >
         <div className="flex items-start gap-3">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white flex items-center justify-center text-[14px] font-bold flex-shrink-0 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white flex items-center justify-center text-[14px] font-bold flex-shrink-0 shadow-sm">
             {initials}
           </div>
           <div className="flex-1 min-w-0 pr-8">
@@ -165,7 +165,7 @@ function PatientRow({ patient, onOpen, onDelete, reportCount, procedureCount }: 
                 </span>
               )}
               {procedureCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#1AB4D7] bg-[#1AB4D7]/10 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#22C55E] bg-[#22C55E]/10 px-2 py-0.5 rounded-full">
                   <Stethoscope className="w-3 h-3" /> {procedureCount} procedimento{procedureCount > 1 ? 's' : ''}
                 </span>
               )}
@@ -181,7 +181,7 @@ function PatientRow({ patient, onOpen, onDelete, reportCount, procedureCount }: 
               )}
             </div>
           </div>
-          <span className="text-[#1AB4D7] text-[18px] flex-shrink-0 self-center">→</span>
+          <span className="text-[#22C55E] text-[18px] flex-shrink-0 self-center">→</span>
         </div>
       </article>
     </div>
@@ -338,13 +338,13 @@ function LinkReportModal({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Buscar por título, nome no relatório..."
-              className="w-full pl-8 pr-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="w-full pl-8 pr-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </div>
           <select
             value={filter}
             onChange={e => setFilter(e.target.value as any)}
-            className="px-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+            className="px-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
           >
             <option value="all">Todos tipos</option>
             {(['patient_profile_mapping', 'briefing_spin', 'protocol'] as ReportType[]).map(t => (
@@ -370,12 +370,12 @@ function LinkReportModal({
                       type="button"
                       onClick={() => toggle(report.id)}
                       className={`w-full text-left glass p-3 flex items-start gap-3 transition-all ${
-                        isSelected ? 'ring-2 ring-[#1AB4D7]' : 'hover:bg-white/70'
+                        isSelected ? 'ring-2 ring-[#22C55E]' : 'hover:bg-white/70'
                       }`}
                     >
                       <div
                         className={`w-5 h-5 rounded-[6px] flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
-                          isSelected ? 'bg-[#1AB4D7] text-white' : 'bg-white/60 border border-[#6B7A7D]/30'
+                          isSelected ? 'bg-[#22C55E] text-white' : 'bg-white/60 border border-[#6B7A7D]/30'
                         }`}
                       >
                         {isSelected && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
@@ -428,7 +428,7 @@ function LinkReportModal({
             <button
               onClick={handleLink}
               disabled={selected.size === 0}
-              className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Vincular {selected.size > 0 && `(${selected.size})`}
             </button>
@@ -447,7 +447,7 @@ function ProcedureCard({ procedure, onRemove }: { procedure: MockProcedure; onRe
   return (
     <article {...liftProps} className="lift-target glass p-3.5 mb-2.5 cursor-pointer">
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-[10px] bg-[#1AB4D7]/15 text-[#0D8FAD] flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-[10px] bg-[#22C55E]/15 text-[#16A34A] flex items-center justify-center flex-shrink-0">
           <Activity className="w-4 h-4" strokeWidth={1.75} />
         </div>
         <div className="flex-1 min-w-0">
@@ -540,7 +540,7 @@ function AddProcedureModal({ patient, onClose, onSave }: {
                 required
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </label>
             <label className="block">
@@ -551,7 +551,7 @@ function AddProcedureModal({ patient, onClose, onSave }: {
                 value={amount}
                 onChange={e => setAmount(e.target.value)}
                 placeholder="0,00"
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </label>
           </div>
@@ -564,7 +564,7 @@ function AddProcedureModal({ patient, onClose, onSave }: {
               value={type}
               onChange={e => setType(e.target.value)}
               placeholder="Ex: Consulta, Botox, Cateterismo..."
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </label>
 
@@ -576,7 +576,7 @@ function AddProcedureModal({ patient, onClose, onSave }: {
               onChange={e => setDescription(e.target.value)}
               placeholder="O que foi feito, observações relevantes..."
               rows={3}
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 resize-none"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 resize-none"
             />
           </label>
 
@@ -587,7 +587,7 @@ function AddProcedureModal({ patient, onClose, onSave }: {
               value={outcome}
               onChange={e => setOutcome(e.target.value)}
               placeholder="Ex: Sem intercorrências"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </label>
         </div>
@@ -596,7 +596,7 @@ function AddProcedureModal({ patient, onClose, onSave }: {
           <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-[#6B7A7D] hover:bg-white/60 transition-colors">
             Cancelar
           </button>
-          <button type="submit" className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow">
+          <button type="submit" className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow">
             Salvar procedimento
           </button>
         </div>
@@ -655,7 +655,7 @@ function PatientDrawer({
         <div className="sticky top-0 z-10 px-6 pt-6 pb-4 bg-[var(--lg-bg-strong)] backdrop-blur-xl border-b border-white/30">
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white flex items-center justify-center text-[18px] font-bold flex-shrink-0 shadow-md">
+              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white flex items-center justify-center text-[18px] font-bold flex-shrink-0 shadow-md">
                 {initials}
               </div>
               <div className="min-w-0">
@@ -666,7 +666,7 @@ function PatientDrawer({
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setShowPrepare(true)}
-                className="px-2.5 py-1.5 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[10px] text-[11.5px] font-semibold flex items-center gap-1.5 shadow-sm hover:shadow-md transition-shadow"
+                className="px-2.5 py-1.5 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[10px] text-[11.5px] font-semibold flex items-center gap-1.5 shadow-sm hover:shadow-md transition-shadow"
                 title="Abrir painel completo"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Painel
@@ -679,7 +679,7 @@ function PatientDrawer({
 
           <button
             onClick={() => navigate(`/pacientes/${patient.id}`)}
-            className="w-full mb-3 px-3 py-2 bg-white/50 hover:bg-white/80 border border-[#1AB4D7]/30 text-[#0D8FAD] rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="w-full mb-3 px-3 py-2 bg-white/50 hover:bg-white/80 border border-[#22C55E]/30 text-[#16A34A] rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-2 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" /> Abrir painel completo →
           </button>
@@ -696,7 +696,7 @@ function PatientDrawer({
                 key={t.id}
                 onClick={() => setTab(t.id)}
                 className={`flex-1 min-w-fit px-3 py-2 rounded-[10px] text-[12px] font-semibold transition-all whitespace-nowrap ${
-                  tab === t.id ? 'bg-white text-[#1AB4D7] shadow-sm' : 'text-[#6B7A7D] hover:text-[#414749]'
+                  tab === t.id ? 'bg-white text-[#22C55E] shadow-sm' : 'text-[#6B7A7D] hover:text-[#414749]'
                 }`}
               >
                 {t.label}
@@ -711,7 +711,7 @@ function PatientDrawer({
               {/* KPIs do overview */}
               <div className="grid grid-cols-4 gap-2">
                 <Mini label="Relatórios" value={String(sortedReports.length)} color="#8B5CF6" />
-                <Mini label="Procedimentos" value={String(procedures.length)} color="#1AB4D7" />
+                <Mini label="Procedimentos" value={String(procedures.length)} color="#22C55E" />
                 <Mini label="LTV" value={`R$ ${patient.ltv.toLocaleString('pt-BR')}`} color="#10B981" />
                 <Mini label="Total proc." value={`R$ ${totalProceduresValue.toLocaleString('pt-BR')}`} color="#F59E0B" />
               </div>
@@ -726,7 +726,7 @@ function PatientDrawer({
                   </div>
                   <button
                     onClick={() => setShowLink(true)}
-                    className="text-[11px] font-semibold text-[#1AB4D7] hover:text-[#0D8FAD] flex items-center gap-1 px-2 py-1 rounded-[8px] hover:bg-white/60 transition-colors"
+                    className="text-[11px] font-semibold text-[#22C55E] hover:text-[#16A34A] flex items-center gap-1 px-2 py-1 rounded-[8px] hover:bg-white/60 transition-colors"
                   >
                     <Link2 className="w-3 h-3" /> Vincular
                   </button>
@@ -738,7 +738,7 @@ function PatientDrawer({
                   >
                     <FileText className="w-7 h-7 text-[#6B7A7D] mx-auto mb-2" strokeWidth={1.5} />
                     <p className="text-[12.5px] text-[#6B7A7D]">Nenhum relatório vinculado ainda.</p>
-                    <p className="text-[11px] text-[#1AB4D7] font-semibold mt-1">+ Vincular relatórios</p>
+                    <p className="text-[11px] text-[#22C55E] font-semibold mt-1">+ Vincular relatórios</p>
                   </button>
                 ) : (
                   <div>
@@ -757,13 +757,13 @@ function PatientDrawer({
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <Stethoscope className="w-4 h-4 text-[#1AB4D7]" />
+                    <Stethoscope className="w-4 h-4 text-[#22C55E]" />
                     <h3 className="text-[13px] font-bold text-[#414749]">Histórico de Procedimentos</h3>
                     <span className="text-[10px] font-mono text-[#6B7A7D]">{procedures.length}</span>
                   </div>
                   <button
                     onClick={() => setShowAddProc(true)}
-                    className="text-[11px] font-semibold text-[#1AB4D7] hover:text-[#0D8FAD] flex items-center gap-1 px-2 py-1 rounded-[8px] hover:bg-white/60 transition-colors"
+                    className="text-[11px] font-semibold text-[#22C55E] hover:text-[#16A34A] flex items-center gap-1 px-2 py-1 rounded-[8px] hover:bg-white/60 transition-colors"
                   >
                     <Plus className="w-3 h-3" /> Adicionar
                   </button>
@@ -775,7 +775,7 @@ function PatientDrawer({
                   >
                     <Stethoscope className="w-7 h-7 text-[#6B7A7D] mx-auto mb-2" strokeWidth={1.5} />
                     <p className="text-[12.5px] text-[#6B7A7D]">Sem procedimentos registrados.</p>
-                    <p className="text-[11px] text-[#1AB4D7] font-semibold mt-1">+ Adicionar procedimento</p>
+                    <p className="text-[11px] text-[#22C55E] font-semibold mt-1">+ Adicionar procedimento</p>
                   </button>
                 ) : (
                   <div>
@@ -828,7 +828,7 @@ function PatientDrawer({
             <div>
               <div className="grid grid-cols-3 gap-3 mb-5">
                 <KpiTile label="LTV" value={`R$ ${patient.ltv.toLocaleString('pt-BR')}`} color="#10B981" />
-                <KpiTile label="Pagamentos" value={String(patient.paymentsCount)} color="#1AB4D7" />
+                <KpiTile label="Pagamentos" value={String(patient.paymentsCount)} color="#22C55E" />
                 <KpiTile label="Pendente" value={`R$ ${patient.pendingAmount}`} color={patient.pendingAmount > 0 ? '#EF4444' : '#6B7A7D'} />
               </div>
               <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-2">Histórico</p>
@@ -891,7 +891,7 @@ function PatientDrawer({
 function DataField({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="w-9 h-9 rounded-[10px] bg-[#1AB4D7]/10 text-[#1AB4D7] flex items-center justify-center flex-shrink-0">
+      <div className="w-9 h-9 rounded-[10px] bg-[#22C55E]/10 text-[#22C55E] flex items-center justify-center flex-shrink-0">
         {icon}
       </div>
       <div className="min-w-0">
@@ -1047,7 +1047,7 @@ export default function PacientesPage() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Buscar por nome, telefone, e-mail, especialidade..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white/60 border border-white/50 rounded-[12px] text-[13.5px] text-[#414749] placeholder-[#6B7A7D] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+            className="w-full pl-10 pr-4 py-2.5 bg-white/60 border border-white/50 rounded-[12px] text-[13.5px] text-[#414749] placeholder-[#6B7A7D] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
           />
         </div>
         <AddPatientDropdown
@@ -1164,7 +1164,7 @@ function AddPatientDropdown({
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(v => !v)}
-        className="px-4 py-2.5 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
+        className="px-4 py-2.5 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
       >
         <Plus className="w-4 h-4" /> Adicionar <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -1174,7 +1174,7 @@ function AddPatientDropdown({
             onClick={() => { setOpen(false); onNew() }}
             className="w-full px-4 py-3 flex items-start gap-3 text-left hover:bg-white/60 transition-colors"
           >
-            <div className="w-8 h-8 rounded-[10px] bg-[#1AB4D7]/15 text-[#1AB4D7] flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-[10px] bg-[#22C55E]/15 text-[#22C55E] flex items-center justify-center flex-shrink-0">
               <UserPlus className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -1286,7 +1286,7 @@ function NewPatientModal({ onClose, onSave }: {
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="Ex: Maria Silva Oliveira"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13.5px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13.5px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               autoFocus
             />
           </label>
@@ -1299,7 +1299,7 @@ function NewPatientModal({ onClose, onSave }: {
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
                 placeholder="(11) 98765-4321"
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </label>
             <label className="block">
@@ -1308,7 +1308,7 @@ function NewPatientModal({ onClose, onSave }: {
                 type="date"
                 value={birthday}
                 onChange={e => setBirthday(e.target.value)}
-                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
               />
             </label>
           </div>
@@ -1320,7 +1320,7 @@ function NewPatientModal({ onClose, onSave }: {
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="paciente@email.com"
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </label>
 
@@ -1331,7 +1331,7 @@ function NewPatientModal({ onClose, onSave }: {
               value={specialty}
               onChange={e => setSpecialty(e.target.value)}
               placeholder="Ex: Cardiologia, Dermatologia..."
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
             />
           </label>
 
@@ -1342,7 +1342,7 @@ function NewPatientModal({ onClose, onSave }: {
               onChange={e => setNotes(e.target.value)}
               placeholder="Histórico, anotações, motivo da consulta..."
               rows={3}
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1AB4D7]/40 resize-none"
+              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 resize-none"
             />
           </label>
         </div>
@@ -1351,7 +1351,7 @@ function NewPatientModal({ onClose, onSave }: {
           <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-[#6B7A7D] hover:bg-white/60 transition-colors">
             Cancelar
           </button>
-          <button type="submit" disabled={!name.trim()} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] shadow-md hover:shadow-lg transition-shadow disabled:opacity-40 disabled:cursor-not-allowed">
+          <button type="submit" disabled={!name.trim()} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#22C55E] to-[#16A34A] shadow-md hover:shadow-lg transition-shadow disabled:opacity-40 disabled:cursor-not-allowed">
             Cadastrar paciente
           </button>
         </div>
@@ -1441,7 +1441,7 @@ function ImportRelacionamentoModal({ leads, existingPatients, onClose, onImport 
                   ) : (
                     <button
                       onClick={() => onImport(lead, 'new')}
-                      className="px-3 py-1.5 text-[11.5px] font-semibold bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[8px] flex items-center gap-1.5 shadow-sm hover:shadow-md transition-shadow"
+                      className="px-3 py-1.5 text-[11.5px] font-semibold bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[8px] flex items-center gap-1.5 shadow-sm hover:shadow-md transition-shadow"
                     >
                       <Download className="w-3 h-3" /> Importar como novo
                     </button>
@@ -1501,7 +1501,7 @@ function ImportProtocoloModal({ leads, existingPatients, onClose, onImport }: {
                 <div className="flex items-center gap-3 mt-1 flex-wrap text-[11.5px] text-[#6B7A7D]">
                   {lead.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{lead.phone}</span>}
                   <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />Início: {new Date(lead.protocolStartDate).toLocaleDateString('pt-BR')}</span>
-                  {lead.specialty && <span className="text-[#0D8FAD]">{lead.specialty}</span>}
+                  {lead.specialty && <span className="text-[#16A34A]">{lead.specialty}</span>}
                 </div>
                 <div className="flex flex-wrap gap-2 mt-3">
                   {match ? (
@@ -1522,7 +1522,7 @@ function ImportProtocoloModal({ leads, existingPatients, onClose, onImport }: {
                   ) : (
                     <button
                       onClick={() => onImport(lead, 'new')}
-                      className="px-3 py-1.5 text-[11.5px] font-semibold bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[8px] flex items-center gap-1.5 shadow-sm hover:shadow-md transition-shadow"
+                      className="px-3 py-1.5 text-[11.5px] font-semibold bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[8px] flex items-center gap-1.5 shadow-sm hover:shadow-md transition-shadow"
                     >
                       <Download className="w-3 h-3" /> Importar como novo
                     </button>
@@ -1601,7 +1601,7 @@ function EmptyStateNoPatients({
 }) {
   return (
     <div className="glass glass--strong p-10 text-center">
-      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#1AB4D7]/20 to-[#1AB4D7]/5 text-[#0D8FAD] flex items-center justify-center mx-auto mb-4">
+      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#22C55E]/20 to-[#22C55E]/5 text-[#16A34A] flex items-center justify-center mx-auto mb-4">
         <UserPlus className="w-8 h-8" strokeWidth={1.5} />
       </div>
       <h2 className="text-[18px] font-bold text-[#414749]">Comece seu CRM</h2>
@@ -1611,7 +1611,7 @@ function EmptyStateNoPatients({
       <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
         <button
           onClick={onNew}
-          className="px-4 py-2.5 bg-gradient-to-br from-[#1AB4D7] to-[#0D8FAD] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
+          className="px-4 py-2.5 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
         >
           <UserPlus className="w-4 h-4" /> Cadastrar primeiro paciente
         </button>
