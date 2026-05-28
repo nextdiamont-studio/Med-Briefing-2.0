@@ -159,10 +159,10 @@ export default function ProtocolPage() {
           </button>
 
           <h2 className="text-xl font-bold text-[#414749] mb-2">
-            Novo Protocolo
+            Novo Plano de Acompanhamento
           </h2>
           <p className="text-sm text-[#6B7A7D] mb-6">
-            Escolha como deseja registrar o protocolo da consulta.
+            Escolha como deseja registrar o plano de acompanhamento da consulta.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -253,10 +253,10 @@ export default function ProtocolPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#414749] flex items-center gap-3">
               <ClipboardList className="w-7 h-7 sm:w-8 sm:h-8 text-[#22C55E]" />
-              Protocolo
+              Plano de Acompanhamento
             </h1>
             <p className="text-sm sm:text-base text-[#6B7A7D] mt-1">
-              Registre os protocolos da primeira consulta para a secretária
+              Registre os planos de acompanhamento da primeira consulta para a secretária
             </p>
           </div>
           <button
@@ -264,7 +264,7 @@ export default function ProtocolPage() {
             className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold rounded-lg transition-colors w-full sm:w-auto text-sm sm:text-base"
           >
             <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-            Novo Protocolo
+            Novo Plano de Acompanhamento
           </button>
         </div>
       </div>
@@ -346,13 +346,13 @@ export default function ProtocolPage() {
             <p className="text-[#6B7A7D] mb-6">
               {searchTerm || filterStatus !== 'all'
                 ? 'Tente ajustar os filtros de busca'
-                : 'Comece registrando o protocolo da sua próxima consulta'}
+                : 'Comece registrando o plano de acompanhamento da sua próxima consulta'}
             </p>
             <button
               onClick={handleNewProtocol}
               className="px-6 py-3 bg-[#22C55E] hover:bg-[#16A34A] text-white font-semibold rounded-lg transition-colors"
             >
-              Criar Protocolo
+              Criar Plano de Acompanhamento
             </button>
           </div>
         </div>

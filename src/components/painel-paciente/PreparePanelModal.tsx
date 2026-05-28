@@ -36,8 +36,8 @@ const SECTION_META: Record<PanelSection, { label: string; description: string; i
     color: '#22C55E',
   },
   protocolo: {
-    label: 'Protocolos',
-    description: 'Planos de tratamento e cuidados ativos/concluídos',
+    label: 'Planos de Acompanhamento',
+    description: 'Planos de acompanhamento ativos/concluídos',
     icon: ClipboardList,
     color: '#F59E0B',
   },

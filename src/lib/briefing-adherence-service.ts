@@ -103,9 +103,9 @@ Para cada fase do briefing:
 ### 4. USO DE INFORMAÇÕES:
 
 Identifique:
-- Cada informação específica do briefing (dores, medos, objeções, protocolo, valores)
+- Cada informação específica do briefing (dores, medos, objeções, plano de acompanhamento, valores)
 - Se foi USADA, PARCIALMENTE USADA ou NÃO USADA
-- Categoria: "dor_paciente", "objecao", "protocolo", "valor", "medo", "motivacao", "outro"
+- Categoria: "dor_paciente", "objecao", "plano_acompanhamento", "valor", "medo", "motivacao", "outro"
 - Importância: "critical", "important", "optional"
 - Contexto de uso (se aplicável)
 

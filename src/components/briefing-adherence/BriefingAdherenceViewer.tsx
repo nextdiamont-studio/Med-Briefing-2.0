@@ -689,7 +689,8 @@ function InformationCard({ item, type }: InformationCardProps) {
     switch (category) {
       case 'dor_paciente': return 'Dor do Paciente';
       case 'objecao': return 'Objeção';
-      case 'protocolo': return 'Protocolo';
+      case 'plano_acompanhamento':
+      case 'protocolo': return 'Plano de Acompanhamento';
       case 'valor': return 'Valor';
       case 'medo': return 'Medo';
       case 'motivacao': return 'Motivação';
@@ -701,6 +702,7 @@ function InformationCard({ item, type }: InformationCardProps) {
     switch (category) {
       case 'dor_paciente': return 'bg-red-100 text-red-700';
       case 'objecao': return 'bg-orange-100 text-orange-700 dark:text-orange-400';
+      case 'plano_acompanhamento':
       case 'protocolo': return 'bg-blue-100 text-blue-700';
       case 'valor': return 'bg-green-100 text-green-700';
       case 'medo': return 'bg-purple-100 text-purple-700';

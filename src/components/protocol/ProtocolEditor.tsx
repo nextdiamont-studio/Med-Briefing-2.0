@@ -66,7 +66,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
       alert('Nome do paciente é obrigatório.');
       return;
     }
-    if (!confirm('Ao finalizar, o protocolo ficará disponível para a secretária. Deseja continuar?')) return;
+    if (!confirm('Ao finalizar, o plano de acompanhamento ficará disponível para a secretária. Deseja continuar?')) return;
     setIsFinalizing(true);
     try {
       await onFinalize(data);
@@ -141,7 +141,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
           </button>
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-[#414749] flex items-center gap-2">
-              {protocolId ? 'Editar Protocolo' : 'Novo Protocolo'}
+              {protocolId ? 'Editar Plano de Acompanhamento' : 'Novo Plano de Acompanhamento'}
               <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full text-xs font-medium">
                 <Zap className="w-3 h-3" />
                 Flash
@@ -394,10 +394,10 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
         </div>
       </div>
 
-      {/* Detalhes do Protocolo */}
+      {/* Detalhes do Plano de Acompanhamento */}
       <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-5 mb-4">
         <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4">
-          Detalhes do Protocolo
+          Detalhes do Plano de Acompanhamento
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -498,7 +498,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
           Resumo para Secretária
         </h3>
         <p className="text-xs text-amber-600 dark:text-amber-500 mb-3">
-          Este resumo ficará visível para a secretária ao acessar o protocolo finalizado.
+          Este resumo ficará visível para a secretária ao acessar o plano de acompanhamento finalizado.
         </p>
         <textarea
           value={data.resumoParaSecretaria}
@@ -527,7 +527,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
             className="flex items-center gap-2 px-6 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white font-medium rounded-[14px] transition-colors disabled:opacity-50"
           >
             {isFinalizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-            Finalizar Protocolo
+            Finalizar Plano de Acompanhamento
           </button>
         </div>
       )}

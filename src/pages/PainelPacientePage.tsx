@@ -483,7 +483,7 @@ export default function PainelPacientePage() {
             <Tab to="spin" label="SPIN" count={countByType['briefing_spin']} />
           )}
           {isVisible('protocolo') && (
-            <Tab to="protocolo" label="Protocolo" count={countByType['protocol']} />
+            <Tab to="plano-acompanhamento" label="Plano de Acompanhamento" count={countByType['protocol']} />
           )}
           {isVisible('procedimentos') && (
             <Tab to="procedimentos" label="Procedimentos" count={patientProcedures.length} />

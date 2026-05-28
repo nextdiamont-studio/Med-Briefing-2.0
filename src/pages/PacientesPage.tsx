@@ -689,7 +689,7 @@ function PatientDrawer({
               { id: 'visao360',       label: 'Visão 360' },
               { id: 'dados',          label: 'Dados' },
               { id: 'relacionamento', label: 'Relac.' },
-              { id: 'protocolo',      label: 'Protocolo' },
+              { id: 'protocolo',      label: 'Plano' },
               { id: 'financeiro',     label: 'Financeiro' },
             ] as { id: DrawerTab; label: string }[]).map((t) => (
               <button
@@ -818,9 +818,9 @@ function PatientDrawer({
             <div className="text-center py-12">
               <ClipboardList className="w-10 h-10 text-[#8B5CF6] mx-auto mb-3" strokeWidth={1.5} />
               <p className="text-[14px] font-semibold text-[#414749]">
-                {patient.hasProtocol ? 'Protocolo ativo' : 'Sem protocolo'}
+                {patient.hasProtocol ? 'Plano de acompanhamento ativo' : 'Sem plano de acompanhamento'}
               </p>
-              <p className="text-[12px] text-[#6B7A7D] mt-1">Gerenciar em <strong>Protocolo</strong></p>
+              <p className="text-[12px] text-[#6B7A7D] mt-1">Gerenciar em <strong>Plano de Acompanhamento</strong></p>
             </div>
           )}
 

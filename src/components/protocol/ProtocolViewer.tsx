@@ -63,7 +63,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
           </button>
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-[#414749] flex items-center gap-2">
-              Protocolo - {protocol.pacienteNome}
+              Plano de Acompanhamento - {protocol.pacienteNome}
               {isControl ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
                   <FileEdit className="w-3 h-3" />
@@ -147,7 +147,7 @@ export function ProtocolViewer({ protocol, createdAt, onBack }: ProtocolViewerPr
           <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] p-6 sm:p-8 mb-6">
             <h3 className="text-sm font-semibold text-[#6B7A7D] uppercase tracking-wider mb-4 flex items-center gap-2">
               <FileText className="w-4 h-4" />
-              Protocolo Completo
+              Plano de Acompanhamento Completo
             </h3>
             <div
               className="text-[15px] leading-relaxed text-[#414749] whitespace-pre-wrap"

@@ -105,14 +105,16 @@ function App() {
                 <Route path="analises" element={<AnalysesPage />} />
                 <Route path="mapeamento-perfil" element={<ProfileMappingPage />} />
                 <Route path="scripts" element={<ScriptsPage />} />
-                <Route path="protocolo" element={<ProtocolPage />} />
+                <Route path="plano-acompanhamento" element={<ProtocolPage />} />
+                <Route path="protocolo" element={<Navigate to="/plano-acompanhamento" replace />} />
                 <Route path="relacionamento" element={<RelacionamentoPage />} />
                 <Route path="pacientes" element={<PacientesPage />} />
                 <Route path="pacientes/:id" element={<PainelPacientePage />}>
                   <Route index element={<VisaoGeralPage />} />
                   <Route path="mapeamento" element={<MapeamentoPage />} />
                   <Route path="spin" element={<SPINPage />} />
-                  <Route path="protocolo" element={<PainelProtocoloPage />} />
+                  <Route path="plano-acompanhamento" element={<PainelProtocoloPage />} />
+                  <Route path="protocolo" element={<Navigate to="../plano-acompanhamento" replace />} />
                   <Route path="procedimentos" element={<ProcedimentosPage />} />
                   <Route path="financeiro" element={<PainelFinanceiroPage />} />
                 </Route>

@@ -38,11 +38,11 @@ const clinicNavigation = [
   { name: 'Scripts', href: '/scripts', icon: ScrollText },
 ]
 
-// Seção GESTÃO — CRM, financeiro, relacionamento, protocolo
+// Seção GESTÃO — CRM, financeiro, relacionamento, plano de acompanhamento
 const managementNavigation = [
   { name: 'Pacientes (CRM)', href: '/pacientes', icon: Users },
   { name: 'Relacionamento', href: '/relacionamento', icon: Heart },
-  { name: 'Protocolo', href: '/protocolo', icon: ClipboardList },
+  { name: 'Plano de Acompanhamento', href: '/plano-acompanhamento', icon: ClipboardList },
   { name: 'Financeiro', href: '/financeiro', icon: DollarSign },
 ]
 

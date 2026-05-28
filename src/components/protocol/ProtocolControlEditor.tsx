@@ -66,7 +66,7 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
       alert('O documento não pode estar vazio para finalizar.');
       return;
     }
-    if (!confirm('Ao finalizar, o protocolo ficará disponível para a secretária. Deseja continuar?')) return;
+    if (!confirm('Ao finalizar, o plano de acompanhamento ficará disponível para a secretária. Deseja continuar?')) return;
     setIsFinalizing(true);
     try {
       await onFinalize(data);
@@ -104,7 +104,7 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
             <div>
               <h2 className="text-lg font-bold text-[#414749] flex items-center gap-2">
                 <FileEdit className="w-4 h-4 text-blue-600" />
-                {protocolId ? 'Editar Protocolo' : 'Novo Protocolo'}
+                {protocolId ? 'Editar Plano de Acompanhamento' : 'Novo Plano de Acompanhamento'}
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
                   Control
                 </span>
@@ -186,7 +186,7 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
         {/* Document toolbar hint */}
         <div className="px-5 py-2.5 bg-[#F0FDF4] dark:bg-neutral-850 border-b border-[#DCFCE7] flex items-center justify-between">
           <p className="text-xs text-[#6B7A7D]">
-            Escreva livremente o protocolo da consulta. Tudo que você escrever aqui ficará disponível para a secretária.
+            Escreva livremente o plano de acompanhamento da consulta. Tudo que você escrever aqui ficará disponível para a secretária.
           </p>
         </div>
 
@@ -197,7 +197,7 @@ export function ProtocolControlEditor({ protocol, protocolId, onSave, onFinalize
             value={data.documentoCompleto}
             onChange={e => setData(prev => ({ ...prev, documentoCompleto: e.target.value }))}
             disabled={isFinalized}
-            placeholder={`Comece a escrever o protocolo aqui...
+            placeholder={`Comece a escrever o plano de acompanhamento aqui...
 
 Exemplo de estrutura:
 
@@ -240,7 +240,7 @@ Evitar exposição solar por 48h. Não massagear a região. Retorno em 15 dias p
             className="flex items-center gap-2 px-6 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white font-medium rounded-[14px] transition-colors disabled:opacity-50"
           >
             {isFinalizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-            Finalizar Protocolo
+            Finalizar Plano de Acompanhamento
           </button>
         </div>
       )}

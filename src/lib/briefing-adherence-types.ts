@@ -83,7 +83,7 @@ export interface InformationUsageAnalysis {
 }
 
 export interface InformationItem {
-  category: 'dor_paciente' | 'objecao' | 'protocolo' | 'valor' | 'medo' | 'motivacao' | 'outro';
+  category: 'dor_paciente' | 'objecao' | 'plano_acompanhamento' | 'valor' | 'medo' | 'motivacao' | 'outro';
   content: string;
   wasUsed: boolean;
   usageContext?: string;

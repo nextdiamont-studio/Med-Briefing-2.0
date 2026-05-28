@@ -39,7 +39,7 @@ const VISIBLE_REPORT_TYPES: ReportType[] = ['patient_profile_mapping', 'briefing
 const TYPE_TO_SECTION: Record<string, string> = {
   patient_profile_mapping: 'mapeamento',
   briefing_spin: 'spin',
-  protocol: 'protocolo',
+  protocol: 'plano-acompanhamento',
 }
 
 export function VisaoGeralPage() {
@@ -152,7 +152,7 @@ export function VisaoGeralPage() {
               const tabRoute: string = ({
                 patient_profile_mapping: 'mapeamento',
                 briefing_spin: 'spin',
-                protocol: 'protocolo',
+                protocol: 'plano-acompanhamento',
               } as Record<string, string>)[r.type] || ''
               return (
                 <Link
