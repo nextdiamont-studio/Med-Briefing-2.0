@@ -16,7 +16,7 @@ export function BriefingSpinResumoExecutivo({
   perfilComportamental,
 }: BriefingSpinResumoExecutivoProps) {
   return (
-    <div className="bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] overflow-hidden mb-6">
+    <div className="bg-white dark:bg-[#2E3334] rounded-[14px] shadow-lg border border-[#DCFCE7] dark:border-[#414749] overflow-hidden mb-6">
       {/* Header com nome e plano de consulta personalizado */}
       <div className="bg-gradient-to-r from-primary-500 to-primary-600 p-6">
         <div className="flex items-start justify-between">
@@ -88,7 +88,7 @@ export function BriefingSpinResumoExecutivo({
         {/* Grid de 2 colunas */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Coluna Esquerda: Palavras-Gatilho */}
-          <div className="bg-yellow-50 dark:bg-yellow-950 p-5 rounded-[14px] border border-yellow-200">
+          <div className="bg-yellow-50 dark:bg-yellow-950/50 p-5 rounded-[14px] border border-yellow-200 dark:border-yellow-800">
             <div className="flex items-center gap-2 mb-4">
               <Tag className="w-5 h-5 text-yellow-700" />
               <h3 className="text-sm font-bold text-yellow-900 dark:text-yellow-100 uppercase tracking-wide">
@@ -99,7 +99,7 @@ export function BriefingSpinResumoExecutivo({
               {resumo.palavrasGatilho.map((palavra, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center px-3 py-1.5 bg-white border border-yellow-300 rounded-full text-sm font-medium text-[#414749]"
+                  className="inline-flex items-center px-3 py-1.5 bg-white dark:bg-yellow-950/40 border border-yellow-300 dark:border-yellow-700 rounded-full text-sm font-medium text-[#414749] dark:text-yellow-100"
                 >
                   "{palavra}"
                 </span>
@@ -143,7 +143,7 @@ export function BriefingSpinResumoExecutivo({
             {resumo.errosObjecoes.map((erro, index) => (
               <div
                 key={index}
-                className="flex items-start gap-2 p-3 bg-white rounded-[14px] border border-red-200"
+                className="flex items-start gap-2 p-3 bg-white dark:bg-red-950/40 rounded-[14px] border border-red-200 dark:border-red-800"
               >
                 <span className="text-red-600 font-bold flex-shrink-0">
                   {erro.match(/^❌/)?.[0] || '❌'}

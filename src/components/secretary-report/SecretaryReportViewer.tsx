@@ -154,10 +154,10 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           {/* Grid de 2 colunas para Dor e Desejo */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Dor Principal */}
-            <div className="bg-red-50 border border-red-200 rounded-[14px] p-3">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-[14px] p-3">
               <div className="flex items-center gap-2 mb-2">
-                <Heart className="w-4 h-4 text-red-600" />
-                <h3 className="font-bold text-red-800 text-sm uppercase">
+                <Heart className="w-4 h-4 text-red-600 dark:text-red-400" />
+                <h3 className="font-bold text-red-800 dark:text-red-200 text-sm uppercase">
                   Dor Principal
                 </h3>
               </div>
@@ -170,10 +170,10 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
             </div>
 
             {/* Desejo/Sonho */}
-            <div className="bg-green-50 border border-green-200 rounded-[14px] p-3">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-[14px] p-3">
               <div className="flex items-center gap-2 mb-2">
-                <Target className="w-4 h-4 text-green-600" />
-                <h3 className="font-bold text-green-800 dark:text-green-300 text-sm uppercase">
+                <Target className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <h3 className="font-bold text-green-800 dark:text-green-200 text-sm uppercase">
                   Desejo/Sonho
                 </h3>
               </div>
@@ -187,10 +187,10 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           </div>
 
           {/* Objeções */}
-          <div className="bg-yellow-50 border border-yellow-200 rounded-[14px] p-3">
+          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-[14px] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-4 h-4 text-yellow-600" />
-              <h3 className="font-bold text-yellow-800 text-sm uppercase">
+              <AlertCircle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
+              <h3 className="font-bold text-yellow-800 dark:text-yellow-200 text-sm uppercase">
                 Objeções Identificadas
               </h3>
             </div>
@@ -201,10 +201,10 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                 Principal Preocupação:
               </p>
               <p className="text-sm font-medium text-[#414749]">
-                <span className="text-yellow-700">[{report.objecoes.principalPreocupacao.tipo}]</span>{' '}
+                <span className="text-yellow-700 dark:text-yellow-300">[{report.objecoes.principalPreocupacao.tipo}]</span>{' '}
                 {report.objecoes.principalPreocupacao.descricao}
               </p>
-              <p className="text-xs text-blue-700 mt-1">
+              <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
                 <span className="font-semibold">Como contornar:</span> {report.objecoes.principalPreocupacao.comoContornar}
               </p>
             </div>
@@ -217,7 +217,7 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
                 </p>
                 {report.objecoes.objecoesSecundarias.map((obj, index) => (
                   <div key={index} className="flex items-start gap-2 text-xs">
-                    <span className="text-yellow-600">•</span>
+                    <span className="text-yellow-600 dark:text-yellow-400 leading-4 shrink-0">•</span>
                     <span className="text-[#414749]">
                       <strong>{obj.objecao}:</strong> {obj.argumento}
                     </span>
@@ -228,10 +228,10 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           </div>
 
           {/* Perfil do Paciente */}
-          <div className="bg-purple-50 border border-purple-200 rounded-[14px] p-3">
+          <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-[14px] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <User className="w-4 h-4 text-purple-600" />
-              <h3 className="font-bold text-purple-800 dark:text-purple-300 text-sm uppercase">
+              <User className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <h3 className="font-bold text-purple-800 dark:text-purple-200 text-sm uppercase">
                 Perfil do Paciente
               </h3>
             </div>
@@ -306,10 +306,10 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
           </div>
 
           {/* Estratégia de Fechamento */}
-          <div className="bg-blue-50 border border-blue-300 rounded-[14px] p-3">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-800 rounded-[14px] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <Zap className="w-4 h-4 text-blue-600" />
-              <h3 className="font-bold text-blue-800 dark:text-blue-300 text-sm uppercase">
+              <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <h3 className="font-bold text-blue-800 dark:text-blue-200 text-sm uppercase">
                 Estratégia de Fechamento
               </h3>
             </div>
@@ -350,14 +350,14 @@ export function SecretaryReportViewer({ report, recordingId, autoSaved = false, 
             </div>
 
             {/* Urgência para Fechar */}
-            <div className="mt-2 bg-red-100 rounded p-2 border border-red-300">
+            <div className="mt-2 bg-red-100 dark:bg-red-900/20 rounded p-2 border border-red-300 dark:border-red-800">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-red-600" />
-                <p className="text-xs font-bold text-red-800 uppercase">
+                <Clock className="w-4 h-4 text-red-600 dark:text-red-400" />
+                <p className="text-xs font-bold text-red-800 dark:text-red-200 uppercase">
                   Urgência:
                 </p>
               </div>
-              <p className="text-sm text-red-700 font-medium">
+              <p className="text-sm text-red-700 dark:text-red-300 font-medium">
                 {report.estrategiaFechamento.urgenciaFechamento}
               </p>
             </div>

@@ -10,9 +10,10 @@ import {
 } from 'lucide-react'
 import { adminService } from '../../lib/admin-service'
 import { useAuth } from '../../hooks/useAuth'
-import type { AdminAuditLog, Profile, UserRole } from '../../lib/types'
+import type { AdminAuditLog, Profile, UserRole, UserPlan } from '../../lib/types'
 import StatusBadge from '../../components/admin/StatusBadge'
 import RoleBadge from '../../components/admin/RoleBadge'
+import PlanBadge from '../../components/admin/PlanBadge'
 import ResetPasswordModal from '../../components/admin/ResetPasswordModal'
 import ConfirmDialog from '../../components/admin/ConfirmDialog'
 
@@ -37,6 +38,7 @@ export default function AdminUserDetailPage() {
   const [clinicName, setClinicName] = useState('')
   const [phone, setPhone] = useState('')
   const [role, setRole] = useState<UserRole>('user')
+  const [plan, setPlan] = useState<UserPlan>('full')
 
   const load = async () => {
     if (!id) return
@@ -54,6 +56,7 @@ export default function AdminUserDetailPage() {
       setClinicName(u.clinic_name || '')
       setPhone(u.phone || '')
       setRole(u.role)
+      setPlan(u.plan)
       const a = await adminService.listAudit({ target_user_id: id, limit: 20 })
       setAudit(a)
     } catch (e) {
@@ -100,6 +103,20 @@ export default function AdminUserDetailPage() {
       await load()
     } catch (e) {
       setError((e as Error).message || 'Erro ao alterar role.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const savePlan = async () => {
+    if (!user || !isSuperAdmin) return
+    setSaving(true)
+    setError('')
+    try {
+      await adminService.setPlan(user.id, plan)
+      await load()
+    } catch (e) {
+      setError((e as Error).message || 'Erro ao alterar plano.')
     } finally {
       setSaving(false)
     }
@@ -161,6 +178,7 @@ export default function AdminUserDetailPage() {
           <p className="text-[13px] text-[#6B7A7D] truncate">{user.email}</p>
           <div className="flex items-center gap-2 mt-2">
             <RoleBadge role={user.role} />
+            <PlanBadge plan={user.plan} />
             <StatusBadge active={user.is_active} />
           </div>
         </div>
@@ -297,6 +315,34 @@ export default function AdminUserDetailPage() {
               </button>
             </div>
           )}
+
+          {isSuperAdmin && (
+            <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5">
+              <h2 className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] mb-3 font-semibold">
+                Plano de acesso (super_admin)
+              </h2>
+              <FormField label="Plano">
+                <select
+                  value={plan}
+                  onChange={(e) => setPlan(e.target.value as UserPlan)}
+                  className={inputClass}
+                >
+                  <option value="full">Med Briefing Completo</option>
+                  <option value="start">Med Briefing Start</option>
+                </select>
+              </FormField>
+              <p className="text-[11.5px] text-[#6B7A7D] mt-2 leading-relaxed">
+                Start: gestão + mapeamento de perfil. Completo: todos os recursos clínicos.
+              </p>
+              <button
+                onClick={savePlan}
+                disabled={saving || plan === user.plan}
+                className="mt-3 w-full px-4 py-2.5 rounded-[12px] bg-[#22C55E] text-white text-[13.5px] font-semibold hover:bg-[#16A34A] transition-colors disabled:opacity-50"
+              >
+                {saving ? 'Aplicando…' : 'Aplicar plano'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -375,6 +421,7 @@ function labelForAction(action: string): string {
     case 'activate_user': return 'Conta ativada'
     case 'promote_to_admin': return 'Promovido a admin'
     case 'demote_from_admin': return 'Rebaixado de admin'
+    case 'change_plan': return 'Plano alterado'
     default: return action
   }
 }

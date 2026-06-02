@@ -15,6 +15,7 @@ Deno.serve(wrap(async (req) => {
     specialty?: string
     clinic_name?: string | null
     phone?: string | null
+    plan?: 'start' | 'full'
   }
   try {
     body = await req.json()
@@ -27,6 +28,10 @@ Deno.serve(wrap(async (req) => {
   }
   if (body.password.length < 8) {
     return jsonResponse({ error: 'weak_password' }, 400)
+  }
+  const plan = body.plan ?? 'full'
+  if (!['start', 'full'].includes(plan)) {
+    return jsonResponse({ error: 'invalid_plan' }, 400)
   }
 
   const { data: created, error: createErr } = await ctx.supabaseAdmin.auth.admin.createUser({
@@ -49,6 +54,7 @@ Deno.serve(wrap(async (req) => {
       clinic_name: body.clinic_name ?? null,
       phone: body.phone ?? null,
       role: 'user',
+      plan,
       is_active: true,
       created_by: ctx.caller.id,
       updated_at: new Date().toISOString(),
@@ -62,6 +68,7 @@ Deno.serve(wrap(async (req) => {
   await logAudit(ctx, 'create_user', created.user.id, body.email, {
     full_name: body.full_name,
     specialty: body.specialty,
+    plan,
   })
 
   return jsonResponse({ ok: true, user_id: created.user.id })

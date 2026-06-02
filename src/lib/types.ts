@@ -39,6 +39,11 @@ export type Database = {
 // Tipos das entidades
 export type UserRole = 'user' | 'admin' | 'super_admin'
 
+// Plano de acesso da conta:
+//  'full'  → aplicação completa
+//  'start' → downsell "Med Briefing Start" (gestão + mapeamento de perfil)
+export type UserPlan = 'start' | 'full'
+
 export interface Profile {
   id: string
   full_name: string
@@ -49,6 +54,7 @@ export interface Profile {
   phone: string | null
   onboarding_completed: boolean
   role: UserRole
+  plan: UserPlan
   is_active: boolean
   deactivated_at: string | null
   deactivated_by: string | null
@@ -66,6 +72,7 @@ export type AuditAction =
   | 'activate_user'
   | 'promote_to_admin'
   | 'demote_from_admin'
+  | 'change_plan'
 
 export interface AdminAuditLog {
   id: string

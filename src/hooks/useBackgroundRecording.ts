@@ -56,6 +56,10 @@ export function useBackgroundRecording(
   const isInBackgroundRef = useRef(false);
   const keepAliveIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const swRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
+  // Ref que sempre aponta para a versão atual de handleVisibilityChange.
+  // O listener registrado no DOM é estável (stableVisibilityHandler), evitando
+  // listeners zumbi quando handleVisibilityChange é recriado a cada render.
+  const visibilityHandlerRef = useRef<() => void>(() => {});
 
   /**
    * Cria e configura o elemento de áudio silencioso
@@ -284,6 +288,17 @@ export function useBackgroundRecording(
     }
   }, [onBackgroundEnter, onBackgroundExit, requestWakeLock]);
 
+  // Mantém o ref sincronizado com a versão mais recente do handler.
+  useEffect(() => {
+    visibilityHandlerRef.current = handleVisibilityChange;
+  }, [handleVisibilityChange]);
+
+  // Handler estável registrado no DOM — referência nunca muda, então o
+  // removeEventListener sempre remove exatamente o listener que foi adicionado.
+  const stableVisibilityHandler = useCallback(() => {
+    visibilityHandlerRef.current?.();
+  }, []);
+
   /**
    * Inicia todas as proteções de background
    */
@@ -314,8 +329,8 @@ export function useBackgroundRecording(
       // 5. Inicia keep-alive
       startKeepAlive();
 
-      // 6. Adiciona listener de visibilidade
-      document.addEventListener('visibilitychange', handleVisibilityChange);
+      // 6. Adiciona listener de visibilidade (handler estável evita zumbis)
+      document.addEventListener('visibilitychange', stableVisibilityHandler);
 
       // 7. Adiciona classe CSS para animação keepalive
       document.documentElement.classList.add('recording-active');
@@ -333,7 +348,7 @@ export function useBackgroundRecording(
     requestWebLock,
     notifyServiceWorker,
     startKeepAlive,
-    handleVisibilityChange,
+    stableVisibilityHandler,
     onError
   ]);
 
@@ -363,8 +378,8 @@ export function useBackgroundRecording(
     // 5. Para keep-alive
     stopKeepAlive();
 
-    // 6. Remove listener de visibilidade
-    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    // 6. Remove listener de visibilidade (mesma referência estável adicionada)
+    document.removeEventListener('visibilitychange', stableVisibilityHandler);
 
     // 7. Remove classe CSS
     document.documentElement.classList.remove('recording-active');
@@ -376,7 +391,7 @@ export function useBackgroundRecording(
     releaseWakeLock,
     notifyServiceWorker,
     stopKeepAlive,
-    handleVisibilityChange
+    stableVisibilityHandler
   ]);
 
   // Cleanup ao desmontar

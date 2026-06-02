@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, RefreshCw, Check, Copy, AlertCircle, UserPlus } from 'lucide-react'
 import { adminService, generateStrongPassword } from '../../lib/admin-service'
+import type { UserPlan } from '../../lib/types'
 
 export default function AdminCreateUserPage() {
   const navigate = useNavigate()
@@ -10,6 +11,7 @@ export default function AdminCreateUserPage() {
   const [specialty, setSpecialty] = useState('')
   const [clinicName, setClinicName] = useState('')
   const [phone, setPhone] = useState('')
+  const [plan, setPlan] = useState<UserPlan>('full')
   const [password, setPassword] = useState(generateStrongPassword())
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -28,6 +30,7 @@ export default function AdminCreateUserPage() {
         specialty,
         clinic_name: clinicName || null,
         phone: phone || null,
+        plan,
       })
       setCreated({ userId: res.user_id, password })
     } catch (e) {
@@ -156,6 +159,19 @@ export default function AdminCreateUserPage() {
           </Section>
 
           <Section title="Acesso">
+            <Field label="Plano de acesso *">
+              <select
+                value={plan}
+                onChange={(e) => setPlan(e.target.value as UserPlan)}
+                className={inputClass}
+              >
+                <option value="full">Med Briefing Completo</option>
+                <option value="start">Med Briefing Start</option>
+              </select>
+              <p className="text-[11.5px] text-[#6B7A7D] mt-1.5">
+                Start: gestão + mapeamento de perfil. Completo: todos os recursos.
+              </p>
+            </Field>
             <Field label="Senha temporária *">
               <div className="flex gap-2">
                 <input

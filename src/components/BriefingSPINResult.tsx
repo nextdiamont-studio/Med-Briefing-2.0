@@ -101,13 +101,13 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Patient Info */}
-      <div className="bg-gradient-to-r from-primary-50 to-primary-100 border-2 border-[#DCFCE7] rounded-xl p-6">
+      <div className="bg-gradient-to-r from-primary-50 dark:from-primary-900/40 to-primary-100 dark:to-primary-800/30 border-2 border-[#DCFCE7] dark:border-[#414749] rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center flex-shrink-0">
             <User className="w-6 h-6 text-white" />
           </div>
           <div className="flex-1">
-            <h2 className="text-2xl font-bold text-primary-900 mb-2">
+            <h2 className="text-2xl font-bold text-primary-900 dark:text-primary-100 mb-2">
               {result.patientName}
             </h2>
             <div className="flex flex-wrap gap-4 text-sm text-[#16A34A]">
@@ -124,7 +124,7 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Behavioral Profile */}
-      <div className="bg-white rounded-xl shadow-lg border border-[#DCFCE7] p-8">
+      <div className="bg-white dark:bg-[#2E3334] rounded-xl shadow-lg border border-[#DCFCE7] dark:border-[#414749] p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
             <Brain className="w-6 h-6 text-white" />
@@ -189,7 +189,7 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* SPIN Diagnosis */}
-      <div className="bg-white rounded-xl shadow-lg border border-[#DCFCE7] p-8">
+      <div className="bg-white dark:bg-[#2E3334] rounded-xl shadow-lg border border-[#DCFCE7] dark:border-[#414749] p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
             <Target className="w-6 h-6 text-white" />
@@ -233,7 +233,7 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Emotional Triggers */}
-      <div className="bg-white rounded-xl shadow-lg border border-[#DCFCE7] p-8">
+      <div className="bg-white dark:bg-[#2E3334] rounded-xl shadow-lg border border-[#DCFCE7] dark:border-[#414749] p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
             <Heart className="w-6 h-6 text-white" />
@@ -250,7 +250,7 @@ export default function BriefingSPINResultView({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <h4 className="font-semibold text-green-900 mb-3 flex items-center gap-2">
+            <h4 className="font-semibold text-green-900 dark:text-green-300 mb-3 flex items-center gap-2">
               <Zap className="w-5 h-5 text-green-600" />
               Motivações
             </h4>
@@ -258,7 +258,7 @@ export default function BriefingSPINResultView({
               {result.emotionalTriggers.motivacoes.map((item, index) => (
                 <div
                   key={index}
-                  className="px-4 py-2 rounded-lg text-sm"
+                  className="px-4 py-2 rounded-lg text-sm dark:!bg-[#2E3334] dark:!text-[#DCFCE7] dark:border dark:border-[#414749]"
                   style={{ backgroundColor: `${item.color}20`, color: item.color }}
                 >
                   {item.text}
@@ -268,7 +268,7 @@ export default function BriefingSPINResultView({
           </div>
 
           <div>
-            <h4 className="font-semibold text-red-900 mb-3 flex items-center gap-2">
+            <h4 className="font-semibold text-red-900 dark:text-red-300 mb-3 flex items-center gap-2">
               <Zap className="w-5 h-5 text-red-600" />
               Medos
             </h4>
@@ -276,7 +276,7 @@ export default function BriefingSPINResultView({
               {result.emotionalTriggers.medos.map((item, index) => (
                 <div
                   key={index}
-                  className="px-4 py-2 rounded-lg text-sm"
+                  className="px-4 py-2 rounded-lg text-sm dark:!bg-[#2E3334] dark:!text-[#DCFCE7] dark:border dark:border-[#414749]"
                   style={{ backgroundColor: `${item.color}20`, color: item.color }}
                 >
                   {item.text}
@@ -286,7 +286,7 @@ export default function BriefingSPINResultView({
           </div>
 
           <div>
-            <h4 className="font-semibold text-purple-900 mb-3 flex items-center gap-2">
+            <h4 className="font-semibold text-purple-900 dark:text-purple-300 mb-3 flex items-center gap-2">
               <Zap className="w-5 h-5 text-purple-600" />
               Palavras-Gatilho
             </h4>
@@ -294,7 +294,7 @@ export default function BriefingSPINResultView({
               {result.emotionalTriggers.palavrasGatilho.map((item, index) => (
                 <div
                   key={index}
-                  className="px-4 py-2 rounded-lg text-sm"
+                  className="px-4 py-2 rounded-lg text-sm dark:!bg-[#2E3334] dark:!text-[#DCFCE7] dark:border dark:border-[#414749]"
                   style={{ backgroundColor: `${item.color}20`, color: item.color }}
                 >
                   {item.text}
@@ -306,7 +306,7 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Closing Strategy */}
-      <div className="bg-white rounded-xl shadow-lg border border-[#DCFCE7] p-8">
+      <div className="bg-white dark:bg-[#2E3334] rounded-xl shadow-lg border border-[#DCFCE7] dark:border-[#414749] p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center">
             <TrendingUp className="w-6 h-6 text-white" />
@@ -340,7 +340,7 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Sales Scripts */}
-      <div className="bg-white rounded-xl shadow-lg border border-[#DCFCE7] p-8">
+      <div className="bg-white dark:bg-[#2E3334] rounded-xl shadow-lg border border-[#DCFCE7] dark:border-[#414749] p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
             <MessageSquare className="w-6 h-6 text-white" />
@@ -359,7 +359,7 @@ export default function BriefingSPINResultView({
           {result.salesScripts.map((script, index) => (
             <div
               key={index}
-              className="border-2 border-[#DCFCE7] rounded-xl p-6 hover:border-purple-300 transition-colors"
+              className="border-2 border-[#DCFCE7] dark:border-[#414749] rounded-xl p-6 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
             >
               <h4 className="font-bold text-lg text-[#414749] mb-3 flex items-center gap-2">
                 <span className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
@@ -376,13 +376,13 @@ export default function BriefingSPINResultView({
       </div>
 
       {/* Conversation Guide */}
-      <div className="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl shadow-lg border-2 border-[#DCFCE7] p-8">
+      <div className="bg-gradient-to-br from-primary-50 dark:from-primary-900/40 to-primary-100 dark:to-primary-800/30 rounded-xl shadow-lg border-2 border-[#DCFCE7] dark:border-[#414749] p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center">
             <Brain className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h3 className="text-2xl font-bold text-primary-900">
+            <h3 className="text-2xl font-bold text-primary-900 dark:text-primary-100">
               Plano Guia Completo
             </h3>
             <p className="text-sm text-[#16A34A]">
@@ -434,10 +434,10 @@ function SPINCard({
   icon: string;
 }) {
   const colors = {
-    blue: 'from-blue-50 to-blue-100 border-blue-300 text-blue-900',
-    orange: 'from-orange-50 to-orange-100 border-orange-300 text-orange-900',
-    red: 'from-red-50 to-red-100 border-red-300 text-red-900',
-    green: 'from-green-50 to-green-100 border-green-300 text-green-900',
+    blue:   'from-blue-50 dark:from-blue-950/40 to-blue-100 dark:to-blue-900/30 border-blue-300 dark:border-blue-800 text-blue-900 dark:text-blue-200',
+    orange: 'from-orange-50 dark:from-orange-950/40 to-orange-100 dark:to-orange-900/30 border-orange-300 dark:border-orange-800 text-orange-900 dark:text-orange-200',
+    red:    'from-red-50 dark:from-red-950/40 to-red-100 dark:to-red-900/30 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200',
+    green:  'from-green-50 dark:from-green-950/40 to-green-100 dark:to-green-900/30 border-green-300 dark:border-green-800 text-green-900 dark:text-green-200',
   };
 
   return (
@@ -453,9 +453,9 @@ function SPINCard({
 
 function StrategyCard({ title, content }: { title: string; content: string }) {
   return (
-    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-xl p-6">
-      <h4 className="font-bold text-lg text-amber-900 mb-3">{title}</h4>
-      <p className="text-sm text-amber-900 leading-relaxed whitespace-pre-wrap">
+    <div className="bg-gradient-to-r from-amber-50 dark:from-amber-950/40 to-orange-50 dark:to-orange-900/30 border-2 border-amber-200 dark:border-amber-800 rounded-xl p-6">
+      <h4 className="font-bold text-lg text-amber-900 dark:text-amber-200 mb-3">{title}</h4>
+      <p className="text-sm text-amber-900 dark:text-amber-200 leading-relaxed whitespace-pre-wrap">
         {content}
       </p>
     </div>
@@ -474,7 +474,7 @@ function GuideStep({
   color: string;
 }) {
   return (
-    <div className="bg-white rounded-xl p-6 shadow-md border border-[#DCFCE7]">
+    <div className="bg-white dark:bg-[#2E3334] rounded-xl p-6 shadow-md border border-[#DCFCE7] dark:border-[#414749]">
       <div className="flex items-center gap-4 mb-4">
         <div
           className={`w-12 h-12 bg-gradient-to-br ${color} rounded-lg flex items-center justify-center text-white text-xl font-bold shadow-lg`}

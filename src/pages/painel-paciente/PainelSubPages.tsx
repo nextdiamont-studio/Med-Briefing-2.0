@@ -20,6 +20,7 @@ import {
 } from '../../lib/mock-data/gestao'
 import { useLiftOnClick } from '../../hooks/useLiftOnClick'
 import { ModalPortal } from '../../components/shared/ModalPortal'
+import { useAuth } from '../../hooks/useAuth'
 
 const REPORT_ICON: Record<ReportType, React.ComponentType<any>> = {
   patient_profile_mapping: UserSearch,
@@ -44,12 +45,16 @@ const TYPE_TO_SECTION: Record<string, string> = {
 
 export function VisaoGeralPage() {
   const { patient, linkedReports, procedures, transactions, visibleSections } = usePainelContext()
+  const { can } = useAuth()
+  const canSpin = can('paciente-spin')
 
   // Filtra relatórios:
   // 1. apenas tipos suportados no painel (sem performance/secretária)
   // 2. apenas tipos cuja seção está habilitada pelo usuário
+  // 3. no plano Start, SPIN não aparece
   const visibleReports = linkedReports.filter(r => {
     if (!VISIBLE_REPORT_TYPES.includes(r.type)) return false
+    if (r.type === 'briefing_spin' && !canSpin) return false
     const section = TYPE_TO_SECTION[r.type]
     return visibleSections.includes(section as any)
   })

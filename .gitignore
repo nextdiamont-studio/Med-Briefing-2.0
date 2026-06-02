@@ -44,6 +44,15 @@ tokensupabase*.md
 *.keystore
 .netrc
 
+# Chaves/segredos com nomes ad-hoc (descobertos nesta sessão)
+chavesupadeploy.md
+chave*.md
+*chave*supa*.md
+*chave*deploy*.md
+Saving API Med Briefing.md
+Saving API*.md
+*[Aa]pi*[Kk]ey*.md
+
 # Dados de teste sensíveis (LGPD — pacientes reais)
 Arquivos Teste/
 Arquivos teste/

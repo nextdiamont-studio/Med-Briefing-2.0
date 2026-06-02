@@ -8,7 +8,8 @@ import BriefingsPage from './pages/BriefingsPage'
 import RecordingsPage from './pages/RecordingsPage'
 import DashboardPage from './pages/DashboardPage'
 import SettingsPage from './pages/SettingsPage'
-import ScriptsPage from './pages/ScriptsPage'
+import { PlanRoute } from './components/PlanRoute'
+
 import ProfileMappingPage from './pages/ProfileMappingPage'
 import ProtocolPage from './pages/ProtocolPage'
 import RelacionamentoPage from './pages/RelacionamentoPage'
@@ -58,6 +59,13 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+// Redireciona para a home apropriada conforme o plano (Start → /pacientes,
+// Full → /dashboard).
+function HomeRedirect() {
+  const { homeRoute } = useAuth()
+  return <Navigate to={homeRoute} replace />
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -98,13 +106,13 @@ function App() {
                   </PrivateRoute>
                 }
               >
-                <Route index element={<Navigate to="/dashboard" replace />} />
-                <Route path="briefings" element={<BriefingsPage />} />
-                <Route path="gravacoes" element={<RecordingsPage />} />
-                <Route path="dashboard" element={<DashboardPage />} />
-                <Route path="analises" element={<AnalysesPage />} />
-                <Route path="mapeamento-perfil" element={<ProfileMappingPage />} />
-                <Route path="scripts" element={<ScriptsPage />} />
+                <Route index element={<HomeRedirect />} />
+                <Route path="briefings" element={<PlanRoute feature="briefings"><BriefingsPage /></PlanRoute>} />
+                <Route path="gravacoes" element={<PlanRoute feature="gravacoes"><RecordingsPage /></PlanRoute>} />
+                <Route path="dashboard" element={<PlanRoute feature="dashboard"><DashboardPage /></PlanRoute>} />
+                <Route path="analises" element={<PlanRoute feature="analises"><AnalysesPage /></PlanRoute>} />
+                <Route path="mapeamento-perfil" element={<PlanRoute feature="mapeamento-perfil"><ProfileMappingPage /></PlanRoute>} />
+
                 <Route path="plano-acompanhamento" element={<ProtocolPage />} />
                 <Route path="protocolo" element={<Navigate to="/plano-acompanhamento" replace />} />
                 <Route path="relacionamento" element={<RelacionamentoPage />} />
@@ -112,7 +120,7 @@ function App() {
                 <Route path="pacientes/:id" element={<PainelPacientePage />}>
                   <Route index element={<VisaoGeralPage />} />
                   <Route path="mapeamento" element={<MapeamentoPage />} />
-                  <Route path="spin" element={<SPINPage />} />
+                  <Route path="spin" element={<PlanRoute feature="paciente-spin"><SPINPage /></PlanRoute>} />
                   <Route path="plano-acompanhamento" element={<PainelProtocoloPage />} />
                   <Route path="protocolo" element={<Navigate to="../plano-acompanhamento" replace />} />
                   <Route path="procedimentos" element={<ProcedimentosPage />} />

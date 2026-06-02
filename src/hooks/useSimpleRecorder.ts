@@ -238,6 +238,10 @@ export function useSimpleRecorder(options: UseSimpleRecorderOptions = {}): UseSi
   const durationIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
   const pausedDurationRef = useRef<number>(0);
+  // Evita closure stale no timer (estado isPaused ficava preso no valor inicial)
+  const isPausedRef = useRef<boolean>(false);
+  // Timestamp de quando a pausa começou, para acumular pausedDurationRef ao retomar
+  const pauseStartRef = useRef<number>(0);
 
   // Cleanup ao desmontar
   useEffect(() => {
@@ -274,6 +278,10 @@ export function useSimpleRecorder(options: UseSimpleRecorderOptions = {}): UseSi
 
     // Limpa chunks
     chunksRef.current = [];
+
+    // Reset flags de pausa
+    isPausedRef.current = false;
+    pauseStartRef.current = 0;
   }, []);
 
   /**
@@ -329,10 +337,12 @@ export function useSimpleRecorder(options: UseSimpleRecorderOptions = {}): UseSi
       // 5. Inicia timer de duracao
       startTimeRef.current = Date.now();
       pausedDurationRef.current = 0;
+      pauseStartRef.current = 0;
+      isPausedRef.current = false;
       setDuration(0);
 
       durationIntervalRef.current = setInterval(() => {
-        if (!isPaused) {
+        if (!isPausedRef.current) {
           const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000) - pausedDurationRef.current;
           setDuration(elapsed);
         }
@@ -439,6 +449,8 @@ export function useSimpleRecorder(options: UseSimpleRecorderOptions = {}): UseSi
 
     if (mediaRecorderRef.current.state === 'recording') {
       mediaRecorderRef.current.pause();
+      isPausedRef.current = true;
+      pauseStartRef.current = Date.now();
       setIsPaused(true);
       console.log('[SimpleRecorder] Gravacao pausada');
     }
@@ -454,6 +466,12 @@ export function useSimpleRecorder(options: UseSimpleRecorderOptions = {}): UseSi
 
     if (mediaRecorderRef.current.state === 'paused') {
       mediaRecorderRef.current.resume();
+      isPausedRef.current = false;
+      // Acumula o tempo que ficou pausado para não somar à duração final
+      if (pauseStartRef.current > 0) {
+        pausedDurationRef.current += Math.floor((Date.now() - pauseStartRef.current) / 1000);
+        pauseStartRef.current = 0;
+      }
       setIsPaused(false);
       console.log('[SimpleRecorder] Gravacao retomada');
     }

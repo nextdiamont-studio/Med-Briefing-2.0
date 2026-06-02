@@ -834,11 +834,11 @@ export default function FinanceiroPage() {
         </div>
         <div className="flex items-center gap-2">
           {/* Seletor de mês */}
-          <div className="flex items-center bg-white/70 rounded-[12px] border border-white/50 shadow-sm">
+          <div className="flex items-center bg-white/70 dark:bg-white/10 rounded-[12px] border border-white/50 dark:border-white/15 shadow-sm">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
-              className="px-2.5 py-2 hover:bg-white/60 rounded-l-[12px] transition-colors"
+              className="px-2.5 py-2 hover:bg-white/60 dark:hover:bg-white/10 rounded-l-[12px] transition-colors"
               title="Mês anterior"
             >
               <ChevronLeft className="w-4 h-4 text-[#6B7A7D]" />
@@ -847,12 +847,12 @@ export default function FinanceiroPage() {
               type="month"
               value={monthRef}
               onChange={e => e.target.value && setMonthRef(e.target.value)}
-              className="px-2 py-2 bg-transparent text-[13px] font-semibold text-[#414749] focus:outline-none cursor-pointer tabular-nums"
+              className="px-2 py-2 bg-transparent dark:bg-transparent text-[13px] font-semibold text-[#414749] focus:outline-none cursor-pointer tabular-nums [color-scheme:light] dark:[color-scheme:dark]"
             />
             <button
               type="button"
               onClick={() => shiftMonth(1)}
-              className="px-2.5 py-2 hover:bg-white/60 rounded-r-[12px] transition-colors"
+              className="px-2.5 py-2 hover:bg-white/60 dark:hover:bg-white/10 rounded-r-[12px] transition-colors"
               title="Próximo mês"
             >
               <ChevronRight className="w-4 h-4 text-[#6B7A7D]" />

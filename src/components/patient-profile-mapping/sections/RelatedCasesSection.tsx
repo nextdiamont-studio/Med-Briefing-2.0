@@ -72,7 +72,7 @@ export function RelatedCasesSection({
                     <h5 className="text-xs font-medium text-[#6B7A7D] uppercase mb-1">
                       Resultado
                     </h5>
-                    <p className="text-sm text-green-700 font-medium">
+                    <p className="text-sm text-green-700 dark:text-green-300 font-medium">
                       {caso.resultadoAlcancado}
                     </p>
                   </div>
@@ -109,7 +109,7 @@ export function RelatedCasesSection({
       </div>
 
       {/* Tip */}
-      <div className="bg-yellow-50 rounded-[14px] p-3 text-sm text-yellow-800 dark:text-yellow-200">
+      <div className="bg-yellow-50 dark:bg-yellow-950/40 rounded-[14px] p-3 text-sm text-yellow-800 dark:text-yellow-200">
         <strong>Dica:</strong> Use estes casos como prova social durante a consulta.
         Mencione casos com situações similares às do paciente para criar conexão e confiança.
       </div>

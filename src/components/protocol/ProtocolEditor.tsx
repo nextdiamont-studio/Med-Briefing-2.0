@@ -336,7 +336,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
           ) : (
             <ul className="space-y-1.5">
               {data.procedimentosPlanejados.map((proc, i) => (
-                <li key={i} className="flex items-center justify-between gap-2 px-3 py-2 bg-blue-50 rounded-[14px] text-sm text-blue-800 dark:text-blue-300">
+                <li key={i} className="flex items-center justify-between gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-[14px] text-sm text-blue-800 dark:text-blue-300">
                   <span className="flex items-center gap-2">
                     <Syringe className="w-3.5 h-3.5" />
                     {proc}
@@ -377,7 +377,7 @@ export function ProtocolEditor({ protocol, protocolId, onSave, onFinalize, onBac
           ) : (
             <ul className="space-y-1.5">
               {data.produtosRecomendados.map((prod, i) => (
-                <li key={i} className="flex items-center justify-between gap-2 px-3 py-2 bg-green-50 rounded-[14px] text-sm text-green-800 dark:text-green-300">
+                <li key={i} className="flex items-center justify-between gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 rounded-[14px] text-sm text-green-800 dark:text-green-300">
                   <span className="flex items-center gap-2">
                     <Package className="w-3.5 h-3.5" />
                     {prod}

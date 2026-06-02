@@ -13,8 +13,10 @@ import {
   audioChunkStorage,
   type RecordingSession,
 } from '../lib/audio-chunk-storage';
-import { listSessionChunks, removeSessionChunks } from '../lib/storage-service';
+import { listSessionChunks, removeSessionChunks, uploadRecording } from '../lib/storage-service';
 import { finalizeRecording } from '../lib/finalize-recording-service';
+import { readActiveRecording, ACTIVE_RECORDING_KEY } from './useScalableRecorder';
+import { supabase } from '../lib/supabase';
 
 export interface RecoverableSession extends RecordingSession {
   /** Chunks já enviados para o Supabase Storage. */
@@ -23,6 +25,8 @@ export interface RecoverableSession extends RecordingSession {
   localChunkCount: number;
   /** Duração estimada em segundos (do metadata da sessão). */
   estimatedDuration: number;
+  /** Nome do paciente, quando disponível no marcador de gravação ativa. */
+  patientName?: string;
 }
 
 export interface UseRecordingRecoveryReturn {
@@ -48,6 +52,7 @@ export function useRecordingRecovery(userId: string | undefined): UseRecordingRe
     try {
       await audioChunkStorage.init();
       const localSessions = await audioChunkStorage.getRecordingSessions();
+      const activeMarker = readActiveRecording();
 
       const enriched = await Promise.all(
         localSessions.map(async (s) => {
@@ -60,6 +65,10 @@ export function useRecordingRecovery(userId: string | undefined): UseRecordingRe
             localChunkCount: localChunks.length,
             remoteChunkCount: remoteChunks.length,
             estimatedDuration: s.totalDuration,
+            patientName:
+              activeMarker?.sessionId === s.sessionId
+                ? activeMarker.patientName
+                : undefined,
           } as RecoverableSession;
         })
       );
@@ -69,6 +78,12 @@ export function useRecordingRecovery(userId: string | undefined): UseRecordingRe
         (s) => s.localChunkCount > 0 || s.remoteChunkCount > 0
       );
       setRecoverable(useful);
+
+      // Limpa o marcador órfão: se ele aponta para uma sessão que já não é mais
+      // recuperável (finalizada ou descartada), remove-o do localStorage.
+      if (activeMarker && !useful.some((s) => s.sessionId === activeMarker.sessionId)) {
+        try { localStorage.removeItem(ACTIVE_RECORDING_KEY); } catch { /* ignore */ }
+      }
     } catch (err) {
       console.error('[useRecordingRecovery] refresh error:', err);
       setRecoverable([]);
@@ -87,27 +102,59 @@ export function useRecordingRecovery(userId: string | undefined): UseRecordingRe
       const session = recoverable.find((s) => s.sessionId === sessionId);
       if (!session) return { ok: false, error: 'session_not_found' };
 
-      // Se há chunks só no IndexedDB local (nunca subiu), não conseguimos finalizar
-      // server-side. Caso raro porque o streaming sobe junto com o flush.
-      if (session.remoteChunkCount === 0) {
-        return { ok: false, error: 'no_remote_chunks' };
+      // CAMINHO 1 (preferencial): há chunks no Storage → finaliza server-side
+      // (concatena em .ogg Opus via edge function, sem baixar nada pro cliente).
+      if (session.remoteChunkCount > 0) {
+        const result = await finalizeRecording({
+          sessionId,
+          patientName,
+          duration: session.estimatedDuration,
+        });
+
+        if (result.success) {
+          await audioChunkStorage.markSessionProcessed(sessionId);
+          await audioChunkStorage.clearSession(sessionId);
+          await refresh();
+          return { ok: true };
+        }
+        // Se o finalize remoto falhar mas existir cópia local, cai para o caminho 2.
+        if (session.localChunkCount === 0) {
+          const errMsg = 'error' in result ? result.error : 'finalize_failed';
+          return { ok: false, error: errMsg };
+        }
       }
 
-      const result = await finalizeRecording({
-        sessionId,
-        patientName,
-        duration: session.estimatedDuration,
-      });
+      // CAMINHO 2 (fallback local): nada no Storage (ex.: estava offline) mas os
+      // chunks existem no IndexedDB. Concatena localmente, sobe o arquivo inteiro
+      // e cria o registro — garante que a gravação seja recuperada de qualquer jeito.
+      if (session.localChunkCount > 0) {
+        const blob = await audioChunkStorage.concatenateSessionBlobs(sessionId);
+        if (!blob) return { ok: false, error: 'no_local_blob' };
 
-      if (!result.success) {
-        return { ok: false, error: result.error };
+        try {
+          const name = patientName?.trim() || `Gravação recuperada ${new Date(session.startedAt).toLocaleString('pt-BR')}`;
+          const { audioUrl, filePath, fileSize } = await uploadRecording(userId, name, blob);
+          const { error: dbError } = await supabase.from('recordings').insert({
+            user_id: userId,
+            name,
+            audio_url: audioUrl,
+            audio_file_path: filePath,
+            duration_seconds: Math.round(session.estimatedDuration),
+            file_size_bytes: fileSize,
+            status: 'saved',
+          });
+          if (dbError) throw dbError;
+
+          await audioChunkStorage.markSessionProcessed(sessionId);
+          await audioChunkStorage.clearSession(sessionId);
+          await refresh();
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : 'local_recover_failed' };
+        }
       }
 
-      // Marca sessão local como processada e limpa chunks locais
-      await audioChunkStorage.markSessionProcessed(sessionId);
-      await audioChunkStorage.clearSession(sessionId);
-      await refresh();
-      return { ok: true };
+      return { ok: false, error: 'no_chunks' };
     },
     [userId, recoverable, refresh]
   );

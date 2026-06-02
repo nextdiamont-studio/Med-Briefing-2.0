@@ -5,7 +5,7 @@ import {
   X,
   Brain,
   BarChart2,
-  ScrollText,
+
   ClipboardList,
   UserSearch,
   Heart,
@@ -28,22 +28,25 @@ import type { Patient } from './relacionamento/types'
 import { useTransactionsStorage } from '../lib/supabase/gestao-storage'
 import { useFinanceAlerts } from '../hooks/useFinanceAlerts'
 import { AlertCircle, Clock } from 'lucide-react'
+import type { Feature } from '../lib/plan-access'
+
+type NavItem = { name: string; href: string; icon: typeof Mic; feature: Feature }
 
 // Seção CLÍNICA — consultório, atendimento e análise
-const clinicNavigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: BarChart2 },
-  { name: 'Mapeamento de Perfil', href: '/mapeamento-perfil', icon: UserSearch },
-  { name: 'Análises', href: '/analises', icon: Brain },
-  { name: 'Gravações', href: '/gravacoes', icon: Mic },
-  { name: 'Scripts', href: '/scripts', icon: ScrollText },
+const clinicNavigation: NavItem[] = [
+  { name: 'Dashboard', href: '/dashboard', icon: BarChart2, feature: 'dashboard' },
+  { name: 'Mapeamento de Perfil', href: '/mapeamento-perfil', icon: UserSearch, feature: 'mapeamento-perfil' },
+  { name: 'Análises', href: '/analises', icon: Brain, feature: 'analises' },
+  { name: 'Gravações', href: '/gravacoes', icon: Mic, feature: 'gravacoes' },
+
 ]
 
 // Seção GESTÃO — CRM, financeiro, relacionamento, plano de acompanhamento
-const managementNavigation = [
-  { name: 'Pacientes (CRM)', href: '/pacientes', icon: Users },
-  { name: 'Relacionamento', href: '/relacionamento', icon: Heart },
-  { name: 'Plano de Acompanhamento', href: '/plano-acompanhamento', icon: ClipboardList },
-  { name: 'Financeiro', href: '/financeiro', icon: DollarSign },
+const managementNavigation: NavItem[] = [
+  { name: 'Pacientes (CRM)', href: '/pacientes', icon: Users, feature: 'pacientes' },
+  { name: 'Relacionamento', href: '/relacionamento', icon: Heart, feature: 'relacionamento' },
+  { name: 'Plano de Acompanhamento', href: '/plano-acompanhamento', icon: ClipboardList, feature: 'plano-acompanhamento' },
+  { name: 'Financeiro', href: '/financeiro', icon: DollarSign, feature: 'financeiro' },
 ]
 
 interface SidebarProps {
@@ -51,7 +54,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ onCloseMobile }: SidebarProps) {
-  const { user, signOut } = useAuth()
+  const { user, signOut, can } = useAuth()
   const navigate = useNavigate()
   const [userName, setUserName] = useState<string>('Usuário')
   const [userSpecialty, setUserSpecialty] = useState<string>('Médico')
@@ -241,13 +244,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           <img
             src="/logo-med-briefing-light.png"
             alt="Med Briefing"
-            className="dark:hidden object-contain h-12 w-auto max-w-full"
+            className="dark:hidden object-contain h-12 w-auto max-w-full mix-blend-multiply"
           />
         </div>
         {onCloseMobile && (
           <button
             onClick={onCloseMobile}
-            className="lg:hidden p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-white/60 rounded-[14px] transition-colors flex-shrink-0"
+            className="lg:hidden p-2 text-[#6B7A7D] hover:text-[#414749] hover:bg-white/60 dark:hover:bg-white/10 rounded-[14px] transition-colors flex-shrink-0"
             aria-label="Fechar menu"
           >
             <X className="w-5 h-5" />
@@ -263,7 +266,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         {(isMobileOrPWA
           ? clinicNavigation.filter(i => i.href === '/dashboard' || i.href === '/gravacoes')
           : clinicNavigation
-        ).map((item) => (
+        ).filter(i => can(i.feature)).map((item) => (
           <NavLink
             key={item.name}
             to={item.href}
@@ -282,7 +285,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
             <h3 className="px-3.5 pt-1 pb-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B7A7D]">
               Gestão
             </h3>
-            {managementNavigation.map((item) => (
+            {managementNavigation.filter(i => can(i.feature)).map((item) => (
               <NavLink
                 key={item.name}
                 to={item.href}
@@ -358,14 +361,14 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
               {/* Abas de filtro */}
               {(alerts.length > 0 || financeAlerts.length > 0) && (
-                <div className="flex gap-1 p-1.5 bg-[#F7FFF9] border-b border-[#F0FDF4]">
+                <div className="flex gap-1 p-1.5 bg-[#F0FDF4] border-b border-[#F0FDF4]">
                   <button
                     type="button"
                     onClick={() => setNotifTab('all')}
                     className={`flex-1 py-1.5 rounded-[8px] text-[10.5px] font-mono uppercase tracking-wider font-semibold transition-colors ${
                       notifTab === 'all'
                         ? 'bg-white text-[#414749] shadow-sm'
-                        : 'text-[#6B7A7D] hover:bg-white/60'
+                        : 'text-[#6B7A7D] hover:bg-white/60 dark:hover:bg-white/10'
                     }`}
                   >
                     Tudo · {alertCount}
@@ -376,7 +379,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                     className={`flex-1 py-1.5 rounded-[8px] text-[10.5px] font-mono uppercase tracking-wider font-semibold transition-colors ${
                       notifTab === 'relacionamento'
                         ? 'bg-white text-[#414749] shadow-sm'
-                        : 'text-[#6B7A7D] hover:bg-white/60'
+                        : 'text-[#6B7A7D] hover:bg-white/60 dark:hover:bg-white/10'
                     }`}
                   >
                     Relac · {alerts.length}
@@ -387,7 +390,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                     className={`flex-1 py-1.5 rounded-[8px] text-[10.5px] font-mono uppercase tracking-wider font-semibold transition-colors ${
                       notifTab === 'financeiro'
                         ? 'bg-white text-[#414749] shadow-sm'
-                        : 'text-[#6B7A7D] hover:bg-white/60'
+                        : 'text-[#6B7A7D] hover:bg-white/60 dark:hover:bg-white/10'
                     }`}
                   >
                     Finan · {financeAlerts.length}
@@ -419,7 +422,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   {showRelacionamento && alerts.length > 0 && (
                     <>
                       {notifTab === 'all' && (
-                        <div className="px-4 py-1.5 bg-[#F7FFF9] border-b border-[#F0FDF4]">
+                        <div className="px-4 py-1.5 bg-[#F0FDF4] border-b border-[#F0FDF4]">
                           <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
                             Relacionamento · {alerts.length}
                           </p>
@@ -434,7 +437,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                             <button
                               key={`${alert.patient.id}-${alert.date.id}-${idx}`}
                               onClick={handleAlertClick}
-                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#F7FFF9] transition-colors text-left"
+                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#F0FDF4] transition-colors text-left"
                               style={{ borderLeftColor: visual.border }}
                             >
                               <div
@@ -472,7 +475,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   {showFinanceiro && financeAlerts.length > 0 && (
                     <>
                       {notifTab === 'all' && (
-                        <div className="px-4 py-1.5 bg-[#F7FFF9] border-y border-[#F0FDF4]">
+                        <div className="px-4 py-1.5 bg-[#F0FDF4] border-y border-[#F0FDF4]">
                           <p className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
                             Financeiro · {financeAlerts.length}
                           </p>
@@ -481,8 +484,6 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                       <div className="divide-y divide-[#F0FDF4]">
                         {financeAlerts.slice(0, 6).map((fa) => {
                           const isOverdue = fa.kind === 'overdue'
-                          const fg = isOverdue ? '#DC2626' : '#D97706'
-                          const bg = isOverdue ? '#FEE2E2' : '#FEF3C7'
                           const border = isOverdue ? '#EF4444' : '#F59E0B'
                           const Icon = isOverdue ? AlertCircle : Clock
                           const dayLabel = isOverdue
@@ -492,17 +493,19 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                             <button
                               key={fa.tx.id}
                               onClick={handleFinanceAlertClick}
-                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#F7FFF9] transition-colors text-left"
+                              className="w-full px-3.5 py-2.5 flex items-start gap-2.5 border-l-[3px] hover:bg-[#F0FDF4] transition-colors text-left"
                               style={{ borderLeftColor: border }}
                             >
                               <div
-                                className="w-7 h-7 rounded-[4px] flex items-center justify-center flex-shrink-0"
-                                style={{ background: bg }}
+                                className={`w-7 h-7 rounded-[4px] flex items-center justify-center flex-shrink-0 ${
+                                  isOverdue
+                                    ? 'bg-red-100 dark:bg-red-900/20'
+                                    : 'bg-amber-100 dark:bg-amber-900/20'
+                                }`}
                               >
                                 <Icon
-                                  className="w-3.5 h-3.5"
+                                  className={`w-3.5 h-3.5 ${isOverdue ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}
                                   strokeWidth={1.75}
-                                  style={{ color: fg }}
                                 />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -512,10 +515,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                                 <p className="text-[11px] text-[#6B7A7D] truncate">
                                   {fa.tx.patientName ?? fa.tx.category} · R$ {fa.tx.amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                 </p>
-                                <p
-                                  className="text-[10px] font-mono uppercase tracking-wider mt-0.5"
-                                  style={{ color: fg }}
-                                >
+                                <p className={`text-[10px] font-mono uppercase tracking-wider mt-0.5 ${isOverdue ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
                                   {dayLabel}
                                 </p>
                               </div>

@@ -23,11 +23,11 @@ export function ExecutiveSummarySection({
   const getRiskColor = (nivel: string) => {
     switch (nivel) {
       case 'alto':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300';
       case 'medio':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300';
       case 'baixo':
-        return 'bg-green-100 text-green-800 dark:text-green-300';
+        return 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300';
       default:
         return 'bg-[#DCFCE7] text-[#414749]';
     }
@@ -36,18 +36,18 @@ export function ExecutiveSummarySection({
   const getTicketColor = (nivel: string) => {
     switch (nivel) {
       case 'alto':
-        return 'bg-green-100 text-green-800 dark:text-green-300';
+        return 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300';
       case 'medio':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300';
       case 'baixo':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300';
       default:
         return 'bg-[#DCFCE7] text-[#414749]';
     }
   };
 
   return (
-    <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] overflow-hidden">
+    <div className="bg-white dark:bg-[#2E3334] rounded-[14px] shadow-sm border border-[#DCFCE7] dark:border-[#414749] overflow-hidden">
       {/* Header */}
       <div className={`px-4 py-3 ${discColors.bg} ${discColorsDark.bg} border-b ${discColors.border} ${discColorsDark.border}`}>
         <h2 className={`text-lg font-semibold ${discColors.text} ${discColorsDark.text}`}>
@@ -76,14 +76,14 @@ export function ExecutiveSummarySection({
         {/* Grid de Pontos e Oportunidades */}
         <div className="grid md:grid-cols-2 gap-4">
           {/* Pontos de Atenção */}
-          <div className="bg-red-50 dark:bg-red-900/10 rounded-[14px] p-4">
+          <div className="bg-red-50 dark:bg-red-950/40 rounded-[14px] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle className="w-5 h-5 text-red-600" />
-              <h3 className="font-medium text-red-800">Pontos de Atenção</h3>
+              <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
+              <h3 className="font-medium text-red-800 dark:text-red-300">Pontos de Atenção</h3>
             </div>
             <ul className="space-y-2">
               {resumo.pontosAtencao.map((ponto, index) => (
-                <li key={index} className="flex items-start gap-2 text-sm text-red-700">
+                <li key={index} className="flex items-start gap-2 text-sm text-red-700 dark:text-red-300">
                   <span className="text-red-500 mt-1">•</span>
                   {ponto}
                 </li>
@@ -92,9 +92,9 @@ export function ExecutiveSummarySection({
           </div>
 
           {/* Oportunidades */}
-          <div className="bg-green-50 dark:bg-green-900/10 rounded-[14px] p-4">
+          <div className="bg-green-50 dark:bg-green-950/40 rounded-[14px] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
               <h3 className="font-medium text-green-800 dark:text-green-300">Oportunidades</h3>
             </div>
             <ul className="space-y-2">
@@ -153,7 +153,7 @@ export function ExecutiveSummarySection({
         </div>
 
         {/* Erros Fatais */}
-        <div className="bg-[#F0FDF4]/30 rounded-[14px] p-4">
+        <div className="bg-[#F0FDF4]/30 dark:bg-[#1B1F20]/40 rounded-[14px] p-4">
           <h3 className="font-medium text-[#414749] mb-3">Erros Fatais a Evitar</h3>
           <div className="grid sm:grid-cols-2 gap-2">
             {resumo.errosFatais.map((erro, index) => (

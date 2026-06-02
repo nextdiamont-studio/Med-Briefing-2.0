@@ -21,6 +21,7 @@ import {
   PreparePanelModal, decodeSections, encodeSections, type PanelSection,
 } from '../components/painel-paciente/PreparePanelModal'
 import { ModalPortal } from '../components/shared/ModalPortal'
+import { useAuth } from '../hooks/useAuth'
 
 const REPORT_ICON: Record<ReportType, React.ComponentType<any>> = {
   patient_profile_mapping: UserSearch,
@@ -82,11 +83,12 @@ export function usePainelContext() {
 // Modal: Vincular Relatório (reutilizado do PacientesPage)
 // ============================================================================
 function LinkReportModal({
-  patient, alreadyLinkedIds, allReports, onClose, onLink,
+  patient, alreadyLinkedIds, allReports, allowedTypes, onClose, onLink,
 }: {
   patient: MockPatient
   alreadyLinkedIds: string[]
   allReports: MockReport[]
+  allowedTypes: ReportType[]
   onClose: () => void
   onLink: (reportIds: string[]) => void
 }) {
@@ -95,7 +97,9 @@ function LinkReportModal({
   const [filter, setFilter] = useState<'all' | ReportType>('all')
 
   const items = useMemo(() => {
-    const available = allReports.filter(r => !alreadyLinkedIds.includes(r.id))
+    const available = allReports.filter(
+      r => !alreadyLinkedIds.includes(r.id) && allowedTypes.includes(r.type)
+    )
     const ranked = available.map(r => ({
       report: r,
       match: namesMatch(r.patientNameInReport, patient.name),
@@ -116,7 +120,7 @@ function LinkReportModal({
       )
     }
     return filtered
-  }, [allReports, alreadyLinkedIds, patient.name, filter, search])
+  }, [allReports, alreadyLinkedIds, allowedTypes, patient.name, filter, search])
 
   const suggestionCount = useMemo(() => items.filter(x => x.match !== 'none').length, [items])
 
@@ -166,7 +170,7 @@ function LinkReportModal({
             className="px-3 py-1.5 bg-white/70 border border-white/50 rounded-[10px] text-[12px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
           >
             <option value="all">Todos tipos</option>
-            {(['patient_profile_mapping', 'briefing_spin', 'protocol'] as ReportType[]).map(t => (
+            {allowedTypes.map(t => (
               <option key={t} value={t}>{REPORT_TYPE_META[t].label}</option>
             ))}
           </select>
@@ -266,6 +270,17 @@ export default function PainelPacientePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
+  const { can } = useAuth()
+
+  // Tipos de relatório vinculáveis neste painel. No plano Start o SPIN não
+  // existe, então é removido tanto da aba quanto do modal de vincular.
+  const canSpin = can('paciente-spin')
+  const allowedReportTypes = useMemo<ReportType[]>(
+    () =>
+      (['patient_profile_mapping', 'briefing_spin', 'protocol'] as ReportType[])
+        .filter(t => t !== 'briefing_spin' || canSpin),
+    [canSpin]
+  )
 
   // Storage (localStorage) — futuro Supabase
   const [patients] = usePatientsStorage()
@@ -479,7 +494,7 @@ export default function PainelPacientePage() {
           {isVisible('mapeamento') && (
             <Tab to="mapeamento" label="Mapeamento" count={countByType['patient_profile_mapping']} />
           )}
-          {isVisible('spin') && (
+          {canSpin && isVisible('spin') && (
             <Tab to="spin" label="SPIN" count={countByType['briefing_spin']} />
           )}
           {isVisible('protocolo') && (
@@ -504,6 +519,7 @@ export default function PainelPacientePage() {
           patient={patient}
           alreadyLinkedIds={linkedReportIds}
           allReports={reports}
+          allowedTypes={allowedReportTypes}
           onClose={() => setShowLink(false)}
           onLink={handleLinkReports}
         />
@@ -515,6 +531,7 @@ export default function PainelPacientePage() {
           initialSections={visibleSections}
           counts={sectionCounts}
           mode="edit"
+          hiddenSections={canSpin ? [] : ['spin']}
           onClose={() => setShowPrepare(false)}
           onConfirm={(sections) => {
             setShowPrepare(false)

@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../lib/store'
+import { canAccess, homeRouteFor, type Feature } from '../lib/plan-access'
+import type { UserPlan } from '../lib/types'
 
 export function useAuth() {
   const { user, profile, isLoading, setUser, setProfile, setIsLoading } = useAuthStore()
@@ -92,6 +94,13 @@ export function useAuth() {
   const isAdmin = role === 'admin' || role === 'super_admin'
   const isSuperAdmin = role === 'super_admin'
 
+  // Plano de acesso (downsell). Default 'full' enquanto o profile não carregou
+  // para não esconder nada de quem tem direito.
+  const plan: UserPlan = profile?.plan ?? 'full'
+  const isStart = plan === 'start'
+  const can = (feature: Feature) => canAccess(plan, feature)
+  const homeRoute = homeRouteFor(plan)
+
   return {
     user,
     profile,
@@ -103,5 +112,9 @@ export function useAuth() {
     role,
     isAdmin,
     isSuperAdmin,
+    plan,
+    isStart,
+    can,
+    homeRoute,
   }
 }

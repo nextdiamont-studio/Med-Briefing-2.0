@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Menu } from 'lucide-react'
 import Sidebar from './Sidebar'
+import { RecordingActiveBar } from './RecordingActiveBar'
 
 export default function Layout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
@@ -15,6 +16,9 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen">
+      {/* Barra global de gravação interrompida (detecção pós-reflash do PWA) */}
+      <RecordingActiveBar />
+
       {/* Mobile Sidebar Backdrop */}
       {isMobileSidebarOpen && (
         <div

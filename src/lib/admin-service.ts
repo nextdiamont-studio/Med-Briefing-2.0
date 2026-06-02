@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { AdminAuditLog, Profile, UserRole } from './types'
+import type { AdminAuditLog, Profile, UserRole, UserPlan } from './types'
 
 async function callFn<T = unknown>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke(name, { body })
@@ -32,6 +32,7 @@ export interface CreateUserInput {
   specialty: string
   clinic_name?: string | null
   phone?: string | null
+  plan?: UserPlan
 }
 
 export interface UpdateUserInput {
@@ -88,6 +89,10 @@ export const adminService = {
 
   async setRole(user_id: string, new_role: UserRole): Promise<void> {
     await callFn('admin-set-role', { user_id, new_role })
+  },
+
+  async setPlan(user_id: string, new_plan: UserPlan): Promise<void> {
+    await callFn('admin-set-plan', { user_id, new_plan })
   },
 
   async listAudit(filters: { target_user_id?: string; limit?: number } = {}): Promise<AdminAuditLog[]> {

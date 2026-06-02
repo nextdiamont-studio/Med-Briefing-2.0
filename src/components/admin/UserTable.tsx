@@ -4,6 +4,7 @@ import { MoreVertical, Eye, Edit3, KeyRound, ShieldOff, ShieldCheck } from 'luci
 import type { Profile } from '../../lib/types'
 import StatusBadge from './StatusBadge'
 import RoleBadge from './RoleBadge'
+import PlanBadge from './PlanBadge'
 
 interface UserTableProps {
   users: Profile[]
@@ -54,6 +55,9 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
                 Role
               </th>
               <th className="px-4 py-3 text-left text-[11px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
+                Plano
+              </th>
+              <th className="px-4 py-3 text-left text-[11px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
                 Status
               </th>
               <th className="px-4 py-3 text-left text-[11px] font-mono uppercase tracking-wider text-[#6B7A7D] font-semibold">
@@ -89,6 +93,9 @@ export default function UserTable({ users, onResetPassword, onToggleActive }: Us
                 <td className="px-4 py-3 text-[13px] text-[#414749]">{u.specialty || '—'}</td>
                 <td className="px-4 py-3">
                   <RoleBadge role={u.role} />
+                </td>
+                <td className="px-4 py-3">
+                  <PlanBadge plan={u.plan} />
                 </td>
                 <td className="px-4 py-3">
                   <StatusBadge active={u.is_active} />

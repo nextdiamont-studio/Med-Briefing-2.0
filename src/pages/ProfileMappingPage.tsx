@@ -500,7 +500,7 @@ export default function ProfileMappingPage() {
               return (
                 <div
                   key={mapping.id}
-                  className="p-4 hover:bg-[#F0FDF4]/50 transition-colors"
+                  className="p-4 hover:bg-[#F0FDF4] transition-colors"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">

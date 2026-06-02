@@ -161,6 +161,9 @@ const RecordingInterface: React.FC = () => {
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [finalDuration, setFinalDuration] = useState(0);
+  // Ref espelha recordedUrl para o cleanup de desmontagem revogar a URL atual
+  // (o useEffect com deps [] capturaria o valor inicial null, vazando a URL).
+  const recordedUrlRef = useRef<string | null>(null);
 
   // Sincroniza erros do hook de gravacao
   useEffect(() => {
@@ -270,10 +273,13 @@ const RecordingInterface: React.FC = () => {
     setIsSaving(true);
     try {
       const base64 = await blobToBase64(recordedBlob);
+      // Usa o tipo real do blob — a conversão para WAV pode ter falhado e
+      // retornado o WebM original; hardcodar 'audio/wav' quebraria a transcrição.
+      const blobMimeType = recordedBlob.type || 'audio/webm';
       saveRecording({
         patientName,
         audioBase64: base64,
-        mimeType: 'audio/wav',
+        mimeType: blobMimeType,
         duration: finalDuration,
       });
       handleDiscardAsyncRecording();
@@ -310,11 +316,16 @@ const RecordingInterface: React.FC = () => {
     document.body.removeChild(element);
   };
 
+  // Mantém o ref sincronizado com a URL atual
+  useEffect(() => {
+    recordedUrlRef.current = recordedUrl;
+  }, [recordedUrl]);
+
   // Cleanup ao desmontar
   useEffect(() => {
     return () => {
       if (recognitionRef.current) recognitionRef.current.stop();
-      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+      if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
     };
   }, []);
 

@@ -80,6 +80,7 @@ export function PreparePanelModal({
   onClose,
   onConfirm,
   mode = 'open',
+  hiddenSections = [],
 }: {
   patientName: string
   initialSections?: PanelSection[]
@@ -87,9 +88,13 @@ export function PreparePanelModal({
   onClose: () => void
   onConfirm: (sections: PanelSection[]) => void
   mode?: 'open' | 'edit'  // 'open' = abrindo painel pela 1ª vez; 'edit' = ajustando
+  hiddenSections?: PanelSection[]  // seções ocultas pelo plano (ex.: 'spin' no Start)
 }) {
+  // Seções disponíveis para este usuário/plano
+  const sections = ALL_SECTIONS.filter(s => !hiddenSections.includes(s))
+
   const [selected, setSelected] = useState<Set<PanelSection>>(
-    new Set(initialSections || ALL_SECTIONS)
+    new Set(initialSections || sections)
   )
 
   const toggle = (section: PanelSection) => {
@@ -101,7 +106,7 @@ export function PreparePanelModal({
     })
   }
 
-  const selectAll = () => setSelected(new Set(ALL_SECTIONS))
+  const selectAll = () => setSelected(new Set(sections))
   const selectNone = () => setSelected(new Set())
 
   const handleConfirm = () => onConfirm(Array.from(selected))
@@ -148,7 +153,7 @@ export function PreparePanelModal({
 
         {/* Lista de seções */}
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-2">
-          {ALL_SECTIONS.map(section => {
+          {sections.map(section => {
             const meta = SECTION_META[section]
             const Icon = meta.icon
             const count = counts[section] ?? 0
@@ -202,7 +207,7 @@ export function PreparePanelModal({
             <Eye className="w-3.5 h-3.5 inline mr-1" />
             {selected.size === 0
               ? 'Painel sem seções (vai mostrar só visão geral)'
-              : `${selected.size} de ${ALL_SECTIONS.length} seções no painel`}
+              : `${selected.size} de ${sections.length} seções no painel`}
           </span>
           <div className="flex gap-2">
             <button

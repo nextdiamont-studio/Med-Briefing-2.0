@@ -440,6 +440,7 @@ body.app-glass-bg {
 
 /* Dividers de tabela no dark mode */
 .dark .divide-gray-200 > * + * { border-color: #414749 !important; }
+.dark .divide-\[\#F0FDF4\] > :not([hidden]) ~ :not([hidden]) { border-color: #2E3334 !important; }
 .dark thead.bg-\[\#F0FDF4\] { background-color: rgba(13, 30, 17, 0.60) !important; }
 
 /* Texto colorido dentro de stat-card no dark */

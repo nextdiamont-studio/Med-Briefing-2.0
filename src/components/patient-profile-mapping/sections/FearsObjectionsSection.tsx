@@ -21,11 +21,11 @@ export function FearsObjectionsSection({
   const getProbabilityColor = (probabilidade: string) => {
     switch (probabilidade) {
       case 'alta':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300';
       case 'media':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300';
       case 'baixa':
-        return 'bg-green-100 text-green-800 dark:text-green-300';
+        return 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300';
       default:
         return 'bg-[#DCFCE7] text-[#414749]';
     }
@@ -46,15 +46,15 @@ export function FearsObjectionsSection({
   const getTypeColor = (tipo: string) => {
     switch (tipo) {
       case 'preco':
-        return 'bg-green-100 text-green-800 dark:text-green-300';
+        return 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300';
       case 'tempo':
-        return 'bg-blue-100 text-blue-800 dark:text-blue-300';
+        return 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300';
       case 'medo':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300';
       case 'confianca':
-        return 'bg-purple-100 text-purple-800 dark:text-purple-300';
+        return 'bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300';
       case 'prioridade':
-        return 'bg-orange-100 text-orange-800 dark:text-orange-300';
+        return 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300';
       default:
         return 'bg-[#DCFCE7] text-[#414749]';
     }
@@ -63,12 +63,12 @@ export function FearsObjectionsSection({
   return (
     <div className="space-y-4">
       {/* Tabs */}
-      <div className="flex border-b border-[#DCFCE7]">
+      <div className="flex border-b border-[#DCFCE7] dark:border-[#414749]">
         <button
           onClick={() => setActiveTab('medos')}
           className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'medos'
-              ? 'border-red-500 text-red-600'
+              ? 'border-red-500 text-red-600 dark:text-red-400'
               : 'border-transparent text-[#6B7A7D] hover:text-[#414749]'
           }`}
         >
@@ -94,30 +94,30 @@ export function FearsObjectionsSection({
           {medosEObjecoes.medosIdentificados.map((medo, index) => (
             <div
               key={index}
-              className="border border-red-200 bg-red-50 dark:bg-red-900/10 rounded-[14px] overflow-hidden"
+              className="border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 rounded-[14px] overflow-hidden"
             >
               <div className="p-4 relative group">
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
                   <div className="flex-1 space-y-2">
-                    <h4 className="font-medium text-red-800">
+                    <h4 className="font-medium text-red-800 dark:text-red-300">
                       {medo.medo}
                     </h4>
-                    <p className="text-sm text-red-700">
+                    <p className="text-sm text-red-700 dark:text-red-300">
                       <span className="font-medium">Baseado em:</span> {medo.baseadoEm}
                     </p>
                   </div>
                 </div>
 
                 {/* Como Tratar */}
-                <div className="mt-3 p-3 bg-green-50 rounded-[14px]">
+                <div className="mt-3 p-3 bg-green-50 dark:bg-green-950/40 rounded-[14px]">
                   <div className="flex items-start gap-2">
-                    <Lightbulb className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                    <Lightbulb className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-medium text-green-700 dark:text-green-300 uppercase mb-1">
                         Como Tratar
                       </p>
-                      <p className="text-sm text-green-800">
+                      <p className="text-sm text-green-800 dark:text-green-200">
                         {medo.comoTratar}
                       </p>
                     </div>
@@ -146,7 +146,7 @@ export function FearsObjectionsSection({
           {medosEObjecoes.objecoesProvaveis.map((objecao, index) => (
             <div
               key={index}
-              className="border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-900/10 rounded-[14px] overflow-hidden"
+              className="border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/30 rounded-[14px] overflow-hidden"
             >
               <div className="p-4 relative group">
                 <div className="flex items-start gap-3">
@@ -167,14 +167,14 @@ export function FearsObjectionsSection({
                 </div>
 
                 {/* Resposta Sugerida */}
-                <div className="mt-3 p-3 bg-green-50 rounded-[14px]">
+                <div className="mt-3 p-3 bg-green-50 dark:bg-green-950/40 rounded-[14px]">
                   <div className="flex items-start gap-2">
-                    <Lightbulb className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                    <Lightbulb className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-medium text-green-700 dark:text-green-300 uppercase mb-1">
                         Resposta Sugerida
                       </p>
-                      <p className="text-sm text-green-800">
+                      <p className="text-sm text-green-800 dark:text-green-200">
                         {objecao.respostaSugerida}
                       </p>
                     </div>
@@ -183,14 +183,14 @@ export function FearsObjectionsSection({
 
                 {/* Prevenção */}
                 {objecao.prevencao && (
-                  <div className="mt-2 p-3 bg-blue-50 rounded-[14px]">
+                  <div className="mt-2 p-3 bg-blue-50 dark:bg-blue-950/40 rounded-[14px]">
                     <div className="flex items-start gap-2">
-                      <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
                       <div>
                         <p className="text-xs font-medium text-blue-700 dark:text-blue-300 uppercase mb-1">
                           Prevenção
                         </p>
-                        <p className="text-sm text-blue-800">
+                        <p className="text-sm text-blue-800 dark:text-blue-200">
                           {objecao.prevencao}
                         </p>
                       </div>

@@ -247,7 +247,7 @@ export function SecretaryClosingViewer({
               title="Resumo Executivo"
               icon={Target}
               section="resumo"
-              color="bg-blue-50 text-blue-800"
+              color="bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200"
             />
             {expandedSections.resumo && (
               <div className="p-4 grid grid-cols-2 md:grid-cols-3 gap-4 print:grid-cols-3">
@@ -269,8 +269,8 @@ export function SecretaryClosingViewer({
                     {report.resumoExecutivo.principalDesejo}
                   </p>
                 </div>
-                <div className="bg-green-50 p-3 rounded-[14px]">
-                  <p className="text-xs text-green-600 mb-1">Urgencia</p>
+                <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-[14px]">
+                  <p className="text-xs text-green-600 dark:text-green-400 mb-1">Urgencia</p>
                   <p className="font-bold text-green-700 dark:text-green-300">
                     {report.resumoExecutivo.nivelUrgencia}
                   </p>
@@ -291,7 +291,7 @@ export function SecretaryClosingViewer({
               title="Etapa 11: Casos e Resultados"
               icon={Users}
               section="etapa11"
-              color="bg-purple-50 text-purple-800"
+              color="bg-purple-50 dark:bg-purple-900/20 text-purple-800 dark:text-purple-200"
             />
             {expandedSections.etapa11 && (
               <div className="p-4 space-y-4">
@@ -313,7 +313,7 @@ export function SecretaryClosingViewer({
                   <h4 className="font-semibold text-[#414749] mb-2">Historias Emocionais</h4>
                   <ul className="space-y-2">
                     {report.etapa11_casosResultados.historiasEmocionais.map((historia, i) => (
-                      <li key={i} className="bg-purple-50 p-3 rounded-[14px] text-sm text-[#414749]">
+                      <li key={i} className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-[14px] text-sm text-[#414749]">
                         "{historia}"
                       </li>
                     ))}
@@ -335,12 +335,12 @@ export function SecretaryClosingViewer({
               title="Etapa 12: Ancoragem de Valor"
               icon={TrendingUp}
               section="etapa12"
-              color="bg-green-50 text-green-800"
+              color="bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200"
             />
             {expandedSections.etapa12 && (
               <div className="p-4 space-y-4">
-                <div className="bg-green-50 p-4 rounded-[14px]">
-                  <h4 className="font-semibold text-green-800 mb-2">Valor Percebido</h4>
+                <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-[14px]">
+                  <h4 className="font-semibold text-green-800 dark:text-green-200 mb-2">Valor Percebido</h4>
                   <p className="text-sm text-green-700 dark:text-green-300">
                     {report.etapa12_ancoragemValor.valorPercebido}
                   </p>
@@ -399,14 +399,14 @@ export function SecretaryClosingViewer({
                       {report.etapa13_condicaoEspecial.valorCheio}
                     </p>
                   </div>
-                  <div className="bg-green-100 p-4 rounded-[14px] text-center">
-                    <p className="text-xs text-green-600 mb-1">Com Desconto</p>
+                  <div className="bg-green-100 dark:bg-green-900/30 p-4 rounded-[14px] text-center">
+                    <p className="text-xs text-green-600 dark:text-green-400 mb-1">Com Desconto</p>
                     <p className="font-bold text-lg text-green-700 dark:text-green-300">
                       {report.etapa13_condicaoEspecial.valorComDesconto}
                     </p>
                   </div>
-                  <div className="bg-blue-100 p-4 rounded-[14px] text-center">
-                    <p className="text-xs text-blue-600 mb-1">Abatimento Consulta</p>
+                  <div className="bg-blue-100 dark:bg-blue-900/30 p-4 rounded-[14px] text-center">
+                    <p className="text-xs text-blue-600 dark:text-blue-400 mb-1">Abatimento Consulta</p>
                     <p className="font-bold text-lg text-blue-700 dark:text-blue-300">
                       {report.etapa13_condicaoEspecial.abatimentoConsulta}
                     </p>
@@ -418,12 +418,12 @@ export function SecretaryClosingViewer({
                     </p>
                   </div>
                 </div>
-                <div className="bg-red-50 p-4 rounded-[14px] border-l-4 border-red-500">
+                <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-[14px] border-l-4 border-red-500 dark:border-red-700">
                   <div className="flex items-center gap-2 mb-2">
-                    <Clock className="w-5 h-5 text-red-500" />
-                    <h4 className="font-semibold text-red-800">Urgencia para Fechar HOJE</h4>
+                    <Clock className="w-5 h-5 text-red-500 dark:text-red-400" />
+                    <h4 className="font-semibold text-red-800 dark:text-red-200">Urgencia para Fechar HOJE</h4>
                   </div>
-                  <p className="text-sm text-red-700">
+                  <p className="text-sm text-red-700 dark:text-red-300">
                     {report.etapa13_condicaoEspecial.urgencia}
                   </p>
                 </div>
@@ -547,12 +547,12 @@ export function SecretaryClosingViewer({
               title="Script de Fechamento Completo"
               icon={FileText}
               section="script"
-              color="bg-orange-50 text-orange-800 dark:text-orange-200"
+              color="bg-orange-50 dark:bg-orange-900/20 text-orange-800 dark:text-orange-200"
             />
             {expandedSections.script && (
               <div className="p-4 space-y-4">
                 <div className="space-y-4">
-                  <div className="bg-orange-50 p-4 rounded-[14px]">
+                  <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-[14px]">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-semibold text-orange-800 dark:text-orange-200">1. Abertura</h4>
                       <CopyButton text={report.scriptFechamento.abertura} sectionId="abertura" />
@@ -561,7 +561,7 @@ export function SecretaryClosingViewer({
                       {report.scriptFechamento.abertura}
                     </p>
                   </div>
-                  <div className="bg-orange-50 p-4 rounded-[14px]">
+                  <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-[14px]">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-semibold text-orange-800 dark:text-orange-200">2. Transicao para Preco</h4>
                       <CopyButton text={report.scriptFechamento.transicaoParaPreco} sectionId="transicao" />
@@ -570,7 +570,7 @@ export function SecretaryClosingViewer({
                       {report.scriptFechamento.transicaoParaPreco}
                     </p>
                   </div>
-                  <div className="bg-orange-50 p-4 rounded-[14px]">
+                  <div className="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-[14px]">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-semibold text-orange-800 dark:text-orange-200">3. Apresentacao de Valores</h4>
                       <CopyButton text={report.scriptFechamento.apresentacaoValores} sectionId="valores" />
@@ -622,24 +622,24 @@ export function SecretaryClosingViewer({
 
           {/* Alertas e Dicas */}
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-red-50 p-4 rounded-[14px] border border-red-200">
+            <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-[14px] border border-red-200 dark:border-red-800">
               <div className="flex items-center gap-2 mb-3">
-                <AlertTriangle className="w-5 h-5 text-red-500" />
-                <h4 className="font-bold text-red-800">Alertas</h4>
+                <AlertTriangle className="w-5 h-5 text-red-500 dark:text-red-400" />
+                <h4 className="font-bold text-red-800 dark:text-red-200">Alertas</h4>
               </div>
               <ul className="space-y-2">
                 {report.alertas.map((alerta, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-red-700">
-                    <span className="text-red-500">!</span>
+                  <li key={i} className="flex items-start gap-2 text-sm text-red-700 dark:text-red-300">
+                    <span className="text-red-500 dark:text-red-400 leading-5 shrink-0">!</span>
                     {alerta}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="bg-blue-50 p-4 rounded-[14px] border border-blue-200">
+            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-[14px] border border-blue-200 dark:border-blue-800">
               <div className="flex items-center gap-2 mb-3">
-                <Lightbulb className="w-5 h-5 text-blue-500" />
-                <h4 className="font-bold text-blue-800">Dicas Finais</h4>
+                <Lightbulb className="w-5 h-5 text-blue-500 dark:text-blue-400" />
+                <h4 className="font-bold text-blue-800 dark:text-blue-200">Dicas Finais</h4>
               </div>
               <ul className="space-y-2">
                 {report.dicasFinais.map((dica, i) => (

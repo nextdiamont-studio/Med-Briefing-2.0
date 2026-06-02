@@ -27,9 +27,9 @@ export function TreatmentOpportunitiesSection({
       case 'complementar':
         return {
           label: 'Complementar',
-          bg: 'bg-blue-50',
-          text: 'text-blue-800',
-          border: 'border-blue-200',
+          bg: 'bg-blue-50 dark:bg-blue-950/40',
+          text: 'text-blue-800 dark:text-blue-200',
+          border: 'border-blue-200 dark:border-blue-800',
           badge: 'bg-blue-500 text-white',
         };
       case 'futuro':

@@ -62,7 +62,7 @@ export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
         <div className="p-6 border-t border-[#DCFCE7] space-y-6">
           {/* O que deu certo */}
           {data.whatWentRight.length > 0 && (
-            <div className="bg-green-50 rounded-[14px] p-4">
+            <div className="bg-green-50 dark:bg-green-900/20 rounded-[14px] p-4">
               <h4 className="text-sm font-bold text-green-900 dark:text-green-100 mb-3 uppercase">
                 ✅ O que deu certo:
               </h4>
@@ -70,9 +70,9 @@ export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
                 {data.whatWentRight.map((item, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-2 text-sm text-green-800"
+                    className="flex items-start gap-2 text-sm text-green-800 dark:text-green-200"
                   >
-                    <span className="text-green-600 mt-1">•</span>
+                    <span className="text-green-600 dark:text-green-400 leading-5 shrink-0">•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -92,7 +92,7 @@ export function StageAnalysis({ data, outcome }: StageAnalysisProps) {
                     key={index}
                     className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-200"
                   >
-                    <span className="text-amber-600 dark:text-amber-400 mt-1">•</span>
+                    <span className="text-amber-600 dark:text-amber-400 leading-5 shrink-0">•</span>
                     <span>{item}</span>
                   </li>
                 ))}

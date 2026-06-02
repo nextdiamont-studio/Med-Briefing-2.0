@@ -144,6 +144,48 @@ const isRunningAsPWA = (): boolean => {
   return false;
 };
 
+// ============================================================================
+// PERSISTÊNCIA DE SESSÃO ATIVA (sobrevive a reflash/reload do PWA)
+// ============================================================================
+
+/** Chave no localStorage que marca uma gravação em andamento. */
+export const ACTIVE_RECORDING_KEY = 'med-briefing:active-recording';
+
+export interface ActiveRecordingMarker {
+  sessionId: string;
+  patientName?: string;
+  startedAt: number;
+  userId?: string;
+}
+
+/** Marca no localStorage que há uma gravação ativa (para detecção pós-reflash). */
+function markActiveRecording(marker: ActiveRecordingMarker): void {
+  try {
+    localStorage.setItem(ACTIVE_RECORDING_KEY, JSON.stringify(marker));
+  } catch {
+    /* localStorage indisponível — não é crítico */
+  }
+}
+
+/** Remove o marcador de gravação ativa (chamado ao parar/descartar com sucesso). */
+function clearActiveRecording(): void {
+  try {
+    localStorage.removeItem(ACTIVE_RECORDING_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Lê o marcador de gravação ativa, se existir (usado pela recuperação). */
+export function readActiveRecording(): ActiveRecordingMarker | null {
+  try {
+    const raw = localStorage.getItem(ACTIVE_RECORDING_KEY);
+    return raw ? (JSON.parse(raw) as ActiveRecordingMarker) : null;
+  } catch {
+    return null;
+  }
+}
+
 const getSupportedMimeType = (): string => {
   const types = [
     'audio/webm;codecs=opus',
@@ -292,20 +334,26 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
   const [savedChunks, setSavedChunks] = useState(0);
   const [pendingUploads, setPendingUploads] = useState(0);
 
+  // Callbacks estáveis para o hook de background — referências constantes
+  // evitam recriar handleVisibilityChange a cada render (corrige listener zumbi).
+  const handleBgEnter = useCallback(() => {
+    console.log('[ScalableRecorder] App entrou em background durante gravação');
+  }, []);
+  const handleBgExit = useCallback(() => {
+    console.log('[ScalableRecorder] App voltou do background');
+  }, []);
+  const handleBgError = useCallback((err: Error) => {
+    console.warn('[ScalableRecorder] Erro na proteção de background:', err);
+  }, []);
+
   // Hook de proteção para background (iOS/Safari)
   const {
     startBackgroundProtection,
     stopBackgroundProtection,
   } = useBackgroundRecording({
-    onBackgroundEnter: () => {
-      console.log('[ScalableRecorder] App entrou em background durante gravação');
-    },
-    onBackgroundExit: () => {
-      console.log('[ScalableRecorder] App voltou do background');
-    },
-    onError: (err) => {
-      console.warn('[ScalableRecorder] Erro na proteção de background:', err);
-    }
+    onBackgroundEnter: handleBgEnter,
+    onBackgroundExit: handleBgExit,
+    onError: handleBgError,
   });
 
   // Refs
@@ -415,6 +463,50 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     }
   }, [duration, onFlush]);
 
+  // ==========================================================================
+  // FLUSH EM BACKGROUND — camada crítica para PWA mobile
+  // ==========================================================================
+  // Quando o app vai para background (visibilitychange→hidden) ou está sendo
+  // descartado (pagehide), o iOS/Android pode matar a aba a qualquer instante.
+  // Forçamos requestData() para capturar o último trecho de áudio e disparamos
+  // um flush imediato dos chunks pendentes para o IndexedDB + upload streaming.
+  // Assim, o áudio gravado até esse momento fica persistido mesmo que o PWA
+  // recarregue ("reflash") ao voltar para o primeiro plano.
+  useEffect(() => {
+    if (!isRecording) return;
+
+    const persistNow = () => {
+      const mr = mediaRecorderRef.current;
+      if (!mr || isPausedRef.current) return;
+      try {
+        if (mr.state === 'recording') {
+          // Força a emissão imediata do buffer atual via ondataavailable
+          mr.requestData();
+        }
+      } catch {
+        /* requestData pode lançar se o estado mudou — ignore */
+      }
+      // Pequeno atraso para o ondataavailable popular chunksRef antes do flush
+      setTimeout(() => {
+        flushChunksToStorage();
+      }, 200);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        persistNow();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', persistNow);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', persistNow);
+    };
+  }, [isRecording, flushChunksToStorage]);
+
   /**
    * Limpa todos os recursos
    */
@@ -508,6 +600,15 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
       sessionIdRef.current = newSessionId;
       setSessionId(newSessionId);
       await audioChunkStorage.createSession(newSessionId, mimeType);
+
+      // Marca a gravação como ativa no localStorage. Sobrevive a um reflash do
+      // PWA e permite que a tela de Gravações detecte a sessão e ofereça recuperar.
+      markActiveRecording({
+        sessionId: newSessionId,
+        patientName: patientNameRef.current,
+        startedAt: Date.now(),
+        userId: userIdRef.current,
+      });
 
       // 3b. Inicializa fila de upload streaming SE userId presente
       if (userIdRef.current) {
@@ -717,6 +818,9 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           // 5. Marca sessão como processada
           await audioChunkStorage.markSessionProcessed(currentSessionId!);
 
+          // 5b. Remove o marcador de gravação ativa (concluída com sucesso)
+          clearActiveRecording();
+
           // 6. Cleanup
           cleanup();
 
@@ -797,6 +901,9 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     if (sessionIdRef.current) {
       await audioChunkStorage.clearSession(sessionIdRef.current);
     }
+
+    // Remove o marcador de gravação ativa (descarte intencional)
+    clearActiveRecording();
 
     cleanup();
     stopBackgroundProtection();

@@ -86,9 +86,9 @@ export function PatientProfileViewer({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0FDF4]">
+    <div className="min-h-screen bg-[#F0FDF4] dark:bg-[#1B1F20]">
       {/* Header */}
-      <div className="bg-white border-b border-[#DCFCE7] sticky top-0 z-10">
+      <div className="bg-white dark:bg-[#2E3334] border-b border-[#DCFCE7] dark:border-[#414749] sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             {/* Left */}
@@ -145,7 +145,7 @@ export function PatientProfileViewer({
                       className="fixed inset-0 z-10"
                       onClick={() => setShowMenu(false)}
                     />
-                    <div className="absolute right-0 mt-1 w-48 bg-white rounded-[14px] shadow-lg border border-[#DCFCE7] py-1 z-20">
+                    <div className="absolute right-0 mt-1 w-48 bg-white dark:bg-[#2E3334] rounded-[14px] shadow-lg border border-[#DCFCE7] dark:border-[#414749] py-1 z-20">
                       {onGenerateBriefing && (
                         <button
                           onClick={() => {
@@ -212,9 +212,9 @@ export function PatientProfileViewer({
         />
 
         {/* Tabs */}
-        <div className="bg-white rounded-[14px] shadow-sm border border-[#DCFCE7] overflow-hidden">
+        <div className="bg-white dark:bg-[#2E3334] rounded-[14px] shadow-sm border border-[#DCFCE7] dark:border-[#414749] overflow-hidden">
           {/* Tab Headers */}
-          <div className="border-b border-[#DCFCE7] overflow-x-auto">
+          <div className="border-b border-[#DCFCE7] dark:border-[#414749] overflow-x-auto">
             <div className="flex min-w-max">
               {tabs.map((tab) => (
                 <button
@@ -287,7 +287,7 @@ export function PatientProfileViewer({
         </div>
 
         {/* Quick Actions Footer */}
-        <div className="bg-white rounded-[14px] p-4 border border-[#DCFCE7]">
+        <div className="bg-white dark:bg-[#2E3334] rounded-[14px] p-4 border border-[#DCFCE7] dark:border-[#414749]">
           <div className="flex flex-wrap gap-2">
             <span className="text-sm text-[#6B7A7D] mr-2">Palavras-gatilho:</span>
             {data.resumoExecutivo.palavrasGatilho.map((palavra, index) => (

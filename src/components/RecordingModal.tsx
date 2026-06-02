@@ -25,6 +25,8 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
   const [isSavedLocally, setIsSavedLocally] = useState(false);
   const [autoDownloadTriggered, setAutoDownloadTriggered] = useState(false);
   const downloadTriggeredRef = useRef(false);
+  // Guarda a duração exata do resultado da gravação (usada no retry de upload)
+  const recordedDurationRef = useRef(0);
 
   // Detecta dispositivo Apple (iOS Safari)
   const isAppleDevice = isIOS() || isSafari();
@@ -54,9 +56,11 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     // userId opcional — sem ele, mantém comportamento legado (IndexedDB only).
     userId: user?.id,
     patientName: recordingName,
-    // Flush a cada 60s (default original é 10min — para gravações de horas
-    // queremos backup remoto mais frequente para recovery em caso de crash).
-    flushIntervalSeconds: 60,
+    // Flush a cada 20s (default original é 10min — para gravações de horas
+    // queremos backup remoto frequente para recovery em caso de crash/reflash.
+    // Combinado com o flush forçado em background, a janela máxima de perda
+    // fica em poucos segundos).
+    flushIntervalSeconds: 20,
     onChunkUploaded: (chunkIndex) => {
       console.log(`[RecordingModal] Chunk ${chunkIndex} upload OK`);
     },
@@ -65,37 +69,9 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     },
   });
 
-  // Ref para manter o WakeLock ativo (evita que a tela desligue)
-  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
-
-  // Solicitar WakeLock para manter o dispositivo acordado durante a gravação
-  const requestWakeLock = async () => {
-    try {
-      if ('wakeLock' in navigator) {
-        wakeLockRef.current = await navigator.wakeLock.request('screen');
-        console.log('[WakeLock] Tela mantida ativa durante gravação');
-
-        wakeLockRef.current.addEventListener('release', () => {
-          console.log('[WakeLock] WakeLock liberado');
-        });
-      }
-    } catch (err) {
-      console.warn('[WakeLock] Não foi possível manter tela ativa:', err);
-    }
-  };
-
-  // Liberar WakeLock
-  const releaseWakeLock = async () => {
-    if (wakeLockRef.current) {
-      try {
-        await wakeLockRef.current.release();
-        wakeLockRef.current = null;
-        console.log('[WakeLock] Liberado com sucesso');
-      } catch (err) {
-        console.warn('[WakeLock] Erro ao liberar:', err);
-      }
-    }
-  };
+  // NOTA: O WakeLock é gerenciado exclusivamente pelo useScalableRecorder.
+  // Não solicitar aqui para evitar dois handles concorrentes (alguns dispositivos
+  // têm quota por origem e recusariam o segundo silenciosamente).
 
   // Detectar quando o app vai para background (informativo, não crítico com AudioWorklet)
   useEffect(() => {
@@ -121,19 +97,25 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     };
   }, [isRecording, isPaused, showBackgroundInfo]);
 
-  // Limpar recursos ao desmontar
-  useEffect(() => {
-    return () => {
-      releaseWakeLock();
-    };
-  }, []);
-
   // Sincroniza erro do recorder com estado local
   useEffect(() => {
     if (simpleError) {
       setError(simpleError);
     }
   }, [simpleError]);
+
+  // Aviso antes de fechar/recarregar a aba enquanto grava — evita reload
+  // acidental que interromperia a captura. (No mobile o SO pode ignorar, mas
+  // protege no desktop e em gestos de recarregar.)
+  useEffect(() => {
+    if (!isRecording) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isRecording]);
 
   const startRecording = async () => {
     if (!recordingName.trim()) {
@@ -142,14 +124,10 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     }
 
     try {
-      // Solicitar WakeLock para manter tela ativa
-      await requestWakeLock();
-
-      // Iniciar gravacao simplificada
+      // Iniciar gravacao simplificada (o WakeLock é gerenciado pelo hook)
       const success = await startSimpleRecording();
 
       if (!success) {
-        await releaseWakeLock();
         if (!error) {
           setError('Erro ao iniciar gravacao. Verifique as permissoes do navegador.');
         }
@@ -161,7 +139,6 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
       console.log('[Recording] Gravacao iniciada');
     } catch (err) {
       console.error('Error starting recording:', err);
-      await releaseWakeLock();
       setError('Erro ao acessar microfone. Verifique as permissoes do navegador.');
     }
   };
@@ -170,15 +147,13 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     if (!isRecording) return;
 
     try {
-      // Para a gravacao e obtem o resultado
+      // Para a gravacao e obtem o resultado (o WakeLock é liberado pelo hook)
       const result = await stopSimpleRecording();
-
-      // Liberar WakeLock ao parar
-      await releaseWakeLock();
 
       if (result) {
         // PROTEÇÃO: Salva o blob no estado e em IndexedDB antes de tentar upload
         setAudioBlob(result.blob);
+        recordedDurationRef.current = result.duration;
 
         // STREAMING PATH: se o useScalableRecorder já fez finalize-recording
         // (gerou .ogg via edge function), pula o upload legado e fecha.
@@ -207,18 +182,17 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
           console.error('[RecordingModal] Erro ao salvar backup em IndexedDB:', saveErr);
         }
 
-        await handleRecordingComplete(result.blob);
+        await handleRecordingComplete(result.blob, result.duration);
       } else {
         setError('Nenhum audio foi capturado');
       }
     } catch (err) {
       console.error('Error stopping recording:', err);
-      await releaseWakeLock();
       setError('Erro ao parar gravacao');
     }
   };
 
-  const handleRecordingComplete = async (blob: Blob) => {
+  const handleRecordingComplete = async (blob: Blob, duration: number) => {
     if (!user) return;
 
     setIsProcessing(true);
@@ -243,7 +217,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
         name: recordingName,
         audio_url: audioUrl,
         audio_file_path: filePath,
-        duration_seconds: recordingDuration,
+        duration_seconds: duration,
         file_size_bytes: fileSize,
         status: 'saved', // Salvo, aguardando transcrição manual
       });
@@ -313,7 +287,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
   const handleRetryUpload = async () => {
     if (audioBlob) {
       downloadTriggeredRef.current = false; // Permite novo download se falhar novamente
-      await handleRecordingComplete(audioBlob);
+      await handleRecordingComplete(audioBlob, recordedDurationRef.current);
     }
   };
 

@@ -20,6 +20,7 @@ import {
 import type { Recording } from '../lib/types';
 import { getTranscriptionDownloadUrl, deleteRecording } from '../lib/storage-service';
 import { RecordingModal } from '../components/RecordingModal';
+import { RecordingRecoveryBanner } from '../components/RecordingRecoveryBanner';
 import { UploadRecordingModal } from '../components/UploadRecordingModal';
 import { TranscriptionModal } from '../components/TranscriptionModal';
 import { transcribeAudioAuto, type TranscriptionProgress } from '../lib/transcription-service';
@@ -423,21 +424,21 @@ export default function RecordingsPage() {
         );
       case 'processing':
         return (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full text-xs font-medium">
             <Loader2 className="w-3 h-3 animate-spin" />
             Transcrevendo
           </div>
         );
       case 'completed':
         return (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-green-50 text-green-600 rounded-full text-xs font-medium">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-full text-xs font-medium">
             <CheckCircle2 className="w-3 h-3" />
             Transcrito
           </div>
         );
       case 'failed':
         return (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-50 text-red-600 rounded-full text-xs font-medium">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-full text-xs font-medium">
             <XCircle className="w-3 h-3" />
             Falhou
           </div>
@@ -480,6 +481,9 @@ export default function RecordingsPage() {
           </button>
         </div>
       </div>
+
+      {/* Banner de recuperação — gravações interrompidas (reflash/crash do PWA) */}
+      <RecordingRecoveryBanner userId={user?.id} onRecovered={loadRecordings} />
 
       {/* Search Bar — sem wrapper extra (padronizado com outras páginas) */}
       <div className="relative">
@@ -533,14 +537,14 @@ export default function RecordingsPage() {
                 {/* Delete Button - Below Status Badge */}
                 <button
                   onClick={() => setConfirmDelete(recording)}
-                  className="absolute top-14 right-4 p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-all opacity-0 group-hover:opacity-100 shadow-sm hover:shadow-md"
+                  className="absolute top-14 right-4 p-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg transition-all opacity-0 group-hover:opacity-100 shadow-sm hover:shadow-md"
                   title="Excluir gravação"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
 
                 {/* Icon */}
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                   <Mic className="w-8 h-8 text-white" />
                 </div>
               </div>
@@ -610,7 +614,7 @@ export default function RecordingsPage() {
 
                 {/* Transcription Preview */}
                 {recording.transcription_text && (
-                  <div className="mb-4 p-3 bg-[#F0FDF4]/50 rounded-lg">
+                  <div className="mb-4 p-3 bg-[#F0FDF4] dark:bg-white/5 rounded-lg">
                     <p className="text-xs text-[#414749] line-clamp-3">
                       {recording.transcription_text}
                     </p>
@@ -618,7 +622,7 @@ export default function RecordingsPage() {
                 )}
 
                 {/* Actions */}
-                <div className="pt-4 border-t border-neutral-100 flex flex-col gap-2">
+                <div className="pt-4 border-t border-neutral-100 dark:border-white/10 flex flex-col gap-2">
                   <div className="flex gap-2">
                     {/* Play Audio */}
                     <button
@@ -644,7 +648,7 @@ export default function RecordingsPage() {
                     {recording.status === 'completed' && recording.transcription_text && (
                       <button
                         onClick={() => setViewingTranscription(recording)}
-                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg text-sm font-medium transition-colors"
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-lg text-sm font-medium transition-colors"
                         title="Acessar transcrição"
                       >
                         <Eye className="w-4 h-4" />
