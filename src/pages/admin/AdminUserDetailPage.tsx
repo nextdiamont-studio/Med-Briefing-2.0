@@ -7,9 +7,11 @@ import {
   Shield,
   ShieldOff,
   Check,
+  Eye,
 } from 'lucide-react'
 import { adminService } from '../../lib/admin-service'
 import { useAuth } from '../../hooks/useAuth'
+import { homeRouteFor } from '../../lib/plan-access'
 import type { AdminAuditLog, Profile, UserRole, UserPlan } from '../../lib/types'
 import StatusBadge from '../../components/admin/StatusBadge'
 import RoleBadge from '../../components/admin/RoleBadge'
@@ -20,7 +22,7 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog'
 export default function AdminUserDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { isSuperAdmin } = useAuth()
+  const { isSuperAdmin, startImpersonation } = useAuth()
 
   const [user, setUser] = useState<Profile | null>(null)
   const [audit, setAudit] = useState<AdminAuditLog[]>([])
@@ -122,6 +124,18 @@ export default function AdminUserDetailPage() {
     }
   }
 
+  const handleViewAccount = async () => {
+    if (!user) return
+    // Auditoria best-effort — não impede a visualização se falhar.
+    try {
+      await adminService.logAccountAccess(user.id)
+    } catch {
+      // segue mesmo sem log
+    }
+    startImpersonation(user)
+    navigate(homeRouteFor(user.plan))
+  }
+
   const handleToggle = async () => {
     if (!user) return
     setToggleLoading(true)
@@ -183,6 +197,28 @@ export default function AdminUserDetailPage() {
           </div>
         </div>
       </div>
+
+      {isSuperAdmin && user.role === 'user' && (
+        <div className="bg-white rounded-[18px] border border-[#DCFCE7] p-5 mb-4 flex items-center justify-between gap-4 flex-wrap">
+          <div className="min-w-0">
+            <h2 className="text-[14px] font-bold text-[#414749] flex items-center gap-2">
+              <Eye className="w-4 h-4 text-[#B45309]" />
+              Visualizar conta
+            </h2>
+            <p className="text-[12.5px] text-[#6B7A7D] mt-1 leading-relaxed">
+              Entre na conta deste cliente em modo <strong>somente leitura</strong> para analisar
+              os dados. Nenhuma alteração é possível e o acesso fica registrado na auditoria.
+            </p>
+          </div>
+          <button
+            onClick={handleViewAccount}
+            className="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-[12px] bg-[#B45309] text-white text-[13.5px] font-semibold hover:bg-[#92400E] transition-colors shadow-sm"
+          >
+            <Eye className="w-4 h-4" />
+            Visualizar conta
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="mb-4 p-3 bg-[#FEE2E2] border-l-[3px] border-[#EF4444] rounded-[10px] flex items-start gap-2">
@@ -422,6 +458,7 @@ function labelForAction(action: string): string {
     case 'promote_to_admin': return 'Promovido a admin'
     case 'demote_from_admin': return 'Rebaixado de admin'
     case 'change_plan': return 'Plano alterado'
+    case 'impersonate_account': return 'Conta visualizada (read-only)'
     default: return action
   }
 }

@@ -49,12 +49,13 @@ function LoadingScreen() {
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading, isAdmin } = useAuth()
+  const { isAuthenticated, isLoading, isAdmin, isImpersonating } = useAuth()
 
   if (isLoading) return <LoadingScreen />
   if (!isAuthenticated) return <Navigate to="/login" replace />
-  // admin não acessa área clínica → redireciona pro painel admin
-  if (isAdmin) return <Navigate to="/admin" replace />
+  // admin não acessa área clínica — EXCETO quando está visualizando a conta de
+  // um cliente (super_admin, read-only). Nesse caso entra para analisar os dados.
+  if (isAdmin && !isImpersonating) return <Navigate to="/admin" replace />
 
   return <>{children}</>
 }

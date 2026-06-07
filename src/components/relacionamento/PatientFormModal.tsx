@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { X, Plus, Trash2, Save, User, Calendar, FileText } from 'lucide-react'
 import type { Patient, ImportantDate, DateType } from './types'
 import { DATE_TYPE_META, makeId, maskPhone } from './utils'
+import { FunnelSelect } from '../funnels/FunnelSelect'
+import { FunnelManagerModal } from '../funnels/FunnelManagerModal'
 
 interface PatientFormModalProps {
   isOpen: boolean
@@ -28,8 +30,10 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
   const [email, setEmail] = useState('')
   const [birthday, setBirthday] = useState('')
   const [notes, setNotes] = useState('')
+  const [funnelId, setFunnelId] = useState<string | undefined>(undefined)
   const [importantDates, setImportantDates] = useState<ImportantDate[]>([])
   const [error, setError] = useState('')
+  const [managerOpen, setManagerOpen] = useState(false)
 
   useEffect(() => {
     if (isOpen) {
@@ -39,6 +43,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
         setEmail(initialPatient.email || '')
         setBirthday(initialPatient.birthday || '')
         setNotes(initialPatient.notes || '')
+        setFunnelId(initialPatient.funnelId)
         setImportantDates(initialPatient.importantDates.map((d) => ({ ...d })))
       } else {
         setName('')
@@ -46,6 +51,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
         setEmail('')
         setBirthday('')
         setNotes('')
+        setFunnelId(undefined)
         setImportantDates([])
       }
       setError('')
@@ -110,6 +116,7 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
       email: email.trim() || undefined,
       birthday: birthday || undefined,
       notes: notes.trim() || undefined,
+      funnelId,
       importantDates,
       createdAt: initialPatient?.createdAt || new Date().toISOString(),
       status: initialPatient?.status || 'active',
@@ -211,6 +218,15 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
                 <p className="text-[11px] text-[#6B7A7D] mt-1">
                   Será exibido automaticamente no painel de alertas (recorrente anual)
                 </p>
+              </div>
+
+              <div className="sm:col-span-2">
+                <FunnelSelect
+                  value={funnelId}
+                  onChange={setFunnelId}
+                  onManage={() => setManagerOpen(true)}
+                  className={inputBase}
+                />
               </div>
             </div>
           </section>
@@ -382,6 +398,8 @@ export function PatientFormModal({ isOpen, onClose, onSave, initialPatient }: Pa
           </button>
         </div>
       </div>
+
+      <FunnelManagerModal isOpen={managerOpen} onClose={() => setManagerOpen(false)} />
     </div>,
     document.body
   )

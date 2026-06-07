@@ -18,6 +18,7 @@ import {
   REPORT_TYPE_META, MOCK_FINANCE_CATEGORIES,
   type MockProcedure, type MockTransaction, type ReportType,
 } from '../../lib/mock-data/gestao'
+import { todayLocalISO, toLocalISO, formatDateBR } from '../../lib/date-utils'
 import { useLiftOnClick } from '../../hooks/useLiftOnClick'
 import { ModalPortal } from '../../components/shared/ModalPortal'
 import { useAuth } from '../../hooks/useAuth'
@@ -125,7 +126,7 @@ export function VisaoGeralPage() {
                   </span>
                   <div>
                     <p className="text-[11px] font-mono uppercase tracking-wider text-[#6B7A7D]">
-                      {new Date(e.date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      {formatDateBR(e.date, { day: '2-digit', month: 'short', year: 'numeric' })}
                     </p>
                     <p className="text-[13.5px] font-semibold text-[#414749] mt-0.5">{e.title}</p>
                     <p className="text-[12px] text-[#6B7A7D] mt-0.5">{e.detail}</p>
@@ -365,7 +366,7 @@ function ProcedureCard({ procedure, onRemove }: { procedure: MockProcedure; onRe
             <div>
               <h4 className="text-[14px] font-semibold text-[#414749]">{procedure.type}</h4>
               <p className="text-[11px] font-mono uppercase tracking-wider text-[#6B7A7D] mt-0.5">
-                {new Date(procedure.date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
+                {formatDateBR(procedure.date, { day: '2-digit', month: 'long', year: 'numeric' })}
               </p>
             </div>
             <button
@@ -403,7 +404,7 @@ function AddProcedureModal({ patientId, patientName, onClose, onSave }: {
   onClose: () => void
   onSave: (p: MockProcedure) => void
 }) {
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(todayLocalISO())
   const [type, setType] = useState('')
   const [description, setDescription] = useState('')
   const [amount, setAmount] = useState('')
@@ -619,18 +620,18 @@ function QuickAddTransactionModal({ patientId, patientName, onClose, onSave }: {
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState(MOCK_FINANCE_CATEGORIES.income[0].name)
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(todayLocalISO())
   const [method, setMethod] = useState<MockTransaction['paymentMethod']>('pix')
 
   // Parcelamento
   const [installments, setInstallments] = useState(1)
   const [hasEntrada, setHasEntrada] = useState(false)
   const [entradaAmount, setEntradaAmount] = useState('')
-  const [entradaDate, setEntradaDate] = useState(new Date().toISOString().slice(0, 10))
+  const [entradaDate, setEntradaDate] = useState(todayLocalISO())
   const [firstInstallmentDate, setFirstInstallmentDate] = useState(() => {
     const d = new Date()
     d.setMonth(d.getMonth() + 1)
-    return d.toISOString().slice(0, 10)
+    return toLocalISO(d)
   })
 
   const categories = kind === 'income' ? MOCK_FINANCE_CATEGORIES.income : MOCK_FINANCE_CATEGORIES.expense

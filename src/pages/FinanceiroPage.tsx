@@ -14,6 +14,7 @@ import {
   computeMonthlyTotals, computeLast12Months, computeCategoryBreakdown,
   type MockTransaction,
 } from '../lib/mock-data/gestao'
+import { todayLocalISO, toLocalISO } from '../lib/date-utils'
 import {
   usePatientsStorage, useTransactionsStorage,
 } from '../lib/supabase/gestao-storage'
@@ -327,7 +328,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState(MOCK_FINANCE_CATEGORIES.income[0].name)
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(todayLocalISO())
   const [method, setMethod] = useState<MockTransaction['paymentMethod']>('pix')
   const [patientId, setPatientId] = useState('')
 
@@ -335,11 +336,11 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
   const [installments, setInstallments] = useState(1)
   const [hasEntrada, setHasEntrada] = useState(false)
   const [entradaAmount, setEntradaAmount] = useState('')
-  const [entradaDate, setEntradaDate] = useState(new Date().toISOString().slice(0, 10))
+  const [entradaDate, setEntradaDate] = useState(todayLocalISO())
   const [firstInstallmentDate, setFirstInstallmentDate] = useState(() => {
     const d = new Date()
     d.setMonth(d.getMonth() + 1)
-    return d.toISOString().slice(0, 10)
+    return toLocalISO(d)
   })
 
   const categories = kind === 'income' ? MOCK_FINANCE_CATEGORIES.income : MOCK_FINANCE_CATEGORIES.expense
@@ -793,7 +794,7 @@ export default function FinanceiroPage() {
     const toPay = open.filter(t => t.kind === 'expense').reduce((s, t) => s + t.amount, 0)
     const overdueCount = transactions.filter(t =>
       t.status === 'overdue' ||
-      (t.status === 'scheduled' && t.dueDate < new Date().toISOString().slice(0, 10))
+      (t.status === 'scheduled' && t.dueDate < todayLocalISO())
     ).length
     return { toReceive, toPay, net: toReceive - toPay, overdueCount }
   }, [transactions])

@@ -32,7 +32,7 @@ export function PerformanceLostSaleViewer({
   viewOnly = false,
   onClose,
 }: PerformanceLostSaleViewerProps) {
-  const { user } = useAuth();
+  const { user, effectiveUserId } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(autoSaved);
   const [isExporting, setIsExporting] = useState(false);
@@ -46,8 +46,8 @@ export function PerformanceLostSaleViewer({
 
   // Load ticket value from performance_analyses table
   useEffect(() => {
-    if (user && patientName && outcome) {
-      getTicketValue(user.id, recordingId || null, patientName, outcome)
+    if (effectiveUserId && patientName && outcome) {
+      getTicketValue(effectiveUserId, recordingId || null, patientName, outcome)
         .then((record) => {
           if (record) {
             setPerformanceAnalysisId(record.id);
@@ -56,7 +56,7 @@ export function PerformanceLostSaleViewer({
         })
         .catch((err) => console.error('Erro ao carregar ticket value:', err));
     }
-  }, [user, recordingId, patientName, outcome]);
+  }, [effectiveUserId, recordingId, patientName, outcome]);
 
   const handleEditTicket = () => {
     setEditTicketValue(currentTicketValue ? currentTicketValue.toFixed(2).replace('.', ',') : '');

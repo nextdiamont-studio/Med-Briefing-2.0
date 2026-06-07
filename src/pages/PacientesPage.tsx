@@ -4,6 +4,7 @@ import {
   Search, Plus, Phone, Mail, Calendar, Heart, ClipboardList, DollarSign,
   X, Cake, Link2, FileText, UserSearch, Brain, TrendingUp, Sparkles, Stethoscope,
   Activity, Check, ExternalLink, ChevronDown, Download, UserPlus, ArrowRight, Trash2,
+  Filter,
 } from 'lucide-react'
 import {
   REPORT_TYPE_META,
@@ -12,6 +13,10 @@ import {
 } from '../lib/mock-data/gestao'
 import { useLiftOnClick } from '../hooks/useLiftOnClick'
 import { PreparePanelModal, encodeSections, type PanelSection } from '../components/painel-paciente/PreparePanelModal'
+import { FunnelSelect } from '../components/funnels/FunnelSelect'
+import { FunnelManagerModal } from '../components/funnels/FunnelManagerModal'
+import { FunnelBadge } from '../components/funnels/FunnelBadge'
+import { useFunnels } from '../hooks/useFunnels'
 import {
   usePatientsStorage, useTransactionsStorage, useProceduresStorage,
   useReportLinksStorage, useReportsStorage,
@@ -156,6 +161,7 @@ function PatientRow({ patient, onOpen, onDelete, reportCount, procedureCount }: 
               <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />Última: {new Date(patient.lastVisit).toLocaleDateString('pt-BR')}</span>
             </div>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
+              <FunnelBadge funnelId={patient.funnelId} />
               <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-full">
                 <DollarSign className="w-3 h-3" /> R$ {patient.ltv.toLocaleString('pt-BR')} LTV
               </span>
@@ -933,6 +939,9 @@ export default function PacientesPage() {
 
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<MockPatient | null>(null)
+  const [funnelFilter, setFunnelFilter] = useState<string>('all')
+  const [funnelManagerOpen, setFunnelManagerOpen] = useState(false)
+  const { activeFunnels } = useFunnels()
 
   // Estados dos modais de cadastro/importação
   const [showNew, setShowNew] = useState(false)
@@ -944,15 +953,21 @@ export default function PacientesPage() {
   const { importRelacionamento, importProtocolo } = useImportLead()
 
   const filtered = useMemo(() => {
+    let list = patients
+    if (funnelFilter !== 'all') {
+      list = funnelFilter === 'none'
+        ? list.filter(p => !p.funnelId)
+        : list.filter(p => p.funnelId === funnelFilter)
+    }
     const q = search.trim().toLowerCase()
-    if (!q) return patients
-    return patients.filter(p =>
+    if (!q) return list
+    return list.filter(p =>
       p.name.toLowerCase().includes(q) ||
       p.phone.includes(q) ||
       p.email.toLowerCase().includes(q) ||
       p.specialty.toLowerCase().includes(q)
     )
-  }, [patients, search])
+  }, [patients, search, funnelFilter])
 
   const getLinkedReports = (patientId: string): MockReport[] => {
     const ids = reportLinks[patientId] || []
@@ -1050,6 +1065,26 @@ export default function PacientesPage() {
             className="w-full pl-10 pr-4 py-2.5 bg-white/60 border border-white/50 rounded-[12px] text-[13.5px] text-[#414749] placeholder-[#6B7A7D] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
           />
         </div>
+        <select
+          value={funnelFilter}
+          onChange={e => setFunnelFilter(e.target.value)}
+          title="Filtrar por funil de origem"
+          className="px-3 py-2.5 bg-white/60 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
+        >
+          <option value="all">Todos os funis</option>
+          {activeFunnels.map(f => (
+            <option key={f.id} value={f.id}>{f.name}</option>
+          ))}
+          <option value="none">Sem funil</option>
+        </select>
+        <button
+          onClick={() => setFunnelManagerOpen(true)}
+          title="Gerenciar funis de origem"
+          className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-white/60 border border-white/50 hover:border-[#22C55E] hover:bg-[#F0FDF4] text-[#6B7A7D] hover:text-[#16A34A] rounded-[12px] transition-colors font-medium text-[13px] flex-shrink-0"
+        >
+          <Filter className="w-3.5 h-3.5" strokeWidth={1.75} />
+          Funis
+        </button>
         <AddPatientDropdown
           relacionamentoCount={availableRelacionamentoLeads.length}
           protocoloCount={availableProtocoloLeads.length}
@@ -1058,6 +1093,8 @@ export default function PacientesPage() {
           onImportProtocolo={() => setShowImport('protocolo')}
         />
       </div>
+
+      <FunnelManagerModal isOpen={funnelManagerOpen} onClose={() => setFunnelManagerOpen(false)} />
 
       <div>
         {filtered.length === 0 ? (
@@ -1243,8 +1280,9 @@ function NewPatientModal({ onClose, onSave }: {
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [birthday, setBirthday] = useState('')
-  const [specialty, setSpecialty] = useState('')
   const [notes, setNotes] = useState('')
+  const [funnelId, setFunnelId] = useState<string | undefined>(undefined)
+  const [funnelManagerOpen, setFunnelManagerOpen] = useState(false)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -1256,18 +1294,19 @@ function NewPatientModal({ onClose, onSave }: {
       email: email.trim() || '—',
       birthday: birthday || '1980-01-01',
       age,
-      specialty: specialty.trim() || 'A definir',
+      specialty: 'A definir',
       firstVisit: today,
       lastVisit: today,
       notes: notes.trim(),
+      funnelId,
     })
   }
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog">
       <div className="absolute inset-0 bg-[#414749]/40 backdrop-blur-md" onClick={onClose} />
-      <form onSubmit={handleSubmit} className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto glass glass--strong p-6">
-        <div className="flex items-center justify-between mb-5">
+      <form onSubmit={handleSubmit} className="relative w-full max-w-lg max-h-[90vh] overflow-hidden glass glass--strong flex flex-col">
+        <div className="flex items-center justify-between p-6 pb-4 flex-shrink-0">
           <div>
             <h2 className="text-[18px] font-bold text-[#414749]">Cadastrar novo paciente</h2>
             <p className="text-[12px] text-[#6B7A7D] mt-0.5">Preencha os dados básicos. Pode complementar depois.</p>
@@ -1277,7 +1316,7 @@ function NewPatientModal({ onClose, onSave }: {
           </button>
         </div>
 
-        <div className="space-y-4">
+        <div className="flex-1 overflow-y-auto px-6 pb-2 space-y-4">
           <label className="block">
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Nome completo *</span>
             <input
@@ -1324,16 +1363,12 @@ function NewPatientModal({ onClose, onSave }: {
             />
           </label>
 
-          <label className="block">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Especialidade</span>
-            <input
-              type="text"
-              value={specialty}
-              onChange={e => setSpecialty(e.target.value)}
-              placeholder="Ex: Cardiologia, Dermatologia..."
-              className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
-            />
-          </label>
+          <FunnelSelect
+            value={funnelId}
+            onChange={setFunnelId}
+            onManage={() => setFunnelManagerOpen(true)}
+            className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
+          />
 
           <label className="block">
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Observações iniciais</span>
@@ -1347,7 +1382,7 @@ function NewPatientModal({ onClose, onSave }: {
           </label>
         </div>
 
-        <div className="flex gap-2 mt-6">
+        <div className="flex gap-2 p-6 pt-4 flex-shrink-0 border-t border-white/30">
           <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-[#6B7A7D] hover:bg-white/60 transition-colors">
             Cancelar
           </button>
@@ -1356,6 +1391,8 @@ function NewPatientModal({ onClose, onSave }: {
           </button>
         </div>
       </form>
+
+      <FunnelManagerModal isOpen={funnelManagerOpen} onClose={() => setFunnelManagerOpen(false)} />
     </div>
   )
 }

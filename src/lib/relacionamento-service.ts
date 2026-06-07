@@ -23,6 +23,7 @@ interface PatientRow {
   birthday: string | null
   notes: string | null
   status: PatientStatus
+  funnel_id: string | null
   created_at: string
   updated_at: string
 }
@@ -52,6 +53,7 @@ function rowToPatient(row: PatientRow, dates: ImportantDateRow[]): Patient {
     birthday: row.birthday || undefined,
     notes: row.notes || undefined,
     status: row.status,
+    funnelId: row.funnel_id || undefined,
     createdAt: row.created_at,
     importantDates: dates.map(rowToImportantDate),
   }
@@ -139,6 +141,7 @@ export async function savePatient(patient: Patient, userId: string): Promise<Pat
         birthday: patient.birthday || null,
         notes: patient.notes || null,
         status: patient.status,
+        funnel_id: patient.funnelId || null,
       } as any,
       { onConflict: 'id' }
     )
@@ -303,6 +306,7 @@ export async function bulkInsertPatients(
     birthday: p.birthday || null,
     notes: p.notes || null,
     status: p.status,
+    funnel_id: p.funnelId || null,
   }))
 
   const { error: pErr } = await supabase

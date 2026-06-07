@@ -73,6 +73,7 @@ export type AuditAction =
   | 'promote_to_admin'
   | 'demote_from_admin'
   | 'change_plan'
+  | 'impersonate_account'
 
 export interface AdminAuditLog {
   id: string

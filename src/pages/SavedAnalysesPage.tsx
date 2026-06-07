@@ -30,7 +30,7 @@ import type { PerformanceLostSaleAnalysis } from '../components/performance-anal
 import type { SecretaryReport } from '../lib/secretary-report-types';
 
 export default function SavedAnalysesPage() {
-  const { user } = useAuth();
+  const { effectiveUserId } = useAuth();
   const [analyses, setAnalyses] = useState<SavedAnalysis[]>([]);
   const [filteredAnalyses, setFilteredAnalyses] = useState<SavedAnalysis[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,10 +41,10 @@ export default function SavedAnalysesPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user) {
+    if (effectiveUserId) {
       loadAnalyses();
     }
-  }, [user]);
+  }, [effectiveUserId]);
 
   useEffect(() => {
     let filtered = analyses;
@@ -70,11 +70,11 @@ export default function SavedAnalysesPage() {
   }, [analyses, filterType, filterSource, searchTerm]);
 
   const loadAnalyses = async () => {
-    if (!user) return;
+    if (!effectiveUserId) return;
 
     setIsLoading(true);
     try {
-      const data = await getSavedAnalyses(user.id);
+      const data = await getSavedAnalyses(effectiveUserId);
       // Filtrar análises de aderência ao perfil - elas são visualizadas no Mapeamento de Perfil
       const filteredData = data.filter(a => a && a.analysis_type && a.analysis_type !== 'profile_adherence');
       setAnalyses(filteredData);

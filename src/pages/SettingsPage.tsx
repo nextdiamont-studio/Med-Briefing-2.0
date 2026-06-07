@@ -7,7 +7,7 @@ import type { UserSettings } from '../lib/types'
 import ProfileImageUpload from '../components/ProfileImageUpload'
 
 export default function SettingsPage() {
-  const { user } = useAuth()
+  const { user, effectiveUserId } = useAuth()
   const { theme, setTheme } = useTheme()
   const [settings, setSettings] = useState<UserSettings | null>(null)
   const [profileData, setProfileData] = useState<any>(null)
@@ -16,10 +16,10 @@ export default function SettingsPage() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
 
   useEffect(() => {
-    if (user) {
+    if (effectiveUserId) {
       loadSettings()
     }
-  }, [user])
+  }, [effectiveUserId])
 
   const loadSettings = async () => {
     try {
@@ -27,7 +27,7 @@ export default function SettingsPage() {
       const { data: settingsData, error: settingsError } = await supabase
         .from('user_settings')
         .select('*')
-        .eq('user_id', user?.id)
+        .eq('user_id', effectiveUserId)
         .maybeSingle()
 
       if (settingsError) throw settingsError
@@ -37,7 +37,7 @@ export default function SettingsPage() {
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user?.id)
+        .eq('id', effectiveUserId)
         .single()
 
       if (profileError) throw profileError

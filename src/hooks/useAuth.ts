@@ -3,10 +3,19 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../lib/store'
 import { canAccess, homeRouteFor, type Feature } from '../lib/plan-access'
-import type { UserPlan } from '../lib/types'
+import type { Profile, UserPlan } from '../lib/types'
 
 export function useAuth() {
-  const { user, profile, isLoading, setUser, setProfile, setIsLoading } = useAuthStore()
+  const {
+    user,
+    profile,
+    isLoading,
+    impersonatedProfile,
+    setUser,
+    setProfile,
+    setIsLoading,
+    setImpersonatedProfile,
+  } = useAuthStore()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -94,11 +103,34 @@ export function useAuth() {
   const isAdmin = role === 'admin' || role === 'super_admin'
   const isSuperAdmin = role === 'super_admin'
 
-  // Plano de acesso (downsell). Default 'full' enquanto o profile não carregou
-  // para não esconder nada de quem tem direito.
-  const plan: UserPlan = profile?.plan ?? 'full'
+  // ── Visualização de conta de cliente (impersonação read-only) ──────────────
+  // Só um super_admin pode visualizar; qualquer lixo no localStorage de outra
+  // conta é ignorado pelo gate isSuperAdmin.
+  const isImpersonating = isSuperAdmin && !!impersonatedProfile
+  const effectiveProfile: Profile | null = isImpersonating ? impersonatedProfile : profile
+  // ID a ser usado nas QUERIES DE LEITURA. Durante a visualização aponta para a
+  // conta do cliente; caso contrário, para o próprio usuário.
+  const effectiveUserId: string | null = isImpersonating
+    ? impersonatedProfile!.id
+    : user?.id ?? null
+
+  const startImpersonation = (target: Profile) => {
+    if (!isSuperAdmin) return
+    setImpersonatedProfile(target)
+  }
+  const stopImpersonation = () => setImpersonatedProfile(null)
+
+  // Plano de acesso (downsell). Durante a visualização reflete o plano do
+  // CLIENTE para que o gating de menu/rotas espelhe o que ele realmente vê.
+  // Default 'full' enquanto o profile não carregou para não esconder nada.
+  const plan: UserPlan = effectiveProfile?.plan ?? 'full'
   const isStart = plan === 'start'
-  const can = (feature: Feature) => canAccess(plan, feature)
+  const can = (feature: Feature) => {
+    // Na visualização de conta (super_admin read-only) os áudios/gravações ficam
+    // ocultos — o acesso aos arquivos de áudio não é liberado, por simplicidade.
+    if (isImpersonating && feature === 'gravacoes') return false
+    return canAccess(plan, feature)
+  }
   const homeRoute = homeRouteFor(plan)
 
   return {
@@ -116,5 +148,12 @@ export function useAuth() {
     isStart,
     can,
     homeRoute,
+    // visualização de conta
+    isImpersonating,
+    impersonatedProfile: isImpersonating ? impersonatedProfile : null,
+    effectiveProfile,
+    effectiveUserId,
+    startImpersonation,
+    stopImpersonation,
   }
 }

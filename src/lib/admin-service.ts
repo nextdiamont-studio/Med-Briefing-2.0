@@ -95,6 +95,20 @@ export const adminService = {
     await callFn('admin-set-plan', { user_id, new_plan })
   },
 
+  /**
+   * Registra na auditoria que o super_admin abriu a conta de um cliente para
+   * visualização (read-only). Best-effort: a chamada usa a RPC SECURITY DEFINER
+   * `log_account_access`, que valida internamente o papel de super_admin.
+   */
+  async logAccountAccess(target_user_id: string): Promise<void> {
+    // RPC não declarada no tipo Database local → chamada destipada.
+    const { error } = await (supabase.rpc as unknown as (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ error: unknown }>)('log_account_access', { target_user_id })
+    if (error) throw error
+  },
+
   async listAudit(filters: { target_user_id?: string; limit?: number } = {}): Promise<AdminAuditLog[]> {
     let q = supabase
       .from('admin_audit_log')

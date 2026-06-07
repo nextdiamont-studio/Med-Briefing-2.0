@@ -11,6 +11,8 @@
 // trocável por Supabase depois).
 // ============================================================================
 
+import { yearMonthFromISO } from '../date-utils'
+
 // ----------------------------------------------------------------------------
 // PACIENTE
 // ----------------------------------------------------------------------------
@@ -31,6 +33,7 @@ export interface MockPatient {
   hasProtocol: boolean
   importantDatesCount: number
   notes: string
+  funnelId?: string         // FK → funnels.id; undefined = sem origem informada
 }
 
 // ----------------------------------------------------------------------------
@@ -198,8 +201,10 @@ export const MOCK_REPORT_LINKS: Record<string, string[]> = {}
 
 export function computeMonthlyTotals(transactions: MockTransaction[], year: number, month: number) {
   const filtered = transactions.filter((t) => {
-    const d = new Date(t.dueDate)
-    return d.getFullYear() === year && d.getMonth() === month && t.status === 'paid'
+    // Parse à prova de fuso (ver date-utils): `new Date('YYYY-MM-DD')` é lido
+    // como UTC e, em BRT (UTC-3), jogaria o dia 1º para o mês anterior.
+    const [y, m0] = yearMonthFromISO(t.dueDate)
+    return y === year && m0 === month && t.status === 'paid'
   })
   const income = filtered.filter(t => t.kind === 'income').reduce((sum, t) => sum + t.amount, 0)
   const expense = filtered.filter(t => t.kind === 'expense').reduce((sum, t) => sum + t.amount, 0)
@@ -230,8 +235,9 @@ export function computeLast12Months(transactions: MockTransaction[]) {
 
 export function computeCategoryBreakdown(transactions: MockTransaction[], kind: 'income' | 'expense', year: number, month: number) {
   const filtered = transactions.filter((t) => {
-    const d = new Date(t.dueDate)
-    return d.getFullYear() === year && d.getMonth() === month && t.status === 'paid' && t.kind === kind
+    // Mesmo parse à prova de fuso de computeMonthlyTotals.
+    const [y, m0] = yearMonthFromISO(t.dueDate)
+    return y === year && m0 === month && t.status === 'paid' && t.kind === kind
   })
   const map = new Map<string, { value: number; color: string }>()
   filtered.forEach((t) => {

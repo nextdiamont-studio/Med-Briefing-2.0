@@ -1,6 +1,7 @@
 import { Phone, Mail, Cake, Calendar, AlertTriangle, MoreVertical, Trash2 } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import type { Patient, AlertItem } from './types'
+import { FunnelBadge } from '../funnels/FunnelBadge'
 import {
   URGENCY_VISUAL,
   DATE_TYPE_META,
@@ -110,9 +111,12 @@ export function PatientCard({ patient, onView, onEdit, onDelete }: PatientCardPr
           <h3 className="text-[15px] font-bold text-[#414749] truncate leading-tight">
             {patient.name}
           </h3>
-          {age !== null && (
-            <p className="text-[12px] font-mono text-[#6B7A7D] mt-0.5">{age} anos</p>
-          )}
+          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+            {age !== null && (
+              <p className="text-[12px] font-mono text-[#6B7A7D]">{age} anos</p>
+            )}
+            <FunnelBadge funnelId={patient.funnelId} />
+          </div>
         </div>
 
         {/* Menu de ações */}

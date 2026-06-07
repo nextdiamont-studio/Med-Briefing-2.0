@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Menu } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { RecordingActiveBar } from './RecordingActiveBar'
+import { ImpersonationBanner } from './ImpersonationBanner'
 
 export default function Layout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
@@ -51,6 +52,9 @@ export default function Layout() {
 
       {/* Main — sem header, conteúdo começa do topo em desktop */}
       <div className="lg:ml-[260px] flex flex-col min-h-screen">
+        {/* Faixa de visualização de conta (super_admin · read-only) */}
+        <ImpersonationBanner />
+
         <main className="flex-1 px-4 pt-20 pb-5 sm:px-6 sm:pt-20 sm:pb-6 lg:px-8 lg:py-8 lg:pt-8">
           <Outlet />
         </main>

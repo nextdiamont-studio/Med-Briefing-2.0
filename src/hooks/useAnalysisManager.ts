@@ -149,7 +149,7 @@ function base64ToBlob(base64: string, mimeType: string): Blob {
 
 export function useAnalysisManager() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, effectiveUserId } = useAuth();
 
   const [state, setState] = useState<AnalysisManagerState>({
     savedRecordings: [],
@@ -167,7 +167,7 @@ export function useAnalysisManager() {
 
   useEffect(() => {
     loadAllRecordings();
-  }, [user]);
+  }, [effectiveUserId]);
 
   const loadAllRecordings = useCallback(async () => {
     // 1. Carrega gravacoes locais primeiro (resposta imediata)
@@ -180,12 +180,12 @@ export function useAnalysisManager() {
     }));
 
     // 2. Se tiver usuario logado, carrega do Supabase tambem
-    if (user) {
+    if (effectiveUserId) {
       try {
         const { data: supabaseRecordings, error } = await supabase
           .from('recordings')
           .select('*')
-          .eq('user_id', user.id)
+          .eq('user_id', effectiveUserId)
           .order('created_at', { ascending: false });
 
         // CORREÇÃO FE-BUG #5: só mescla se a query teve sucesso E retornou algo.
@@ -212,7 +212,7 @@ export function useAnalysisManager() {
 
     // 3. Sincroniza gravacoes pendentes
     syncPendingRecordings();
-  }, [user]);
+  }, [effectiveUserId]);
 
   /**
    * Mescla gravacoes locais com Supabase

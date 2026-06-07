@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Plus, Search, Users, Cake, Calendar, AlertTriangle, Heart, Trash2, Loader2 } from 'lucide-react'
+import { Plus, Search, Users, Cake, Calendar, AlertTriangle, Heart, Trash2, Loader2, Filter } from 'lucide-react'
 import type { Patient, PatientStatus } from '../components/relacionamento/types'
 import {
   loadPatients,
@@ -18,6 +18,8 @@ import { PatientCard } from '../components/relacionamento/PatientCard'
 import { AlertsPanel } from '../components/relacionamento/AlertsPanel'
 import { PatientFormModal } from '../components/relacionamento/PatientFormModal'
 import { PatientDetailDrawer } from '../components/relacionamento/PatientDetailDrawer'
+import { FunnelManagerModal } from '../components/funnels/FunnelManagerModal'
+import { useFunnels } from '../hooks/useFunnels'
 import { useAuth } from '../hooks/useAuth'
 
 type StatusFilter = 'all' | PatientStatus
@@ -27,11 +29,14 @@ const inputBase =
   'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#DCFCE7] bg-white text-[14px] text-[#414749] placeholder:text-[#6B7A7D] shadow-xs outline-none transition-colors focus:border-[#22C55E] focus:ring-[3px] focus:ring-[#22C55E]/[0.12]'
 
 export default function RelacionamentoPage() {
-  const { user } = useAuth()
+  const { user, effectiveUserId } = useAuth()
+  const { activeFunnels } = useFunnels()
   const [patients, setPatients] = useState<Patient[]>([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('active')
   const [sortMode, setSortMode] = useState<SortMode>('next-date')
+  const [funnelFilter, setFunnelFilter] = useState<string>('all')
+  const [funnelManagerOpen, setFunnelManagerOpen] = useState(false)
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null)
@@ -46,14 +51,14 @@ export default function RelacionamentoPage() {
 
   // Carregar pacientes do Supabase no mount
   useEffect(() => {
-    if (!user?.id) return
+    if (!effectiveUserId) return
     let cancelled = false
 
     const load = async () => {
       try {
         setIsLoading(true)
         setError(null)
-        const data = await loadPatients(user.id)
+        const data = await loadPatients(effectiveUserId)
         if (!cancelled) setPatients(data)
       } catch (err: any) {
         if (!cancelled) setError(err.message || 'Erro ao carregar pacientes')
@@ -66,7 +71,7 @@ export default function RelacionamentoPage() {
     return () => {
       cancelled = true
     }
-  }, [user?.id])
+  }, [effectiveUserId])
 
   // Stats
   const stats = useMemo(() => {
@@ -108,6 +113,11 @@ export default function RelacionamentoPage() {
     if (statusFilter !== 'all') {
       list = list.filter((p) => p.status === statusFilter)
     }
+    if (funnelFilter !== 'all') {
+      list = funnelFilter === 'none'
+        ? list.filter((p) => !p.funnelId)
+        : list.filter((p) => p.funnelId === funnelFilter)
+    }
     if (search.trim()) {
       const q = search.toLowerCase()
       list = list.filter(
@@ -132,7 +142,7 @@ export default function RelacionamentoPage() {
       })
     }
     return list
-  }, [patients, search, statusFilter, sortMode])
+  }, [patients, search, statusFilter, sortMode, funnelFilter])
 
   function nearestDateDays(p: Patient, today: Date): number {
     const all = [
@@ -283,6 +293,14 @@ export default function RelacionamentoPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button
+            onClick={() => setFunnelManagerOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#DCFCE7] hover:border-[#22C55E] hover:bg-[#F0FDF4] text-[#6B7A7D] hover:text-[#16A34A] rounded-[14px] transition-colors font-medium text-[12.5px]"
+            title="Gerenciar funis de origem"
+          >
+            <Filter className="w-3.5 h-3.5" strokeWidth={1.75} />
+            Funis
+          </button>
           {patients.length > 0 && (
             <button
               onClick={() => setConfirmClear(true)}
@@ -363,6 +381,20 @@ export default function RelacionamentoPage() {
           <option value="archived">Arquivados</option>
         </select>
         <select
+          value={funnelFilter}
+          onChange={(e) => setFunnelFilter(e.target.value)}
+          className={`${inputBase} sm:w-[170px]`}
+          title="Filtrar por funil de origem"
+        >
+          <option value="all">Todos os funis</option>
+          {activeFunnels.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
+          ))}
+          <option value="none">Sem funil</option>
+        </select>
+        <select
           value={sortMode}
           onChange={(e) => setSortMode(e.target.value as SortMode)}
           className={`${inputBase} sm:w-[180px]`}
@@ -428,6 +460,12 @@ export default function RelacionamentoPage() {
         }}
         onSave={handleSavePatient}
         initialPatient={editingPatient}
+      />
+
+      {/* Gerenciador de funis */}
+      <FunnelManagerModal
+        isOpen={funnelManagerOpen}
+        onClose={() => setFunnelManagerOpen(false)}
       />
 
       {/* Drawer de detalhes */}

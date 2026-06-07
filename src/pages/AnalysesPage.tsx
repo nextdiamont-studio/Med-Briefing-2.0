@@ -25,7 +25,7 @@ import { getAllTicketValues, updateTicketValue } from '../lib/dashboard-service'
 type ViewMode = 'list' | 'briefing' | 'performance' | 'secretary' | 'secretary_closing';
 
 export function AnalysesPage() {
-  const { user } = useAuth();
+  const { effectiveUserId } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [currentBriefing, setCurrentBriefing] = useState<BriefingSpin | null>(null);
@@ -53,10 +53,10 @@ export function AnalysesPage() {
   const [savingTicketId, setSavingTicketId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user) {
+    if (effectiveUserId) {
       loadSavedAnalyses();
     }
-  }, [user]);
+  }, [effectiveUserId]);
 
   useEffect(() => {
     let filtered = savedAnalyses;
@@ -75,13 +75,13 @@ export function AnalysesPage() {
   }, [savedAnalyses, filterType, searchTerm]);
 
   const loadSavedAnalyses = async () => {
-    if (!user) return;
+    if (!effectiveUserId) return;
 
     setIsLoading(true);
     try {
       const [data, ticketValues] = await Promise.all([
-        getSavedAnalyses(user.id),
-        getAllTicketValues(user.id),
+        getSavedAnalyses(effectiveUserId),
+        getAllTicketValues(effectiveUserId),
       ]);
       // Filtrar análises de aderência ao perfil e protocolos - possuem páginas próprias
       const filteredData = data.filter(a => a && a.analysis_type && a.analysis_type !== 'profile_adherence' && a.analysis_type !== 'protocolo');

@@ -26,7 +26,7 @@ import { TopErrorsList } from '../components/dashboard/TopErrorsList';
 import { CriticalStagesAlert } from '../components/dashboard/CriticalStagesAlert';
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { effectiveUserId } = useAuth();
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [filters, setFilters] = useState<DashboardFilters>({
@@ -36,17 +36,17 @@ export default function DashboardPage() {
   });
 
   useEffect(() => {
-    if (user) {
+    if (effectiveUserId) {
       loadDashboardData();
     }
-  }, [user, filters]);
+  }, [effectiveUserId, filters]);
 
   const loadDashboardData = async () => {
-    if (!user) return;
+    if (!effectiveUserId) return;
 
     setIsLoading(true);
     try {
-      const data = await getDashboardData(user.id, filters);
+      const data = await getDashboardData(effectiveUserId, filters);
       setDashboardData(data);
     } catch (error) {
       console.error('Erro ao carregar dados do dashboard:', error);

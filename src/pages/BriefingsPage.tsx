@@ -5,23 +5,23 @@ import { FileText, Plus, Calendar, User } from 'lucide-react'
 import type { Briefing } from '../lib/types'
 
 export default function BriefingsPage() {
-  const { user } = useAuth()
+  const { effectiveUserId } = useAuth()
   const [briefings, setBriefings] = useState<Briefing[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
 
   useEffect(() => {
-    if (user) {
+    if (effectiveUserId) {
       loadBriefings()
     }
-  }, [user])
+  }, [effectiveUserId])
 
   const loadBriefings = async () => {
     try {
       const { data, error } = await supabase
         .from('briefings')
         .select('*')
-        .eq('user_id', user?.id)
+        .eq('user_id', effectiveUserId)
         .order('created_at', { ascending: false })
 
       if (error) throw error

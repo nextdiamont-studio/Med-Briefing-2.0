@@ -43,7 +43,7 @@ import { FearsObjectionsSection } from '../components/patient-profile-mapping/se
 type TabId = 'perfil' | 'spin' | 'perguntas' | 'objecoes';
 
 export default function ProfileMappingPage() {
-  const { user } = useAuth();
+  const { effectiveUserId } = useAuth();
 
   // Modais
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -72,13 +72,13 @@ export default function ProfileMappingPage() {
 
   // Carregar mapeamentos salvos
   const loadMappings = useCallback(async () => {
-    if (!user?.id) return;
+    if (!effectiveUserId) return;
 
     setIsLoadingList(true);
     setListError(null);
 
     try {
-      const mappings = await getPatientProfileMappingsByUserId(user.id, {
+      const mappings = await getPatientProfileMappingsByUserId(effectiveUserId, {
         orderBy: 'created_at',
         orderDirection: 'desc',
         limit: 50,
@@ -90,7 +90,7 @@ export default function ProfileMappingPage() {
     } finally {
       setIsLoadingList(false);
     }
-  }, [user?.id]);
+  }, [effectiveUserId]);
 
   // Carregar mapeamentos ao montar o componente
   useEffect(() => {

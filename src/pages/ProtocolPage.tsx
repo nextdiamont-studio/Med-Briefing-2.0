@@ -28,7 +28,7 @@ import type { SavedAnalysis } from '../lib/saved-analyses-service';
 type PageView = 'list' | 'editor' | 'viewer' | 'mode-select';
 
 export default function ProtocolPage() {
-  const { user } = useAuth();
+  const { user, effectiveUserId } = useAuth();
   const [view, setView] = useState<PageView>('list');
   const [protocols, setProtocols] = useState<SavedAnalysis[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -40,14 +40,14 @@ export default function ProtocolPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user) loadProtocols();
-  }, [user]);
+    if (effectiveUserId) loadProtocols();
+  }, [effectiveUserId]);
 
   const loadProtocols = async () => {
-    if (!user) return;
+    if (!effectiveUserId) return;
     setIsLoading(true);
     try {
-      const data = await getProtocols(user.id);
+      const data = await getProtocols(effectiveUserId);
       setProtocols(data);
     } catch (error) {
       console.error('Erro ao carregar protocolos:', error);

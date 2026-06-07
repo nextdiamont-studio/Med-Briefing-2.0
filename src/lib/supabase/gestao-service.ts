@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { supabase as supabaseClient } from '../supabase'
+import { resolveEffectiveUserId } from '../effective-user'
 
 // Cast geral para `any` enquanto os tipos do Database não forem regenerados
 // (rodar `supabase gen types typescript --linked > src/lib/types.ts` para tipar).
@@ -27,10 +28,10 @@ function computeAge(birthday: string | null | undefined): number {
   return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)))
 }
 
+// Resolve o usuário efetivo: durante a visualização de conta (super_admin
+// read-only) aponta para o cliente analisado; caso contrário, o autenticado.
 async function getUserId(): Promise<string> {
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Usuário não autenticado')
-  return user.id
+  return resolveEffectiveUserId()
 }
 
 // ============================================================================
@@ -56,6 +57,7 @@ function rowToPatient(row: any, dashboard?: any): MockPatient {
     hasProtocol: false,                 // resolvido depois via report_links
     importantDatesCount: 0,             // integração com Relacionamento futura
     notes: row.notes ?? '',
+    funnelId: row.funnel_id ?? undefined,
   }
 }
 
@@ -113,6 +115,7 @@ export async function createPatient(
       first_visit_at: p.firstVisit || null,
       last_visit_at: p.lastVisit || null,
       notes: p.notes,
+      funnel_id: p.funnelId || null,
       imported_from: 'manual',
     } as any)
     .select()
@@ -134,6 +137,7 @@ export async function updatePatient(p: MockPatient): Promise<void> {
       first_visit_at: p.firstVisit || null,
       last_visit_at: p.lastVisit || null,
       notes: p.notes,
+      funnel_id: p.funnelId || null,
     } as any)
     .eq('id', p.id)
   if (error) throw error

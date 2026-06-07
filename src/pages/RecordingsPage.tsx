@@ -44,7 +44,7 @@ import { savePerformanceAnalysis } from '../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../lib/saved-analyses-service';
 
 export default function RecordingsPage() {
-  const { user, profile } = useAuth();
+  const { user, profile, effectiveUserId } = useAuth();
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [filteredRecordings, setFilteredRecordings] = useState<Recording[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -75,10 +75,10 @@ export default function RecordingsPage() {
   const [secretaryClosingRecordingId, setSecretaryClosingRecordingId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user) {
+    if (effectiveUserId) {
       loadRecordings();
     }
-  }, [user]);
+  }, [effectiveUserId]);
 
   useEffect(() => {
     if (searchTerm) {
@@ -97,7 +97,7 @@ export default function RecordingsPage() {
       const { data, error } = await supabase
         .from('recordings')
         .select('*')
-        .eq('user_id', user?.id)
+        .eq('user_id', effectiveUserId)
         .order('created_at', { ascending: false });
 
       if (error) throw error;

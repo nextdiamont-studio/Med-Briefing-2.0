@@ -28,6 +28,7 @@ export interface Patient {
   createdAt: string           // ISO timestamp
   importantDates: ImportantDate[]
   status: PatientStatus
+  funnelId?: string           // FK → funnels.id; undefined = sem origem informada
 }
 
 export interface AlertItem {

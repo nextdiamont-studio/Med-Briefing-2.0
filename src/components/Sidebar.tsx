@@ -54,7 +54,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ onCloseMobile }: SidebarProps) {
-  const { user, signOut, can } = useAuth()
+  const { user, effectiveUserId, signOut, can } = useAuth()
   const navigate = useNavigate()
   const [userName, setUserName] = useState<string>('Usuário')
   const [userSpecialty, setUserSpecialty] = useState<string>('Médico')
@@ -71,13 +71,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
   // Carregar pacientes do Supabase + Realtime subscription
   useEffect(() => {
-    if (!user?.id) return
+    if (!effectiveUserId) return
 
     let cancelled = false
 
     const refresh = async () => {
       try {
-        const data = await loadPatients(user.id)
+        const data = await loadPatients(effectiveUserId)
         if (!cancelled) setPatients(data)
       } catch (err) {
         console.error('[Sidebar] Erro ao carregar pacientes:', err)
@@ -95,7 +95,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           event: '*',
           schema: 'public',
           table: 'relacionamento_patients',
-          filter: `user_id=eq.${user.id}`,
+          filter: `user_id=eq.${effectiveUserId}`,
         },
         () => refresh()
       )
@@ -105,7 +105,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
           event: '*',
           schema: 'public',
           table: 'relacionamento_important_dates',
-          filter: `user_id=eq.${user.id}`,
+          filter: `user_id=eq.${effectiveUserId}`,
         },
         () => refresh()
       )
@@ -119,16 +119,16 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
       supabase.removeChannel(channel)
       clearInterval(interval)
     }
-  }, [user?.id])
+  }, [effectiveUserId])
 
   // Re-carregar quando o popover é aberto
   useEffect(() => {
-    if (notifOpen && user?.id) {
-      loadPatients(user.id)
+    if (notifOpen && effectiveUserId) {
+      loadPatients(effectiveUserId)
         .then(setPatients)
         .catch((err) => console.error('[Sidebar] Erro ao recarregar:', err))
     }
-  }, [notifOpen, user?.id])
+  }, [notifOpen, effectiveUserId])
 
   // Construir lista de alertas — só os relevantes (overdue/today/soon)
   const alerts = useMemo(() => {
