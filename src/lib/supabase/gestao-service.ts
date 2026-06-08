@@ -13,7 +13,7 @@ import { resolveEffectiveUserId } from '../effective-user'
 const supabase: any = supabaseClient
 import type {
   MockPatient, MockTransaction, MockProcedure, MockReport,
-  RelacionamentoLead, ProtocoloLead, ReportType,
+  RelacionamentoLead, ProtocoloLead, ReportType, FinanceCategory,
 } from '../mock-data/gestao'
 
 // ---------------------------------------------------------------------------
@@ -288,6 +288,7 @@ function rowToProcedure(row: any): MockProcedure {
       ? centsToReais(row.amount_cents) : undefined,
     suppliesUsed: row.supplies_used ?? undefined,
     outcome: row.outcome ?? undefined,
+    transactionId: row.transaction_id ?? undefined,
   }
 }
 
@@ -316,6 +317,7 @@ export async function createProcedure(p: MockProcedure): Promise<MockProcedure> 
       amount_cents: p.amount !== undefined ? reaisToCents(p.amount) : null,
       supplies_used: p.suppliesUsed ?? null,
       outcome: p.outcome ?? null,
+      transaction_id: p.transactionId ?? null,
     } as any)
     .select()
     .single()
@@ -324,8 +326,93 @@ export async function createProcedure(p: MockProcedure): Promise<MockProcedure> 
   return rowToProcedure(data)
 }
 
+// Cria um procedimento e, quando há valor, gera a receita vinculada no
+// financeiro (finance_transactions) — registrando o gasto do cliente e
+// alimentando o caixa e o LTV do paciente.
+export async function createProcedureWithRevenue(
+  procedure: MockProcedure,
+  revenue: { paymentMethod: MockTransaction['paymentMethod']; categoryName: string; categoryColor: string } | null,
+): Promise<{ procedure: MockProcedure; transaction: MockTransaction | null }> {
+  let transaction: MockTransaction | null = null
+  let transactionId: string | undefined
+
+  if (revenue && procedure.amount !== undefined && procedure.amount > 0) {
+    transaction = await createTransaction({
+      id: `tmp-${procedure.patientId}`,   // ignorado no insert (id é gerado no banco)
+      kind: 'income',
+      amount: procedure.amount,
+      description: procedure.description || `Procedimento — ${procedure.type}`,
+      category: revenue.categoryName,
+      categoryColor: revenue.categoryColor,
+      paymentMethod: revenue.paymentMethod,
+      status: 'paid',
+      dueDate: procedure.date,
+      paidAt: new Date().toISOString(),
+      patientId: procedure.patientId,
+      installments: 1,
+    })
+    transactionId = transaction.id
+  }
+
+  const proc = await createProcedure({ ...procedure, transactionId })
+  return { procedure: proc, transaction }
+}
+
 export async function removeProcedure(id: string): Promise<void> {
   const { error } = await supabase.from('crm_procedures').delete().eq('id', id)
+  if (error) throw error
+}
+
+// ============================================================================
+// FINANCE CATEGORIES — categorias customizáveis de receita/despesa por usuário
+// ============================================================================
+
+function rowToCategory(row: any): FinanceCategory {
+  return {
+    id: row.id,
+    bucket: row.bucket,
+    name: row.name,
+    color: row.color ?? undefined,
+  }
+}
+
+export async function fetchFinanceCategories(): Promise<FinanceCategory[]> {
+  const userId = await getUserId()
+  const { data, error } = await supabase
+    .from('finance_categories')
+    .select('*')
+    .eq('user_id', userId)
+    .is('archived_at', null)
+    .order('created_at', { ascending: true })
+
+  if (error) throw error
+  return (data ?? []).map(rowToCategory)
+}
+
+export async function createFinanceCategory(
+  cat: { bucket: FinanceCategory['bucket']; name: string; color?: string },
+): Promise<FinanceCategory> {
+  const userId = await getUserId()
+  const { data, error } = await supabase
+    .from('finance_categories')
+    .insert({
+      user_id: userId,
+      bucket: cat.bucket,
+      name: cat.name,
+      color: cat.color ?? null,
+    } as any)
+    .select()
+    .single()
+
+  if (error) throw error
+  return rowToCategory(data)
+}
+
+export async function archiveFinanceCategory(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('finance_categories')
+    .update({ archived_at: new Date().toISOString() } as any)
+    .eq('id', id)
   if (error) throw error
 }
 

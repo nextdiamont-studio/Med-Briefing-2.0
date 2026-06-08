@@ -6,7 +6,7 @@ import {
 import {
   DollarSign, TrendingUp, TrendingDown, Wallet, Plus, X, Search,
   ArrowUpRight, ArrowDownRight, Clock, CheckCircle2, AlertCircle,
-  Bell, ChevronDown, ChevronLeft, ChevronRight, Pencil, Trash2,
+  Bell, ChevronDown, ChevronLeft, ChevronRight, Pencil, Trash2, Stethoscope, Loader2,
 } from 'lucide-react'
 import { EditTransactionModal } from '../components/shared/EditTransactionModal'
 import {
@@ -17,6 +17,7 @@ import {
 import { todayLocalISO, toLocalISO } from '../lib/date-utils'
 import {
   usePatientsStorage, useTransactionsStorage,
+  useFinanceCategories, useCreateProcedure,
 } from '../lib/supabase/gestao-storage'
 import { useLiftOnClick } from '../hooks/useLiftOnClick'
 import { useFinanceAlerts } from '../hooks/useFinanceAlerts'
@@ -343,9 +344,48 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
     return toLocalISO(d)
   })
 
-  const categories = kind === 'income' ? MOCK_FINANCE_CATEGORIES.income : MOCK_FINANCE_CATEGORIES.expense
+  const { categories: customCategories, create: createCategory } = useFinanceCategories()
+
+  // Nova categoria personalizada (criação inline)
+  const [showNewCat, setShowNewCat] = useState(false)
+  const [newCatName, setNewCatName] = useState('')
+  const [newCatColor, setNewCatColor] = useState('#F59E0B')
+  const [creatingCat, setCreatingCat] = useState(false)
+
+  // Categorias do select = padrão + personalizadas do usuário (filtradas por tipo)
+  const categories = useMemo(() => {
+    const defaults = kind === 'income' ? MOCK_FINANCE_CATEGORIES.income : MOCK_FINANCE_CATEGORIES.expense
+    const custom = customCategories
+      .filter(c => (kind === 'income' ? c.bucket === 'income' : c.bucket !== 'income'))
+      .map(c => ({ name: c.name, color: c.color || (kind === 'income' ? '#10B981' : '#F59E0B') }))
+    const seen = new Set<string>()
+    const list: { name: string; color: string }[] = []
+    for (const c of [...defaults, ...custom]) {
+      if (seen.has(c.name)) continue
+      seen.add(c.name)
+      list.push({ name: c.name, color: c.color })
+    }
+    return list
+  }, [kind, customCategories])
+
   const selectedCategory = categories.find(c => c.name === category) || categories[0]
   const selectedPatient = patients.find(p => p.id === patientId)
+
+  const handleCreateCategory = async () => {
+    const name = newCatName.trim()
+    if (!name) return
+    setCreatingCat(true)
+    try {
+      await createCategory({ bucket: kind === 'income' ? 'income' : 'other', name, color: newCatColor })
+      setCategory(name)
+      setShowNewCat(false)
+      setNewCatName('')
+    } catch (e: any) {
+      alert(`Erro ao criar categoria: ${e?.message || e}`)
+    } finally {
+      setCreatingCat(false)
+    }
+  }
 
   useEffect(() => {
     if (installments === 1) {
@@ -529,8 +569,17 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
 
           {/* Categoria + Data */}
           <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Categoria</span>
+            <div className="block">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Categoria</span>
+                <button
+                  type="button"
+                  onClick={() => setShowNewCat(v => !v)}
+                  className="text-[10px] font-semibold text-[#22C55E] hover:text-[#16A34A] transition-colors"
+                >
+                  {showNewCat ? 'Cancelar' : '+ Nova'}
+                </button>
+              </div>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
@@ -538,7 +587,7 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
               >
                 {categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
               </select>
-            </label>
+            </div>
             <label className="block">
               <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">
                 {installments > 1 ? 'Data ref.' : 'Data'}
@@ -551,6 +600,43 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
               />
             </label>
           </div>
+
+          {/* Criar categoria personalizada (saída ou entrada) */}
+          {showNewCat && (
+            <div className="bg-[#22C55E]/5 border border-[#22C55E]/20 rounded-[14px] p-3 flex items-end gap-2">
+              <label className="flex-1 block">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">
+                  Nome da categoria {kind === 'income' ? '(entrada)' : '(saída)'}
+                </span>
+                <input
+                  type="text"
+                  value={newCatName}
+                  onChange={e => setNewCatName(e.target.value)}
+                  placeholder={kind === 'income' ? 'Ex: Teleconsulta' : 'Ex: Manutenção'}
+                  className="mt-1 w-full px-3 py-2 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory() } }}
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Cor</span>
+                <input
+                  type="color"
+                  value={newCatColor}
+                  onChange={e => setNewCatColor(e.target.value)}
+                  className="mt-1 w-10 h-[38px] p-0.5 bg-white/70 border border-white/50 rounded-[10px] cursor-pointer"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={handleCreateCategory}
+                disabled={creatingCat || !newCatName.trim()}
+                className="h-[38px] px-3 rounded-[10px] text-[12px] font-semibold text-white bg-[#22C55E] hover:bg-[#16A34A] disabled:opacity-50 transition-colors flex items-center gap-1.5"
+              >
+                {creatingCat ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                Criar
+              </button>
+            </div>
+          )}
 
           {/* Descrição */}
           <label className="block">
@@ -740,9 +826,175 @@ function QuickAddModal({ onClose, onSave }: { onClose: () => void; onSave: (txs:
   )
 }
 
+// ============================================================================
+// Registrar Procedimento — gasto do cliente com procedimento (gera receita)
+// ============================================================================
+function ProcedureModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const [patients] = usePatientsStorage()
+  const createProcedure = useCreateProcedure()
+
+  const [patientId, setPatientId] = useState('')
+  const [type, setType] = useState('')
+  const [description, setDescription] = useState('')
+  const [amount, setAmount] = useState('')
+  const [date, setDate] = useState(todayLocalISO())
+  const [method, setMethod] = useState<MockTransaction['paymentMethod']>('pix')
+  const [saving, setSaving] = useState(false)
+
+  const total = parseFloat(amount) || 0
+  const canSave = !!patientId && !!type.trim() && total > 0 && !saving
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!canSave) return
+    setSaving(true)
+    try {
+      await createProcedure(
+        {
+          id: `proc-${Date.now()}`,
+          patientId,
+          date,
+          type: type.trim(),
+          description: description.trim() || type.trim(),
+          amount: total,
+        },
+        { paymentMethod: method, categoryName: 'Procedimento', categoryColor: '#10B981' },
+      )
+      onSaved()
+    } catch (err: any) {
+      alert(`Erro ao registrar procedimento: ${err?.message || err}`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog">
+      <div className="absolute inset-0 bg-[#414749]/40 backdrop-blur-md" onClick={onClose} />
+      <form onSubmit={handleSubmit} className="relative w-full max-w-md glass glass--strong">
+        <div className="p-6 max-h-[88vh] overflow-y-auto">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-[18px] font-bold text-[#414749] flex items-center gap-2">
+              <Stethoscope className="w-5 h-5 text-[#10B981]" /> Registrar procedimento
+            </h2>
+            <button type="button" onClick={onClose} className="p-1.5 hover:bg-white/60 rounded-[10px]">
+              <X className="w-4 h-4 text-[#6B7A7D]" />
+            </button>
+          </div>
+          <p className="text-[12px] text-[#6B7A7D] mb-5">
+            Registra quanto o cliente gastou e gera uma receita vinculada no caixa.
+          </p>
+
+          <div className="space-y-4">
+            {/* Paciente */}
+            <label className="block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Paciente</span>
+              <select
+                value={patientId}
+                onChange={e => setPatientId(e.target.value)}
+                required
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
+              >
+                <option value="">— Selecione o paciente —</option>
+                {patients.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+
+            {/* Valor */}
+            <label className="block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Valor gasto (R$)</span>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={amount}
+                onChange={e => setAmount(e.target.value)}
+                placeholder="0,00"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[20px] font-bold text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40 tabular-nums"
+                autoFocus
+              />
+            </label>
+
+            {/* Procedimento + Data */}
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Procedimento</span>
+                <input
+                  type="text"
+                  required
+                  value={type}
+                  onChange={e => setType(e.target.value)}
+                  placeholder="Ex: Botox"
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Data</span>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={e => setDate(e.target.value)}
+                  className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
+                />
+              </label>
+            </div>
+
+            {/* Descrição */}
+            <label className="block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Descrição (opcional)</span>
+              <input
+                type="text"
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+                placeholder="Detalhes do procedimento"
+                className="mt-1 w-full px-3 py-2.5 bg-white/70 border border-white/50 rounded-[12px] text-[13px] text-[#414749] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/40"
+              />
+            </label>
+
+            {/* Método */}
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7A7D]">Forma de pagamento</span>
+              <div className="mt-1 grid grid-cols-3 gap-1.5">
+                {(Object.keys(METHOD_LABEL) as Array<MockTransaction['paymentMethod']>).map(m => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMethod(m)}
+                    className={`py-2 rounded-[10px] text-[12px] font-semibold transition-all ${
+                      method === m ? 'bg-[#22C55E] text-white shadow-sm' : 'bg-white/50 text-[#6B7A7D] hover:bg-white/80'
+                    }`}
+                  >
+                    {METHOD_LABEL[m]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-2 mt-6">
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-[#6B7A7D] hover:bg-white/60 transition-colors">
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={!canSave}
+              className="flex-1 py-2.5 rounded-[12px] text-[13px] font-semibold text-white bg-gradient-to-br from-[#10B981] to-[#059669] shadow-md hover:shadow-lg transition-shadow disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              Registrar procedimento
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  )
+}
+
 export default function FinanceiroPage() {
   const [transactions, setTransactions] = useTransactionsStorage()
   const [showAdd, setShowAdd] = useState(false)
+  const [showProcedure, setShowProcedure] = useState(false)
   const [editing, setEditing] = useState<MockTransaction | null>(null)
   const [filter, setFilter] = useState<'all' | 'income' | 'expense' | 'scheduled' | 'overdue'>('all')
   const [search, setSearch] = useState('')
@@ -859,6 +1111,12 @@ export default function FinanceiroPage() {
               <ChevronRight className="w-4 h-4 text-[#6B7A7D]" />
             </button>
           </div>
+          <button
+            onClick={() => setShowProcedure(true)}
+            className="px-4 py-2.5 bg-white/70 border border-[#10B981]/30 text-[#059669] rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-sm hover:bg-white transition-colors"
+          >
+            <Stethoscope className="w-4 h-4" /> Procedimento
+          </button>
           <button
             onClick={() => setShowAdd(true)}
             className="px-4 py-2.5 bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white rounded-[12px] text-[13.5px] font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow"
@@ -1055,6 +1313,13 @@ export default function FinanceiroPage() {
           transaction={editing}
           onClose={() => setEditing(null)}
           onSave={handleSaveEdit}
+        />
+      )}
+
+      {showProcedure && (
+        <ProcedureModal
+          onClose={() => setShowProcedure(false)}
+          onSaved={() => setShowProcedure(false)}
         />
       )}
     </div>

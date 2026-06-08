@@ -143,6 +143,17 @@ export interface MockProcedure {
   amount?: number
   suppliesUsed?: { name: string; quantity: number }[]
   outcome?: string
+  transactionId?: string   // FK → finance_transactions.id (receita gerada pelo procedimento)
+}
+
+// ----------------------------------------------------------------------------
+// CATEGORIA FINANCEIRA (customizável por usuário — tabela finance_categories)
+// ----------------------------------------------------------------------------
+export interface FinanceCategory {
+  id: string
+  bucket: 'income' | 'fixed' | 'supply' | 'equipment' | 'tax' | 'other'
+  name: string
+  color?: string
 }
 
 // ============================================================================

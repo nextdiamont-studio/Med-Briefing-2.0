@@ -16,7 +16,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   fetchPatients, createPatient, updatePatient, archivePatient,
   fetchTransactions, createTransactionsBulk, removeTransaction, updateTransaction,
-  fetchProcedures, createProcedure, removeProcedure,
+  fetchProcedures, createProcedure, removeProcedure, createProcedureWithRevenue,
+  fetchFinanceCategories, createFinanceCategory, archiveFinanceCategory,
   fetchReportLinks, syncReportLinks,
   fetchReports, fetchReportFullData,
   fetchRelacionamentoLeads, fetchProtocoloLeads,
@@ -24,7 +25,7 @@ import {
 } from './gestao-service'
 import type {
   MockPatient, MockTransaction, MockProcedure, MockReport,
-  RelacionamentoLead, ProtocoloLead, ReportType,
+  RelacionamentoLead, ProtocoloLead, ReportType, FinanceCategory,
 } from '../mock-data/gestao'
 
 type Setter<T> = (value: T | ((prev: T) => T)) => void
@@ -156,6 +157,58 @@ export function useProceduresStorage(): [MockProcedure[], Setter<MockProcedure[]
   }, [data, qc])
 
   return [data, setter]
+}
+
+// ============================================================================
+// FINANCE CATEGORIES — categorias customizáveis (receita/despesa)
+// ============================================================================
+export function useFinanceCategories() {
+  const qc = useQueryClient()
+  const { data = [] } = useQuery({
+    queryKey: ['gestao', 'finance-categories'],
+    queryFn: fetchFinanceCategories,
+    staleTime: STALE_MS,
+    refetchInterval: REFETCH_MS,
+  })
+
+  const create = useCallback(
+    async (cat: { bucket: FinanceCategory['bucket']; name: string; color?: string }) => {
+      const created = await createFinanceCategory(cat)
+      qc.invalidateQueries({ queryKey: ['gestao', 'finance-categories'] })
+      return created
+    },
+    [qc],
+  )
+
+  const archive = useCallback(
+    async (id: string) => {
+      await archiveFinanceCategory(id)
+      qc.invalidateQueries({ queryKey: ['gestao', 'finance-categories'] })
+    },
+    [qc],
+  )
+
+  return { categories: data as FinanceCategory[], create, archive }
+}
+
+// ============================================================================
+// CREATE PROCEDURE (+ receita vinculada opcional)
+// ============================================================================
+export function useCreateProcedure() {
+  const qc = useQueryClient()
+  return useCallback(
+    async (
+      procedure: MockProcedure,
+      revenue: { paymentMethod: MockTransaction['paymentMethod']; categoryName: string; categoryColor: string } | null,
+    ) => {
+      const res = await createProcedureWithRevenue(procedure, revenue)
+      qc.invalidateQueries({ queryKey: ['gestao', 'procedures'] })
+      qc.invalidateQueries({ queryKey: ['gestao', 'transactions'] })
+      qc.invalidateQueries({ queryKey: ['gestao', 'patients'] })
+      return res
+    },
+    [qc],
+  )
 }
 
 // ============================================================================
