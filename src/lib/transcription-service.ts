@@ -33,7 +33,7 @@ import {
 } from './speech-to-text-service';
 import {
   transcribeFromSupabase,
-  checkBackendHealth,
+  wakeBackends,
   isBackendConfigured,
   getBackendUrl,
 } from './backend-transcription-service';
@@ -49,14 +49,22 @@ export type TranscriptionMethod = 'auto' | 'backend' | 'speech-to-text' | 'gemin
  * Ordem de prioridade: Backend Python > Speech-to-Text > Gemini
  */
 export async function getAvailableTranscriptionMethod(): Promise<TranscriptionMethod> {
-  // 1. Tentar Backend Python (melhor opção - sem loops)
+  // 1. Backend Python (Render) — PREFERÊNCIA ABSOLUTA quando configurado.
+  //    Os Render free tier dormem; em vez de descartá-los por um health check
+  //    curto (cold start ~30-60s), nós os ACORDAMOS e usamos o backend de
+  //    qualquer forma. O startTranscription tem failover entre URLs + timeout
+  //    de 90s, suficiente para absorver o boot. Assim NÃO desviamos para
+  //    Speech-to-Text só porque o Render estava dormindo.
   if (isBackendConfigured()) {
-    const backendOk = await checkBackendHealth();
-    if (backendOk) {
-      console.log('[Transcription] Backend Python disponível em:', getBackendUrl());
-      return 'backend';
+    const awake = await wakeBackends();
+    if (awake) {
+      console.log('[Transcription] Backend Python ACORDADO em:', getBackendUrl());
+    } else {
+      console.warn(
+        '[Transcription] Render não respondeu ao warm-up, mas seguindo com o backend mesmo assim (timeout de 90s + failover no submit)'
+      );
     }
-    console.warn('[Transcription] Backend configurado mas não está respondendo');
+    return 'backend';
   }
 
   // 2. Tentar Speech-to-Text
