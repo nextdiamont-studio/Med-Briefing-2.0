@@ -24,6 +24,9 @@ import { RecordingRecoveryBanner } from '../components/RecordingRecoveryBanner';
 import { UploadRecordingModal } from '../components/UploadRecordingModal';
 import { TranscriptionModal } from '../components/TranscriptionModal';
 import { transcribeAudioAuto, type TranscriptionProgress } from '../lib/transcription-service';
+import { getRecordingSegments } from '../lib/recordings-service';
+import { isResumable, pickPrincipals, planFinalize, resolveServerFinalize } from '../lib/recording-lifecycle';
+import { consolidateRecording } from '../lib/recording-consolidation';
 import { AnalysisTypeModal, type AnalysisTypeOption } from '../components/analysis/AnalysisTypeModal';
 import { SecretaryTypeModal, type SecretaryTypeOption } from '../components/analysis/SecretaryTypeModal';
 import { OutcomeModal, type OutcomeType } from '../components/analysis/OutcomeModal';
@@ -44,11 +47,13 @@ import { savePerformanceAnalysis } from '../lib/dashboard-service';
 import { saveAnalysis, type AnalysisType } from '../lib/saved-analyses-service';
 
 export default function RecordingsPage() {
-  const { user, profile, effectiveUserId } = useAuth();
+  const { user, profile, effectiveUserId, isImpersonating } = useAuth();
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [filteredRecordings, setFilteredRecordings] = useState<Recording[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showRecordModal, setShowRecordModal] = useState(false);
+  // Modo retomar: gravação principal à qual o novo trecho será vinculado
+  const [resumeTarget, setResumeTarget] = useState<{ parentId: string; name: string } | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
@@ -101,8 +106,11 @@ export default function RecordingsPage() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setRecordings(data || []);
-      setFilteredRecordings(data || []);
+      // Esconde os TRECHOS retomados da lista (aparecem só na gravação principal).
+      // Filtro no cliente para degradar se a coluna ainda não existir (undefined → mostra).
+      const onlyPrincipals = pickPrincipals((data || []) as Recording[]);
+      setRecordings(onlyPrincipals);
+      setFilteredRecordings(onlyPrincipals);
     } catch (error) {
       console.error('Erro ao carregar gravações:', error);
     } finally {
@@ -186,6 +194,112 @@ export default function RecordingsPage() {
     } finally {
       setTranscribingId(null);
       setTranscriptionProgress(null);
+    }
+  };
+
+  // RETOMAR: continua a consulta como um novo TRECHO vinculado à gravação
+  // principal. Se o trecho atual ainda não foi consolidado (interrompido),
+  // finaliza-o primeiro para não perder o áudio já gravado. A junção dos
+  // trechos acontece na transcrição (por texto).
+  const handleResume = async (recording: Recording) => {
+    const parentId = recording.parent_recording_id || recording.id;
+
+    // Consolida o trecho atual ANTES de abrir o gravador — de forma robusta
+    // (servidor + fallback local), para não PERDER a primeira faixa. Verifica
+    // o resultado: se não conseguiu salvar, confirma com o usuário antes de seguir.
+    if (recording.session_id && !['saved', 'completed'].includes(recording.status) && effectiveUserId) {
+      setTranscribingId(recording.id); // reaproveita o spinner do card
+      let consolidated = { ok: false, error: 'sem áudio' } as { ok: boolean; error?: string };
+      try {
+        consolidated = await consolidateRecording({
+          recordingId: recording.id,
+          userId: effectiveUserId,
+          sessionId: recording.session_id,
+          name: recording.name,
+          durationSeconds: recording.duration_seconds,
+        });
+      } catch (e: any) {
+        console.warn('[RecordingsPage] erro ao consolidar trecho atual:', e);
+        consolidated = { ok: false, error: e?.message };
+      } finally {
+        setTranscribingId(null);
+        await loadRecordings();
+      }
+
+      if (!consolidated.ok) {
+        const proceed = window.confirm(
+          `Não foi possível salvar o trecho atual (${consolidated.error ?? 'sem áudio'}).\n\n` +
+          'Se continuar, este trecho pode ser perdido. Deseja gravar o próximo trecho mesmo assim?'
+        );
+        if (!proceed) return;
+      }
+    }
+
+    setResumeTarget({ parentId, name: recording.name });
+    setShowRecordModal(true);
+  };
+
+  // FINALIZAR: encerra de vez uma gravação ainda não consolidada (em andamento/
+  // interrompida) — consolida os chunks via finalize-recording e marca 'saved',
+  // tirando-a do estado "retomável". É a saída do loop de retomar.
+  const handleFinalize = async (recording: Recording) => {
+    setTranscribingId(recording.id); // reaproveita o spinner do card
+    try {
+      const plan = planFinalize(recording);
+
+      // Já tem áudio próprio: o status só ficou "preso" → corrige direto (sem 404).
+      if (plan === 'fix-status') {
+        await supabase.from('recordings').update({ status: 'saved' } as never).eq('id', recording.id);
+        await loadRecordings();
+        return;
+      }
+
+      if (plan === 'no-session') {
+        alert('Esta gravação não pode ser finalizada automaticamente (sem sessão).');
+        return;
+      }
+
+      // plan === 'try-server': sem áudio próprio mas com sessão → consolida de
+      // forma robusta (servidor + fallback local), sem criar duplicata.
+      const result = effectiveUserId
+        ? await consolidateRecording({
+            recordingId: recording.id,
+            userId: effectiveUserId,
+            sessionId: recording.session_id!,
+            name: recording.name,
+            durationSeconds: recording.duration_seconds,
+          })
+        : { ok: false };
+
+      const segments = result.ok ? [] : await getRecordingSegments(recording.id);
+      const outcome = resolveServerFinalize({
+        ok: result.ok,
+        principalId: recording.id,
+        segments,
+      });
+
+      if (outcome === 'finalized') {
+        await loadRecordings();
+        return;
+      }
+      if (outcome === 'promote-principal') {
+        // Há trechos retomados com áudio → promove a principal (a transcrição junta).
+        await supabase.from('recordings').update({ status: 'saved' } as never).eq('id', recording.id);
+        await loadRecordings();
+        return;
+      }
+      // outcome === 'no-audio'
+      alert(
+        'Não há áudio no servidor para finalizar esta gravação ' +
+        '(os trechos podem estar só neste dispositivo). ' +
+        'Use "Recuperar" no aviso amarelo, ou exclua a gravação.'
+      );
+      await loadRecordings();
+    } catch (e: any) {
+      console.error('[RecordingsPage] Erro ao finalizar gravação:', e);
+      alert(`Erro ao finalizar: ${e?.message ?? 'erro desconhecido'}`);
+    } finally {
+      setTranscribingId(null);
     }
   };
 
@@ -415,6 +529,34 @@ export default function RecordingsPage() {
 
   const getStatusBadge = (status: Recording['status']) => {
     switch (status) {
+      case 'recording':
+        return (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-full text-xs font-medium">
+            <Mic className="w-3 h-3 animate-pulse" />
+            Gravando…
+          </div>
+        );
+      case 'uploading':
+        return (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full text-xs font-medium">
+            <Upload className="w-3 h-3 animate-pulse" />
+            Enviando…
+          </div>
+        );
+      case 'finalizing':
+        return (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-full text-xs font-medium">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            Finalizando…
+          </div>
+        );
+      case 'interrupted':
+        return (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 rounded-full text-xs font-medium">
+            <XCircle className="w-3 h-3" />
+            Interrompida
+          </div>
+        );
       case 'saved':
         return (
           <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0FDF4] text-[#6B7A7D] rounded-full text-xs font-medium">
@@ -443,6 +585,13 @@ export default function RecordingsPage() {
             Falhou
           </div>
         );
+      default:
+        return (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-full text-xs font-medium">
+            <Clock className="w-3 h-3" />
+            {status}
+          </div>
+        );
     }
   };
 
@@ -450,6 +599,101 @@ export default function RecordingsPage() {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#22C55E]"></div>
+      </div>
+    );
+  }
+
+  // Relatório gerado: substitui a listagem (mantém a sidebar à vista, igual /analises)
+  if (performanceAnalysisResult && performanceAnalysisOutcome) {
+    return (
+      <PerformanceLostSaleViewer
+        analysis={performanceAnalysisResult}
+        patientName={performanceAnalysisPatientName}
+        outcome={performanceAnalysisOutcome}
+        recordingId={performanceAnalysisRecordingId}
+        autoSaved={true}
+        onClose={() => {
+          setPerformanceAnalysisResult(null);
+          setPerformanceAnalysisOutcome(null);
+          setPerformanceAnalysisPatientName('');
+          setPerformanceAnalysisRecordingId(null);
+        }}
+      />
+    );
+  }
+
+  if (briefingAnalysisResult) {
+    return (
+      <div>
+        <button
+          onClick={() => {
+            setBriefingAnalysisResult(null);
+            setBriefingAnalysisRecordingId(null);
+          }}
+          className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-lg transition-colors flex items-center gap-2"
+        >
+          ← Voltar
+        </button>
+        <BriefingSpinViewer
+          briefing={briefingAnalysisResult}
+          recordingId={briefingAnalysisRecordingId}
+          autoSaved={true}
+          onClose={() => {
+            setBriefingAnalysisResult(null);
+            setBriefingAnalysisRecordingId(null);
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (secretaryReportResult) {
+    return (
+      <div>
+        <button
+          onClick={() => {
+            setSecretaryReportResult(null);
+            setSecretaryReportRecordingId(null);
+          }}
+          className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-lg transition-colors flex items-center gap-2"
+        >
+          ← Voltar
+        </button>
+        <SecretaryReportViewer
+          report={secretaryReportResult}
+          recordingId={secretaryReportRecordingId}
+          autoSaved={false}
+          viewOnly={false}
+          onClose={() => {
+            setSecretaryReportResult(null);
+            setSecretaryReportRecordingId(null);
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (secretaryClosingResult) {
+    return (
+      <div>
+        <button
+          onClick={() => {
+            setSecretaryClosingResult(null);
+            setSecretaryClosingRecordingId(null);
+          }}
+          className="mb-4 px-4 py-2 text-[#414749] hover:bg-[#DCFCE7] rounded-lg transition-colors flex items-center gap-2"
+        >
+          ← Voltar
+        </button>
+        <SecretaryClosingViewer
+          report={secretaryClosingResult}
+          recordingId={secretaryClosingRecordingId}
+          autoSaved={true}
+          onClose={() => {
+            setSecretaryClosingResult(null);
+            setSecretaryClosingRecordingId(null);
+          }}
+        />
       </div>
     );
   }
@@ -464,26 +708,38 @@ export default function RecordingsPage() {
             Gerencie suas gravações e transcrições de consultas
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowUploadModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all font-medium shadow-lg shadow-blue-600/30"
-          >
-            <Upload className="w-5 h-5" />
-            Subir Gravação
-          </button>
-          <button
-            onClick={() => setShowRecordModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-all font-medium shadow-lg "
-          >
-            <Plus className="w-5 h-5" />
-            Nova Gravação
-          </button>
-        </div>
+        {!isImpersonating && (
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowUploadModal(true)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all font-medium shadow-lg shadow-blue-600/30"
+            >
+              <Upload className="w-5 h-5" />
+              Subir Gravação
+            </button>
+            <button
+              onClick={() => setShowRecordModal(true)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg transition-all font-medium shadow-lg "
+            >
+              <Plus className="w-5 h-5" />
+              Nova Gravação
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Banner de recuperação — gravações interrompidas (reflash/crash do PWA) */}
-      <RecordingRecoveryBanner userId={user?.id} onRecovered={loadRecordings} />
+      {!isImpersonating && (
+        <RecordingRecoveryBanner
+          userId={user?.id}
+          onRecovered={loadRecordings}
+          onResume={(recordingId, patientName) => {
+            loadRecordings();
+            setResumeTarget({ parentId: recordingId, name: patientName || 'Gravação' });
+            setShowRecordModal(true);
+          }}
+        />
+      )}
 
       {/* Search Bar — sem wrapper extra (padronizado com outras páginas) */}
       <div className="relative">
@@ -535,13 +791,15 @@ export default function RecordingsPage() {
                 </div>
 
                 {/* Delete Button - Below Status Badge */}
-                <button
-                  onClick={() => setConfirmDelete(recording)}
-                  className="absolute top-14 right-4 p-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg transition-all opacity-0 group-hover:opacity-100 shadow-sm hover:shadow-md"
-                  title="Excluir gravação"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                {!isImpersonating && (
+                  <button
+                    onClick={() => setConfirmDelete(recording)}
+                    className="absolute top-14 right-4 p-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg transition-all opacity-0 group-hover:opacity-100 shadow-sm hover:shadow-md"
+                    title="Excluir gravação"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
 
                 {/* Icon */}
                 <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -591,7 +849,7 @@ export default function RecordingsPage() {
                 )}
 
                 {/* Retry Button for Failed Transcriptions */}
-                {recording.status === 'failed' && (
+                {!isImpersonating && recording.status === 'failed' && (
                   <button
                     onClick={() => handleTranscribe(recording.id)}
                     disabled={transcribingId === recording.id}
@@ -657,8 +915,38 @@ export default function RecordingsPage() {
                     )}
                   </div>
 
+                  {/* Retomar / Finalizar — SÓ para gravações ainda NÃO consolidadas
+                      no banco (em andamento / interrompidas). 'saved'/'completed'
+                      não mostram estes botões. */}
+                  {!isImpersonating && isResumable(recording.status) && (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleResume(recording)}
+                        disabled={transcribingId === recording.id}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-purple-600 text-white hover:bg-purple-700 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 shadow-lg shadow-purple-600/30"
+                        title="Continuar gravando esta consulta (novo trecho)"
+                      >
+                        <Mic className="w-4 h-4" />
+                        Retomar
+                      </button>
+                      <button
+                        onClick={() => handleFinalize(recording)}
+                        disabled={transcribingId === recording.id}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#22C55E] text-white hover:bg-[#16A34A] rounded-lg text-sm font-medium transition-colors disabled:opacity-50 shadow-lg shadow-[#22C55E]/30"
+                        title="Encerrar e salvar esta gravação"
+                      >
+                        {transcribingId === recording.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4" />
+                        )}
+                        Finalizar
+                      </button>
+                    </div>
+                  )}
+
                   {/* Transcribe Button - Only show for saved recordings */}
-                  {recording.status === 'saved' && (
+                  {!isImpersonating && recording.status === 'saved' && (
                     <button
                       onClick={() => handleTranscribe(recording.id)}
                       disabled={transcribingId === recording.id}
@@ -700,9 +988,15 @@ export default function RecordingsPage() {
       {/* Recording Modal */}
       {showRecordModal && (
         <RecordingModal
-          onClose={() => setShowRecordModal(false)}
+          initialName={resumeTarget?.name}
+          parentRecordingId={resumeTarget?.parentId ?? null}
+          onClose={() => {
+            setShowRecordModal(false);
+            setResumeTarget(null);
+          }}
           onSuccess={() => {
             setShowRecordModal(false);
+            setResumeTarget(null);
             loadRecordings();
           }}
         />
@@ -738,7 +1032,7 @@ export default function RecordingsPage() {
         <TranscriptionModal
           recording={viewingTranscription}
           onClose={() => setViewingTranscription(null)}
-          onAnalyze={() => handleAnalyzeClick(viewingTranscription)}
+          onAnalyze={isImpersonating ? undefined : () => handleAnalyzeClick(viewingTranscription)}
         />
       )}
 
@@ -803,78 +1097,6 @@ export default function RecordingsPage() {
             )}
           </div>
         </div>
-      )}
-
-      {/* Performance Analysis Result Modal */}
-      {performanceAnalysisResult && performanceAnalysisOutcome && (
-        <PerformanceLostSaleViewer
-          analysis={performanceAnalysisResult}
-          patientName={performanceAnalysisPatientName}
-          outcome={performanceAnalysisOutcome}
-          recordingId={performanceAnalysisRecordingId}
-          autoSaved={true}
-          onClose={() => {
-            setPerformanceAnalysisResult(null);
-            setPerformanceAnalysisOutcome(null);
-            setPerformanceAnalysisPatientName('');
-            setPerformanceAnalysisRecordingId(null);
-          }}
-        />
-      )}
-
-      {/* Briefing SPIN Result Modal */}
-      {briefingAnalysisResult && (
-        <BriefingSpinViewer
-          briefing={briefingAnalysisResult}
-          recordingId={briefingAnalysisRecordingId}
-          autoSaved={true}
-          onClose={() => {
-            setBriefingAnalysisResult(null);
-            setBriefingAnalysisRecordingId(null);
-          }}
-        />
-      )}
-
-      {/* Secretary Report Result Modal */}
-      {secretaryReportResult && (
-        <div className="fixed inset-0 bg-[#414749]/45 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="w-full max-w-4xl my-8">
-            <SecretaryReportViewer
-              report={secretaryReportResult}
-              recordingId={secretaryReportRecordingId}
-              autoSaved={false}
-              viewOnly={false}
-              onClose={() => {
-                setSecretaryReportResult(null);
-                setSecretaryReportRecordingId(null);
-              }}
-            />
-            <div className="mt-4 flex justify-center">
-              <button
-                onClick={() => {
-                  setSecretaryReportResult(null);
-                  setSecretaryReportRecordingId(null);
-                }}
-                className="px-6 py-2 bg-neutral-800 hover:bg-[#414749] text-white rounded-lg transition-colors font-medium"
-              >
-                Fechar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Secretary Closing Result Modal */}
-      {secretaryClosingResult && (
-        <SecretaryClosingViewer
-          report={secretaryClosingResult}
-          recordingId={secretaryClosingRecordingId}
-          autoSaved={true}
-          onClose={() => {
-            setSecretaryClosingResult(null);
-            setSecretaryClosingRecordingId(null);
-          }}
-        />
       )}
 
       {/* Delete Confirmation Modal */}

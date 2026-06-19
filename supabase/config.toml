@@ -39,3 +39,17 @@ enable_signup = true
 enable_signup = true
 double_confirm_changes = true
 enable_confirmations = false
+
+# ── Edge Functions ──────────────────────────────────────────────────────────
+# Formulários públicos: o paciente acessa SEM login, então estas funções não
+# exigem JWT. A segurança vem da validação interna (slug publicado, schema,
+# rate-limit) e do service role — o cliente nunca toca as tabelas direto.
+[functions.public-form-get]
+verify_jwt = false
+
+[functions.public-form-submit]
+verify_jwt = false
+
+# Geração do briefing: SÓ o médico autenticado dispara (confere ownership).
+[functions.generate-briefing-from-form]
+verify_jwt = true

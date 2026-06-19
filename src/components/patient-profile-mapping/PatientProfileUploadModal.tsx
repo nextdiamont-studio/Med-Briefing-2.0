@@ -7,6 +7,9 @@ import { extractTextFromFile, validateFile, formatFileSize, isCSVFile } from '..
 import { generatePatientProfileMapping, calculateConfidenceScore, normalizeDISCProfile } from '../../lib/patient-profile-mapping-service';
 import { createPatientProfileMapping } from '../../lib/patient-profile-mapping-db-service';
 import type { PatientProfileMapping, PatientProfileMappingInsert } from '../../lib/patient-profile-mapping-types';
+import { DISC_LABELS } from '../../lib/patient-profile-mapping-types';
+import { upsertPatientFromMapping } from '../../lib/forms-service';
+import { linkReportToPatient } from '../../lib/supabase/gestao-service';
 
 export interface ProcessingResult {
   id: string;
@@ -33,7 +36,6 @@ const inputBase = 'w-full px-3.5 py-2.5 rounded-[14px] border-[1.5px] border-[#D
 export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: PatientProfileUploadModalProps) {
   const { user } = useAuth();
   const [patientName, setPatientName] = useState('');
-  const [patientAge, setPatientAge] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [modalState, setModalState] = useState<ModalState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -41,7 +43,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
   const [isCSV, setIsCSV] = useState(false);
 
   const resetForm = useCallback(() => {
-    setPatientName(''); setPatientAge(''); setSelectedFile(null);
+    setPatientName(''); setSelectedFile(null);
     setModalState('idle'); setErrorMessage(''); setProgress(0); setIsCSV(false);
   }, []);
 
@@ -72,11 +74,6 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
 
   const handleProcess = async () => {
     if (!selectedFile || !user?.id) return;
-    const age = parseInt(patientAge);
-    if (isNaN(age) || age <= 0 || age > 150) {
-      setErrorMessage('Por favor, informe uma idade válida (1-150)');
-      return;
-    }
     if (!patientName.trim()) {
       setErrorMessage('Por favor, informe o nome do paciente');
       return;
@@ -102,10 +99,10 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
 
       const mapping = await generatePatientProfileMapping({
         patientName: patientName.trim(),
-        patientAge: age,
+        patientAge: 0, // idade não é mais solicitada no upload (opcional)
         fileContent,
         fileName: selectedFile.name,
-        fileType,
+        fileType: fileType === 'pdf' ? 'pdf' : 'txt', // csv é tratado como texto
       });
 
       setProgress(80);
@@ -120,7 +117,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
       const dbInsert: PatientProfileMappingInsert = {
         user_id: user.id,
         patient_name: patientName.trim(),
-        patient_age: age,
+        patient_age: null,
         disc_profile: safeDiscProfile,
         disc_profile_secondary: safeDiscSecondary && safeDiscSecondary !== safeDiscProfile ? safeDiscSecondary : null,
         source_file_name: selectedFile.name,
@@ -133,11 +130,33 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
       };
 
       const savedRecord = await createPatientProfileMapping(dbInsert);
+
+      // Envia automaticamente para o CRM de Pacientes (cria ou atualiza)
+      try {
+        const behavioralName = DISC_LABELS[safeDiscProfile]?.name;
+        const behavioral = ['Dominante', 'Influente', 'Estável', 'Analítico'].includes(behavioralName)
+          ? behavioralName
+          : null;
+        const up = await upsertPatientFromMapping(user.id, {
+          name: patientName.trim(),
+          age: 0,
+          phone: null,
+          email: null,
+          mainComplaint: null,
+          behavioralProfile: behavioral,
+          sourceTitle: selectedFile.name,
+        });
+        // Vincula o mapeamento ao paciente no CRM (aba "Mapeamento" do painel).
+        await linkReportToPatient(up.id, savedRecord.id);
+      } catch (crmError) {
+        console.error('[Upload] Mapeamento salvo, mas falhou ao enviar ao CRM:', crmError);
+      }
+
       setProgress(100);
 
       const result: ProcessingResult = {
         id: savedRecord.id, mapping,
-        patientName: patientName.trim(), patientAge: age,
+        patientName: patientName.trim(), patientAge: 0,
         fileName: selectedFile.name, fileType,
         fileSize: selectedFile.size, confidenceScore, warnings: fileWarnings,
       };
@@ -160,7 +179,7 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
   if (!isOpen) return null;
 
   const isProcessing = ['extracting', 'processing', 'saving'].includes(modalState);
-  const canProcess = selectedFile && patientName.trim() && patientAge && !isProcessing;
+  const canProcess = selectedFile && patientName.trim() && !isProcessing;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#414749]/45 backdrop-blur-sm p-4">
@@ -243,21 +262,6 @@ export function PatientProfileUploadModal({ isOpen, onClose, onSuccess }: Patien
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
                   placeholder="Ex: Maria Silva"
-                  className={inputBase}
-                />
-              </div>
-
-              <div>
-                <label className="block text-[13.5px] font-medium text-[#414749] mb-1.5">
-                  Idade do Paciente *
-                </label>
-                <input
-                  type="number"
-                  value={patientAge}
-                  onChange={(e) => setPatientAge(e.target.value)}
-                  placeholder="Ex: 35"
-                  min="1"
-                  max="150"
                   className={inputBase}
                 />
               </div>

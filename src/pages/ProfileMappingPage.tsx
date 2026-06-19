@@ -24,14 +24,34 @@ import {
   PatientProfileUploadModal,
   type ProcessingResult,
 } from '../components/patient-profile-mapping/PatientProfileUploadModal';
-import type { PatientProfileMapping, PatientProfileMappingRow } from '../lib/patient-profile-mapping-types';
+import type {
+  PatientProfileMapping,
+  PatientProfileMappingRow,
+  PatientProfileMappingInsert,
+} from '../lib/patient-profile-mapping-types';
 import { DISC_COLORS, DISC_COLORS_DARK, DISC_LABELS } from '../lib/patient-profile-mapping-types';
 import {
   getPatientProfileMappingsByUserId,
   getPatientProfileMappingById,
   deletePatientProfileMapping,
+  createPatientProfileMapping,
 } from '../lib/patient-profile-mapping-db-service';
+import {
+  generatePatientProfileMapping,
+  calculateConfidenceScore,
+  normalizeDISCProfile,
+} from '../lib/patient-profile-mapping-service';
+import {
+  listAllResponses,
+  answersToText,
+  extractPatientInfo,
+  extractCrmFields,
+  upsertPatientFromMapping,
+  markResponseMapped,
+  type FormResponseWithForm,
+} from '../lib/forms-service';
 import { exportProfileMappingToPDF } from '../lib/pdf-export-service';
+import { linkReportToPatient } from '../lib/supabase/gestao-service';
 
 // Import sections
 import { ExecutiveSummarySection } from '../components/patient-profile-mapping/sections/ExecutiveSummarySection';
@@ -42,11 +62,52 @@ import { FearsObjectionsSection } from '../components/patient-profile-mapping/se
 
 type TabId = 'perfil' | 'spin' | 'perguntas' | 'objecoes';
 
+// Chave de persistência do aceite do aviso de processamento por IA (LGPD).
+const AI_CONSENT_ACK_KEY = 'ai-consent-ack';
+
 export default function ProfileMappingPage() {
   const { effectiveUserId } = useAuth();
 
   // Modais
   const [showUploadModal, setShowUploadModal] = useState(false);
+
+  // Aviso de processamento por IA (mostrado UMA vez, antes de gerar mapeamento).
+  const [showAiConsent, setShowAiConsent] = useState(false);
+  const pendingAiActionRef = useRef<(() => void) | null>(null);
+
+  // Garante que o aviso de IA foi aceito antes de gerar. Se já aceito, executa
+  // direto; senão, guarda a ação e abre o modal de confirmação.
+  const ensureAiConsent = (action: () => void) => {
+    let acked = false;
+    try {
+      acked = localStorage.getItem(AI_CONSENT_ACK_KEY) === 'true';
+    } catch {
+      acked = false;
+    }
+    if (acked) {
+      action();
+      return;
+    }
+    pendingAiActionRef.current = action;
+    setShowAiConsent(true);
+  };
+
+  const confirmAiConsent = () => {
+    try {
+      localStorage.setItem(AI_CONSENT_ACK_KEY, 'true');
+    } catch {
+      /* ignore */
+    }
+    setShowAiConsent(false);
+    const action = pendingAiActionRef.current;
+    pendingAiActionRef.current = null;
+    action?.();
+  };
+
+  const cancelAiConsent = () => {
+    pendingAiActionRef.current = null;
+    setShowAiConsent(false);
+  };
 
   // Lista de mapeamentos salvos
   const [savedMappings, setSavedMappings] = useState<PatientProfileMappingRow[]>([]);
@@ -69,6 +130,11 @@ export default function ProfileMappingPage() {
 
   // PDF download state
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  // Respostas de formulários (entram aqui — não na aba Formulários)
+  const [pendingResponses, setPendingResponses] = useState<FormResponseWithForm[]>([]);
+  const [loadingResponses, setLoadingResponses] = useState(true);
+  const [generatingId, setGeneratingId] = useState<string | null>(null);
 
   // Carregar mapeamentos salvos
   const loadMappings = useCallback(async () => {
@@ -96,6 +162,99 @@ export default function ProfileMappingPage() {
   useEffect(() => {
     loadMappings();
   }, [loadMappings]);
+
+  // Carregar respostas de formulários ainda não transformadas em mapeamento
+  const loadResponses = useCallback(async () => {
+    if (!effectiveUserId) return;
+    setLoadingResponses(true);
+    try {
+      const all = await listAllResponses(effectiveUserId);
+      setPendingResponses(all.filter((r) => !(r.meta as { mappingId?: string })?.mappingId));
+    } catch (error) {
+      console.error('[Page] Erro ao carregar respostas:', error);
+    } finally {
+      setLoadingResponses(false);
+    }
+  }, [effectiveUserId]);
+
+  useEffect(() => {
+    loadResponses();
+  }, [loadResponses]);
+
+  // Gera o mapeamento de perfil a partir das respostas de um formulário (client-side, Gemini)
+  const handleGenerateFromResponse = async (r: FormResponseWithForm) => {
+    if (!effectiveUserId) return;
+    setGeneratingId(r.id);
+    try {
+      const fileContent = answersToText(r.form, r);
+      if (fileContent.trim().length < 30) {
+        throw new Error('Respostas insuficientes para gerar a análise.');
+      }
+      const { name, age } = extractPatientInfo(r.form, r);
+      const sourceName = `Formulário: ${r.form?.title || 'sem título'}`;
+
+      const mapping = await generatePatientProfileMapping({
+        patientName: name,
+        patientAge: age,
+        fileContent,
+        fileName: sourceName,
+        fileType: 'txt',
+      });
+
+      const confidenceScore = calculateConfidenceScore(mapping);
+      const safeDisc = normalizeDISCProfile(mapping.perfilComportamental.perfilIdentificado, 'INFLUENTE');
+      const safeSec = normalizeDISCProfile(mapping.perfilComportamental.perfilSecundario, null);
+
+      const dbInsert: PatientProfileMappingInsert = {
+        user_id: effectiveUserId,
+        patient_name: name,
+        patient_age: age,
+        disc_profile: safeDisc,
+        disc_profile_secondary: safeSec && safeSec !== safeDisc ? safeSec : null,
+        source_file_name: sourceName,
+        source_file_type: 'txt',
+        source_file_size: fileContent.length,
+        mapping_data: mapping,
+        confidence_score: Math.round(confidenceScore),
+        warnings: [],
+        status: 'completed',
+      };
+
+      const saved = await createPatientProfileMapping(dbInsert);
+
+      // Envia automaticamente para o CRM de Pacientes (cria ou atualiza)
+      try {
+        const crm = extractCrmFields(r.form, r);
+        const behavioralName = DISC_LABELS[safeDisc]?.name;
+        const behavioral = ['Dominante', 'Influente', 'Estável', 'Analítico'].includes(behavioralName)
+          ? behavioralName
+          : null;
+        const up = await upsertPatientFromMapping(effectiveUserId, {
+          name,
+          age,
+          phone: crm.phone,
+          email: crm.email,
+          mainComplaint: crm.mainComplaint,
+          behavioralProfile: behavioral,
+          sourceTitle: r.form?.title || 'Formulário',
+        });
+        // Vincula o mapeamento ao paciente no CRM (aba "Mapeamento" do painel).
+        await linkReportToPatient(up.id, saved.id);
+      } catch (crmError) {
+        console.error('[Page] Mapeamento salvo, mas falhou ao enviar ao CRM:', crmError);
+      }
+
+      await markResponseMapped(r.id, saved.id, r.meta);
+      await loadResponses();
+      await loadMappings();
+      await handleViewMapping(saved.id);
+    } catch (error: any) {
+      console.error('[Page] Erro ao gerar mapeamento da resposta:', error);
+      alert('Erro ao gerar mapeamento: ' + (error.message || 'erro desconhecido'));
+    } finally {
+      setGeneratingId(null);
+    }
+  };
 
   // Visualizar um mapeamento salvo
   const handleViewMapping = async (id: string) => {
@@ -456,7 +615,7 @@ export default function ProfileMappingPage() {
             <RefreshCw className={`w-5 h-5 text-[#6B7A7D] ${isLoadingList ? 'animate-spin' : ''}`} />
           </button>
           <button
-            onClick={() => setShowUploadModal(true)}
+            onClick={() => ensureAiConsent(() => setShowUploadModal(true))}
             className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
           >
             <Plus className="w-5 h-5" />
@@ -464,6 +623,61 @@ export default function ProfileMappingPage() {
           </button>
         </div>
       </div>
+
+      {/* Respostas de formulários → viram mapeamento de perfil aqui */}
+      {(loadingResponses || pendingResponses.length > 0) && (
+        <div className="stat-card rounded-lg p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <MessageSquare className="w-5 h-5 text-purple-600" />
+            <h2 className="font-bold text-[#414749]">Respostas de formulários</h2>
+            {pendingResponses.length > 0 && (
+              <span className="text-xs font-medium bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">
+                {pendingResponses.length} aguardando análise
+              </span>
+            )}
+          </div>
+          {loadingResponses ? (
+            <p className="text-sm text-[#6B7A7D] flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" /> Carregando respostas…
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {pendingResponses.map((r) => {
+                const info = extractPatientInfo(r.form, r);
+                return (
+                  <div
+                    key={r.id}
+                    className="flex items-center justify-between gap-3 border border-[#E5EFEA] rounded-lg p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-[#414749] truncate">{info.name}</p>
+                      <p className="text-xs text-[#6B7A7D] truncate">
+                        {r.form?.title || 'Formulário'} •{' '}
+                        {new Date(r.created_at).toLocaleDateString('pt-BR')}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => ensureAiConsent(() => handleGenerateFromResponse(r))}
+                      disabled={generatingId === r.id}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium flex-shrink-0"
+                    >
+                      {generatingId === r.id ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" /> Gerando…
+                        </>
+                      ) : (
+                        <>
+                          <Brain className="w-4 h-4" /> Gerar mapeamento
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Loading State */}
       {isLoadingList && savedMappings.length === 0 && (
@@ -567,8 +781,8 @@ export default function ProfileMappingPage() {
       {!isLoadingList && savedMappings.length === 0 && !listError && (
         <div className="stat-card rounded-lg p-12">
           <div className="text-center max-w-md mx-auto">
-            <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Brain className="w-10 h-10 text-purple-600" />
+            <div className="w-20 h-20 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Brain className="w-10 h-10 text-purple-600 dark:text-purple-300" />
             </div>
 
             <h3 className="text-xl font-semibold text-[#414749] mb-2">
@@ -582,15 +796,15 @@ export default function ProfileMappingPage() {
             </p>
 
             <button
-              onClick={() => setShowUploadModal(true)}
+              onClick={() => ensureAiConsent(() => setShowUploadModal(true))}
               className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
             >
               <FileText className="w-5 h-5" />
               Selecionar Arquivo
             </button>
 
-            <div className="mt-8 p-4 bg-green-50 rounded-lg text-left">
-              <p className="text-sm font-medium text-green-800 mb-2 flex items-center gap-2">
+            <div className="mt-8 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-left">
+              <p className="text-sm font-medium text-green-800 dark:text-green-300 mb-2 flex items-center gap-2">
                 <Database className="w-4 h-4" />
                 Salvamento Automático
               </p>
@@ -620,6 +834,62 @@ export default function ProfileMappingPage() {
           onClose={() => setShowUploadModal(false)}
           onSuccess={handleUploadSuccess}
         />
+      )}
+
+      {/* Aviso de processamento por IA (LGPD) — exibido uma única vez */}
+      {showAiConsent && (
+        <div className="fixed inset-0 bg-[#414749]/45 flex items-center justify-center z-50 p-4">
+          <div className="stat-card bg-white dark:bg-neutral-900 rounded-2xl p-6 max-w-md w-full shadow-xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
+                <Brain className="w-5 h-5 text-purple-600" />
+              </div>
+              <h2 className="text-lg font-bold text-[#414749]">
+                Processamento por Inteligência Artificial
+              </h2>
+            </div>
+
+            <div className="space-y-3 text-sm text-[#6B7A7D] leading-relaxed">
+              <p>
+                O Mapeamento de Perfil será gerado pelo Google Gemini a partir das respostas e
+                arquivos do paciente. O processamento ocorre em servidores do Google e pode envolver
+                transferência internacional de dados, com salvaguardas (Cláusulas Contratuais
+                Padrão / DPA do Google).
+              </p>
+              <p>
+                O resultado é de apoio e não substitui o julgamento clínico.
+              </p>
+              <p className="text-xs text-[#6B7A7D]/80">
+                Os dados não são utilizados para treinar os modelos do Google (quando aplicável ao
+                serviço contratado). Saiba mais no{' '}
+                <a
+                  href="/conformidade-ia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-600 underline font-medium"
+                >
+                  Termo de Conformidade de IA
+                </a>
+                .
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 mt-6">
+              <button
+                onClick={cancelAiConsent}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-[#6B7A7D] hover:bg-[#F0FDF4] transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmAiConsent}
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-purple-600 hover:bg-purple-700 text-white transition-colors"
+              >
+                Gerar Mapeamento
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
     </div>

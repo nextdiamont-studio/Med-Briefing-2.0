@@ -32,6 +32,16 @@ export type Database = {
         Insert: Omit<PerformanceMetrics, 'id' | 'created_at'>
         Update: Partial<Omit<PerformanceMetrics, 'id' | 'created_at'>>
       }
+      forms: {
+        Row: Form
+        Insert: Omit<Form, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<Form, 'id' | 'user_id' | 'created_at' | 'updated_at'>>
+      }
+      form_responses: {
+        Row: FormResponse
+        Insert: Omit<FormResponse, 'id' | 'created_at'>
+        Update: Partial<Omit<FormResponse, 'id' | 'form_id' | 'user_id' | 'created_at'>>
+      }
     }
   }
 }
@@ -168,6 +178,105 @@ export interface PerformanceMetrics {
   created_at: string
 }
 
+// ============================================================================
+// FORMULÁRIOS PÚBLICOS (tipo Typeform) → Briefing
+// Cada médico cria um formulário personalizável com link público próprio
+// (/f/:slug). O paciente preenche sem login; as respostas alimentam o briefing
+// gerado SOB DEMANDA pelo médico (botão "Gerar análise").
+// ============================================================================
+
+export type FormQuestionType =
+  | 'short_text'
+  | 'long_text'
+  | 'number'
+  | 'email'
+  | 'phone'
+  | 'date'
+  | 'single_choice'
+  | 'multi_choice'
+
+// Para qual campo do briefing a resposta desta pergunta é mapeada.
+// 'none' = pergunta extra (vai para additionalNotes concatenada).
+export type FormQuestionMapping =
+  | 'patientName'
+  | 'patientAge'
+  | 'mainComplaint'
+  | 'additionalNotes'
+  | 'none'
+
+export interface FormQuestion {
+  id: string
+  type: FormQuestionType
+  label: string
+  description?: string
+  required: boolean
+  options?: string[] // apenas para single_choice / multi_choice
+  mapsTo: FormQuestionMapping
+  /** Modo chat: fala conversacional do atendente antes desta pergunta (ex.: "Perfeito! Agora me conta…"). */
+  chatIntro?: string
+}
+
+// Modo de apresentação do formulário para o paciente.
+// 'card'  = cartão estilo Typeform (uma pergunta por vez) — padrão histórico.
+// 'chat'  = conversa estilo atendimento (bolhas, avatar, "digitando…").
+export type FormDisplayMode = 'card' | 'chat'
+
+export interface FormBranding {
+  primaryColor?: string
+  logoUrl?: string
+  welcome?: string // mensagem de abertura
+  thankYou?: string // mensagem de agradecimento
+  /** Apresentação ao paciente. Ausente = 'card' (compatível com formulários antigos). */
+  mode?: FormDisplayMode
+  /** Tema visual. Ausente = 'light'. 'dark' = fundo escuro/elegante (estilo premium). */
+  theme?: 'light' | 'dark'
+  /** Imagem exibida no início do fluxo do chat (estilo Typebot — capa/destaque). */
+  imageUrl?: string
+  // ── Campos exclusivos do modo chat ──────────────────────────────────────────
+  attendantName?: string // nome do "atendente" exibido nas bolhas (ex.: "Ana, secretária do Dr. João")
+  attendantAvatarUrl?: string // foto do atendente (opcional)
+  typingEffect?: boolean // mostra "digitando…" entre as falas (default: true no chat)
+  closingMessage?: string // mensagem final com próximos passos (ex.: "O Dr. entra em contato em até 24h")
+}
+
+export interface Form {
+  id: string
+  user_id: string
+  slug: string
+  title: string
+  description: string | null
+  branding: FormBranding
+  schema: FormQuestion[]
+  is_published: boolean
+  created_at: string
+  updated_at: string
+}
+
+export type FormResponseStatus = 'received' | 'processing' | 'briefing_ready' | 'failed'
+
+export interface FormResponse {
+  id: string
+  form_id: string
+  user_id: string
+  answers: Record<string, string | string[]>
+  patient_name: string | null
+  patient_contact: string | null
+  briefing_id: string | null
+  status: FormResponseStatus
+  consent_at: string | null
+  meta: Record<string, unknown>
+  created_at: string
+}
+
+// Estrutura pública servida pela Edge `public-form-get` (sem expor user_id).
+export interface PublicForm {
+  slug: string
+  title: string
+  description: string | null
+  branding: FormBranding
+  schema: FormQuestion[]
+}
+
 // Tipos de respostas da IA
 export interface BriefingAIResponse {
   executiveSummary: {
@@ -273,7 +382,17 @@ export interface DashboardMetrics {
 }
 
 // Recording types
-export type RecordingStatus = 'saved' | 'processing' | 'completed' | 'failed';
+// Ciclo de vida ampliado (Fase 1): a gravação nasce em 'recording' e evolui
+// até 'saved'/'completed'. Os estados antigos seguem válidos e inalterados.
+export type RecordingStatus =
+  | 'recording'
+  | 'uploading'
+  | 'interrupted'
+  | 'finalizing'
+  | 'saved'
+  | 'processing'
+  | 'completed'
+  | 'failed';
 
 export interface Recording {
   id: string
@@ -289,6 +408,12 @@ export interface Recording {
   error_message: string | null
   created_at: string
   updated_at: string
+  // Ciclo de vida (Fase 1) — opcionais p/ compatibilidade com linhas antigas
+  session_id?: string | null
+  chunk_count?: number | null
+  last_chunk_at?: string | null
+  // Resume: trecho retomado aponta para a gravação principal (null = principal)
+  parent_recording_id?: string | null
 }
 
 // Briefing SPIN (Pré-Consulta) Types - Estrutura baseada no modelo real

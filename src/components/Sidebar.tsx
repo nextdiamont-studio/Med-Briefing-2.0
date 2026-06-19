@@ -13,6 +13,8 @@ import {
   LogOut,
   Users,
   DollarSign,
+  FileText,
+  Sparkles,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -38,6 +40,7 @@ const clinicNavigation: NavItem[] = [
   { name: 'Mapeamento de Perfil', href: '/mapeamento-perfil', icon: UserSearch, feature: 'mapeamento-perfil' },
   { name: 'Análises', href: '/analises', icon: Brain, feature: 'analises' },
   { name: 'Gravações', href: '/gravacoes', icon: Mic, feature: 'gravacoes' },
+  { name: 'Salvattore IA', href: '/salvattori', icon: Sparkles, feature: 'salvattori-ia' },
 
 ]
 
@@ -46,6 +49,7 @@ const managementNavigation: NavItem[] = [
   { name: 'Pacientes (CRM)', href: '/pacientes', icon: Users, feature: 'pacientes' },
   { name: 'Relacionamento', href: '/relacionamento', icon: Heart, feature: 'relacionamento' },
   { name: 'Plano de Acompanhamento', href: '/plano-acompanhamento', icon: ClipboardList, feature: 'plano-acompanhamento' },
+  { name: 'Formulários', href: '/formularios', icon: FileText, feature: 'formularios' },
   { name: 'Financeiro', href: '/financeiro', icon: DollarSign, feature: 'financeiro' },
 ]
 

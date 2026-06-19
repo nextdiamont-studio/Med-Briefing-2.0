@@ -1670,7 +1670,7 @@ function EmptyStateNoPatients({
         )}
       </div>
       <p className="text-[11px] text-[#6B7A7D] italic mt-6">
-        💾 Persistência local · ainda sem conexão com Supabase
+        💾 Dados sincronizados com o Supabase
       </p>
     </div>
   )

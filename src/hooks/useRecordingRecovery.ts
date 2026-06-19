@@ -34,7 +34,7 @@ export interface UseRecordingRecoveryReturn {
   isLoading: boolean;
   refresh: () => Promise<void>;
   /** Finaliza a sessão interrompida — chama edge function finalize-recording. */
-  recover: (sessionId: string, patientName: string) => Promise<{ ok: boolean; error?: string }>;
+  recover: (sessionId: string, patientName: string) => Promise<{ ok: boolean; error?: string; recordingId?: string }>;
   /** Descarta a sessão (local + remoto). Operação irreversível. */
   discard: (sessionId: string) => Promise<void>;
 }
@@ -115,7 +115,7 @@ export function useRecordingRecovery(userId: string | undefined): UseRecordingRe
           await audioChunkStorage.markSessionProcessed(sessionId);
           await audioChunkStorage.clearSession(sessionId);
           await refresh();
-          return { ok: true };
+          return { ok: true, recordingId: result.recordingId };
         }
         // Se o finalize remoto falhar mas existir cópia local, cai para o caminho 2.
         if (session.localChunkCount === 0) {
@@ -134,21 +134,25 @@ export function useRecordingRecovery(userId: string | undefined): UseRecordingRe
         try {
           const name = patientName?.trim() || `Gravação recuperada ${new Date(session.startedAt).toLocaleString('pt-BR')}`;
           const { audioUrl, filePath, fileSize } = await uploadRecording(userId, name, blob);
-          const { error: dbError } = await supabase.from('recordings').insert({
-            user_id: userId,
-            name,
-            audio_url: audioUrl,
-            audio_file_path: filePath,
-            duration_seconds: Math.round(session.estimatedDuration),
-            file_size_bytes: fileSize,
-            status: 'saved',
-          });
+          const { data: insertedRec, error: dbError } = await supabase
+            .from('recordings')
+            .insert({
+              user_id: userId,
+              name,
+              audio_url: audioUrl,
+              audio_file_path: filePath,
+              duration_seconds: Math.round(session.estimatedDuration),
+              file_size_bytes: fileSize,
+              status: 'saved',
+            })
+            .select('id')
+            .single();
           if (dbError) throw dbError;
 
           await audioChunkStorage.markSessionProcessed(sessionId);
           await audioChunkStorage.clearSession(sessionId);
           await refresh();
-          return { ok: true };
+          return { ok: true, recordingId: (insertedRec as { id: string } | null)?.id };
         } catch (err) {
           return { ok: false, error: err instanceof Error ? err.message : 'local_recover_failed' };
         }

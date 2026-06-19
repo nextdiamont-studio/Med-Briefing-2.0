@@ -42,6 +42,7 @@ import {
 import { AudioUploadQueue } from '../lib/audio-upload-queue';
 import { uploadChunk } from '../lib/storage-service';
 import { finalizeRecording } from '../lib/finalize-recording-service';
+import { createInitialRecording, updateRecordingProgress, deleteInitialRecording } from '../lib/recordings-service';
 import { useBackgroundRecording } from './useBackgroundRecording';
 
 // ============================================================================
@@ -84,6 +85,11 @@ interface UseScalableRecorderOptions {
    * para concatenar chunks em .ogg Opus padronizado. Default: true quando userId presente.
    */
   finalizeOnStop?: boolean;
+  /**
+   * Se fornecido, esta gravação é um TRECHO RETOMADO da gravação principal
+   * indicada. A linha inicial nasce já vinculada (parent_recording_id).
+   */
+  parentRecordingId?: string | null;
 }
 
 interface UseScalableRecorderReturn {
@@ -322,6 +328,7 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     onChunkUploadFailed,
     patientName,
     finalizeOnStop = true,
+    parentRecordingId,
   } = options;
 
   // Estados
@@ -368,6 +375,8 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
   const chunkIndexRef = useRef<number>(0);
   const sessionIdRef = useRef<string | null>(null);
   const mimeTypeRef = useRef<string>('');
+  // id da linha criada no INÍCIO da gravação (Fase 1). null = fluxo antigo.
+  const recordingRowIdRef = useRef<string | null>(null);
   // Refs adicionais para corrigir race conditions e closure stale
   const isPausedRef = useRef<boolean>(false);
   const isFlushingRef = useRef<boolean>(false);
@@ -375,8 +384,10 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
   const uploadQueueRef = useRef<AudioUploadQueue | null>(null);
   const userIdRef = useRef<string | undefined>(userId);
   const patientNameRef = useRef<string | undefined>(patientName);
+  const parentRecordingIdRef = useRef<string | null | undefined>(parentRecordingId);
   useEffect(() => { userIdRef.current = userId; }, [userId]);
   useEffect(() => { patientNameRef.current = patientName; }, [patientName]);
+  useEffect(() => { parentRecordingIdRef.current = parentRecordingId; }, [parentRecordingId]);
 
   // Cleanup ao desmontar
   useEffect(() => {
@@ -445,6 +456,17 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           mimeType,
         });
         setPendingUploads(uploadQueueRef.current.pending);
+
+        // FASE 1: heartbeat da linha — status 'uploading' + chunk_count +
+        // last_chunk_at. Permite à lista mostrar "Enviando…" e ao futuro cron
+        // (Fase 2) distinguir gravação viva de abandonada. Best-effort.
+        if (recordingRowIdRef.current && userIdRef.current) {
+          void updateRecordingProgress({
+            userId: userIdRef.current,
+            sessionId: sessionIdRef.current,
+            chunkCount: reservedChunkIndex + 1,
+          });
+        }
       }
 
       onFlush?.(reservedChunkIndex + 1, duration);
@@ -633,8 +655,23 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           }
         );
         setPendingUploads(0);
+
+        // 3c. FASE 1: cria a linha da gravação JÁ NO INÍCIO (status 'recording'),
+        // para que ela apareça na lista no segundo 1 e nunca "suma" se o app
+        // fechar antes do finalize. Best-effort: se falhar (migration ainda não
+        // aplicada), recordingRowIdRef fica null e seguimos no fluxo antigo.
+        recordingRowIdRef.current = await createInitialRecording({
+          userId: uid,
+          sessionId: newSessionId,
+          patientName: patientNameRef.current,
+          parentRecordingId: parentRecordingIdRef.current,
+        });
+        if (recordingRowIdRef.current) {
+          console.log(`[ScalableRecorder] Linha inicial criada (status=recording): ${recordingRowIdRef.current}`);
+        }
       } else {
         uploadQueueRef.current = null;
+        recordingRowIdRef.current = null;
       }
 
       // 4. Reseta contadores
@@ -833,6 +870,8 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
           setIsProcessing(false);
           setSessionId(null);
           sessionIdRef.current = null;
+          // Linha já consolidada pelo finalize (UPDATE → 'saved'). Limpa o ref.
+          recordingRowIdRef.current = null;
 
           resolve({
             blob: finalWebm,
@@ -900,6 +939,13 @@ export function useScalableRecorder(options: UseScalableRecorderOptions = {}): U
     // Limpa a sessão do IndexedDB
     if (sessionIdRef.current) {
       await audioChunkStorage.clearSession(sessionIdRef.current);
+    }
+
+    // FASE 1: descarte intencional → remove a linha inicial para não deixar
+    // uma gravação 'recording' órfã na lista. Best-effort.
+    if (recordingRowIdRef.current) {
+      await deleteInitialRecording(recordingRowIdRef.current);
+      recordingRowIdRef.current = null;
     }
 
     // Remove o marcador de gravação ativa (descarte intencional)

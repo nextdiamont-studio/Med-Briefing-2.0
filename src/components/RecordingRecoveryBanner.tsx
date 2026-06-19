@@ -3,21 +3,30 @@
  *
  * Banner exibido na tela de Gravações quando há sessões de gravação
  * interrompidas (ex.: o PWA foi recarregado/descartado pelo sistema durante
- * uma gravação). Lista cada sessão recuperável e permite recuperar (finalizar
- * o áudio salvo até o último flush) ou descartar.
+ * uma gravação). Lista cada sessão recuperável e permite RETOMAR a consulta
+ * (consolida o áudio salvo até o último flush e reabre o gravador para continuar
+ * como novo trecho vinculado).
+ *
+ * Por decisão de produto, este banner expõe APENAS a ação "Retomar". As ações
+ * "Recuperar" (só finalizar) e "Descartar" foram desativadas — o código de
+ * suporte a elas continua no hook useRecordingRecovery (standby), caso precise
+ * reativar no futuro.
  *
  * A detecção combina IndexedDB (chunks locais) + Supabase Storage (chunks que
  * subiram via upload streaming), então funciona mesmo após um "reflash".
  */
 
 import { useState } from 'react';
-import { AlertTriangle, RotateCcw, Trash2, Loader2, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Loader2, ShieldCheck, Mic } from 'lucide-react';
 import { useRecordingRecovery } from '../hooks/useRecordingRecovery';
 
 interface RecordingRecoveryBannerProps {
   userId: string | undefined;
   /** Chamado após uma recuperação bem-sucedida (para recarregar a lista). */
   onRecovered?: () => void;
+  /** Chamado para RETOMAR: a sessão é finalizada e o caller abre o gravador
+   *  para continuar a consulta como novo trecho vinculado a `recordingId`. */
+  onResume?: (recordingId: string, patientName: string) => void;
 }
 
 function formatDuration(seconds: number): string {
@@ -26,38 +35,29 @@ function formatDuration(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-export function RecordingRecoveryBanner({ userId, onRecovered }: RecordingRecoveryBannerProps) {
-  const { recoverable, isLoading, recover, discard } = useRecordingRecovery(userId);
+export function RecordingRecoveryBanner({ userId, onResume }: RecordingRecoveryBannerProps) {
+  const { recoverable, isLoading, recover } = useRecordingRecovery(userId);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorById, setErrorById] = useState<Record<string, string>>({});
-  const [confirmDiscardId, setConfirmDiscardId] = useState<string | null>(null);
 
   if (isLoading && recoverable.length === 0) return null;
   if (recoverable.length === 0) return null;
 
-  const handleRecover = async (sessionId: string, patientName?: string) => {
+  const handleResume = async (sessionId: string, patientName?: string) => {
+    if (!onResume) return;
     setBusyId(sessionId);
     setErrorById((prev) => ({ ...prev, [sessionId]: '' }));
     try {
+      // Consolida o que já foi gravado (vira gravação 'saved') e usa como principal.
       const result = await recover(sessionId, patientName ?? '');
-      if (result.ok) {
-        onRecovered?.();
+      if (result.ok && result.recordingId) {
+        onResume(result.recordingId, patientName ?? '');
       } else {
         setErrorById((prev) => ({
           ...prev,
-          [sessionId]: `Não foi possível recuperar automaticamente (${result.error}). Tente novamente.`,
+          [sessionId]: `Não foi possível preparar a retomada (${result.error ?? 'sem id'}).`,
         }));
       }
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const handleDiscard = async (sessionId: string) => {
-    setBusyId(sessionId);
-    try {
-      await discard(sessionId);
-      setConfirmDiscardId(null);
     } finally {
       setBusyId(null);
     }
@@ -77,7 +77,7 @@ export function RecordingRecoveryBanner({ userId, onRecovered }: RecordingRecove
           </h3>
           <p className="text-sm text-amber-800 mt-0.5 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
-            Seu áudio foi salvo automaticamente. Recupere para finalizar.
+            Seu áudio foi salvo automaticamente. Retome para continuar a consulta.
           </p>
 
           <div className="mt-4 space-y-3">
@@ -85,7 +85,6 @@ export function RecordingRecoveryBanner({ userId, onRecovered }: RecordingRecove
               const busy = busyId === session.sessionId;
               const label = session.patientName?.trim() || 'Gravação sem nome';
               const sessionError = errorById[session.sessionId];
-              const isConfirming = confirmDiscardId === session.sessionId;
 
               return (
                 <div
@@ -102,45 +101,16 @@ export function RecordingRecoveryBanner({ userId, onRecovered }: RecordingRecove
                       </p>
                     </div>
 
-                    {!isConfirming ? (
+                    {onResume && (
                       <div className="flex gap-2 flex-shrink-0">
                         <button
-                          onClick={() => handleRecover(session.sessionId, session.patientName)}
+                          onClick={() => handleResume(session.sessionId, session.patientName)}
                           disabled={busy}
-                          className="flex items-center justify-center gap-2 px-3 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                          className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                          title="Continuar gravando esta consulta"
                         >
-                          {busy ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            <RotateCcw className="w-4 h-4" />
-                          )}
-                          {busy ? 'Recuperando...' : 'Recuperar'}
-                        </button>
-                        <button
-                          onClick={() => setConfirmDiscardId(session.sessionId)}
-                          disabled={busy}
-                          className="flex items-center justify-center gap-2 px-3 py-2 text-[#6B7A7D] hover:text-red-600 bg-white border border-[#DCFCE7] hover:bg-red-50 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
-                          title="Descartar gravação"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex gap-2 flex-shrink-0">
-                        <button
-                          onClick={() => handleDiscard(session.sessionId)}
-                          disabled={busy}
-                          className="flex items-center justify-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
-                        >
-                          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                          Descartar mesmo
-                        </button>
-                        <button
-                          onClick={() => setConfirmDiscardId(null)}
-                          disabled={busy}
-                          className="px-3 py-2 text-[#414749] bg-white border border-[#DCFCE7] hover:bg-[#F0FDF4] rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
-                        >
-                          Cancelar
+                          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4" />}
+                          {busy ? 'Preparando...' : 'Retomar'}
                         </button>
                       </div>
                     )}

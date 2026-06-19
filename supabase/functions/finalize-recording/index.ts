@@ -14,8 +14,9 @@
 //   2. Lista chunks no bucket recordings-chunks/<userId>/<sessionId>/
 //   3. Baixa todos, concatena bytes em ordem, gera blob único.
 //   4. Faz upload em recordings/<userId>/<sessionId>/final.webm
-//   5. Cria registro na tabela recordings.
-//   6. Apaga os chunks intermediários APENAS após sucesso do INSERT.
+//   5. Consolida o registro em recordings (UPDATE idempotente por session_id;
+//      INSERT de compatibilidade se a linha inicial não existir).
+//   6. Apaga os chunks intermediários APENAS após o registro consolidado.
 
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { requireAuth, corsHeaders, jsonResponse } from '../_shared/auth-guard.ts'
@@ -126,25 +127,62 @@ serve(async (req) => {
       .from('recordings')
       .getPublicUrl(finalPath)
 
-    // 7. INSERT na tabela recordings
-    const { data: record, error: insErr } = await supabaseAdmin
+    // 7. Consolida o registro na tabela recordings — IDEMPOTENTE.
+    //    Fase 1: a linha normalmente já nasceu no início da gravação
+    //    (status 'recording'); aqui fazemos UPDATE por (user_id, session_id)
+    //    para 'saved' com os dados finais. Se a linha não existir (fluxo antigo
+    //    ou migration de lifecycle ainda não aplicada), caímos no INSERT.
+    const finalFields = {
+      audio_url: pub.publicUrl,
+      audio_file_path: finalPath,
+      duration_seconds: duration ?? null,
+      file_size_bytes: finalBytes.byteLength,
+      status: 'saved',
+    }
+
+    let record: { id: string } | null = null
+    let sessionColumnExists = true
+
+    const { data: updatedRows, error: updErr } = await supabaseAdmin
       .from('recordings')
-      .insert({
+      .update(finalFields)
+      .eq('user_id', user.id)
+      .eq('session_id', sessionId)
+      .select()
+
+    if (updErr) {
+      // Erro mais provável: coluna session_id inexistente (migration não aplicada).
+      // Não é fatal — seguimos para o INSERT de compatibilidade.
+      console.warn('[finalize-recording] update by session_id indisponível, usando insert:', updErr.message)
+      sessionColumnExists = false
+    } else if (updatedRows && updatedRows.length > 0) {
+      record = updatedRows[0]
+      console.log(`[finalize-recording] linha existente atualizada → saved (id=${record.id})`)
+    }
+
+    if (!record) {
+      // INSERT de compatibilidade (primeira finalização sem linha inicial).
+      const insertPayload: Record<string, unknown> = {
         user_id: user.id,
         name: patientName ?? `Gravação ${new Date().toLocaleString('pt-BR')}`,
-        audio_url: pub.publicUrl,
-        audio_file_path: finalPath,
-        duration_seconds: duration ?? null,
-        file_size_bytes: finalBytes.byteLength,
-        status: 'saved',
-      })
-      .select()
-      .single()
+        ...finalFields,
+      }
+      // Só inclui session_id se a coluna existir (evita erro no fluxo antigo).
+      if (sessionColumnExists) insertPayload.session_id = sessionId
 
-    if (insErr || !record) {
-      console.error('[finalize-recording] insert recording error:', insErr)
-      // NÃO apaga chunks: usuário pode tentar de novo via recovery
-      return jsonResponse({ error: 'insert_failed', detail: insErr?.message ?? 'no record returned' }, 500)
+      const { data: inserted, error: insErr } = await supabaseAdmin
+        .from('recordings')
+        .insert(insertPayload)
+        .select()
+        .single()
+
+      if (insErr || !inserted) {
+        console.error('[finalize-recording] insert recording error:', insErr)
+        // NÃO apaga chunks: usuário pode tentar de novo via recovery
+        return jsonResponse({ error: 'insert_failed', detail: insErr?.message ?? 'no record returned' }, 500)
+      }
+      record = inserted
+      console.log(`[finalize-recording] linha criada via insert (id=${record.id})`)
     }
 
     // 8. Cleanup dos chunks SOMENTE após INSERT bem-sucedido

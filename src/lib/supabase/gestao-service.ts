@@ -484,6 +484,33 @@ export async function syncReportLinks(
   }
 }
 
+/**
+ * Vincula UM relatório (ex.: mapeamento de perfil) a um paciente, SEM remover os
+ * demais vínculos existentes. Idempotente — não duplica se já houver o link.
+ */
+export async function linkReportToPatient(
+  patientId: string,
+  reportId: string,
+  reportType: string = 'patient_profile_mapping'
+): Promise<void> {
+  const userId = await getUserId()
+  const { data: existing } = await supabase
+    .from('patient_report_links')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('patient_id', patientId)
+    .eq('report_id', reportId)
+    .limit(1)
+  if (existing && existing.length > 0) return
+  const { error } = await supabase.from('patient_report_links').insert({
+    user_id: userId,
+    patient_id: patientId,
+    report_type: reportType,
+    report_id: reportId,
+  } as any)
+  if (error) throw error
+}
+
 // ============================================================================
 // REPORTS — catálogo unificado vindo de 4 tabelas de análise
 // ============================================================================

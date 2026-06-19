@@ -126,9 +126,10 @@ export function useAuth() {
   const plan: UserPlan = effectiveProfile?.plan ?? 'full'
   const isStart = plan === 'start'
   const can = (feature: Feature) => {
-    // Na visualização de conta (super_admin read-only) os áudios/gravações ficam
-    // ocultos — o acesso aos arquivos de áudio não é liberado, por simplicidade.
-    if (isImpersonating && feature === 'gravacoes') return false
+    // Na visualização de conta (super_admin) as gravações ficam acessíveis em
+    // modo SOMENTE LEITURA: a lista, ouvir e baixar o áudio e ler a transcrição
+    // são liberados (áudio é URL pública; leitura coberta pela policy
+    // super_admin_read_all). As ações de escrita são ocultadas na própria página.
     return canAccess(plan, feature)
   }
   const homeRoute = homeRouteFor(plan)

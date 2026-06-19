@@ -9,11 +9,16 @@ import { audioChunkStorage } from '../lib/audio-chunk-storage';
 interface RecordingModalProps {
   onClose: () => void;
   onSuccess: () => void;
+  /** Modo RETOMAR: nome pré-preenchido da consulta. */
+  initialName?: string;
+  /** Modo RETOMAR: id da gravação principal à qual este trecho será vinculado. */
+  parentRecordingId?: string | null;
 }
 
-export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
+export function RecordingModal({ onClose, onSuccess, initialName, parentRecordingId }: RecordingModalProps) {
   const { user } = useAuth();
-  const [recordingName, setRecordingName] = useState('');
+  const isResume = !!parentRecordingId;
+  const [recordingName, setRecordingName] = useState(initialName ?? '');
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
   const [showBackgroundInfo, setShowBackgroundInfo] = useState(false);
@@ -56,6 +61,8 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
     // userId opcional — sem ele, mantém comportamento legado (IndexedDB only).
     userId: user?.id,
     patientName: recordingName,
+    // Modo retomar: vincula o trecho à gravação principal desde o início.
+    parentRecordingId,
     // Flush a cada 20s (default original é 10min — para gravações de horas
     // queremos backup remoto frequente para recovery em caso de crash/reflash.
     // Combinado com o flush forçado em background, a janela máxima de perda
@@ -212,7 +219,7 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
       console.log('[RecordingModal] Audio uploaded:', audioUrl);
 
       // 2. Criar registro no banco com status 'saved' (salvo, aguardando transcrição manual)
-      const { error: dbError } = await supabase.from('recordings').insert({
+      const insertRow: Record<string, unknown> = {
         user_id: user.id,
         name: recordingName,
         audio_url: audioUrl,
@@ -220,7 +227,10 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
         duration_seconds: duration,
         file_size_bytes: fileSize,
         status: 'saved', // Salvo, aguardando transcrição manual
-      });
+      };
+      // Caminho legado (sem streaming): vincula o trecho retomado à principal.
+      if (parentRecordingId) insertRow.parent_recording_id = parentRecordingId;
+      const { error: dbError } = await supabase.from('recordings').insert(insertRow as never);
 
       if (dbError) throw dbError;
 
@@ -304,10 +314,12 @@ export function RecordingModal({ onClose, onSuccess }: RecordingModalProps) {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-2xl font-bold text-[#414749]">
-              Nova Gravação
+              {isResume ? 'Retomar Gravação' : 'Nova Gravação'}
             </h2>
             <p className="text-sm text-[#6B7A7D] mt-1">
-              Grave uma consulta para transcrição automática
+              {isResume
+                ? 'Continue a consulta — este trecho será unido à gravação original na transcrição'
+                : 'Grave uma consulta para transcrição automática'}
             </p>
           </div>
           <button

@@ -28,6 +28,8 @@ yarn.lock
 !.env.example
 
 # Tokens, segredos e credenciais (catch-all defensivo)
+credenciais.md
+credenciais*.md
 acesstoken.md
 accesstoken.md
 *token.md

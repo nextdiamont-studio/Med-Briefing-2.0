@@ -25,6 +25,10 @@ import {
   PainelFinanceiroPage,
 } from './pages/painel-paciente/PainelSubPages'
 import { AnalysesPage } from './pages/AnalysesPage'
+import SalvattoriIAPage from './pages/SalvattoriIAPage'
+import FormulariosPage from './pages/FormulariosPage'
+import FormBuilderPage from './pages/FormBuilderPage'
+import PublicFormPage from './pages/public/PublicFormPage'
 import Layout from './components/Layout'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminRoute from './components/admin/AdminRoute'
@@ -81,6 +85,9 @@ function App() {
             <Routes>
               <Route path="/login" element={<LoginPage />} />
 
+              {/* Formulário público — SEM login (igual /login). Paciente preenche aqui. */}
+              <Route path="/f/:slug" element={<PublicFormPage />} />
+
               {/* Área administrativa — isolada */}
               <Route
                 path="/admin"
@@ -113,6 +120,11 @@ function App() {
                 <Route path="dashboard" element={<PlanRoute feature="dashboard"><DashboardPage /></PlanRoute>} />
                 <Route path="analises" element={<PlanRoute feature="analises"><AnalysesPage /></PlanRoute>} />
                 <Route path="mapeamento-perfil" element={<PlanRoute feature="mapeamento-perfil"><ProfileMappingPage /></PlanRoute>} />
+                <Route path="salvattori" element={<PlanRoute feature="salvattori-ia"><SalvattoriIAPage /></PlanRoute>} />
+
+                <Route path="formularios" element={<PlanRoute feature="formularios"><FormulariosPage /></PlanRoute>} />
+                <Route path="formularios/novo" element={<PlanRoute feature="formularios"><FormBuilderPage /></PlanRoute>} />
+                <Route path="formularios/:id" element={<PlanRoute feature="formularios"><FormBuilderPage /></PlanRoute>} />
 
                 <Route path="plano-acompanhamento" element={<ProtocolPage />} />
                 <Route path="protocolo" element={<Navigate to="/plano-acompanhamento" replace />} />

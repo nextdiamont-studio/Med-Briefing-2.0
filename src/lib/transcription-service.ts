@@ -37,6 +37,8 @@ import {
   isBackendConfigured,
   getBackendUrl,
 } from './backend-transcription-service';
+import { getRecordingSegments } from './recordings-service';
+import { selectTranscribableSegments, joinTranscriptionParts } from './recording-lifecycle';
 
 // ====================================================
 // SELETOR DE MÉTODO DE TRANSCRIÇÃO
@@ -130,25 +132,46 @@ async function transcribeWithBackendService(
     throw new Error('Gravação não encontrada');
   }
 
-  // 2. Obter URL pública do áudio
-  const { data: urlData } = supabase.storage
-    .from('recordings')
-    .getPublicUrl(recording.audio_file_path);
+  // 2. Buscar TODOS os trechos (principal + retomados) e transcrever cada um.
+  //    A junção é por TEXTO (não por bytes de áudio) — evita o bug do
+  //    multi-header WebM/MP4. Sem trechos retomados, é uma lista de 1.
+  const segments = await getRecordingSegments(recordingId);
+  const usableSegments = selectTranscribableSegments(segments);
+  if (usableSegments.length === 0) {
+    throw new Error('Nenhum áudio disponível para transcrição');
+  }
 
-  const audioUrl = urlData.publicUrl;
+  console.log(`[Transcription] ${usableSegments.length} trecho(s) para transcrever`);
 
-  console.log('[Transcription] Audio URL:', audioUrl.substring(0, 80) + '...');
+  // 3. Transcrever cada trecho via backend, na ordem, e unir o texto
+  const parts: string[] = [];
+  for (let i = 0; i < usableSegments.length; i++) {
+    const seg = usableSegments[i];
+    const { data: segUrl } = supabase.storage
+      .from('recordings')
+      .getPublicUrl(seg.audio_file_path);
 
-  // 3. Transcrever via backend
-  const transcriptionText = await transcribeFromSupabase(
-    audioUrl,
-    recordingId,
-    {
-      patientName: recording.name,
-      durationSeconds: recording.duration_seconds,
-    },
-    onProgress
-  );
+    const partProgress = onProgress
+      ? (p: TranscriptionProgress) =>
+          onProgress({
+            ...p,
+            message:
+              usableSegments.length > 1
+                ? `Trecho ${i + 1}/${usableSegments.length} — ${p.message}`
+                : p.message,
+          })
+      : undefined;
+
+    const part = await transcribeFromSupabase(
+      segUrl.publicUrl,
+      seg.id,
+      { patientName: recording.name, durationSeconds: seg.duration_seconds ?? undefined },
+      partProgress
+    );
+    parts.push(part);
+  }
+
+  const transcriptionText = joinTranscriptionParts(parts);
 
   // 4. Download removido - apenas salva no Storage
   // downloadAsTxt(transcriptionText, recording.name);
