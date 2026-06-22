@@ -23,6 +23,7 @@ export type Feature =
   | 'paciente-spin'       // aba SPIN dentro do painel do paciente
   | 'formularios'         // formulários públicos (tipo Typeform) → briefing
   | 'salvattori-ia'       // copiloto de vendas consultivas (chat IA)
+  | 'calendario'          // agenda Google Calendar + fast link WhatsApp
 
 // Features liberadas em cada plano.
 // O plano 'start' = gestão + mapeamento de perfil (sem clínica de IA).
@@ -41,6 +42,7 @@ const FEATURES_BY_PLAN: Record<UserPlan, Feature[]> = {
     'paciente-spin',
     'formularios',
     'salvattori-ia',
+    'calendario',
   ],
   start: [
     'mapeamento-perfil',
@@ -50,6 +52,7 @@ const FEATURES_BY_PLAN: Record<UserPlan, Feature[]> = {
     'financeiro',
     'configuracoes',
     'formularios', // habilitado no Start (ajuste aqui se quiser restringir o acesso por plano)
+    'calendario', // agenda Google (ajuste aqui se quiser restringir por plano)
     // NÃO inclui: dashboard, gravacoes, analises, briefings, paciente-spin
   ],
 }

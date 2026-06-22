@@ -53,3 +53,16 @@ verify_jwt = false
 # Geração do briefing: SÓ o médico autenticado dispara (confere ownership).
 [functions.generate-briefing-from-form]
 verify_jwt = true
+
+# Callback OAuth do Google: é um redirect GET do Google (sem JWT do Supabase).
+# A identidade vem do `state` (access_token validado dentro da função).
+[functions.google-oauth-callback]
+verify_jwt = false
+
+# Proxy do Google Calendar e desconexão: SÓ o médico autenticado dispara
+# (requireAuth + ownership). Mantêm verify_jwt = true (default).
+[functions.google-calendar]
+verify_jwt = true
+
+[functions.google-disconnect]
+verify_jwt = true

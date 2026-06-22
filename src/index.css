@@ -95,6 +95,8 @@
   .dark .bg-\[\#FEE2E2\] { background-color: #4A1717 !important; }
   .dark .bg-\[\#FEF3C7\] { background-color: #3D2D08 !important; }
   .dark .bg-\[\#EDE9FE\] { background-color: #2D1F4D !important; }
+  .dark .bg-\[\#F3F4F6\] { background-color: #1B1F20 !important; }
+  .dark .bg-\[\#F9FAFB\] { background-color: #1B1F20 !important; }
 
   /* Texto principal e muted */
   .dark .text-\[\#414749\] { color: #DCFCE7 !important; }

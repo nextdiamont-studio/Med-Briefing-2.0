@@ -15,6 +15,7 @@ import {
   DollarSign,
   FileText,
   Sparkles,
+  Calendar,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -50,6 +51,7 @@ const managementNavigation: NavItem[] = [
   { name: 'Relacionamento', href: '/relacionamento', icon: Heart, feature: 'relacionamento' },
   { name: 'Plano de Acompanhamento', href: '/plano-acompanhamento', icon: ClipboardList, feature: 'plano-acompanhamento' },
   { name: 'Formulários', href: '/formularios', icon: FileText, feature: 'formularios' },
+  { name: 'Calendário', href: '/calendario', icon: Calendar, feature: 'calendario' },
   { name: 'Financeiro', href: '/financeiro', icon: DollarSign, feature: 'financeiro' },
 ]
 

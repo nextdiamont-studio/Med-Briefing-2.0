@@ -26,6 +26,7 @@ import {
 } from './pages/painel-paciente/PainelSubPages'
 import { AnalysesPage } from './pages/AnalysesPage'
 import SalvattoriIAPage from './pages/SalvattoriIAPage'
+import CalendarioPage from './pages/CalendarioPage'
 import FormulariosPage from './pages/FormulariosPage'
 import FormBuilderPage from './pages/FormBuilderPage'
 import PublicFormPage from './pages/public/PublicFormPage'
@@ -140,6 +141,7 @@ function App() {
                   <Route path="financeiro" element={<PainelFinanceiroPage />} />
                 </Route>
                 <Route path="financeiro" element={<FinanceiroPage />} />
+                <Route path="calendario" element={<PlanRoute feature="calendario"><CalendarioPage /></PlanRoute>} />
                 <Route path="configuracoes" element={<SettingsPage />} />
               </Route>
 
